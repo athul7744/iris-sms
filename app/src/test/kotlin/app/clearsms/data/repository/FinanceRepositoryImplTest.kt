@@ -180,6 +180,8 @@ class FinanceRepositoryImplTest {
                         reminder(3, createdAt = 2_000, dueDate = futureDue)
                             .copy(accountLast4 = "3333", dismissedAt = 5_000),
                         reminder(4, createdAt = 4_000, dueDate = null).copy(accountLast4 = "4444"),
+                        // Overdue: shown above the section, so it survives too.
+                        reminder(5, createdAt = 5_000, dueDate = nowMs - 2 * 86_400_000L).copy(accountLast4 = "5555"),
                     ),
                 )
             val repository =
@@ -192,7 +194,7 @@ class FinanceRepositoryImplTest {
             val cleared = repository.clearOlderReminders(nowMs)
 
             assertThat(cleared).isEqualTo(3)
-            assertThat(dao.rows.map { it.id }).containsExactly(1L)
+            assertThat(dao.rows.map { it.id }).containsExactly(1L, 5L)
         }
 
     @Test

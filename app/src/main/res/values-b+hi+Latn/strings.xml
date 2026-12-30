@@ -197,7 +197,13 @@
     <string name="alerts_filter_others">Baaki</string>
     <string name="alerts_past_reminders">Purane reminders</string>
     <string name="alerts_due_on">Due %1$s</string>
-    <string name="alerts_total_due">Total due</string>
+    <string name="alerts_overdue">Overdue</string>
+    <string name="alerts_upcoming">Aane wale</string>
+    <string name="alerts_due_today">Aaj due</string>
+    <plurals name="alerts_due_days_ago">
+        <item quantity="one">%1$d din pehle due tha</item>
+        <item quantity="other">%1$d din pehle due tha</item>
+    </plurals>
     <string name="alerts_min_due">Minimum due</string>
     <string name="alerts_dismiss">Hatayein</string>
     <string name="alerts_type_credit_card">Credit card bill</string>

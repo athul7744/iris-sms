@@ -2,6 +2,8 @@ package app.clearsms.data.repository
 
 import app.clearsms.data.db.ReminderEntity
 import app.clearsms.domain.model.ReminderType
+import java.time.Instant
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 /**
@@ -40,6 +42,9 @@ import java.util.concurrent.TimeUnit
 object ReminderBucketing {
     const val UNDATED_DELIVERY_ACTIVE_DAYS: Long = 14
     const val UNDATED_BILL_ACTIVE_DAYS: Long = 30
+
+    /** Days after its due date an unpaid-looking bill still shows as overdue. */
+    const val OVERDUE_DAYS: Long = 7
 
     /** Days after the message date an UNDATED row is assumed due, for sorting only. */
     const val ASSUMED_DUE_OFFSET_DAYS: Long = 15
@@ -87,6 +92,25 @@ object ReminderBucketing {
         reminder.dueDate?.let { return it >= nowMs }
         return reminder.createdAt + TimeUnit.DAYS.toMillis(undatedActiveDays(reminder.type)) > nowMs
     }
+
+    /**
+     * Whether an Older-bucket [reminder] shows as overdue: a bill the user
+     * pays by hand, not dismissed, at most [OVERDUE_DAYS] past its date. EMIs,
+     * deposits and subscriptions mostly pay themselves, so they never do.
+     */
+    fun isOverdue(
+        reminder: ReminderEntity,
+        nowMs: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Boolean {
+        val due = reminder.dueDate ?: return false
+        if (reminder.dismissedAt != null || reminder.type !in PAID_BY_HAND) return false
+        val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        val dueDay = Instant.ofEpochMilli(due).atZone(zone).toLocalDate()
+        return dueDay < today && dueDay >= today.minusDays(OVERDUE_DAYS)
+    }
+
+    private val PAID_BY_HAND = setOf(ReminderType.CREDIT_CARD, ReminderType.INSURANCE, ReminderType.OTHER)
 
     /** Days an UNDATED reminder of [type] stays active, counted from the message date. */
     fun undatedActiveDays(type: ReminderType): Long =

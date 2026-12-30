@@ -187,7 +187,13 @@
     <string name="alerts_filter_others">अन्य</string>
     <string name="alerts_past_reminders">पिछले रिमाइंडर</string>
     <string name="alerts_due_on">देय %1$s</string>
-    <string name="alerts_total_due">कुल देय</string>
+    <string name="alerts_overdue">समय बीत गया</string>
+    <string name="alerts_upcoming">आने वाले</string>
+    <string name="alerts_due_today">आज देय</string>
+    <plurals name="alerts_due_days_ago">
+        <item quantity="one">%1$d दिन पहले देय था</item>
+        <item quantity="other">%1$d दिन पहले देय था</item>
+    </plurals>
     <string name="alerts_min_due">न्यूनतम देय</string>
     <string name="alerts_dismiss">खारिज करें</string>
     <string name="alerts_type_credit_card">क्रेडिट कार्ड बिल</string>

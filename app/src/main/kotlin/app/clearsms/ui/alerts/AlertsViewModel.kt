@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.clearsms.data.db.ReminderEntity
 import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.data.repository.FinanceRepository
+import app.clearsms.data.repository.ReminderBucketing
 import app.clearsms.di.IoDispatcher
 import app.clearsms.ui.finance.MessageLookup
 import app.clearsms.ui.finance.MessageRef
@@ -22,14 +23,23 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 
 data class AlertsUiState(
     val filter: AlertFilter = AlertFilter.ALL,
+    /** The day the lists were split on; the cards count days from it. */
+    val today: LocalDate = LocalDate.now(),
+    /** Bills just past their date, longest overdue first - see [ReminderBucketing.isOverdue]. */
+    val overdue: List<ReminderEntity> = emptyList(),
+    /** Everything still to come, today included. */
     val upcoming: List<ReminderEntity> = emptyList(),
+    /** The Older section: dismissed and expired alerts, without [overdue]. */
     val past: List<ReminderEntity> = emptyList(),
+    /** Older alerts under every pill: what "Clear older" deletes. */
+    val pastTotal: Int = 0,
     /** Reminders (upcoming + past) per pill, for the count badges. */
     val counts: Map<AlertFilter, Int> = emptyMap(),
     /**
@@ -43,7 +53,13 @@ data class AlertsUiState(
     /** Mirrors Settings → Appearance → Show logos and contact photos. */
     val showRichAvatars: Boolean = true,
     val loaded: Boolean = false,
-)
+) {
+    val dueToday: List<ReminderEntity> get() = upcoming.filter { it.dueDay() == today }
+    val dueLater: List<ReminderEntity> get() = upcoming.filter { it.dueDay() != today }
+}
+
+internal fun ReminderEntity.dueDay(zone: ZoneId = ZoneId.systemDefault()): LocalDate? =
+    dueDate?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
 
 @HiltViewModel
 class AlertsViewModel
@@ -82,9 +98,10 @@ class AlertsViewModel
          * Upcoming/past cutoff: start of TODAY, so an item due (or a package
          * expected) today still counts as upcoming rather than instantly past.
          */
+        private val today = LocalDate.now()
+
         private val nowMs =
-            LocalDate
-                .now()
+            today
                 .atStartOfDay(ZoneId.systemDefault())
                 .toInstant()
                 .toEpochMilli()
@@ -97,10 +114,14 @@ class AlertsViewModel
                 pastExpanded,
                 settingsRepository.showRichAvatars,
             ) { upcoming, past, (currentFilter, pills), expanded, richAvatars ->
+                val (overdue, older) = past.partition { ReminderBucketing.isOverdue(it, nowMs) }
                 AlertsUiState(
                     filter = currentFilter,
+                    today = today,
+                    overdue = overdue.filter { currentFilter.matches(it.type) }.sortedBy { it.dueDate },
                     upcoming = upcoming.filter { currentFilter.matches(it.type) },
-                    past = past.filter { currentFilter.matches(it.type) },
+                    past = older.filter { currentFilter.matches(it.type) },
+                    pastTotal = older.size,
                     counts = AlertFilter.counts(upcoming, past),
                     pills = pills,
                     pastExpanded = expanded,

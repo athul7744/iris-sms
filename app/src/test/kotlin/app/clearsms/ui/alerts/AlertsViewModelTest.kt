@@ -25,6 +25,8 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AlertsViewModelTest {
@@ -259,6 +261,57 @@ class AlertsViewModelTest {
                 state = awaitItem()
                 assertThat(state.upcoming).isEmpty()
                 assertThat(state.past.map { it.id }).containsExactly(4L)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `lists split into overdue, today, later and older`() =
+        runTest {
+            fun due(
+                id: Long,
+                days: Long,
+                type: ReminderType = ReminderType.CREDIT_CARD,
+                dismissedAt: Long? = null,
+            ) = reminder(id).copy(
+                type = type,
+                dismissedAt = dismissedAt,
+                dueDate =
+                    LocalDate
+                        .now()
+                        .plusDays(days)
+                        .atStartOfDay(ZoneId.systemDefault())
+                        .toInstant()
+                        .toEpochMilli(),
+            )
+            val repository =
+                FakeFinanceRepository(
+                    upcoming = listOf(due(1, 0), due(2, 3), reminder(3).copy(dueDate = null)),
+                    past =
+                        listOf(
+                            due(4, -1),
+                            due(5, -7),
+                            due(6, -8),
+                            due(7, -2, dismissedAt = 5L),
+                            due(8, -2, ReminderType.DELIVERY),
+                            due(9, -2, ReminderType.EMI),
+                        ),
+                )
+            val vm = viewModel(repository)
+
+            vm.uiState.test {
+                val state = loaded()
+                assertThat(state.overdue.map { it.id }).containsExactly(5L, 4L).inOrder()
+                assertThat(state.dueToday.map { it.id }).containsExactly(1L)
+                assertThat(state.dueLater.map { it.id }).containsExactly(2L, 3L).inOrder()
+                assertThat(state.past.map { it.id }).containsExactly(6L, 7L, 8L, 9L).inOrder()
+
+                // "Clear older" ignores the pill, so its count does too.
+                vm.setFilter(AlertFilter.EMI)
+                advanceUntilIdle()
+                val filtered = expectMostRecentItem()
+                assertThat(filtered.past).hasSize(1)
+                assertThat(filtered.pastTotal).isEqualTo(4)
                 cancelAndIgnoreRemainingEvents()
             }
         }

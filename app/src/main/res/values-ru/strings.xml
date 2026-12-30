@@ -191,7 +191,15 @@
     <string name="alerts_filter_others">Прочее</string>
     <string name="alerts_past_reminders">Старые напоминания</string>
     <string name="alerts_due_on">Срок: %1$s</string>
-    <string name="alerts_total_due">Всего к оплате</string>
+    <string name="alerts_overdue">Просрочено</string>
+    <string name="alerts_upcoming">Предстоящие</string>
+    <string name="alerts_due_today">Срок сегодня</string>
+    <plurals name="alerts_due_days_ago">
+        <item quantity="one">Срок истёк %1$d день назад</item>
+        <item quantity="few">Срок истёк %1$d дня назад</item>
+        <item quantity="many">Срок истёк %1$d дней назад</item>
+        <item quantity="other">Срок истёк %1$d дня назад</item>
+    </plurals>
     <string name="alerts_min_due">Минимальный платёж</string>
     <string name="alerts_dismiss">Закрыть</string>
     <string name="alerts_type_credit_card">Платёж по кредитной карте</string>

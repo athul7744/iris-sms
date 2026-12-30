@@ -187,7 +187,13 @@
     <string name="alerts_filter_others">Sonstige</string>
     <string name="alerts_past_reminders">Vergangene Erinnerungen</string>
     <string name="alerts_due_on">Fällig %1$s</string>
-    <string name="alerts_total_due">Gesamtbetrag</string>
+    <string name="alerts_overdue">Überfällig</string>
+    <string name="alerts_upcoming">Demnächst</string>
+    <string name="alerts_due_today">Heute fällig</string>
+    <plurals name="alerts_due_days_ago">
+        <item quantity="one">Vor %1$d Tag fällig</item>
+        <item quantity="other">Vor %1$d Tagen fällig</item>
+    </plurals>
     <string name="alerts_min_due">Mindestbetrag</string>
     <string name="alerts_dismiss">Schließen</string>
     <string name="alerts_type_credit_card">Kreditkartenrechnung</string>

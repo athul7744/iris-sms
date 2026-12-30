@@ -57,8 +57,8 @@ interface FinanceRepository {
     suspend fun deleteReminderForever(reminderId: Long)
 
     /**
-     * Permanently deletes EVERY row currently in the Older bucket at [nowMs]
-     * (the bulk "clear older" affordance). Never runs automatically - Older
+     * Permanently deletes EVERY row in the Older bucket at [nowMs] except
+     * overdue bills (the bulk "clear older" affordance). Never runs automatically - Older
      * is otherwise a complete archive. @return deleted row count.
      */
     suspend fun clearOlderReminders(nowMs: Long): Int

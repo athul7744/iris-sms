@@ -191,7 +191,15 @@
     <string name="alerts_filter_others">Inne</string>
     <string name="alerts_past_reminders">Minione przypomnienia</string>
     <string name="alerts_due_on">Termin %1$s</string>
-    <string name="alerts_total_due">Łącznie do zapłaty</string>
+    <string name="alerts_overdue">Po terminie</string>
+    <string name="alerts_upcoming">Nadchodzące</string>
+    <string name="alerts_due_today">Termin dzisiaj</string>
+    <plurals name="alerts_due_days_ago">
+        <item quantity="one">Termin minął %1$d dzień temu</item>
+        <item quantity="few">Termin minął %1$d dni temu</item>
+        <item quantity="many">Termin minął %1$d dni temu</item>
+        <item quantity="other">Termin minął %1$d dnia temu</item>
+    </plurals>
     <string name="alerts_min_due">Minimalna wpłata</string>
     <string name="alerts_dismiss">Odrzuć</string>
     <string name="alerts_type_credit_card">Rachunek karty kredytowej</string>

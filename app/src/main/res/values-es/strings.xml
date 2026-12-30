@@ -189,7 +189,14 @@
     <string name="alerts_filter_others">Otros</string>
     <string name="alerts_past_reminders">Recordatorios pasados</string>
     <string name="alerts_due_on">Vence %1$s</string>
-    <string name="alerts_total_due">Total a pagar</string>
+    <string name="alerts_overdue">Vencidos</string>
+    <string name="alerts_upcoming">Próximos</string>
+    <string name="alerts_due_today">Vence hoy</string>
+    <plurals name="alerts_due_days_ago">
+        <item quantity="one">Venció hace %1$d día</item>
+        <item quantity="many">Venció hace %1$d días</item>
+        <item quantity="other">Venció hace %1$d días</item>
+    </plurals>
     <string name="alerts_min_due">Pago mínimo</string>
     <string name="alerts_dismiss">Descartar</string>
     <string name="alerts_type_credit_card">Factura de tarjeta de crédito</string>

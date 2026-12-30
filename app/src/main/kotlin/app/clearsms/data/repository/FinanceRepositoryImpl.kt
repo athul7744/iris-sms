@@ -61,7 +61,8 @@ class FinanceRepositoryImpl(
     override suspend fun deleteReminderForever(reminderId: Long) = reminderDao.deleteByIds(identityGroupIds(reminderId))
 
     override suspend fun clearOlderReminders(nowMs: Long): Int {
-        // The SAME bucketing the read layer uses decides what "older" means,
+        // The SAME bucketing the read layer uses decides what "older" means
+        // (overdue bills show above that section, so they stay),
         // so the bulk clear deletes exactly the rows the section shows -
         // including undeduplicated duplicates hiding behind a shown card.
         val all = reminderDao.getAll()
@@ -69,6 +70,7 @@ class FinanceRepositoryImpl(
             ReminderBucketing
                 .bucket(all, nowMs)
                 .older
+                .filterNot { ReminderBucketing.isOverdue(it, nowMs) }
                 .map { ReminderDeduplication.identityOf(it) }
                 .toSet()
         val ids = all.filter { ReminderDeduplication.identityOf(it) in olderIdentities }.map { it.id }
