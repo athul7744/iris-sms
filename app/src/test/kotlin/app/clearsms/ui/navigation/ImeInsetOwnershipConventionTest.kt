@@ -39,7 +39,7 @@ class ImeInsetOwnershipConventionTest {
     private fun source(path: String): String = File(srcRoot, path).readText()
 
     /** Call sites of a Material/foundation text field (not TextFieldValue etc). */
-    private val textFieldCall = Regex("""(OutlinedTextField|BasicTextField|[^.\w]TextField)\s*\(""")
+    private val textFieldCall = Regex("""(OutlinedTextField|BasicTextField|[^.\w]TextField|[^.\w]SearchField)\s*\(""")
 
     @Test
     fun `the shell NavHost is the single shared owner of the keyboard inset`() {
@@ -89,7 +89,9 @@ class ImeInsetOwnershipConventionTest {
         // composable the shell invokes inside its ime-padded NavHost. A new
         // text-input file that is neither fails here until it is wired
         // through the shell (where the padding is automatic).
-        val composerFiles = setOf("ui/components/MessageComposerBar.kt")
+        // The shared search box is a component too: its call sites are matched
+        // instead, so each screen using it must be shell-hosted.
+        val componentFiles = setOf("ui/components/MessageComposerBar.kt", "ui/components/SearchField.kt")
         val shell = source("ui/navigation/ClearSmsApp.kt")
         val fieldFiles =
             File(srcRoot, "ui")
@@ -100,7 +102,7 @@ class ImeInsetOwnershipConventionTest {
                 .toList()
         assertThat(fieldFiles).isNotEmpty()
         for (path in fieldFiles) {
-            if (path in composerFiles) continue
+            if (path in componentFiles) continue
             val screenComposable = File(path).nameWithoutExtension
             assertThat(shell).contains("$screenComposable(")
         }

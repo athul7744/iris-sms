@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Recycling
 import androidx.compose.material.icons.outlined.Refresh
@@ -48,8 +47,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -109,6 +106,7 @@ import app.clearsms.ui.common.HighlightTiming
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MessageTextKeyboardOptions
+import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
@@ -234,19 +232,12 @@ fun SettingsScreen(
                 DetailTopBar(
                     title = {
                         if (searchActive) {
-                            TextField(
-                                value = query,
-                                onValueChange = { query = it },
-                                placeholder = { Text(stringResource(R.string.settings_search_hint)) },
-                                singleLine = true,
-                                colors =
-                                    TextFieldDefaults.colors(
-                                        focusedContainerColor = Color.Transparent,
-                                        unfocusedContainerColor = Color.Transparent,
-                                        focusedIndicatorColor = Color.Transparent,
-                                        unfocusedIndicatorColor = Color.Transparent,
-                                    ),
-                                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
+                            SearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                hint = stringResource(R.string.settings_search_hint),
+                                clearLabel = stringResource(R.string.settings_search_clear),
+                                modifier = Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(searchFocus),
                             )
                         } else {
                             DetailTitle(stringResource(R.string.settings_title))
@@ -262,15 +253,7 @@ fun SettingsScreen(
                         }
                     },
                     actions = {
-                        if (searchActive) {
-                            if (query.isNotEmpty()) {
-                                TooltipIconButton(
-                                    label = stringResource(R.string.settings_search_clear),
-                                    onClick = { query = "" },
-                                    icon = Icons.Outlined.Close,
-                                )
-                            }
-                        } else {
+                        if (!searchActive) {
                             TooltipIconButton(
                                 label = stringResource(R.string.settings_search),
                                 onClick = { searchActive = true },

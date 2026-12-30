@@ -3,6 +3,7 @@ package app.clearsms.ui.search
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,18 +14,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,19 +42,21 @@ import androidx.paging.compose.itemKey
 import app.clearsms.R
 import app.clearsms.data.repository.SearchQueryFormat
 import app.clearsms.domain.model.Category
+import app.clearsms.mms.MmsSnippet
 import app.clearsms.ui.common.RelativeTime
 import app.clearsms.ui.common.rememberRelativeTimeStrings
 import app.clearsms.ui.components.CategoryBadge
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.PagedRowPlaceholder
+import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
-import app.clearsms.ui.components.TooltipIconButton
 import app.clearsms.ui.components.awaitingFirstPage
 import app.clearsms.ui.components.displayName
+import app.clearsms.ui.navigation.DetailTopBar
 
 /** Full-text search with category and date filters and highlighted matches. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     onOpenThread: (threadId: Long, messageId: Long) -> Unit,
@@ -79,32 +75,17 @@ fun SearchScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DetailTopBar(
                 title = {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = viewModel::onQueryChange,
-                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                        placeholder = { Text(stringResource(R.string.search_hint)) },
-                        singleLine = true,
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                TooltipIconButton(
-                                    label = stringResource(R.string.search_clear),
-                                    onClick = { viewModel.onQueryChange("") },
-                                    icon = Icons.Outlined.Close,
-                                )
-                            }
-                        },
+                    SearchField(
+                        query = query,
+                        onQueryChange = viewModel::onQueryChange,
+                        hint = stringResource(R.string.search_hint),
+                        clearLabel = stringResource(R.string.search_clear),
+                        modifier = Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focusRequester),
                     )
                 },
-                navigationIcon = {
-                    TooltipIconButton(
-                        label = stringResource(R.string.action_back),
-                        onClick = onBack,
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                    )
-                },
+                onBack = onBack,
             )
         },
     ) { padding ->
@@ -116,37 +97,30 @@ fun SearchScreen(
         ) {
             item(key = "category_filters") {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(top = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(Category.entries.toList(), key = { it.name }) { cat ->
-                        FilterChip(
+                        FilterPill(
                             selected = state.category == cat,
                             onClick = { viewModel.toggleCategory(cat) },
-                            label = { Text(cat.displayName()) },
+                            label = cat.displayName(),
                         )
                     }
                 }
             }
             item(key = "date_filters") {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(DateFilter.entries.toList(), key = { it.name }) { date ->
-                        FilterChip(
+                        FilterPill(
                             selected = state.dateFilter == date,
                             onClick = { viewModel.setDateFilter(date) },
-                            label = {
-                                Text(
-                                    when (date) {
-                                        DateFilter.ANY -> stringResource(R.string.search_date_any)
-                                        DateFilter.LAST_7_DAYS -> stringResource(R.string.search_date_7d)
-                                        DateFilter.LAST_30_DAYS -> stringResource(R.string.search_date_30d)
-                                        DateFilter.LAST_YEAR -> stringResource(R.string.search_date_year)
-                                    },
-                                )
-                            },
+                            label = date.displayName(),
                         )
                     }
                 }
@@ -185,71 +159,126 @@ fun SearchScreen(
                 // the loaded window is null and keeps a row's height.
                 val item = results[index]
                 if (item == null) {
-                    PagedRowPlaceholder()
+                    PagedRowPlaceholder(height = SearchRowPlaceholderHeight)
                     return@items
                 }
-                val message = item.message
-                ListItem(
-                    modifier = Modifier.clickable { onOpenThread(message.threadId, message.id) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                    leadingContent = {
-                        SenderAvatar(
-                            name = item.display.name,
-                            richAvatars = state.richAvatars,
-                            photoUri = item.display.photoUri,
-                            isKnownSender = item.display.isKnownSender,
-                            glyph = item.glyph,
-                        )
-                    },
-                    headlineContent = {
-                        Text(
-                            text = highlight(item.display.name, query),
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    supportingContent = {
-                        Text(
-                            text = highlight(message.body, query),
-                            // The snippet reads in its own direction (GitHub #139).
-                            style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    trailingContent = {
-                        Text(
-                            text = RelativeTime.format(message.timestamp, rememberRelativeTimeStrings()),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    overlineContent = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            CategoryBadge(category = message.category)
-                            if (item.matchedOnSenderOnly) {
-                                // The body says nothing about the query - say
-                                // out loud that the SENDER matched, so the row
-                                // never looks like a false positive.
-                                Text(
-                                    text = stringResource(R.string.search_sender_match, message.sender),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    },
+                SearchRow(
+                    item = item,
+                    query = query,
+                    richAvatars = state.richAvatars,
+                    onClick = { onOpenThread(item.message.threadId, item.message.id) },
                 )
             }
         }
     }
+}
+
+/** The height a row keeps before its page loads: a [SearchRow] with a two-line snippet. */
+private val SearchRowPlaceholderHeight = 112.dp
+
+@Composable
+private fun DateFilter.displayName(): String =
+    when (this) {
+        DateFilter.ANY -> stringResource(R.string.search_date_any)
+        DateFilter.LAST_7_DAYS -> stringResource(R.string.search_date_7d)
+        DateFilter.LAST_30_DAYS -> stringResource(R.string.search_date_30d)
+        DateFilter.LAST_YEAR -> stringResource(R.string.search_date_year)
+    }
+
+/** One hit, laid out like an inbox row, with the matched words marked. */
+@Composable
+private fun SearchRow(
+    item: SearchResultItem,
+    query: String,
+    richAvatars: Boolean,
+    onClick: () -> Unit,
+) {
+    val message = item.message
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp)) {
+        Row(
+            modifier = Modifier.padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SenderAvatar(
+                name = item.display.name,
+                richAvatars = richAvatars,
+                photoUri = item.display.photoUri,
+                isKnownSender = item.display.isKnownSender,
+                glyph = item.glyph,
+            )
+            Column(Modifier.weight(1f)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = highlight(item.display.name, query),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).alignByBaseline(),
+                    )
+                    Text(
+                        text = RelativeTime.format(message.timestamp, rememberRelativeTimeStrings()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                }
+                Text(
+                    // An MMS may have no text: MmsSnippet names photos and
+                    // pending or failed downloads.
+                    text =
+                        MmsSnippet.overrideRes(message)?.let { AnnotatedString(stringResource(it)) }
+                            ?: highlight(snippetAround(message.body, query), query),
+                    // The snippet reads in its own direction (GitHub #139).
+                    style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = colors.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier.padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CategoryBadge(category = message.category)
+                    if (item.matchedOnSenderOnly) {
+                        // The body says nothing about the query - say out
+                        // loud that the sender matched, so the row never
+                        // looks like a false positive.
+                        Text(
+                            text = stringResource(R.string.search_sender_match, message.sender),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = colors.outlineVariant)
+    }
+}
+
+/** How far into a message a match may start before the snippet skips ahead to it. */
+private const val SNIPPET_LEAD = 40
+
+/** [body] from a few words before its first match, so a match deep in a long message shows. */
+internal fun snippetAround(
+    body: String,
+    query: String,
+): String {
+    val match =
+        SearchQueryFormat
+            .tokens(query)
+            .map { body.indexOf(it, ignoreCase = true) }
+            .filter { it >= 0 }
+            .minOrNull() ?: return body
+    if (match <= SNIPPET_LEAD) return body
+    // Start at a word; with no space to start at, start at the match itself.
+    val space = body.indexOfAny(charArrayOf(' ', '\n'), startIndex = match - SNIPPET_LEAD / 2)
+    val start = if (space in 0 until match) space + 1 else match
+    return "\u2026" + body.substring(start)
 }
 
 /**
