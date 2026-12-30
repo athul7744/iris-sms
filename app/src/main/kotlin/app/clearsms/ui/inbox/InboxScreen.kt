@@ -48,7 +48,6 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -112,6 +111,7 @@ import app.clearsms.ui.applock.LocalAppLockPaused
 import app.clearsms.ui.common.CrossScreenUndoEffect
 import app.clearsms.ui.common.DeleteConfirmationText
 import app.clearsms.ui.common.UndoUiEvent
+import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.AvatarDefaults
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.EmptyState
@@ -919,7 +919,7 @@ private fun InboxSelectionBar(
                 onClick = { menuOpen = true },
                 icon = Icons.Outlined.MoreVert,
             )
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 // Entries and their single-thread gating come from the layout
                 // object (SelectionBarLayoutTest), never re-decided here.
                 val overflow =

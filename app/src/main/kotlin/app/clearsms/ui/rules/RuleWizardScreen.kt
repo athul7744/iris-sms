@@ -21,12 +21,10 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.HighlightOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,6 +62,9 @@ import app.clearsms.domain.rules.RuleSuggester
 import app.clearsms.domain.rules.SenderRule
 import app.clearsms.domain.rules.SuggestedToken
 import app.clearsms.domain.rules.TokenKind
+import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppDropdownMenu
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.PillButton
 import app.clearsms.ui.components.displayName
@@ -128,12 +129,12 @@ fun RuleWizardScreen(
     }
 
     if (state.saved && needsFullResort) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = onBack,
             title = { Text(stringResource(R.string.rule_saved_needs_resort_title)) },
             text = { Text(stringResource(R.string.rule_saved_needs_resort_body)) },
             confirmButton = {
-                TextButton(onClick = onOpenSortSetting) {
+                DialogButton(onClick = onOpenSortSetting) {
                     Text(stringResource(R.string.rule_saved_show_me))
                 }
             },
@@ -410,7 +411,7 @@ private fun FieldSelector(
         label = { Text(if (field == FIELD_IGNORE) stringResource(R.string.rule_wizard_field_ignore) else extractKeyLabel(field)) },
         trailingIcon = { Icon(Icons.Outlined.ExpandMore, contentDescription = null) },
     )
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         (listOf(FIELD_IGNORE) + RuleSuggester.Fields.ALL).forEach { option ->
             DropdownMenuItem(
                 text = {

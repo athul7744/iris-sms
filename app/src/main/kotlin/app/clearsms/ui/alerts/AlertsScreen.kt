@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Train
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +70,9 @@ import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.domain.model.ReminderType
 import app.clearsms.ui.common.CrossScreenUndoEffect
 import app.clearsms.ui.common.rememberDisplayLocale
+import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.AvatarDefaults
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.SenderAvatar
@@ -235,12 +236,13 @@ fun AlertsScreen(
         }
     }
     if (confirmClearOlder) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClearOlder = false },
             title = { Text(stringResource(R.string.alerts_clear_older_title)) },
             text = { Text(stringResource(R.string.alerts_clear_older_message, state.pastTotal)) },
             confirmButton = {
-                TextButton(
+                DialogButton(
+                    destructive = true,
                     onClick = {
                         confirmClearOlder = false
                         viewModel.clearOlder()

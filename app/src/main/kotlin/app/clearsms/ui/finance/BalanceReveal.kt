@@ -5,7 +5,6 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.provider.Settings
 import androidx.biometric.BiometricManager
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import app.clearsms.R
 import app.clearsms.ui.applock.LocalAppLockHandoff
+import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.DialogButton
 
 /**
  * Returns the eye-tap handler for gated balances and hosts the two
@@ -81,12 +82,12 @@ fun balanceToggleHandler(
 @Composable
 private fun NoScreenLockDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.balance_no_lock_title)) },
         text = { Text(stringResource(R.string.balance_no_lock_text)) },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     // Some restricted profiles hide this screen; failing to
                     // resolve must not crash - the dialog text still explains.
@@ -103,7 +104,7 @@ private fun NoScreenLockDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun AuthUnavailableDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.balance_unavailable_title)) },
         text = { Text(stringResource(R.string.balance_unavailable_text)) },

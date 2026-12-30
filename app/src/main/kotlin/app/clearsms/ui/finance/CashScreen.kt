@@ -24,11 +24,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -93,9 +93,11 @@ import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.ui.common.ClockFormat
 import app.clearsms.ui.common.rememberIs24Hour
 import app.clearsms.ui.components.AmountKind
+import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.BalanceRevealButton
 import app.clearsms.ui.components.BalanceRevealCardButton
 import app.clearsms.ui.components.BrandGlyph
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.MaskedAmountText
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
@@ -597,6 +599,7 @@ private fun QuickCashSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
             OutlinedTextField(
+                shape = MaterialTheme.shapes.medium,
                 value = amount,
                 onValueChange = {
                     amount = it
@@ -659,6 +662,7 @@ private fun QuickCashSheet(
                 }
             }
             OutlinedTextField(
+                shape = MaterialTheme.shapes.medium,
                 value = note,
                 onValueChange = { note = it },
                 label = { Text(stringResource(R.string.cash_note_optional)) },
@@ -748,6 +752,7 @@ private fun CashDateTimePicker(
     val timeState = rememberTimePickerState(initialHour = local.hour, initialMinute = local.minute, is24Hour = rememberIs24Hour())
     if (!timeStep) {
         DatePickerDialog(
+            colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(
@@ -756,17 +761,22 @@ private fun CashDateTimePicker(
                 ) { Text(stringResource(R.string.cash_pick_time)) }
             },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-        ) { DatePicker(dateState) }
+        ) {
+            DatePicker(
+                state = dateState,
+                colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            )
+        }
     } else {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.cash_pick_time)) },
             text = { TimePicker(timeState) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(onClick = {
                     val chosen =
                         combineDateAndTime(
-                            utcDateMillis = dateState.selectedDateMillis ?: return@TextButton,
+                            utcDateMillis = dateState.selectedDateMillis ?: return@DialogButton,
                             hour = timeState.hour,
                             minute = timeState.minute,
                         )
@@ -789,13 +799,14 @@ private fun CountCashDialog(
     var problem by rememberSaveable { mutableStateOf<CashAmountProblem?>(null) }
     val countNote = stringResource(R.string.cash_count_note)
     val countError = cashAmountErrorText(problem, currency, count = true)
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.cash_count_cash)) },
         text = {
             Column {
                 Text(stringResource(R.string.cash_count_explainer), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.medium,
                     value = value,
                     onValueChange = {
                         value = it
@@ -817,7 +828,7 @@ private fun CountCashDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            DialogButton(onClick = {
                 if (!onCount(value, countNote)) {
                     invalid = true
                     problem = CashAmountInput.problem(value, currency, allowZero = true) ?: CashAmountProblem.NOT_A_NUMBER

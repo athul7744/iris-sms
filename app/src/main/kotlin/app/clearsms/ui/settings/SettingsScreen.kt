@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Recycling
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -103,7 +102,9 @@ import app.clearsms.ui.applock.LocalAppLockHandoff
 import app.clearsms.ui.applock.LocalAppLockPaused
 import app.clearsms.ui.common.BackupFrequency
 import app.clearsms.ui.common.HighlightTiming
+import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.DeleteConfirmationDialog
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MessageTextKeyboardOptions
 import app.clearsms.ui.components.SearchField
@@ -739,12 +740,12 @@ private fun SettingsRowsHost(
         }
 
         SettingsDialog.APP_LOCK_NO_SCREEN_LOCK -> {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(stringResource(R.string.balance_no_lock_title)) },
                 text = { Text(stringResource(R.string.app_lock_no_lock_text)) },
                 confirmButton = {
-                    TextButton(
+                    DialogButton(
                         onClick = {
                             // Some restricted profiles hide this screen; the
                             // dialog text still explains what is needed.
@@ -760,7 +761,7 @@ private fun SettingsRowsHost(
         }
 
         SettingsDialog.APP_LOCK_UNAVAILABLE -> {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(stringResource(R.string.balance_unavailable_title)) },
                 text = { Text(stringResource(R.string.app_lock_unavailable_text)) },
@@ -1160,12 +1161,12 @@ private fun SettingsRowsHost(
         }
 
         SettingsDialog.SORT_CONFIRM -> {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(stringResource(R.string.settings_sort_again)) },
                 text = { Text(stringResource(R.string.settings_sort_confirm)) },
                 confirmButton = {
-                    TextButton(
+                    DialogButton(
                         onClick = {
                             viewModel.sortInboxAgain()
                             dialog = null
@@ -1200,12 +1201,12 @@ private fun SettingsRowsHost(
     // other Settings confirmations; Cancel (or Back, or a tap outside) keeps
     // archiving on and changes nothing.
     pendingArchivingOff?.let { count ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = viewModel::dismissArchivingOff,
             title = { Text(stringResource(R.string.settings_archived_off_title)) },
             text = { Text(pluralStringResource(R.plurals.settings_archived_off_text, count, count)) },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmArchivingOff) {
+                DialogButton(onClick = viewModel::confirmArchivingOff) {
                     Text(stringResource(R.string.settings_archived_off_confirm))
                 }
             },
@@ -2121,7 +2122,7 @@ private fun ClearOtpDialog(
     onDismiss: () -> Unit,
 ) {
     var choice by remember { mutableStateOf<ClearOtpRange?>(null) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_clear_otp)) },
         text = {
@@ -2152,7 +2153,7 @@ private fun ClearOtpDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = choice != null,
                 onClick = { choice?.let(onContinue) },
             ) { Text(stringResource(R.string.action_continue)) }
@@ -2317,7 +2318,7 @@ private fun <T> RadioDialog(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -2369,7 +2370,7 @@ private fun NotificationActionsDialog(
     onDismiss: () -> Unit,
 ) {
     var current by remember { mutableStateOf(selected) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_notification_actions)) },
         text = {
@@ -2408,7 +2409,7 @@ private fun NotificationActionsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(current) }) { Text(stringResource(R.string.action_save)) }
+            DialogButton(onClick = { onConfirm(current) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
@@ -2463,7 +2464,7 @@ private fun OtpSizeDialog(
     onSelect: (OtpDisplaySize) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_otp_size)) },
         text = {
@@ -2508,11 +2509,12 @@ private fun SignatureDialog(
     onDismiss: () -> Unit,
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_signature)) },
         text = {
             OutlinedTextField(
+                shape = MaterialTheme.shapes.medium,
                 value = text,
                 onValueChange = { text = it },
                 label = { Text(stringResource(R.string.settings_signature_hint)) },
@@ -2522,7 +2524,7 @@ private fun SignatureDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text) }) { Text(stringResource(R.string.action_save)) }
+            DialogButton(onClick = { onConfirm(text) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
@@ -2552,7 +2554,7 @@ private fun BlockListDialog(
     var newSender by rememberSaveable { mutableStateOf("") }
     var newKeyword by rememberSaveable { mutableStateOf("") }
     var keywordError by rememberSaveable { mutableStateOf<BlockedKeywords.ValidationError?>(null) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_block_list)) },
         text = {
@@ -2569,6 +2571,7 @@ private fun BlockListDialog(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.medium,
                         value = newSender,
                         onValueChange = {
                             newSender = it
@@ -2643,6 +2646,7 @@ private fun BlockListDialog(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.medium,
                         value = newKeyword,
                         onValueChange = {
                             newKeyword = it
@@ -2723,7 +2727,7 @@ private fun MutedSendersDialog(
     onDismiss: () -> Unit,
 ) {
     var newSender by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_muted_senders)) },
         text = {
@@ -2735,6 +2739,7 @@ private fun MutedSendersDialog(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.medium,
                         value = newSender,
                         onValueChange = {
                             newSender = it

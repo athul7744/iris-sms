@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +20,7 @@ import app.clearsms.mms.DataSimHint
 import app.clearsms.sms.SimInfo
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberIs24Hour
+import app.clearsms.ui.components.AppAlertDialog
 
 /**
  * The "More details" dialog for ONE selected message. Rows come from the
@@ -60,7 +60,7 @@ internal fun MessageDetailsDialog(
         remember(message, resolvedName, activeSims, dataSimHint) {
             MessageDetails.rowsFor(message, resolvedName, activeSims, dataSimHint)
         }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.message_details_title)) },
         text = {

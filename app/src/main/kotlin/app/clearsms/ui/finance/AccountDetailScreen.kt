@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,7 +66,9 @@ import app.clearsms.ui.common.RelativeTime
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberRelativeTimeStrings
 import app.clearsms.ui.components.AmountText
+import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.BrandGlyph
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
@@ -372,18 +373,19 @@ private fun AddNoteDialog(
     onConfirm: (String) -> Unit,
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_add_note)) },
         text = {
             OutlinedTextField(
+                shape = MaterialTheme.shapes.medium,
                 value = text,
                 onValueChange = { text = it },
                 label = { Text(stringResource(R.string.account_note_label)) },
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text) }) { Text(stringResource(R.string.action_save)) }
+            DialogButton(onClick = { onConfirm(text) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
@@ -467,7 +469,7 @@ private fun AccountGroupDialog(
 ) {
     var group by rememberSaveable { mutableStateOf(initialGroup) }
     var nickname by rememberSaveable { mutableStateOf(initialNickname) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_group_title)) },
         text = {
@@ -500,6 +502,7 @@ private fun AccountGroupDialog(
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.medium,
                     value = nickname,
                     onValueChange = { nickname = it.take(FinanceAccountSelection.MAX_LABEL_LENGTH) },
                     label = { Text(stringResource(R.string.account_nickname_label)) },
@@ -510,7 +513,7 @@ private fun AccountGroupDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(group, nickname) }) { Text(stringResource(R.string.action_save)) }
+            DialogButton(onClick = { onSave(group, nickname) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }

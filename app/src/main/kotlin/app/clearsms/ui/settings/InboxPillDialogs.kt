@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.clearsms.R
+import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.navigation.PillConfig
 
 /**
@@ -43,7 +44,7 @@ fun <T> VisiblePillsDialog(
     onDismiss: () -> Unit,
 ) {
     var hidden by remember(pills) { mutableStateOf(pills.hidden) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_inbox_visible_pills)) },
         text = {
@@ -75,7 +76,7 @@ fun <T> VisiblePillsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(hidden) }) { Text(stringResource(R.string.action_save)) }
+            DialogButton(onClick = { onConfirm(hidden) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import app.clearsms.R
 import app.clearsms.applock.AppLockStatus
+import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.finance.BalanceUnlock
 import app.clearsms.ui.finance.UnlockDecision
 
@@ -259,7 +259,7 @@ private fun AppLockScreen(model: AppLockGateModel) {
     }
 
     if (unavailable) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { unavailable = false },
             title = { Text(stringResource(R.string.balance_unavailable_title)) },
             text = { Text(stringResource(R.string.app_lock_unavailable_text)) },

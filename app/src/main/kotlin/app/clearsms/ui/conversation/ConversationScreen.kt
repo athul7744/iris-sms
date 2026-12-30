@@ -50,8 +50,6 @@ import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -125,10 +123,13 @@ import app.clearsms.ui.common.rememberIs24Hour
 import app.clearsms.ui.common.rememberRelativeTimeStrings
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.AmountText
+import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.AttachmentPickerSheet
 import app.clearsms.ui.components.BodyLink
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.DialableNumber
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.LinkifiedBodyText
 import app.clearsms.ui.components.LocalMessageTextScale
 import app.clearsms.ui.components.MessageComposerBar
@@ -632,7 +633,7 @@ fun ConversationScreen(
                             onClick = { menuOpen = true },
                             icon = Icons.Outlined.MoreVert,
                         )
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             if (state.address.isNotBlank()) {
                                 DropdownMenuItem(
                                     text = {
@@ -868,7 +869,7 @@ fun ConversationScreen(
             failedItem?.dataSimHint?.let { hint ->
                 stringResource(SendFailureText.dataSimHintRes(), hint.sendingSlot, hint.dataSlot)
             }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { failedMessageId = null },
             title = { Text(stringResource(R.string.conversation_failed_dialog_title)) },
             text = {
@@ -881,7 +882,7 @@ fun ConversationScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                DialogButton(
                     onClick = {
                         failedMessageId = null
                         viewModel.retry(messageId)
@@ -904,12 +905,12 @@ fun ConversationScreen(
     // the SAME row back to Downloading in place; Delete stages an undoable
     // delete like every other delete in the app.
     failedMmsId?.let { messageId ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { failedMmsId = null },
             title = { Text(stringResource(R.string.conversation_mms_failed_dialog_title)) },
             text = { Text(stringResource(R.string.conversation_mms_failed_dialog_message)) },
             confirmButton = {
-                TextButton(
+                DialogButton(
                     onClick = {
                         failedMmsId = null
                         viewModel.retryMmsDownload(messageId)
@@ -929,7 +930,7 @@ fun ConversationScreen(
 
     // Full-screen viewer for a tapped MMS image.
     pendingScamLink?.let { link ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingScamLink = null },
             title = { Text(stringResource(ScamLinkGate.titleRes(link.kind))) },
             text = { Text(stringResource(ScamLinkGate.bodyRes(link.kind), link.text)) },
@@ -971,12 +972,12 @@ fun ConversationScreen(
     // Send now / Edit time / Cancel for a tapped scheduled bubble - the
     // same dialog pattern as the failed-retry choice above.
     scheduledMessageId?.let { messageId ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { scheduledMessageId = null },
             title = { Text(stringResource(R.string.conversation_scheduled_dialog_title)) },
             text = { Text(stringResource(R.string.conversation_scheduled_dialog_message)) },
             confirmButton = {
-                TextButton(
+                DialogButton(
                     onClick = {
                         scheduledMessageId = null
                         viewModel.sendScheduledNow(messageId)
@@ -1039,7 +1040,7 @@ fun ConversationScreen(
 
     if (confirmDelete) {
         val count = selection.count
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.selection_delete_messages_title)) },
             text = {
@@ -1051,7 +1052,8 @@ fun ConversationScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                DialogButton(
+                    destructive = true,
                     onClick = {
                         confirmDelete = false
                         viewModel.deleteSelected()
@@ -1240,7 +1242,7 @@ private fun ConversationSelectionBar(
                 onClick = { menuOpen = true },
                 icon = Icons.Outlined.MoreVert,
             )
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 actions.overflow.forEach { action ->
                     val spec = specFor(action)
                     DropdownMenuItem(

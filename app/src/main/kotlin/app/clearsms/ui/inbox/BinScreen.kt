@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.RestoreFromTrash
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -33,7 +32,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.mms.MmsSnippet
+import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.CategoryBadge
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
@@ -113,12 +114,13 @@ fun BinScreen(
     }
 
     confirmDeleteForever?.let { messageId ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmDeleteForever = null },
             title = { Text(stringResource(R.string.bin_delete_forever_title)) },
             text = { Text(stringResource(R.string.bin_delete_forever_message)) },
             confirmButton = {
-                TextButton(
+                DialogButton(
+                    destructive = true,
                     onClick = {
                         confirmDeleteForever = null
                         viewModel.deleteForever(messageId)
@@ -134,7 +136,7 @@ fun BinScreen(
     }
     previewItem?.let { item ->
         val message = item.message
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { previewItem = null },
             title = {
                 Column {
@@ -162,7 +164,7 @@ fun BinScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                DialogButton(
                     onClick = {
                         previewItem = null
                         viewModel.restore(message.id)
@@ -181,12 +183,13 @@ fun BinScreen(
     }
 
     if (confirmEmptyBin) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmEmptyBin = false },
             title = { Text(stringResource(R.string.bin_empty_confirm_title)) },
             text = { Text(stringResource(R.string.bin_empty_confirm_message, state.items.size)) },
             confirmButton = {
-                TextButton(
+                DialogButton(
+                    destructive = true,
                     onClick = {
                         confirmEmptyBin = false
                         viewModel.emptyBin()

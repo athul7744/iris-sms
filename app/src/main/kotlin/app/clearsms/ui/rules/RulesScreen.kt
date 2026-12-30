@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.data.rules.RuleEngine
 import app.clearsms.ui.applock.LocalAppLockHandoff
+import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.PillButton
@@ -335,7 +336,7 @@ private fun RuleDetailDialog(
     onDismiss: () -> Unit,
     onDuplicate: () -> Unit,
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(detail.name) },
         text = {
@@ -377,7 +378,7 @@ private fun RuleDetailDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDuplicate) {
+            DialogButton(onClick = onDuplicate) {
                 Text(stringResource(R.string.rule_detail_duplicate))
             }
         },

@@ -38,7 +38,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -97,6 +96,7 @@ import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberRelativeTimeStrings
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.AmountText
+import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.BalanceMask
 import app.clearsms.ui.components.BalanceRevealButton
 import app.clearsms.ui.components.BalanceRevealCardButton
@@ -890,7 +890,7 @@ private fun MonthScopeSelector(
             )
             Icon(Icons.Outlined.ArrowDropDown, contentDescription = null)
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             options.forEach { option ->
                 val selected = option == scope
                 DropdownMenuItem(

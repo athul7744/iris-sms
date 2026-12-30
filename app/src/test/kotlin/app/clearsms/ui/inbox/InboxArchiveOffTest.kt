@@ -288,7 +288,7 @@ class ArchiveOffContractTest {
         val dialog = settings.substringAfter("pendingArchivingOff?.let { count ->").substringBefore("\n    }\n")
         assertThat(dialog).contains("AlertDialog(")
         assertThat(dialog).contains("onDismissRequest = viewModel::dismissArchivingOff")
-        assertThat(dialog).contains("TextButton(onClick = viewModel::confirmArchivingOff)")
+        assertThat(dialog).contains("DialogButton(onClick = viewModel::confirmArchivingOff)")
         assertThat(dialog).contains("TextButton(onClick = viewModel::dismissArchivingOff)")
         assertThat(dialog).contains("R.plurals.settings_archived_off_text")
         // The swipe pickers hide Archive while archiving is off.

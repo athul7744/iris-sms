@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +23,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.data.rules.RuleEngine
 import app.clearsms.domain.rules.SenderRule
+import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.DialogButton
+import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.displayName
 
 /**
@@ -56,7 +57,7 @@ fun SenderRuleDialog(
         }
     }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.sender_rule_title)) },
         text = {
@@ -67,10 +68,10 @@ fun SenderRuleDialog(
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SenderRule.CATEGORIES.forEach { option ->
-                        FilterChip(
+                        FilterPill(
                             selected = category == option,
                             onClick = { category = option },
-                            label = { Text(RuleEngine.categoryOf(option).displayName()) },
+                            label = RuleEngine.categoryOf(option).displayName(),
                         )
                     }
                 }
@@ -82,11 +83,11 @@ fun SenderRuleDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = category != null && !saving,
                 onClick = {
                     saving = true
-                    viewModel.save(sender, category ?: return@TextButton)
+                    viewModel.save(sender, category ?: return@DialogButton)
                 },
             ) {
                 Text(stringResource(R.string.action_save))

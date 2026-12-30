@@ -1,10 +1,11 @@
 package app.clearsms.ui.components
 
 import android.widget.Toast
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -34,7 +35,7 @@ fun ScheduleTimePicker(
 ) {
     val context = LocalContext.current
     var pickingTime by rememberSaveable { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
+    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = todayAsPickerDate())
     // The picker's face follows the same resolved 12/24-hour choice as every
     // clock the app writes (#158), not the phone's setting on its own.
     val timePickerState = rememberTimePickerState(is24Hour = rememberIs24Hour())
@@ -42,6 +43,7 @@ fun ScheduleTimePicker(
 
     if (!pickingTime) {
         DatePickerDialog(
+            colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(
@@ -53,19 +55,22 @@ fun ScheduleTimePicker(
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             },
         ) {
-            DatePicker(state = datePickerState)
+            DatePicker(
+                state = datePickerState,
+                colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            )
         }
     } else {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.conversation_schedule_send)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
-                TextButton(
+                DialogButton(
                     onClick = {
                         val atMs =
                             combineDateAndTime(
-                                utcDateMillis = datePickerState.selectedDateMillis ?: return@TextButton,
+                                utcDateMillis = datePickerState.selectedDateMillis ?: return@DialogButton,
                                 hour = timePickerState.hour,
                                 minute = timePickerState.minute,
                             )
@@ -83,6 +88,19 @@ fun ScheduleTimePicker(
         )
     }
 }
+
+/** Today in the user's own time zone, as the UTC midnight a DatePicker works in. */
+internal fun todayAsPickerDate(
+    nowMs: Long = System.currentTimeMillis(),
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+): Long =
+    java.time.Instant
+        .ofEpochMilli(nowMs)
+        .atZone(zone)
+        .toLocalDate()
+        .atStartOfDay(java.time.ZoneOffset.UTC)
+        .toInstant()
+        .toEpochMilli()
 
 /**
  * A DatePicker selection (UTC midnight of the chosen day) plus a local

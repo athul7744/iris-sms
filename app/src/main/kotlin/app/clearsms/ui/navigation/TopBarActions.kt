@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -16,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import app.clearsms.R
+import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.TooltipIconButton
 
 /**
@@ -43,7 +43,7 @@ fun SearchSettingsActions(
             onClick = { open = true },
             icon = Icons.Outlined.MoreVert,
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_settings)) },
                 leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
