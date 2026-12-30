@@ -2,26 +2,24 @@ package app.clearsms.ui.composemsg
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,14 +30,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.ui.components.AttachmentPickerSheet
+import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MessageComposerBar
 import app.clearsms.ui.components.ScheduleTimePicker
+import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
@@ -47,9 +48,10 @@ import app.clearsms.ui.components.rememberAttachmentLaunchers
 import app.clearsms.ui.components.rememberComposerInsertions
 import app.clearsms.ui.components.rememberContactInsertLauncher
 import app.clearsms.ui.conversation.SendStatus
+import app.clearsms.ui.navigation.DetailTitle
+import app.clearsms.ui.navigation.DetailTopBar
 
 /** New message: recipient with contact suggestions, body, signature-aware send. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ComposeMessageScreen(
     onBack: () -> Unit,
@@ -120,16 +122,7 @@ fun ComposeMessageScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.compose_title)) },
-                navigationIcon = {
-                    TooltipIconButton(
-                        label = stringResource(R.string.action_back),
-                        onClick = onBack,
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                    )
-                },
-            )
+            DetailTopBar(title = { DetailTitle(stringResource(R.string.compose_title)) }, onBack = onBack)
         },
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         bottomBar = {
@@ -159,90 +152,14 @@ fun ComposeMessageScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 16.dp),
-        ) {
-            if (state.picked != null) {
-                val picked = state.picked!!
-                // The picked contact renders as NAME + chosen number; the value
-                // sent stays the raw number held in state.recipient.
-                ListItem(
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingContent = {
-                        SenderAvatar(
-                            name = picked.name,
-                            richAvatars = true,
-                            photoUri = picked.photoUri,
-                        )
-                    },
-                    headlineContent = { Text(picked.name) },
-                    supportingContent = {
-                        Text(
-                            picked.number,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    trailingContent = {
-                        IconButton(onClick = viewModel::clearPicked) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = stringResource(R.string.compose_change_recipient),
-                            )
-                        }
-                    },
-                )
-            } else {
-                // Forward / inbound share arrive with a prefilled BODY and an
-                // empty recipient: focus goes straight to the recipient field
-                // so the next keystroke picks who it goes to.
-                val recipientFocus = remember { FocusRequester() }
-                OutlinedTextField(
-                    value = state.recipient,
-                    onValueChange = viewModel::onRecipientChange,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
-                            .focusRequester(recipientFocus),
-                    label = { Text(stringResource(R.string.compose_recipient)) },
-                    singleLine = true,
-                )
-                LaunchedEffect(Unit) { recipientFocus.requestFocus() }
-            }
-            if (state.picked == null && suggestions.isNotEmpty()) {
-                LazyColumn(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    // Keyed on listKey (name NUL number), never on a bare
-                    // concatenation: a duplicate key here is an
-                    // IllegalArgumentException from the lazy list, i.e. a
-                    // crash on the keystroke that surfaces the contact (#48).
-                    items(suggestions, key = { it.listKey }) { suggestion ->
-                        ListItem(
-                            modifier = Modifier.clickable { viewModel.pickSuggestion(suggestion) },
-                            leadingContent = {
-                                SenderAvatar(
-                                    name = suggestion.name,
-                                    richAvatars = true,
-                                    photoUri = suggestion.photoUri,
-                                )
-                            },
-                            headlineContent = { Text(suggestion.name) },
-                            supportingContent = {
-                                Text(
-                                    suggestion.number,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-        }
+        RecipientPicker(
+            state = state,
+            suggestions = suggestions,
+            onRecipientChange = viewModel::onRecipientChange,
+            onPick = viewModel::pickSuggestion,
+            onClearPicked = viewModel::clearPicked,
+            modifier = Modifier.fillMaxSize().padding(padding),
+        )
     }
 
     // The compose-bar "+": Photo (photo picker) / Camera / Any file while
@@ -265,4 +182,82 @@ fun ComposeMessageScreen(
             },
         )
     }
+}
+
+/** Who the message goes to: the picked contact, or the "To" box and the contacts it matches. */
+@Composable
+internal fun RecipientPicker(
+    state: ComposeUiState,
+    suggestions: List<ContactSuggestion>,
+    onRecipientChange: (String) -> Unit,
+    onPick: (ContactSuggestion) -> Unit,
+    onClearPicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.padding(horizontal = 16.dp)) {
+        val picked = state.picked
+        if (picked != null) {
+            Spacer(Modifier.height(14.dp))
+            // The picked contact renders as NAME + chosen number; the value
+            // sent stays the raw number held in state.recipient.
+            GroupedRow(index = 0, count = 1) {
+                ContactRow(picked) {
+                    TooltipIconButton(
+                        label = stringResource(R.string.compose_change_recipient),
+                        onClick = onClearPicked,
+                        icon = Icons.Outlined.Close,
+                    )
+                }
+            }
+        } else {
+            // Forward / inbound share arrive with a prefilled BODY and an
+            // empty recipient: focus goes straight to the recipient field
+            // so the next keystroke picks who it goes to.
+            val recipientFocus = remember { FocusRequester() }
+            SearchField(
+                query = state.recipient,
+                onQueryChange = onRecipientChange,
+                hint = "",
+                clearLabel = stringResource(R.string.compose_change_recipient),
+                label = stringResource(R.string.compose_recipient),
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp).focusRequester(recipientFocus),
+            )
+            LaunchedEffect(Unit) { recipientFocus.requestFocus() }
+            if (suggestions.isNotEmpty()) {
+                LazyColumn(contentPadding = PaddingValues(vertical = 14.dp)) {
+                    // Keyed on listKey (name NUL number), never on a bare
+                    // concatenation: a duplicate key here is an
+                    // IllegalArgumentException from the lazy list, i.e. a
+                    // crash on the keystroke that surfaces the contact (#48).
+                    items(suggestions, key = { it.listKey }) { suggestion ->
+                        GroupedRow(index = suggestions.indexOf(suggestion), count = suggestions.size) {
+                            ContactRow(suggestion, Modifier.clickable { onPick(suggestion) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContactRow(
+    contact: ContactSuggestion,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    ListItem(
+        modifier = modifier,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = { SenderAvatar(name = contact.name, richAvatars = true, photoUri = contact.photoUri) },
+        headlineContent = { Text(contact.name, style = MaterialTheme.typography.titleMedium) },
+        supportingContent = {
+            Text(
+                contact.number,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        trailingContent = trailing,
+    )
 }

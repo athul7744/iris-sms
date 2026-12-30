@@ -49,9 +49,7 @@ class TooltipIconButtonConventionTest {
             "ui/rules/RulesScreen.kt" to 0,
             "ui/components/SearchField.kt" to 0,
             "ui/settings/SettingsScreen.kt" to 0,
-            // The picked-recipient row's change-recipient X is a list-item
-            // affordance - out of scope.
-            "ui/composemsg/ComposeMessageScreen.kt" to 1,
+            "ui/composemsg/ComposeMessageScreen.kt" to 0,
             "ui/components/MessageComposerBar.kt" to 0,
         )
 

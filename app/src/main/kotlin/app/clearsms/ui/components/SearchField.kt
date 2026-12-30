@@ -15,10 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** The search box in an app bar: a filled pill, with an X once there is text. */
+/**
+ * A one-line box: a filled pill, with an X once there is text. [label] stays in
+ * front of the text ("To"); [hint] shows only while it is empty.
+ */
 @Composable
 fun SearchField(
     query: String,
@@ -26,13 +32,14 @@ fun SearchField(
     hint: String,
     clearLabel: String,
     modifier: Modifier = Modifier,
+    label: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyLarge
     BasicTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier,
+        modifier = if (label == null) modifier else modifier.semantics { contentDescription = label },
         singleLine = true,
         textStyle = style.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
@@ -41,6 +48,15 @@ fun SearchField(
                 modifier = Modifier.background(colors.surfaceVariant, CircleShape).heightIn(min = 48.dp).padding(start = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (label != null) {
+                    Text(
+                        text = label,
+                        style = style,
+                        color = colors.onSurfaceVariant,
+                        // The field already carries it for screen readers.
+                        modifier = Modifier.padding(end = 12.dp).clearAndSetSemantics {},
+                    )
+                }
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         Text(hint, style = style, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
