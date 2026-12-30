@@ -2,7 +2,10 @@ package app.clearsms.ui.finance
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,41 +19,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
@@ -76,6 +69,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -98,10 +92,15 @@ import app.clearsms.ui.components.BalanceRevealButton
 import app.clearsms.ui.components.BalanceRevealCardButton
 import app.clearsms.ui.components.BrandGlyph
 import app.clearsms.ui.components.DialogButton
+import app.clearsms.ui.components.FilterPill
+import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MaskedAmountText
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
+import app.clearsms.ui.components.TooltipIconButton
 import app.clearsms.ui.components.combineDateAndTime
+import app.clearsms.ui.navigation.DetailTitle
+import app.clearsms.ui.navigation.DetailTopBar
 import kotlinx.coroutines.launch
 import java.text.DecimalFormatSymbols
 import java.time.Instant
@@ -205,7 +204,7 @@ private fun CashMiniTotal(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CashScreen(
     onBack: () -> Unit,
@@ -240,14 +239,7 @@ fun CashScreen(
     Scaffold(
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cash_on_hand)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                },
-            )
+            DetailTopBar(title = { DetailTitle(stringResource(R.string.cash_on_hand)) }, onBack = onBack)
         },
     ) { padding ->
         // Same gate as Finance: the defaults are not the user's data, so the
@@ -256,13 +248,16 @@ fun CashScreen(
         if (!state.loaded) return@Scaffold
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         ) {
             item(key = "cash_header") {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                GroupedRow(index = 0, count = 1) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(stringResource(R.string.cash_balance), style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            stringResource(R.string.cash_balance),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         MaskedAmountText(
                             amount = state.summary.balance,
                             currency = state.currency,
@@ -274,8 +269,14 @@ fun CashScreen(
                         BalanceRevealCardButton(
                             state = BalanceRevealButton.state(state.balanceGated, state.balancesRevealed),
                             onToggle = onToggleBalances,
+                            modifier = Modifier.padding(top = 4.dp),
                         )
-                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        // Wraps in large text, where the two do not fit side by side.
+                        FlowRow(
+                            modifier = Modifier.padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
                             CashMiniTotal(
                                 stringResource(R.string.cash_in_this_month),
                                 state.summary.monthIn,
@@ -343,22 +344,18 @@ fun CashScreen(
             }
             if (state.entries.isNotEmpty()) {
                 item(key = "cash_filters") {
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        CashFilter.entries.forEachIndexed { index, filter ->
-                            SegmentedButton(
+                    FlowRow(modifier = Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CashFilter.entries.forEach { filter ->
+                            FilterPill(
                                 selected = state.filter == filter,
                                 onClick = { viewModel.setFilter(filter) },
-                                shape = SegmentedButtonDefaults.itemShape(index, CashFilter.entries.size),
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) {
-                                Text(
+                                label =
                                     when (filter) {
                                         CashFilter.ALL -> stringResource(R.string.cash_filter_all)
                                         CashFilter.OUT -> stringResource(R.string.cash_out)
                                         CashFilter.IN -> stringResource(R.string.cash_in)
                                     },
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -374,45 +371,59 @@ fun CashScreen(
                         }
                     val dayLabel = formatCashDay(group.date, today)
                     val dayTotalLabel = stringResource(R.string.cash_day_total)
-                    Row(
+                    // The total drops below the day when it does not fit beside it.
+                    FlowRow(
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp)
+                            .padding(top = 14.dp, bottom = 8.dp)
                             .clearAndSetSemantics {
                                 heading()
                                 contentDescription = "$dayLabel, $dayTotalLabel $dayTotal"
                             },
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(dayLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        Text(dayTotalLabel, style = MaterialTheme.typography.labelMedium)
-                        Spacer(Modifier.width(4.dp))
-                        MaskedAmountText(
-                            amount = kotlin.math.abs(group.total),
-                            currency = state.currency,
-                            kind = if (group.total >= 0) AmountKind.CREDIT else AmountKind.DEBIT,
-                            gated = state.balanceGated,
-                            revealed = state.balancesRevealed,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
+                        Text(dayLabel, style = MaterialTheme.typography.titleLarge)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                dayTotalLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            MaskedAmountText(
+                                amount = kotlin.math.abs(group.total),
+                                currency = state.currency,
+                                kind = if (group.total >= 0) AmountKind.CREDIT else AmountKind.DEBIT,
+                                gated = state.balanceGated,
+                                revealed = state.balancesRevealed,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
                     }
                 }
-                items(group.entries, key = { "entry_${it.id}" }) { entry ->
-                    CashEntryRow(entry, state.currency, state.balanceGated, state.balancesRevealed, revealLabel) {
-                        // A masked row opens nothing that would show its amount:
-                        // the tap asks for the unlock first.
-                        if (masked) {
-                            onToggleBalances()
-                        } else {
-                            editingId = entry.id
-                            showSheet = true
+                itemsIndexed(group.entries, key = { _, it -> "entry_${it.id}" }) { index, entry ->
+                    GroupedRow(index, group.entries.size) {
+                        CashEntryRow(entry, state.currency, state.balanceGated, state.balancesRevealed, revealLabel) {
+                            // A masked row opens nothing that would show its amount:
+                            // the tap asks for the unlock first.
+                            if (masked) {
+                                onToggleBalances()
+                            } else {
+                                editingId = entry.id
+                                showSheet = true
+                            }
                         }
                     }
                 }
             }
             if (state.entries.isEmpty()) {
                 item(key = "cash_empty") {
-                    Text(stringResource(R.string.cash_empty), modifier = Modifier.padding(vertical = 24.dp))
+                    Text(
+                        stringResource(R.string.cash_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 24.dp),
+                    )
                 }
             }
         }
@@ -496,7 +507,7 @@ private fun CashEntryRow(
         ).joinToString(", ")
     // One TalkBack stop per entry: the click action on the outer node, a single
     // spoken description (kind, signed amount, details) from the content.
-    Card(
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -519,7 +530,7 @@ private fun CashEntryRow(
                 Text(label, style = MaterialTheme.typography.titleMedium)
                 Text(
                     details,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -619,14 +630,13 @@ private fun QuickCashSheet(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).focusRequester(focusRequester),
             )
             LaunchedEffect(Unit) { if (entry == null) focusRequester.requestFocus() }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                listOf(false, true).forEachIndexed { index, option ->
-                    SegmentedButton(
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(false, true).forEach { option ->
+                    FilterPill(
                         selected = isIn == option,
                         onClick = { isIn = option },
-                        shape = SegmentedButtonDefaults.itemShape(index, 2),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) { Text(stringResource(if (option) R.string.cash_in else R.string.cash_out)) }
+                        label = stringResource(if (option) R.string.cash_in else R.string.cash_out),
+                    )
                 }
             }
             // A count adjustment is a correction, not a purchase: no category.
@@ -638,25 +648,10 @@ private fun QuickCashSheet(
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
                     items(CASH_CATEGORIES, key = { it.name }) { option ->
-                        val selected = category == option
-                        FilterChip(
-                            selected = selected,
+                        FilterPill(
+                            selected = category == option,
                             onClick = { category = option },
-                            label = { Text(categoryLabel(option)) },
-                            // Selection is shown by a check mark, not by colour alone.
-                            leadingIcon =
-                                if (selected) {
-                                    {
-                                        Icon(
-                                            Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                            label = categoryLabel(option),
                         )
                     }
                 }
@@ -681,9 +676,11 @@ private fun QuickCashSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (entry != null) {
-                    IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.cash_delete_entry_desc))
-                    }
+                    TooltipIconButton(
+                        label = stringResource(R.string.cash_delete_entry_desc),
+                        onClick = onDelete,
+                        icon = Icons.Outlined.DeleteOutline,
+                    )
                 }
                 Button(
                     onClick = { if (trySave()) onSaved(false) },
@@ -701,7 +698,7 @@ private fun QuickCashSheet(
                             }
                         },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) { Text(stringResource(R.string.cash_save_add_another)) }
+                    ) { Text(stringResource(R.string.cash_save_add_another), textAlign = TextAlign.Center) }
                 }
             }
             Spacer(Modifier.height(12.dp))

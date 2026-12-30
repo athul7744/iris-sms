@@ -3,7 +3,11 @@ package app.clearsms.ui.finance
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,34 +17,25 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,8 +67,11 @@ import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.BrandGlyph
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.FilterPill
+import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
+import app.clearsms.ui.navigation.DetailTopBar
 import app.clearsms.ui.theme.LocalSemanticAmountColors
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
@@ -81,7 +81,7 @@ import java.time.format.DateTimeFormatter
 private val MONTH_HEADER = DateTimeFormatter.ofPattern("MMMM yyyy")
 
 /** Account detail: chart, direction filter, monthly groups and expandable rows. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountDetailScreen(
     onBack: () -> Unit,
@@ -112,7 +112,8 @@ fun AccountDetailScreen(
     Scaffold(
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
+            DetailTopBar(
+                onBack = onBack,
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SenderAvatar(
@@ -127,6 +128,8 @@ fun AccountDetailScreen(
                                 text = state.bankName.ifBlank { stringResource(R.string.finance_unknown_bank) },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.semantics { heading() },
                             )
                             maskedAccountLabel(state.accountNumber)?.let { label ->
                                 Text(
@@ -136,14 +139,6 @@ fun AccountDetailScreen(
                                 )
                             }
                         }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
                     }
                 },
                 // No per-screen reveal eye here: the transaction list (individual
@@ -176,10 +171,7 @@ fun AccountDetailScreen(
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding =
-                androidx.compose.foundation.layout
-                    .PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         ) {
             item(key = "group") {
                 if (state.canGroup) {
@@ -189,59 +181,61 @@ fun AccountDetailScreen(
                 }
             }
             item(key = "chart") {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                GroupedRow(index = 0, count = 1, modifier = Modifier.padding(top = 12.dp)) {
                     Column(Modifier.padding(vertical = 12.dp)) {
                         Text(
                             text = stringResource(R.string.account_monthly_chart),
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).semantics { heading() },
                         )
                         MonthlyBarChart(data = state.chart)
                     }
                 }
             }
             item(key = "filter") {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    TxFilter.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
+                FlowRow(
+                    modifier = Modifier.padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TxFilter.entries.forEach { option ->
+                        FilterPill(
                             selected = state.filter == option,
                             onClick = { viewModel.setFilter(option) },
-                            shape = SegmentedButtonDefaults.itemShape(index = index, count = TxFilter.entries.size),
-                        ) {
-                            Text(
-                                text =
-                                    when (option) {
-                                        TxFilter.ALL -> stringResource(R.string.account_filter_all)
-                                        TxFilter.DEBITED -> stringResource(R.string.account_filter_debited)
-                                        TxFilter.CREDITED -> stringResource(R.string.account_filter_credited)
-                                    },
-                            )
-                        }
+                            label =
+                                when (option) {
+                                    TxFilter.ALL -> stringResource(R.string.account_filter_all)
+                                    TxFilter.DEBITED -> stringResource(R.string.account_filter_debited)
+                                    TxFilter.CREDITED -> stringResource(R.string.account_filter_credited)
+                                },
+                        )
                     }
                 }
             }
             state.groups.forEach { group ->
                 item(key = "month_${group.month}") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    // The totals drop below the month when they do not fit beside it.
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
                             text = MONTH_HEADER.withLocale(rememberDisplayLocale()).format(group.month.atDay(1)),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { heading() }.alignByBaseline(),
                         )
                         val amountColors = LocalSemanticAmountColors.current
-                        Text(
-                            text = MoneyFormat.signed(group.credits, positive = true, currencyCode = group.currency),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = amountColors.credit,
-                        )
-                        Text(
-                            text = "  " + MoneyFormat.signed(group.debits, positive = false, currencyCode = group.currency),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = amountColors.debit,
-                        )
+                        Row(Modifier.alignByBaseline(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = MoneyFormat.signed(group.credits, positive = true, currencyCode = group.currency),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = amountColors.credit,
+                            )
+                            Text(
+                                text = MoneyFormat.signed(group.debits, positive = false, currencyCode = group.currency),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = amountColors.debit,
+                            )
+                        }
                     }
                     if (group.otherCurrencyCount > 0) {
                         Text(
@@ -251,22 +245,25 @@ fun AccountDetailScreen(
                                     group.otherCurrencyCount,
                                     group.otherCurrencyCount,
                                 ),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
                 }
-                items(group.transactions, key = { "tx_${it.id}" }) { tx ->
-                    TransactionRow(
-                        tx = tx,
-                        expanded = expandedTxId == tx.id,
-                        onToggleExpanded = { expandedTxId = TransactionExpansion.toggle(expandedTxId, tx.id) },
-                        loadSms = { viewModel.smsBodyFor(tx.rawSmsId) },
-                        balanceGated = state.balanceGated,
-                        balancesRevealed = state.balancesRevealed,
-                        onAddNote = { noteDialogFor = tx },
-                        onOpenMessage = { openTransaction(tx) },
-                    )
+                itemsIndexed(group.transactions, key = { _, it -> "tx_${it.id}" }) { index, tx ->
+                    GroupedRow(index, group.transactions.size) {
+                        TransactionRow(
+                            tx = tx,
+                            expanded = expandedTxId == tx.id,
+                            onToggleExpanded = { expandedTxId = TransactionExpansion.toggle(expandedTxId, tx.id) },
+                            loadSms = { viewModel.smsBodyFor(tx.rawSmsId) },
+                            balanceGated = state.balanceGated,
+                            balancesRevealed = state.balancesRevealed,
+                            onAddNote = { noteDialogFor = tx },
+                            onOpenMessage = { openTransaction(tx) },
+                        )
+                    }
                 }
             }
             item(key = "tx_load_more") {
@@ -314,7 +311,8 @@ private fun TransactionRow(
     onAddNote: () -> Unit,
     onOpenMessage: () -> Unit,
 ) {
-    Card(
+    val stacked = FinanceRowLayout.amountBelowName()
+    Box(
         modifier =
             Modifier.fillMaxWidth().clickable(
                 onClickLabel =
@@ -325,24 +323,24 @@ private fun TransactionRow(
                     },
                 onClick = onToggleExpanded,
             ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = tx.merchantName ?: tx.bankName.ifBlank { stringResource(R.string.finance_transaction) },
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = RelativeTime.format(tx.timestamp, rememberRelativeTimeStrings()),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (stacked) AmountText(amount = tx.amount, currency = tx.currency, type = tx.type)
                 }
-                AmountText(amount = tx.amount, currency = tx.currency, type = tx.type)
+                if (!stacked) AmountText(amount = tx.amount, currency = tx.currency, type = tx.type)
             }
             tx.note?.let { note ->
                 Text(
@@ -411,10 +409,7 @@ private fun AccountGroupRow(
 ) {
     // A card like the chart below it, so the row lines up with the rest of
     // the screen instead of sitting at the ListItem's own inset.
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = modifier.fillMaxWidth(),
-    ) {
+    GroupedRow(index = 0, count = 1, modifier = modifier) {
         AccountGroupListItem(group, nickname, onClick)
     }
 }
@@ -422,10 +417,7 @@ private fun AccountGroupRow(
 /** Shown instead of the group row for an "Unknown bank" account, so its absence is explained. */
 @Composable
 private fun AccountGroupUnavailable(modifier: Modifier = Modifier) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = modifier.fillMaxWidth(),
-    ) {
+    GroupedRow(index = 0, count = 1, modifier = modifier) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.account_group_title)) },
             supportingContent = { Text(stringResource(R.string.account_group_unavailable)) },

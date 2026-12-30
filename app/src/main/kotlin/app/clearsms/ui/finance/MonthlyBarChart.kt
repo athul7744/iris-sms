@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.clearsms.R
 import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.model.MoneyFormat
@@ -201,6 +203,9 @@ fun MonthlyBarChart(
                     Text(
                         text = month.label(locale),
                         style = MaterialTheme.typography.labelSmall,
+                        // Large text shrinks to fit its column, never breaks a word.
+                        autoSize = chartLabelSize(),
+                        maxLines = 1,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
@@ -211,6 +216,9 @@ fun MonthlyBarChart(
         ColorKey(debitColor = debitColor, creditColor = creditColor)
     }
 }
+
+@Composable
+private fun chartLabelSize() = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = MaterialTheme.typography.labelSmall.fontSize)
 
 @Composable
 private fun AxisLabels(
@@ -226,6 +234,8 @@ private fun AxisLabels(
             Text(
                 text = MoneyFormat.compact(maxValue * line / GRID_STEPS, currency),
                 style = MaterialTheme.typography.labelSmall,
+                autoSize = chartLabelSize(),
+                maxLines = 1,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(end = 8.dp),
             )
