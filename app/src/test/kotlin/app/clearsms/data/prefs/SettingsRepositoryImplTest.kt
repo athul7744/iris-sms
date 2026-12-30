@@ -7,9 +7,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.EnabledSections
 import app.clearsms.domain.model.FinanceTab
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.domain.model.NotificationAction
 import app.clearsms.domain.model.OtpDisplaySize
@@ -236,8 +236,8 @@ class SettingsRepositoryImplTest {
     fun `defaultInboxFilter round trips including All`() =
         runBlocking {
             val repo = repository()
-            repo.setDefaultInboxFilter(Category.PERSONAL)
-            assertThat(repo.defaultInboxFilter.first()).isEqualTo(Category.PERSONAL)
+            repo.setDefaultInboxFilter(InboxPill.PERSONAL)
+            assertThat(repo.defaultInboxFilter.first()).isEqualTo(InboxPill.PERSONAL)
             repo.setDefaultInboxFilter(null)
             assertThat(repo.defaultInboxFilter.first()).isNull()
         }
@@ -253,7 +253,7 @@ class SettingsRepositoryImplTest {
             // A user who deliberately chose Important in Settings has the
             // value on disk and must keep it across the default change.
             dataStore.edit { it[stringPreferencesKey("default_inbox_filter")] = "IMPORTANT" }
-            assertThat(repo.defaultInboxFilter.first()).isEqualTo(Category.IMPORTANT)
+            assertThat(repo.defaultInboxFilter.first()).isEqualTo(InboxPill.IMPORTANT)
             // And an explicit "All" choice stays the stored sentinel, not an
             // absent key, so it remains an explicit choice.
             repo.setDefaultInboxFilter(null)

@@ -18,4 +18,16 @@ class AppDialogConventionTest {
                 .toList()
         assertWithMessage("use AppAlertDialog / AppDropdownMenu").that(offenders).isEmpty()
     }
+
+    @Test
+    fun `screens use the shared switch`() {
+        val offenders =
+            File("src/main/kotlin/app/clearsms/ui")
+                .walkTopDown()
+                .filter { it.extension == "kt" && it.name != "AppSwitch.kt" }
+                .filter { "import androidx.compose.material3.Switch\n" in it.readText().replace("\r\n", "\n") }
+                .map { it.name }
+                .toList()
+        assertWithMessage("use AppSwitch").that(offenders).isEmpty()
+    }
 }

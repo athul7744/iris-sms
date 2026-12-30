@@ -1,6 +1,10 @@
 package app.clearsms.ui.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -9,16 +13,33 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.clearsms.R
+import app.clearsms.domain.model.HeadingFont
+
+private val Fraunces = headingFamily(R.font.fraunces_semibold, R.font.fraunces_bold)
+private val HankenGrotesk = headingFamily(R.font.hanken_semibold, R.font.hanken_bold)
+private val Lora = headingFamily(R.font.lora_semibold, R.font.lora_bold)
+private val BricolageGrotesque = headingFamily(R.font.bricolage_semibold, R.font.bricolage_bold)
+
+private fun headingFamily(
+    semibold: Int,
+    bold: Int,
+) = FontFamily(Font(semibold, FontWeight.SemiBold), Font(bold, FontWeight.Bold))
 
 /**
- * Headings. Latin only: Android falls back to the system font for the
- * Hindi, Russian and Chinese translations. Built by scripts/build_fonts.py.
+ * The heading typeface. Android falls back to the system font for letters it
+ * lacks, such as Hindi and Chinese. Built by scripts/build_fonts.py.
  */
-val Fraunces =
-    FontFamily(
-        Font(R.font.fraunces_semibold, FontWeight.SemiBold),
-        Font(R.font.fraunces_bold, FontWeight.Bold),
-    )
+val HeadingFont.family: FontFamily
+    get() =
+        when (this) {
+            HeadingFont.FRAUNCES -> Fraunces
+            HeadingFont.HANKEN_GROTESK -> HankenGrotesk
+            HeadingFont.LORA -> Lora
+            HeadingFont.BRICOLAGE_GROTESQUE -> BricolageGrotesque
+        }
+
+/** The user's heading typeface, for the styles outside [MaterialTheme]'s set. */
+internal val LocalHeadingFont = staticCompositionLocalOf { HeadingFont.FRAUNCES }
 
 /** Everything that is not a heading. */
 val Inter =
@@ -30,10 +51,11 @@ val Inter =
     )
 
 private fun heading(
+    font: HeadingFont,
     size: TextUnit,
     lineHeight: TextUnit,
 ) = TextStyle(
-    fontFamily = Fraunces,
+    fontFamily = font.family,
     fontWeight = FontWeight.Bold,
     fontSize = size,
     lineHeight = lineHeight,
@@ -51,23 +73,31 @@ private fun text(
     lineHeight = lineHeight,
 )
 
-/** Pills, the main button and the bottom bar's label. */
-val PillLabel = heading(15.sp, 20.sp)
+/** Filter pills. */
+val PillLabel: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = heading(LocalHeadingFont.current, 15.sp, 20.sp).copy(fontWeight = FontWeight.SemiBold)
+
+/** The main button and the bottom bar's label. */
+val BarLabel: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = heading(LocalHeadingFont.current, 16.sp, 20.sp)
 
 /**
- * Fraunces for display, headline and large titles; Inter for the rest.
+ * [font] for display, headline and large titles; Inter for the rest.
+ * HeadlineMedium names a sheet, headlineSmall a page, titleLarge a section.
  * DisplaySmall is used for OTP codes and the finance summary figure.
  * Nothing is smaller than 12sp.
  */
-val ClearSmsTypography =
+fun clearSmsTypography(font: HeadingFont) =
     Typography(
-        displayLarge = heading(57.sp, 64.sp),
-        displayMedium = heading(45.sp, 52.sp),
-        displaySmall = heading(36.sp, 44.sp),
-        headlineLarge = heading(32.sp, 40.sp),
-        headlineMedium = heading(28.sp, 36.sp),
-        headlineSmall = heading(24.sp, 32.sp),
-        titleLarge = heading(22.sp, 28.sp),
+        displayLarge = heading(font, 57.sp, 64.sp),
+        displayMedium = heading(font, 45.sp, 52.sp),
+        displaySmall = heading(font, 36.sp, 44.sp),
+        headlineLarge = heading(font, 32.sp, 40.sp),
+        headlineMedium = heading(font, 26.sp, 32.sp),
+        headlineSmall = heading(font, 24.sp, 32.sp),
+        titleLarge = heading(font, 17.sp, 24.sp),
         titleMedium = text(16.sp, 24.sp, FontWeight.Medium),
         titleSmall = text(14.sp, 20.sp, FontWeight.Medium),
         bodyLarge = text(16.sp, 24.sp),

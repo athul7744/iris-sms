@@ -1,33 +1,68 @@
 package app.clearsms.domain.model
 
 /**
- * The filter pills of the Inbox, in default display order - one per
- * [Category]. Selecting a pill shows exactly the threads whose latest
- * message carries that category; the Spam pill is [Category.SPAM] and
- * nothing else. Scam FLAGGING ([SubCategory.SCAM]) is deliberately not a
- * pill: it is a warning that rides on top of any category, so a scam-flagged
- * bank alert stays under Important with its warning treatment intact.
+ * The filter pills of the Inbox, in default display order. The inbox sorts
+ * into three groups: [PERSONAL] (chats with people), [TRANSACTIONAL] (codes,
+ * payments, alerts) and [PROMOTIONAL] (ads), with [SPAM] apart. The other
+ * pills each show one [Category] and start hidden ([HIDDEN_BY_DEFAULT]).
+ * Scam FLAGGING ([SubCategory.SCAM]) is deliberately not a pill: it is a
+ * warning that rides on top of any category.
  *
- * Stored preferences (order, hidden set, labels) persist these enum NAMES,
- * so renaming an entry is a data migration - add, never rename. (The
- * unreleased scam-flag pill `SCAM` that briefly existed on the development
- * branch decodes leniently: a stored `SCAM` name is dropped and [SPAM] is
- * appended, like any unknown name.)
+ * Stored preferences (order, hidden set, default filter) persist these enum
+ * NAMES, so renaming an entry is a data migration - add, never rename. A
+ * stored name no pill carries is dropped.
  */
 enum class InboxPill(
-    /** The category this pill filters. */
-    val category: Category,
+    /** The category this pill is named after; null for a group of several. */
+    val category: Category?,
 ) {
-    IMPORTANT(Category.IMPORTANT),
-    PROMOTIONAL(Category.PROMOTIONAL),
     PERSONAL(Category.PERSONAL),
-    UNKNOWN(Category.UNKNOWN),
-    OTP(Category.OTP),
+    TRANSACTIONAL(null),
+    PROMOTIONAL(Category.PROMOTIONAL),
     SPAM(Category.SPAM),
+    IMPORTANT(Category.IMPORTANT),
+    OTP(Category.OTP),
+    UNKNOWN(Category.UNKNOWN),
     ;
 
+    /**
+     * Whether the pill shows a conversation whose newest message is in
+     * [messageCategory]. A message no rule could place goes by its sender:
+     * a phone number ([fromPhone]) is a person, anything else a business.
+     * `InboxPillSql` says the same in SQL.
+     */
+    fun shows(
+        messageCategory: Category,
+        fromPhone: Boolean,
+    ): Boolean =
+        messageCategory == category ||
+            when (this) {
+                PERSONAL -> {
+                    messageCategory == Category.UNKNOWN && fromPhone
+                }
+
+                TRANSACTIONAL -> {
+                    messageCategory == Category.IMPORTANT ||
+                        messageCategory == Category.OTP ||
+                        (messageCategory == Category.UNKNOWN && !fromPhone)
+                }
+
+                else -> {
+                    false
+                }
+            }
+
     companion object {
-        /** The pill that filters [category]; every category has exactly one. */
+        /** Pills whose conversations the groups already show. */
+        val HIDDEN_BY_DEFAULT: Set<InboxPill> = setOf(IMPORTANT, OTP, UNKNOWN)
+
+        /** The pill named after [category]; every category has exactly one. */
         fun of(category: Category): InboxPill = entries.first { it.category == category }
+
+        /** The pill to open on: [chosen], or the group that holds it while it is hidden. */
+        fun startingWith(
+            chosen: InboxPill?,
+            hidden: Set<InboxPill>,
+        ): InboxPill? = if (chosen in hidden && (chosen == IMPORTANT || chosen == OTP)) TRANSACTIONAL else chosen
     }
 }

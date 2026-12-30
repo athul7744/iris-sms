@@ -31,6 +31,7 @@ import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.extractKeyLabel
 import app.clearsms.ui.components.extractValueLabel
 import app.clearsms.ui.components.isBillDetails
+import app.clearsms.ui.components.parsedAmount
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -60,10 +61,11 @@ internal data class MoneyCard(
             // A balance-only message has no movement to show here.
             if (!bill && kind == AmountKind.BALANCE) return null
             val total = if (bill) details["total_due"] else null
-            val amount = (total ?: details["amount"])?.toDoubleOrNull() ?: return null
+            val currency = details["currency"] ?: CurrencyCatalog.INR_CODE
+            val amount = (total ?: details["amount"])?.let { parsedAmount(it, currency) } ?: return null
             return MoneyCard(
                 amount = amount,
-                currency = details["currency"] ?: CurrencyCatalog.INR_CODE,
+                currency = currency,
                 kind = kind,
                 title =
                     (if (bill) listOf("merchant", "bank") else listOf("merchant", "type")).firstNotNullOfOrNull { key ->
@@ -132,12 +134,13 @@ private fun Fact(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val number = value.toDoubleOrNull()
-        if (number != null && (key == "balance" || key == "min_due")) {
+        // Balances come from rupee phrases; a bill's minimum is in the bill's currency.
+        val valueCurrency = if (key == "balance") CurrencyCatalog.INR_CODE else currency
+        val number = if (key == "balance" || key == "min_due") parsedAmount(value, valueCurrency) else null
+        if (number != null) {
             AmountText(
                 amount = number,
-                // Balances come from rupee phrases; a bill's minimum is in the bill's currency.
-                currency = if (key == "balance") CurrencyCatalog.INR_CODE else currency,
+                currency = valueCurrency,
                 kind = AmountKind.BALANCE,
                 style = MaterialTheme.typography.bodyMedium,
             )

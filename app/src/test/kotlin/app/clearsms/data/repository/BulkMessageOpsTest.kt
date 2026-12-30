@@ -166,7 +166,7 @@ class BulkMessageOpsTest {
 
             repository.archiveThreads(listOf(1L))
 
-            assertThat(repository.inboxThreadIds(category = null, unreadOnly = false))
+            assertThat(repository.inboxThreadIds(pill = null, unreadOnly = false))
                 .containsExactly(2L)
         }
 

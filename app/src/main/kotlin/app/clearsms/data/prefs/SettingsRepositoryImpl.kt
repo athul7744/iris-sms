@@ -9,11 +9,11 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.clearsms.domain.model.AppRelockDelay
-import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.model.DelayedSendDelay
 import app.clearsms.domain.model.EnabledSections
 import app.clearsms.domain.model.FinanceTab
+import app.clearsms.domain.model.HeadingFont
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.domain.model.MessageSortOrder
@@ -216,7 +216,7 @@ class SettingsRepositoryImpl(
         dataStore.edit { it[KEY_ALERTS_SECTION_ENABLED] = value }
     }
 
-    override val defaultInboxFilter: Flow<Category?> =
+    override val defaultInboxFilter: Flow<InboxPill?> =
         dataStore.data.map { prefs ->
             when (val stored = prefs[KEY_DEFAULT_INBOX_FILTER]) {
                 // Absent key = the user never chose a default. The old
@@ -233,11 +233,11 @@ class SettingsRepositoryImpl(
 
                 // Unknown value: intent is unrecoverable, fall back to the
                 // default (All), matching the lenient-decode convention.
-                else -> Category.entries.firstOrNull { it.name == stored }
+                else -> InboxPill.entries.firstOrNull { it.name == stored }
             }
         }
 
-    override suspend fun setDefaultInboxFilter(value: Category?) {
+    override suspend fun setDefaultInboxFilter(value: InboxPill?) {
         dataStore.edit { it[KEY_DEFAULT_INBOX_FILTER] = value?.name ?: FILTER_ALL }
     }
 
@@ -326,6 +326,13 @@ class SettingsRepositoryImpl(
         dataStore.edit { it[KEY_MESSAGE_TEXT_SIZE] = value.name }
     }
 
+    override val headingFont: Flow<HeadingFont> =
+        dataStore.data.map { it[KEY_HEADING_FONT].toEnum(HeadingFont.FRAUNCES) }
+
+    override suspend fun setHeadingFont(value: HeadingFont) {
+        dataStore.edit { it[KEY_HEADING_FONT] = value.name }
+    }
+
     override val timeFormat: Flow<TimeFormat> =
         dataStore.data.map { it[KEY_TIME_FORMAT].toEnum(TimeFormat.SYSTEM) }
 
@@ -355,7 +362,7 @@ class SettingsRepositoryImpl(
     }
 
     override val inboxHiddenPills: Flow<Set<InboxPill>> =
-        dataStore.data.map { it[KEY_INBOX_HIDDEN_PILLS].toHiddenPills() }
+        dataStore.data.map { it[KEY_INBOX_HIDDEN_PILLS]?.toHiddenPills() ?: InboxPill.HIDDEN_BY_DEFAULT }
 
     override suspend fun setInboxHiddenPills(value: Set<InboxPill>) {
         dataStore.edit { it[KEY_INBOX_HIDDEN_PILLS] = value.toStoredNames() }
@@ -527,6 +534,7 @@ class SettingsRepositoryImpl(
         val KEY_HIDE_NOTIFICATION_TEXT = booleanPreferencesKey("hide_notification_text")
         val KEY_LOGO_BACKGROUND = stringPreferencesKey("logo_background")
         val KEY_MESSAGE_TEXT_SIZE = stringPreferencesKey("message_text_size")
+        val KEY_HEADING_FONT = stringPreferencesKey("heading_font")
         val KEY_TIME_FORMAT = stringPreferencesKey("time_format")
         val KEY_HANDLED_OTP_MESSAGE_ID = longPreferencesKey("handled_otp_message_id")
         val KEY_SCHEDULE_SEND_TIP_SHOWN = booleanPreferencesKey("schedule_send_tip_shown")

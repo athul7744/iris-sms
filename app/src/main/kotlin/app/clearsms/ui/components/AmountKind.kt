@@ -1,5 +1,8 @@
 package app.clearsms.ui.components
 
+import app.clearsms.domain.model.CurrencyCatalog
+import app.clearsms.domain.parser.AmountParser
+
 /**
  * Semantic meaning of a rendered amount, mapped to a fixed color
  * ([app.clearsms.ui.theme.SemanticAmountColors] - never the dynamic
@@ -23,6 +26,12 @@ enum class AmountKind {
  * debit.
  */
 private val BILL_MARKER_KEYS = setOf("due_date", "total_due", "min_due")
+
+/** A stored figure as a number. It is kept as the message wrote it, so it may hold separators ("1,20,000.75"). */
+fun parsedAmount(
+    raw: String,
+    currency: String,
+): Double? = AmountParser.parse(raw, CurrencyCatalog.of(currency))
 
 /** True when the extraction map describes a bill/payment reminder. */
 fun isBillDetails(details: Map<String, String>): Boolean = BILL_MARKER_KEYS.any { it in details }

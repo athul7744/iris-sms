@@ -70,11 +70,11 @@ fun SubCategory.displayName(): String = stringResource(labelRes())
 
 /**
  * Built-in label of an Inbox pill - what it shows until the user renames it
- * in Settings. Every pill reuses its category's label, so a category tag
- * and its pill agree by construction.
+ * in Settings. A pill named after a category reuses its label, so a
+ * category tag and its pill agree by construction.
  */
 @StringRes
-fun InboxPill.labelRes(): Int = category.labelRes()
+fun InboxPill.labelRes(): Int = category?.labelRes() ?: R.string.inbox_pill_transactional
 
 /** [labelRes] resolved in the app's language. */
 @Composable

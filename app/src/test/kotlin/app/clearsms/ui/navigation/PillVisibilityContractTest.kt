@@ -73,7 +73,7 @@ class PillVisibilityContractTest {
     @Test
     fun `one settings decoder, one dialog, one summary serve the three hidden sets`() {
         val impl = source("data/prefs/SettingsRepositoryImpl.kt")
-        assertThat(impl).contains("it[KEY_INBOX_HIDDEN_PILLS].toHiddenPills()")
+        assertThat(impl).contains("it[KEY_INBOX_HIDDEN_PILLS]?.toHiddenPills()")
         assertThat(impl).contains("it[KEY_FINANCE_HIDDEN_PILLS].toHiddenPills()")
         assertThat(impl).contains("it[KEY_ALERTS_HIDDEN_PILLS].toHiddenPills()")
         assertThat(impl).contains("stringSetPreferencesKey(\"finance_hidden_pills\")")

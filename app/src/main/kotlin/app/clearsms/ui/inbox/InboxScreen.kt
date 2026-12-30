@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -58,7 +59,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -94,6 +94,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -103,7 +104,6 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import app.clearsms.R
-import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.SwipeAction
 import app.clearsms.sms.DefaultSmsAppHelper
@@ -112,6 +112,7 @@ import app.clearsms.ui.common.CrossScreenUndoEffect
 import app.clearsms.ui.common.DeleteConfirmationText
 import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.ui.components.AppDropdownMenu
+import app.clearsms.ui.components.AppSwitch
 import app.clearsms.ui.components.AvatarDefaults
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.EmptyState
@@ -296,6 +297,16 @@ fun InboxScreen(
             sorting = state.sortingBanner != null,
             appLockPaused = appLockPaused,
         )
+    // The list keeps its first visible row in place by key, so a banner that
+    // turns up a moment after the screen would sit out of sight above it.
+    // At the top, stay at the top.
+    val bannersBefore = remember { mutableStateOf(shownBanners) }
+    SideEffect {
+        if (bannersBefore.value != shownBanners) {
+            bannersBefore.value = shownBanners
+            if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) listState.requestScrollToItem(0)
+        }
+    }
     val archivedRowIndex =
         InboxBanners.archivedRowIndex(
             shownBanners,
@@ -1046,8 +1057,12 @@ private fun DefaultSmsBanner(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
-                TextButton(onClick = onSetDefault) {
-                    Text(stringResource(R.string.onboarding_set_default))
+                TextButton(
+                    onClick = onSetDefault,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                ) {
+                    Text(stringResource(R.string.onboarding_set_default), fontWeight = FontWeight.Bold)
                 }
             }
             TooltipIconButton(
@@ -1201,20 +1216,19 @@ private fun UnreadSwitch(
                 },
             style = MaterialTheme.typography.labelLarge,
         )
-        Switch(checked = unreadOnly, onCheckedChange = null)
+        AppSwitch(checked = unreadOnly, onCheckedChange = null)
     }
 }
 
 /**
  * The pill row: "All", then the user's VISIBLE pills in their order, each under its
  * display label. Selection and keys go by [InboxPill] identity, never by
- * label, so a renamed pill filters exactly what it did before. The scam pill
- * carries no count: unread counts are per category, and it spans them.
+ * label, so a renamed pill filters exactly what it did before.
  */
 @Composable
 private fun FilterChipRow(
     filter: InboxFilterState,
-    unreadCounts: Map<Category, Int>,
+    unreadCounts: Map<InboxPill, Int>,
     pills: InboxPillConfig,
     onSelectPill: (InboxPill) -> Unit,
 ) {
@@ -1231,7 +1245,7 @@ private fun FilterChipRow(
             )
         }
         items(pills.visible, key = { it.name }) { pill ->
-            val count = pill.category?.let { unreadCounts[it] } ?: 0
+            val count = unreadCounts[pill] ?: 0
             FilterPill(label = pill.defaultLabel(), selected = filter.pill == pill, onClick = { onSelectPill(pill) }, count = count)
         }
     }

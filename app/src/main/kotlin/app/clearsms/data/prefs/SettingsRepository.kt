@@ -5,6 +5,7 @@ import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.DelayedSendDelay
 import app.clearsms.domain.model.EnabledSections
 import app.clearsms.domain.model.FinanceTab
+import app.clearsms.domain.model.HeadingFont
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.domain.model.MessageSortOrder
@@ -190,10 +191,10 @@ interface SettingsRepository {
 
     suspend fun setAlertsSectionEnabled(value: Boolean)
 
-    /** Inbox category filter applied at startup; null means All. */
-    val defaultInboxFilter: Flow<Category?>
+    /** Inbox pill selected at startup; null means All. */
+    val defaultInboxFilter: Flow<InboxPill?>
 
-    suspend fun setDefaultInboxFilter(value: Category?)
+    suspend fun setDefaultInboxFilter(value: InboxPill?)
 
     /**
      * Finance pill the Finance screen opens on (Settings → Finance →
@@ -310,6 +311,11 @@ interface SettingsRepository {
 
     suspend fun setMessageTextSize(value: MessageTextSize)
 
+    /** Typeface of titles, pills and buttons; message text is not affected. */
+    val headingFont: Flow<HeadingFont>
+
+    suspend fun setHeadingFont(value: HeadingFont)
+
     /**
      * 12/24-hour clock for every time the app writes (#158). Defaults to
      * following the phone's setting; resolved once, in
@@ -346,8 +352,8 @@ interface SettingsRepository {
     /**
      * Inbox pills the user has HIDDEN (issue #49). Independent of
      * [inboxPillOrder], so hiding never disturbs the order and a re-shown
-     * pill returns to its place. Unknown stored names are dropped. Empty
-     * (the default) shows every pill; hiding all of them is allowed and
+     * pill returns to its place. Unknown stored names are dropped. With
+     * nothing stored it is [InboxPill.HIDDEN_BY_DEFAULT]; an empty set shows every pill; hiding all of them is allowed and
      * removes the pill row - see [app.clearsms.ui.inbox.InboxPillConfig].
      */
     val inboxHiddenPills: Flow<Set<InboxPill>>

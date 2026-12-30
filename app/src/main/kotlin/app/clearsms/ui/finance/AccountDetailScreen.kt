@@ -64,6 +64,7 @@ import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberRelativeTimeStrings
 import app.clearsms.ui.components.AmountText
 import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
 import app.clearsms.ui.components.BrandGlyph
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
@@ -461,9 +462,9 @@ private fun AccountGroupDialog(
 ) {
     var group by rememberSaveable { mutableStateOf(initialGroup) }
     var nickname by rememberSaveable { mutableStateOf(initialNickname) }
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_group_title)) },
+        title = stringResource(R.string.account_group_title),
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(

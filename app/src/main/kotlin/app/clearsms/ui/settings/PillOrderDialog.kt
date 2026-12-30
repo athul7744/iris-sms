@@ -41,7 +41,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.clearsms.R
-import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
 
 /**
  * Reorders a screen's filter pills - THE order dialog the Inbox, Finance and
@@ -95,9 +95,9 @@ fun <T> PillOrderDialog(
         settled.committed?.let(onOrderChange)
     }
 
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = title,
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(

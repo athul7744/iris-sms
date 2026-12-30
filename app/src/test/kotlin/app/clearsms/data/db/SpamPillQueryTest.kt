@@ -5,6 +5,7 @@ import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.SubCategory
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.runBlocking
@@ -92,7 +93,7 @@ class SpamPillQueryTest {
     fun `spam pill returns exactly the threads whose latest message is SPAM`() =
         runBlocking<Unit> {
             seed()
-            val spam = load(dao.pagingInbox(category = Category.SPAM, unreadOnly = false))
+            val spam = load(dao.pagingInbox(pill = InboxPill.SPAM, unreadOnly = false))
             assertThat(spam).containsExactly(4L, 1L)
         }
 
@@ -100,8 +101,8 @@ class SpamPillQueryTest {
     fun `a scam-flagged message of another category is NOT under the spam pill`() =
         runBlocking<Unit> {
             seed()
-            val spam = load(dao.pagingInbox(category = Category.SPAM, unreadOnly = false))
-            val important = load(dao.pagingInbox(category = Category.IMPORTANT, unreadOnly = false))
+            val spam = load(dao.pagingInbox(pill = InboxPill.SPAM, unreadOnly = false))
+            val important = load(dao.pagingInbox(pill = InboxPill.IMPORTANT, unreadOnly = false))
             assertThat(spam).doesNotContain(3L)
             assertThat(important).containsExactly(3L)
         }
@@ -110,7 +111,7 @@ class SpamPillQueryTest {
     fun `spam is not promotional and vice versa`() =
         runBlocking<Unit> {
             seed()
-            val promos = load(dao.pagingInbox(category = Category.PROMOTIONAL, unreadOnly = false))
+            val promos = load(dao.pagingInbox(pill = InboxPill.PROMOTIONAL, unreadOnly = false))
             assertThat(promos).containsExactly(2L)
         }
 
@@ -118,7 +119,7 @@ class SpamPillQueryTest {
     fun `spam pill composes with the unread toggle`() =
         runBlocking<Unit> {
             seed()
-            val unreadSpam = load(dao.pagingInbox(category = Category.SPAM, unreadOnly = true))
+            val unreadSpam = load(dao.pagingInbox(pill = InboxPill.SPAM, unreadOnly = true))
             assertThat(unreadSpam).containsExactly(4L)
         }
 
@@ -126,7 +127,7 @@ class SpamPillQueryTest {
     fun `the all view still lists every thread once`() =
         runBlocking<Unit> {
             seed()
-            val all = load(dao.pagingInbox(category = null, unreadOnly = false))
+            val all = load(dao.pagingInbox(pill = null, unreadOnly = false))
             assertThat(all).containsExactly(5L, 4L, 3L, 2L, 1L)
         }
 
@@ -134,9 +135,9 @@ class SpamPillQueryTest {
     fun `select-all under the spam pill targets the same set`() =
         runBlocking<Unit> {
             seed()
-            assertThat(dao.inboxThreadIds(category = Category.SPAM, unreadOnly = false))
+            assertThat(dao.inboxThreadIds(pill = InboxPill.SPAM, unreadOnly = false))
                 .containsExactly(4L, 1L)
-            assertThat(dao.inboxThreadIds(category = Category.SPAM, unreadOnly = true))
+            assertThat(dao.inboxThreadIds(pill = InboxPill.SPAM, unreadOnly = true))
                 .containsExactly(4L)
         }
 }

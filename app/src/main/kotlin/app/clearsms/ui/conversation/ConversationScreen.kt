@@ -147,6 +147,7 @@ import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.extractKeyLabel
 import app.clearsms.ui.components.extractValueLabel
+import app.clearsms.ui.components.parsedAmount
 import app.clearsms.ui.components.rememberAttachmentLaunchers
 import app.clearsms.ui.components.rememberComposerInsertions
 import app.clearsms.ui.components.rememberContactInsertLauncher
@@ -1837,14 +1838,15 @@ private fun ParsedDetailCard(details: Map<String, String>) {
 
                             else -> null
                         }
-                    val amount = value.toDoubleOrNull()
+                    // Balances and requested figures come from
+                    // rupee-anchored phrases; the transaction amount
+                    // carries its own currency (absent = rupees).
+                    val currency = if (key == "amount") details["currency"] ?: CurrencyCatalog.INR_CODE else CurrencyCatalog.INR_CODE
+                    val amount = if (kind != null) parsedAmount(value, currency) else null
                     if (kind != null && amount != null) {
                         AmountText(
                             amount = amount,
-                            // Balances and requested figures come from
-                            // rupee-anchored phrases; the transaction amount
-                            // carries its own currency (absent = rupees).
-                            currency = if (key == "amount") details["currency"] ?: CurrencyCatalog.INR_CODE else CurrencyCatalog.INR_CODE,
+                            currency = currency,
                             kind = kind,
                             style = MaterialTheme.typography.bodyMedium,
                         )

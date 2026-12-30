@@ -1,6 +1,6 @@
 package app.clearsms.ui.inbox
 
-import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MessageSortOrder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * `equals`, letting [inboxPagerKeys]' `distinctUntilChanged` drop repeats.
  */
 data class InboxPagerKey(
-    /** Category pill in force, null for All - see [InboxFilterState.category]. */
-    val category: Category?,
+    /** Pill in force, null for All. */
+    val pill: InboxPill?,
     val unreadOnly: Boolean,
     val sortOrder: MessageSortOrder,
 ) {
@@ -32,7 +32,7 @@ data class InboxPagerKey(
         fun of(
             filter: InboxFilterState,
             sortOrder: MessageSortOrder,
-        ): InboxPagerKey = InboxPagerKey(filter.category, filter.unreadOnly, sortOrder)
+        ): InboxPagerKey = InboxPagerKey(filter.pill, filter.unreadOnly, sortOrder)
     }
 }
 

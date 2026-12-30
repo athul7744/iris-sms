@@ -48,7 +48,7 @@ class InboxPillContractTest {
         // Hiding the switch must not touch how counts are derived.
         val vm = source("ui/inbox/InboxViewModel.kt")
         assertThat(vm).contains("totalUnread = counts.sumOf { it.count },")
-        assertThat(vm).contains("unreadCounts = counts.associate { it.category to it.count },")
+        assertThat(vm).contains("unreadCounts = unreadPerPill(counts),")
         assertThat(vm).contains("settings.inboxUnreadToggle")
     }
 
@@ -59,8 +59,8 @@ class InboxPillContractTest {
         // The pager's query key is derived from the effective filter (see InboxPagerContractTest).
         assertThat(vm).contains("inboxPagerKeys(effectiveFilter, settings.messageSortOrder)")
         assertThat(vm).contains("val current = effectiveFilter.first()")
-        assertThat(vm).contains(".pagedInbox(key.category, key.unreadOnly, key.sortOrder)")
-        assertThat(vm).contains("messageRepository.inboxThreadIds(current.category, current.unreadOnly)")
+        assertThat(vm).contains(".pagedInbox(key.pill, key.unreadOnly, key.sortOrder)")
+        assertThat(vm).contains("messageRepository.inboxThreadIds(current.pill, current.unreadOnly)")
     }
 
     @Test
@@ -72,8 +72,8 @@ class InboxPillContractTest {
         // The pill shows its category's label - the "Spam" string resource, translated per language.
         assertThat(InboxPill.SPAM.labelRes()).isEqualTo(R.string.category_spam)
         assertThat(InboxPill.SPAM.labelRes()).isEqualTo(Category.SPAM.labelRes())
-        // One pill per category, one category per pill.
-        assertThat(InboxPill.entries.map { it.category }).containsExactlyElementsIn(Category.entries)
+        // One pill per category; Transactional is the one group of several.
+        assertThat(InboxPill.entries.mapNotNull { it.category }).containsExactlyElementsIn(Category.entries)
     }
 
     @Test

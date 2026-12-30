@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +63,7 @@ import app.clearsms.domain.rules.SuggestedToken
 import app.clearsms.domain.rules.TokenKind
 import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.AppDropdownMenu
+import app.clearsms.ui.components.AppSwitch
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.PillButton
@@ -473,7 +473,7 @@ private fun ConditionsStep(
                     )
                 }
             }
-            Switch(checked = state.bindSender, onCheckedChange = viewModel::onBindSenderChange)
+            AppSwitch(checked = state.bindSender, onCheckedChange = viewModel::onBindSenderChange)
         }
         StepError(state, WizardField.CONDITIONS)
     }

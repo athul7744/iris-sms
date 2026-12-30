@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.clearsms.ui.theme.BarLabel
 import app.clearsms.ui.theme.PillLabel
 
 /**
@@ -73,7 +74,7 @@ fun PillButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(label, style = PillLabel, maxLines = 1)
+            Text(label, style = BarLabel, maxLines = 1)
         }
     }
 }

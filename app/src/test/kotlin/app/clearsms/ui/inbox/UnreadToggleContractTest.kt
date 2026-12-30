@@ -1,6 +1,5 @@
 package app.clearsms.ui.inbox
 
-import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.testing.DefaultStrings
 import com.google.common.truth.Truth.assertThat
@@ -50,7 +49,7 @@ class UnreadToggleContractTest {
         // And that flag still composes with a selected category, both ways.
         val state = InboxFilterState(pill = InboxPill.IMPORTANT).toggleUnread()
         assertThat(state.unreadOnly).isTrue()
-        assertThat(state.category).isEqualTo(Category.IMPORTANT)
+        assertThat(state.pill).isEqualTo(InboxPill.IMPORTANT)
         assertThat(state.toggleUnread().unreadOnly).isFalse()
         assertThat(state.selectPill(InboxPill.OTP).unreadOnly).isTrue()
     }

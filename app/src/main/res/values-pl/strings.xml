@@ -394,6 +394,7 @@
     <string name="logo_background_dynamic">Dopasuj do kolorów aplikacji</string>
     <string name="logo_background_none">Brak</string>
     <string name="settings_theme">Motyw</string>
+    <string name="settings_heading_font">Czcionka nagłówków</string>
     <string name="settings_dynamic_color">Dynamiczne kolory</string>
     <string name="settings_dynamic_color_summary">Używaj kolorów z tapety (Android 12+)</string>
     <string name="settings_show_rich_avatars">Pokazuj logo i zdjęcia kontaktów</string>
@@ -643,6 +644,7 @@
     <string name="alerts_collapse_past">Zwiń starsze alerty</string>
     <string name="alerts_restore">Przywróć</string>
     <string name="alerts_delete_forever">Usuń</string>
+    <string name="alerts_none_due">Na razie nic do zapłaty ani odbioru.</string>
     <string name="alerts_show_more_older">Pokaż więcej (%1$d)</string>
     <string name="alerts_clear_older">Wyczyść starsze</string>
     <string name="alerts_clear_older_title">Wyczyścić starsze alerty?</string>
@@ -804,6 +806,7 @@
     <string name="category_important">Ważne</string>
     <string name="category_promotional">Promocyjne</string>
     <string name="category_personal">Osobiste</string>
+    <string name="inbox_pill_transactional">Transakcyjne</string>
     <string name="category_unknown">Nieznane</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">Spam</string>

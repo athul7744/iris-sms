@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -23,7 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.data.rules.RuleEngine
 import app.clearsms.domain.rules.SenderRule
-import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.displayName
@@ -57,9 +58,9 @@ fun SenderRuleDialog(
         }
     }
 
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.sender_rule_title)) },
+        title = stringResource(R.string.sender_rule_title),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -94,13 +95,13 @@ fun SenderRuleDialog(
             }
         },
         dismissButton = {
-            Row {
+            Column {
                 if (onDetailedRule != null) {
-                    TextButton(onClick = onDetailedRule) {
+                    TextButton(onClick = onDetailedRule, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.sender_rule_detailed))
                     }
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_cancel)) }
             }
         },
     )

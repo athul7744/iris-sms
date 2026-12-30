@@ -174,6 +174,7 @@ class SettingsCatalogTest {
         assertThat(bySection["Appearance"])
             .containsExactly(
                 "Theme",
+                "Heading font",
                 "Dynamic color",
                 "Show logos and contact photos",
                 "Logo background",
@@ -285,6 +286,7 @@ class SettingsCatalogTest {
                 "Restore messages",
                 "Backup frequency",
                 "Theme",
+                "Heading font",
                 "Dynamic color",
                 "Show logos and contact photos",
                 "Logo background",
@@ -814,7 +816,7 @@ class SettingsCatalogTest {
         // description, so TalkBack announces the row's label once.
         val decorative = screen.substringAfter("private fun DecorativeRowIcon(").substringBefore("\n}\n")
         assertThat(decorative).contains("contentDescription = null")
-        assertThat(decorative).contains("MaterialTheme.colorScheme.primary")
+        assertThat(decorative).contains("MaterialTheme.colorScheme.onSurfaceVariant")
         // ...and every row-level leading slot goes through it, so no row can
         // sneak in a described (double-announcing) icon.
         assertThat(screen).doesNotContainMatch("leadingContent = \\{ Icon\\(")

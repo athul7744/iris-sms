@@ -2,18 +2,31 @@ package app.clearsms.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.clearsms.ui.navigation.titleWithDot
 
-/** Every dialog in the app: the cards' surface and outline around Material's layout. */
+/** A short question in the middle of the screen. Anything longer goes in an [AppSheet]. */
 @Composable
 fun AppAlertDialog(
     onDismissRequest: () -> Unit,
@@ -32,9 +45,44 @@ fun AppAlertDialog(
         title = title,
         text = text,
         shape = MaterialTheme.shapes.extraLarge,
-        containerColor = colors.surfaceContainerLow,
+        containerColor = colors.surfaceContainer,
         textContentColor = colors.onSurface,
     )
+}
+
+/**
+ * A choice or a form, sliding up from the bottom. The title and buttons stay
+ * put; [text] scrolls itself when it can be long.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppSheet(
+    onDismissRequest: () -> Unit,
+    title: String,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
+    text: @Composable () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
+            Text(
+                text = titleWithDot(title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(bottom = 12.dp).semantics { heading() },
+            )
+            Box(Modifier.weight(1f, fill = false)) { text() }
+            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Passes its width on, so each button fills the row.
+                val row = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                Box(row, propagateMinConstraints = true) { confirmButton() }
+                dismissButton?.let { Box(row, propagateMinConstraints = true) { it() } }
+            }
+        }
+    }
 }
 
 /**
@@ -54,7 +102,7 @@ fun DialogButton(
         enabled = enabled,
         colors =
             if (destructive) {
-                ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError)
+                ButtonDefaults.buttonColors(containerColor = colors.error.copy(alpha = 0.14f), contentColor = colors.error)
             } else {
                 ButtonDefaults.buttonColors()
             },
@@ -72,8 +120,8 @@ fun AppDropdownMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
     )

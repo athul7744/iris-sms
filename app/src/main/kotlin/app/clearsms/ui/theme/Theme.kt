@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import app.clearsms.domain.model.HeadingFont
 import app.clearsms.domain.model.ThemeMode
 
 /** App theme: the built-in palette, or wallpaper colours when [dynamicColor] is on (Android 12+). */
@@ -16,6 +17,7 @@ import app.clearsms.domain.model.ThemeMode
 fun ClearSmsTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = false,
+    headingFont: HeadingFont = HeadingFont.FRAUNCES,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -35,11 +37,12 @@ fun ClearSmsTheme(
     val semanticAmountColors = if (darkTheme) SemanticAmountColors.Dark else SemanticAmountColors.Light
     CompositionLocalProvider(
         LocalSemanticAmountColors provides semanticAmountColors,
+        LocalHeadingFont provides headingFont,
         LocalBuiltInPaletteDark provides if (wallpaper) null else darkTheme,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = ClearSmsTypography,
+            typography = remember(headingFont) { clearSmsTypography(headingFont) },
             shapes = ClearSmsShapes,
             content = content,
         )

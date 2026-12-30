@@ -30,6 +30,7 @@ import app.clearsms.domain.model.CategorizationResult
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.model.ExtractedValue
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MerchantCategory
 import app.clearsms.domain.model.MessageSortOrder
 import app.clearsms.domain.model.ParsedDelivery
@@ -144,13 +145,13 @@ class MessageRepositoryImpl(
     override fun observeThread(threadId: Long): Flow<List<MessageEntity>> = messageDao.observeThread(threadId)
 
     override fun pagedInbox(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
         sortOrder: MessageSortOrder,
     ): PagingSource<Int, InboxThreadRow> =
         when (sortOrder) {
-            MessageSortOrder.RECEIVED -> messageDao.pagingInbox(category, unreadOnly)
-            MessageSortOrder.SENT -> messageDao.pagingInboxBySent(category, unreadOnly)
+            MessageSortOrder.RECEIVED -> messageDao.pagingInbox(pill, unreadOnly)
+            MessageSortOrder.SENT -> messageDao.pagingInboxBySent(pill, unreadOnly)
         }
 
     override suspend fun draftFor(threadId: Long): String? = draftDao.forThread(threadId)?.text
@@ -201,9 +202,9 @@ class MessageRepositoryImpl(
     override suspend fun firstInThread(threadId: Long): MessageEntity? = messageDao.firstInThread(threadId)
 
     override suspend fun inboxThreadIds(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
-    ): List<Long> = messageDao.inboxThreadIds(category, unreadOnly)
+    ): List<Long> = messageDao.inboxThreadIds(pill, unreadOnly)
 
     override suspend fun messageIdsInThread(threadId: Long): List<Long> = messageDao.messageIdsInThread(threadId)
 

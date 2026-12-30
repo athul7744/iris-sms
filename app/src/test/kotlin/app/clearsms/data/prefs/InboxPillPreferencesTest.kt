@@ -34,22 +34,22 @@ class InboxPillPreferencesTest {
     private val staleLabelsKey = stringPreferencesKey("inbox_pill_labels")
 
     @Test
-    fun `defaults - every pill shown in declaration order, unread switch on`() =
+    fun `defaults - the three groups and Spam shown in declaration order, unread switch on`() =
         runBlocking<Unit> {
             assertThat(repo.inboxPillOrder.first()).isEqualTo(InboxPill.entries.toList())
-            assertThat(repo.inboxHiddenPills.first()).isEmpty()
+            assertThat(repo.inboxHiddenPills.first()).isEqualTo(InboxPill.HIDDEN_BY_DEFAULT)
             assertThat(repo.inboxUnreadToggle.first()).isTrue()
         }
 
     @Test
-    fun `a pill order stored before the Spam pill existed decodes with SPAM appended`() =
+    fun `a pill order stored before the Spam pill existed decodes with new pills appended`() =
         runBlocking<Unit> {
             // Exactly what v0.20.0 wrote: the five Category names of the day, no SPAM.
             val legacy = listOf("OTP", "UNKNOWN", "PERSONAL", "PROMOTIONAL", "IMPORTANT")
             dataStore.edit { it[orderKey] = legacy.joinToString(",") }
             val order = repo.inboxPillOrder.first()
             assertThat(order.take(5).map { it.name }).isEqualTo(legacy)
-            assertThat(order.last()).isEqualTo(InboxPill.SPAM)
+            assertThat(order.drop(5)).containsExactly(InboxPill.TRANSACTIONAL, InboxPill.SPAM).inOrder()
             assertThat(order).containsExactlyElementsIn(InboxPill.entries)
         }
 
@@ -74,14 +74,14 @@ class InboxPillPreferencesTest {
         runBlocking<Unit> {
             repo.setInboxPillOrder(listOf(InboxPill.SPAM) + InboxPill.entries.filterNot { it == InboxPill.SPAM })
             repo.setInboxHiddenPills(setOf(InboxPill.SPAM))
-            repo.setDefaultInboxFilter(Category.SPAM)
+            repo.setDefaultInboxFilter(InboxPill.SPAM)
 
             val stored = dataStore.data.first()
             assertThat(stored[orderKey]).startsWith("SPAM,")
             assertThat(stored[hiddenKey]).containsExactly("SPAM")
             assertThat(repo.inboxPillOrder.first().first()).isEqualTo(InboxPill.SPAM)
             assertThat(repo.inboxHiddenPills.first()).containsExactly(InboxPill.SPAM)
-            assertThat(repo.defaultInboxFilter.first()).isEqualTo(Category.SPAM)
+            assertThat(repo.defaultInboxFilter.first()).isEqualTo(InboxPill.SPAM)
         }
 
     @Test
@@ -122,12 +122,12 @@ class InboxPillPreferencesTest {
     fun `hiding a pill never touches the stored order or the default filter`() =
         runBlocking<Unit> {
             repo.setInboxPillOrder(listOf(InboxPill.OTP, InboxPill.IMPORTANT))
-            repo.setDefaultInboxFilter(Category.IMPORTANT)
+            repo.setDefaultInboxFilter(InboxPill.IMPORTANT)
             repo.setInboxHiddenPills(setOf(InboxPill.IMPORTANT))
 
             val stored = dataStore.data.first()
             assertThat(stored[orderKey]).isEqualTo("OTP,IMPORTANT")
-            assertThat(repo.defaultInboxFilter.first()).isEqualTo(Category.IMPORTANT)
+            assertThat(repo.defaultInboxFilter.first()).isEqualTo(InboxPill.IMPORTANT)
             assertThat(repo.inboxPillOrder.first().take(2)).containsExactly(InboxPill.OTP, InboxPill.IMPORTANT).inOrder()
         }
 
@@ -141,7 +141,7 @@ class InboxPillPreferencesTest {
                 it[orderKey] = "SPAM,IMPORTANT"
             }
             assertThat(repo.inboxPillOrder.first().take(2)).containsExactly(InboxPill.SPAM, InboxPill.IMPORTANT).inOrder()
-            assertThat(repo.inboxHiddenPills.first()).isEmpty()
+            assertThat(repo.inboxHiddenPills.first()).isEqualTo(InboxPill.HIDDEN_BY_DEFAULT)
             // The stale value is left alone (not exported, see the backup
             // catalog, and not read), so nothing has to migrate or delete it.
             assertThat(dataStore.data.first()[staleLabelsKey]).startsWith("IMPORTANT=Bank")

@@ -152,6 +152,7 @@ internal object SettingsBackupCatalog {
             // restore must bring back the user's clock format and bubble
             // text size exactly like the theme.
             SettingsBackupEntry.StringEntry("message_text_size"),
+            SettingsBackupEntry.StringEntry("heading_font"),
             SettingsBackupEntry.StringEntry("time_format"),
             SettingsBackupEntry.StringEntry("inbox_pill_order"),
             SettingsBackupEntry.StringSetEntry("inbox_hidden_pills"),

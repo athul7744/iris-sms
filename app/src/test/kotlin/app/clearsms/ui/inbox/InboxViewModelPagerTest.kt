@@ -292,13 +292,13 @@ class InboxViewModelPagerTest {
 
                 viewModel.selectPill(InboxPill.of(Category.IMPORTANT))
                 advanceUntilIdle()
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(Category.IMPORTANT, false, MessageSortOrder.RECEIVED))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.IMPORTANT, false, MessageSortOrder.RECEIVED))
                 assertThat(repository.pagedInboxCalls).hasSize(2)
-                assertThat(repository.pagedInboxCalls.last()).isEqualTo(Triple(Category.IMPORTANT, false, MessageSortOrder.RECEIVED))
+                assertThat(repository.pagedInboxCalls.last()).isEqualTo(Triple(InboxPill.IMPORTANT, false, MessageSortOrder.RECEIVED))
 
                 sortOrders.emit(MessageSortOrder.SENT)
                 advanceUntilIdle()
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(Category.IMPORTANT, false, MessageSortOrder.SENT))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.IMPORTANT, false, MessageSortOrder.SENT))
                 assertThat(repository.pagedInboxCalls).hasSize(3)
             }
             job.cancel()

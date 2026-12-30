@@ -22,12 +22,9 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,7 +49,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.data.rules.RuleEngine
 import app.clearsms.ui.applock.LocalAppLockHandoff
-import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
+import app.clearsms.ui.components.AppSwitch
+import app.clearsms.ui.components.CompactRow
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.GroupedRow
@@ -283,8 +281,7 @@ private fun RuleRow(
     onToggle: (Boolean) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
-    ListItem(
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    CompactRow(
         // The switch and delete button consume their own taps, so the row
         // click never swallows the toggle.
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
@@ -314,7 +311,7 @@ private fun RuleRow(
                         icon = Icons.Outlined.Delete,
                     )
                 }
-                Switch(
+                AppSwitch(
                     checked = rule.enabled,
                     onCheckedChange = onToggle,
                     // Its own tap target, so it carries the rule's name.
@@ -336,9 +333,9 @@ private fun RuleDetailDialog(
     onDismiss: () -> Unit,
     onDuplicate: () -> Unit,
 ) {
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(detail.name) },
+        title = detail.name,
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),

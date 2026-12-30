@@ -19,10 +19,10 @@ import app.clearsms.di.IoDispatcher
 import app.clearsms.diagnostics.Diag
 import app.clearsms.diagnostics.DiagField.Companion.flag
 import app.clearsms.domain.model.AppRelockDelay
-import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.DelayedSendDelay
 import app.clearsms.domain.model.EnabledSections
 import app.clearsms.domain.model.FinanceTab
+import app.clearsms.domain.model.HeadingFont
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.domain.model.MessageSortOrder
@@ -100,6 +100,7 @@ data class SettingsUiState(
     val directCall: Boolean = false,
     val logoBackground: LogoBackground = LogoBackground.NONE,
     val messageTextSize: MessageTextSize = MessageTextSize.DEFAULT,
+    val headingFont: HeadingFont = HeadingFont.FRAUNCES,
     val timeFormat: TimeFormat = TimeFormat.SYSTEM,
     val swipeActionStart: SwipeAction = SwipeAction.ARCHIVE,
     val swipeActionEnd: SwipeAction = SwipeAction.DELETE,
@@ -108,7 +109,7 @@ data class SettingsUiState(
     val defaultDestination: StartDestination = StartDestination.INBOX,
     /** Which top-level sections (tabs) are enabled; a view choice only. */
     val sections: EnabledSections = EnabledSections(),
-    val defaultInboxFilter: Category? = null,
+    val defaultInboxFilter: InboxPill? = null,
     val defaultFinanceFilter: FinanceTab = FinanceTab.ACCOUNTS,
     /** Forced parsing currency (ISO code), or null for automatic detection. */
     val financeCurrency: String? = null,
@@ -367,6 +368,7 @@ class SettingsViewModel
             val messageSortOrder: MessageSortOrder = MessageSortOrder.RECEIVED,
             /** Filled by the fifth combine stage (GitHub #157). */
             val messageTextSize: MessageTextSize = MessageTextSize.DEFAULT,
+            val headingFont: HeadingFont = HeadingFont.FRAUNCES,
             /** Filled by the sixth combine stage (GitHub #158). */
             val timeFormat: TimeFormat = TimeFormat.SYSTEM,
         )
@@ -391,7 +393,7 @@ class SettingsViewModel
             val swipeStart: SwipeAction,
             val swipeEnd: SwipeAction,
             val destination: StartDestination,
-            val inboxFilter: Category?,
+            val inboxFilter: InboxPill?,
             val financeFilter: FinanceTab,
             /** Filled by the second combine stage (combine() maxes out at 5 flows). */
             val swipeDeadZone: SwipeDeadZone = SwipeDeadZone.DEFAULT,
@@ -420,6 +422,8 @@ class SettingsViewModel
                 appearance.copy(messageSortOrder = sortOrder)
             }.combine(settings.messageTextSize) { appearance, textSize ->
                 appearance.copy(messageTextSize = textSize)
+            }.combine(settings.headingFont) { appearance, font ->
+                appearance.copy(headingFont = font)
             }.combine(settings.timeFormat) { appearance, timeFormat ->
                 appearance.copy(timeFormat = timeFormat)
             }
@@ -511,6 +515,7 @@ class SettingsViewModel
                     showRichAvatars = appearanceState.showRichAvatars,
                     logoBackground = appearanceState.logoBackground,
                     messageTextSize = appearanceState.messageTextSize,
+                    headingFont = appearanceState.headingFont,
                     timeFormat = appearanceState.timeFormat,
                     showBalance = appearanceState.showBalance,
                     deliveryReports = notificationState.deliveryReports,
@@ -676,6 +681,8 @@ class SettingsViewModel
 
         fun setLogoBackground(value: LogoBackground) = launchIo { settings.setLogoBackground(value) }
 
+        fun setHeadingFont(value: HeadingFont) = launchIo { settings.setHeadingFont(value) }
+
         fun setMessageTextSize(value: MessageTextSize) = launchIo { settings.setMessageTextSize(value) }
 
         fun setTimeFormat(value: TimeFormat) = launchIo { settings.setTimeFormat(value) }
@@ -748,7 +755,7 @@ class SettingsViewModel
             }
         }
 
-        fun setDefaultInboxFilter(value: Category?) = launchIo { settings.setDefaultInboxFilter(value) }
+        fun setDefaultInboxFilter(value: InboxPill?) = launchIo { settings.setDefaultInboxFilter(value) }
 
         fun setDefaultFinanceFilter(value: FinanceTab) = launchIo { settings.setDefaultFinanceFilter(value) }
 

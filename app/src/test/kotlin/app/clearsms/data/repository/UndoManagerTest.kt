@@ -5,6 +5,7 @@ import app.clearsms.data.db.CategoryUnreadCount
 import app.clearsms.data.db.InboxThreadRow
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MessageSortOrder
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
@@ -367,7 +368,7 @@ class UndoManagerTest {
         override fun observeThread(threadId: Long): Flow<List<MessageEntity>> = emptyFlow()
 
         override fun pagedInbox(
-            category: Category?,
+            pill: InboxPill?,
             unreadOnly: Boolean,
             sortOrder: MessageSortOrder,
         ): PagingSource<Int, InboxThreadRow> = error("unused")
@@ -394,7 +395,7 @@ class UndoManagerTest {
         override suspend fun firstInThread(threadId: Long): MessageEntity? = null
 
         override suspend fun inboxThreadIds(
-            category: Category?,
+            pill: InboxPill?,
             unreadOnly: Boolean,
         ): List<Long> = emptyList()
 

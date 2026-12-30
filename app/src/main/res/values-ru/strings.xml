@@ -394,6 +394,7 @@
     <string name="logo_background_dynamic">В цветах приложения</string>
     <string name="logo_background_none">Нет</string>
     <string name="settings_theme">Тема</string>
+    <string name="settings_heading_font">Шрифт заголовков</string>
     <string name="settings_dynamic_color">Динамический цвет</string>
     <string name="settings_dynamic_color_summary">Использовать цвета обоев (Android 12+)</string>
     <string name="settings_show_rich_avatars">Показывать логотипы и фото контактов</string>
@@ -643,6 +644,7 @@
     <string name="alerts_collapse_past">Свернуть старые напоминания</string>
     <string name="alerts_restore">Восстановить</string>
     <string name="alerts_delete_forever">Удалить</string>
+    <string name="alerts_none_due">Сейчас ничего не ожидается.</string>
     <string name="alerts_show_more_older">Показать ещё (%1$d)</string>
     <string name="alerts_clear_older">Очистить старые</string>
     <string name="alerts_clear_older_title">Очистить старые напоминания?</string>
@@ -804,6 +806,7 @@
     <string name="category_important">Важные</string>
     <string name="category_promotional">Реклама</string>
     <string name="category_personal">Личные</string>
+    <string name="inbox_pill_transactional">Операции</string>
     <string name="category_unknown">Неизвестные</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">Спам</string>

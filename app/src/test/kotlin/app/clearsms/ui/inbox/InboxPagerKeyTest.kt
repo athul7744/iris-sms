@@ -25,7 +25,7 @@ class InboxPagerKeyTest {
         assertThat(InboxPagerKey.of(important, MessageSortOrder.RECEIVED))
             .isEqualTo(InboxPagerKey.of(InboxFilterState(pill = InboxPill.of(Category.IMPORTANT)), MessageSortOrder.RECEIVED))
         assertThat(InboxPagerKey.of(InboxFilterState(), MessageSortOrder.RECEIVED))
-            .isEqualTo(InboxPagerKey(category = null, unreadOnly = false, sortOrder = MessageSortOrder.RECEIVED))
+            .isEqualTo(InboxPagerKey(pill = null, unreadOnly = false, sortOrder = MessageSortOrder.RECEIVED))
     }
 
     @Test
@@ -37,7 +37,7 @@ class InboxPagerKeyTest {
                     !java.lang.reflect.Modifier
                         .isStatic(it.modifiers)
                 }.map { it.name },
-        ).containsExactly("category", "unreadOnly", "sortOrder")
+        ).containsExactly("pill", "unreadOnly", "sortOrder")
     }
 
     @Test
@@ -66,10 +66,10 @@ class InboxPagerKeyTest {
                 expectNoEvents()
 
                 filters.value = important
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(Category.IMPORTANT, false, MessageSortOrder.RECEIVED))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.IMPORTANT, false, MessageSortOrder.RECEIVED))
 
                 sortOrders.emit(MessageSortOrder.SENT)
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(Category.IMPORTANT, false, MessageSortOrder.SENT))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.IMPORTANT, false, MessageSortOrder.SENT))
                 expectNoEvents()
             }
         }

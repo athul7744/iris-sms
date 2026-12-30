@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,6 +36,7 @@ import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.MutedIndicator
 import app.clearsms.ui.components.MutedIndicatorIcon
 import app.clearsms.ui.components.SenderAvatar
+import app.clearsms.ui.components.previewText
 import app.clearsms.ui.theme.LocalSemanticAmountColors
 
 /** The height a row keeps before its page loads: an [InboxRow] with no tag. */
@@ -141,7 +143,9 @@ internal fun InboxRow(
                     Text(
                         // An MMS may have no text: MmsSnippet names photos and
                         // pending or failed downloads.
-                        text = MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: message.body,
+                        text =
+                            MmsSnippet.overrideRes(message)?.let { stringResource(it) }
+                                ?: remember(message.body) { previewText(message.body) },
                         // The snippet reads in its own direction (GitHub #139).
                         style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
                         maxLines = 1,

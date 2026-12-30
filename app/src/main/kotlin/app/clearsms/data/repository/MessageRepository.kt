@@ -5,6 +5,7 @@ import app.clearsms.data.db.CategoryUnreadCount
 import app.clearsms.data.db.InboxThreadRow
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MessageSortOrder
 import kotlinx.coroutines.flow.Flow
 
@@ -38,7 +39,7 @@ interface MessageRepository {
 
     /** Paged variant of [observeInbox] for incremental list loading. */
     fun pagedInbox(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
         /** Received (default) or sender's sent time - see [MessageSortOrder]. */
         sortOrder: MessageSortOrder = MessageSortOrder.RECEIVED,
@@ -91,7 +92,7 @@ interface MessageRepository {
 
     /** Thread ids matching the current inbox view, for select-all. */
     suspend fun inboxThreadIds(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
     ): List<Long>
 

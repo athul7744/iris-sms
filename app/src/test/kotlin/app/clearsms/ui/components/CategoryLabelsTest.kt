@@ -35,7 +35,7 @@ class CategoryLabelsTest {
     @Test
     fun `a pill is labelled by its category`() {
         for (pill in InboxPill.entries) {
-            assertThat(pill.labelRes()).isEqualTo(pill.category.labelRes())
+            assertThat(pill.labelRes()).isEqualTo(pill.category?.labelRes() ?: R.string.inbox_pill_transactional)
         }
     }
 }

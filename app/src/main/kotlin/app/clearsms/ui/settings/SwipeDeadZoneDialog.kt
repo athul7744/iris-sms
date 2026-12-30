@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,7 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.clearsms.R
 import app.clearsms.domain.model.SwipeDeadZone
-import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
+import app.clearsms.ui.components.AppSwitch
 import kotlin.math.roundToInt
 
 /**
@@ -61,9 +61,9 @@ internal fun SwipeDeadZoneDialog(
     // Local copy so the overlay tracks the slider mid-drag; every committed
     // change (switch toggle, slider release) is persisted through onChange.
     var current by remember { mutableStateOf(value.sanitized()) }
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_swipe_dead_zone)) },
+        title = stringResource(R.string.settings_swipe_dead_zone),
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -77,7 +77,7 @@ internal fun SwipeDeadZoneDialog(
                         text = stringResource(R.string.settings_swipe_dead_zone_enable),
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    AppSwitch(
                         checked = current.enabled,
                         onCheckedChange = {
                             current = current.copy(enabled = it)

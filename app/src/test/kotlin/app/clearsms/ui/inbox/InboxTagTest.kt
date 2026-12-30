@@ -51,6 +51,9 @@ class InboxTagTest {
             .isEqualTo(InboxTag.Money("−₹1,249", AmountKind.DEBIT))
         assertThat(tag(message(), "amount" to "87200", "type" to "credit"))
             .isEqualTo(InboxTag.Money("+₹87,200", AmountKind.CREDIT))
+        // Stored as the message wrote it, separators included.
+        assertThat(tag(message(), "amount" to "1,20,000.75", "type" to "credit"))
+            .isEqualTo(InboxTag.Money("+₹1,20,000.75", AmountKind.CREDIT))
         assertThat(tag(message(), "balance" to "58320.15")).isNull()
         assertThat(tag(message(), "requested_amount" to "500")).isNull()
     }

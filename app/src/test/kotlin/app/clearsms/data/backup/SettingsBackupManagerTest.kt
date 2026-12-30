@@ -18,6 +18,7 @@ import app.clearsms.domain.model.AppRelockDelay
 import app.clearsms.domain.model.DelayedSendDelay
 import app.clearsms.domain.model.EnabledSections
 import app.clearsms.domain.model.FinanceTab
+import app.clearsms.domain.model.HeadingFont
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.domain.model.MessageSortOrder
@@ -185,6 +186,7 @@ class SettingsBackupManagerTest {
         repo.setConversationShortcuts(false)
         repo.setLogoBackground(LogoBackground.WHITE)
         repo.setMessageTextSize(MessageTextSize.LARGE)
+        repo.setHeadingFont(HeadingFont.LORA)
         repo.setTimeFormat(TimeFormat.HOUR_12)
         repo.setInboxPillOrder(InboxPill.entries.reversed())
         repo.setInboxHiddenPills(setOf(InboxPill.UNKNOWN, InboxPill.SPAM))

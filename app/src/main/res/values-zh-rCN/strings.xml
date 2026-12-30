@@ -385,6 +385,7 @@
     <string name="logo_background_dynamic">跟随应用配色</string>
     <string name="logo_background_none">无</string>
     <string name="settings_theme">主题</string>
+    <string name="settings_heading_font">标题字体</string>
     <string name="settings_dynamic_color">动态取色</string>
     <string name="settings_dynamic_color_summary">使用壁纸中的颜色（Android 12+）</string>
     <string name="settings_show_rich_avatars">显示标志和联系人照片</string>
@@ -635,6 +636,7 @@
     <string name="alerts_collapse_past">收起较早的提醒</string>
     <string name="alerts_restore">恢复</string>
     <string name="alerts_delete_forever">删除</string>
+    <string name="alerts_none_due">目前没有待处理的提醒。</string>
     <string name="alerts_show_more_older">显示更多（%1$d）</string>
     <string name="alerts_clear_older">清除较早的</string>
     <string name="alerts_clear_older_title">清除较早的提醒？</string>
@@ -803,6 +805,7 @@
     <string name="category_important">重要</string>
     <string name="category_promotional">推广</string>
     <string name="category_personal">个人</string>
+    <string name="inbox_pill_transactional">交易</string>
     <string name="category_unknown">未知</string>
     <string name="category_otp">验证码</string>
     <string name="category_spam">垃圾信息</string>

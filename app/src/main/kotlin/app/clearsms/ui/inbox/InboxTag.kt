@@ -8,6 +8,7 @@ import app.clearsms.domain.parser.DeliveryParser
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.isBillDetails
+import app.clearsms.ui.components.parsedAmount
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -58,10 +59,10 @@ internal fun inboxTagFor(
     if (isBillDetails(details)) {
         val due = details["due_date"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         if (due == null || due.isBefore(today)) return null
-        val amount = (details["total_due"] ?: details["amount"])?.toDoubleOrNull()
+        val amount = (details["total_due"] ?: details["amount"])?.let { parsedAmount(it, currency) }
         return InboxTag.Bill(amount?.let { MoneyFormat.format(it, currency) }, day(due))
     }
-    val amount = details["amount"]?.toDoubleOrNull()
+    val amount = details["amount"]?.let { parsedAmount(it, currency) }
     val kind = amountKindOf(details)
     if (amount != null && (kind == AmountKind.DEBIT || kind == AmountKind.CREDIT)) {
         return InboxTag.Money(MoneyFormat.signed(amount, positive = kind == AmountKind.CREDIT, currencyCode = currency), kind)

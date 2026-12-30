@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Train
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -192,6 +193,16 @@ fun AlertsScreen(
             alertSection("overdue", R.string.alerts_overdue, state.overdue, urgent = true, card = liveCard)
             alertSection("today", R.string.date_today, state.dueToday, card = liveCard)
             alertSection("later", R.string.alerts_upcoming, state.dueLater, card = liveCard)
+            if (state.overdue.isEmpty() && state.upcoming.isEmpty()) {
+                item(key = "none_due") {
+                    Text(
+                        text = stringResource(R.string.alerts_none_due),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
+                    )
+                }
+            }
             if (state.past.isNotEmpty()) {
                 item(key = "past_header") {
                     PastRemindersHeader(
@@ -453,7 +464,9 @@ private fun ReminderCard(
                         if (reminder.dismissedAt != null && onRestore != null) {
                             TextButton(onClick = onRestore) { Text(stringResource(R.string.alerts_restore)) }
                         }
-                        TextButton(onClick = onDelete) { Text(stringResource(R.string.alerts_delete_forever)) }
+                        TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = colors.error)) {
+                            Text(stringResource(R.string.alerts_delete_forever))
+                        }
                     }
                 }
             }

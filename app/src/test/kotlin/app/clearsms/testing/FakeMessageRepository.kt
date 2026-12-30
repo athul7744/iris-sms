@@ -9,6 +9,7 @@ import app.clearsms.data.repository.BinRestoreResult
 import app.clearsms.data.repository.MessageRepository
 import app.clearsms.data.repository.RecategorizeCheckpointStore
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MessageSortOrder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,18 +31,18 @@ open class FakeMessageRepository : MessageRepository {
 
     override fun observeThread(threadId: Long): Flow<List<MessageEntity>> = inbox
 
-    /** Every pagedInbox invocation: (category, unreadOnly, sortOrder) - one per pager generation. */
-    val pagedInboxCalls = mutableListOf<Triple<Category?, Boolean, MessageSortOrder>>()
+    /** Every pagedInbox invocation: (pill, unreadOnly, sortOrder) - one per pager generation. */
+    val pagedInboxCalls = mutableListOf<Triple<InboxPill?, Boolean, MessageSortOrder>>()
 
     /** The most recently created inbox source; `invalidate()` it to stand in for a Room write. */
     var lastInboxSource: InboxRowPagingSource? = null
 
     override fun pagedInbox(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
         sortOrder: MessageSortOrder,
     ): PagingSource<Int, InboxThreadRow> {
-        pagedInboxCalls += Triple(category, unreadOnly, sortOrder)
+        pagedInboxCalls += Triple(pill, unreadOnly, sortOrder)
         return InboxRowPagingSource(inbox.value.map { InboxThreadRow(it, draftText = drafts[it.threadId]) })
             .also { lastInboxSource = it }
     }
@@ -78,7 +79,7 @@ open class FakeMessageRepository : MessageRepository {
     override suspend fun firstInThread(threadId: Long): MessageEntity? = null
 
     override suspend fun inboxThreadIds(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
     ): List<Long> = emptyList()
 

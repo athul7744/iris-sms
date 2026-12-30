@@ -378,6 +378,7 @@
     <string name="logo_background_dynamic">ऐप के रंगों से मिलाएं</string>
     <string name="logo_background_none">कोई नहीं</string>
     <string name="settings_theme">थीम</string>
+    <string name="settings_heading_font">शीर्षक का फ़ॉन्ट</string>
     <string name="settings_dynamic_color">डायनामिक रंग</string>
     <string name="settings_dynamic_color_summary">अपने वॉलपेपर के रंग इस्तेमाल करें (Android 12+)</string>
     <string name="settings_show_rich_avatars">लोगो और संपर्क फ़ोटो दिखाएं</string>
@@ -623,6 +624,7 @@
     <string name="alerts_collapse_past">पुराने अलर्ट छिपाएं</string>
     <string name="alerts_restore">पुनर्स्थापित करें</string>
     <string name="alerts_delete_forever">हटाएं</string>
+    <string name="alerts_none_due">अभी कुछ भी देय नहीं है।</string>
     <string name="alerts_show_more_older">और दिखाएं (%1$d)</string>
     <string name="alerts_clear_older">पुराने साफ़ करें</string>
     <string name="alerts_clear_older_title">पुराने अलर्ट साफ़ करें?</string>
@@ -778,6 +780,7 @@
     <string name="category_important">महत्वपूर्ण</string>
     <string name="category_promotional">प्रचार</string>
     <string name="category_personal">व्यक्तिगत</string>
+    <string name="inbox_pill_transactional">लेनदेन</string>
     <string name="category_unknown">अज्ञात</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">स्पैम</string>

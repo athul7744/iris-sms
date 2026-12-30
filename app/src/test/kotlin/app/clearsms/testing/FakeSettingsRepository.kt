@@ -2,10 +2,10 @@ package app.clearsms.testing
 
 import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.domain.model.AppRelockDelay
-import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.DelayedSendDelay
 import app.clearsms.domain.model.EnabledSections
 import app.clearsms.domain.model.FinanceTab
+import app.clearsms.domain.model.HeadingFont
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.domain.model.MessageSortOrder
@@ -143,9 +143,9 @@ open class FakeSettingsRepository : SettingsRepository {
         enabledSections.value = enabledSections.value.copy(alerts = value)
     }
 
-    override val defaultInboxFilter = MutableStateFlow<Category?>(null)
+    override val defaultInboxFilter = MutableStateFlow<InboxPill?>(null)
 
-    override suspend fun setDefaultInboxFilter(value: Category?) = Unit
+    override suspend fun setDefaultInboxFilter(value: InboxPill?) = Unit
 
     override val defaultFinanceFilter = MutableStateFlow(FinanceTab.ACCOUNTS)
 
@@ -202,6 +202,12 @@ open class FakeSettingsRepository : SettingsRepository {
     override val logoBackground = MutableStateFlow(LogoBackground.WHITE)
 
     override suspend fun setLogoBackground(value: LogoBackground) = Unit
+
+    override val headingFont = MutableStateFlow(HeadingFont.FRAUNCES)
+
+    override suspend fun setHeadingFont(value: HeadingFont) {
+        headingFont.value = value
+    }
 
     override val messageTextSize = MutableStateFlow(MessageTextSize.DEFAULT)
 

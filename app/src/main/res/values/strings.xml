@@ -431,6 +431,7 @@
     <string name="logo_background_dynamic">Match app colors</string>
     <string name="logo_background_none">None</string>
     <string name="settings_theme">Theme</string>
+    <string name="settings_heading_font">Heading font</string>
     <string name="settings_dynamic_color">Dynamic color</string>
     <string name="settings_dynamic_color_summary">Use colors from your wallpaper (Android 12+)</string>
     <string name="settings_show_rich_avatars">Show logos and contact photos</string>
@@ -692,6 +693,7 @@
     <string name="alerts_collapse_past">Collapse older alerts</string>
     <string name="alerts_restore">Restore</string>
     <string name="alerts_delete_forever">Delete</string>
+    <string name="alerts_none_due">Nothing due right now.</string>
     <string name="alerts_show_more_older">Show more (%1$d)</string>
     <string name="alerts_clear_older">Clear older</string>
     <string name="alerts_clear_older_title">Clear older alerts?</string>
@@ -900,6 +902,7 @@
     <string name="category_important">Important</string>
     <string name="category_promotional">Promotional</string>
     <string name="category_personal">Personal</string>
+    <string name="inbox_pill_transactional">Transactional</string>
     <string name="category_unknown">Unknown</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">Spam</string>

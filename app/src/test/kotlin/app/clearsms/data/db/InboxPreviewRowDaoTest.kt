@@ -5,6 +5,7 @@ import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -106,7 +107,7 @@ class InboxPreviewRowDaoTest {
             val inbox = dao.observeInbox(category = null, unreadOnly = false).first()
             assertThat(inbox.map { it.id }).containsExactly(1L)
 
-            val paged = firstPage(dao.pagingInbox(category = null, unreadOnly = false))
+            val paged = firstPage(dao.pagingInbox(pill = null, unreadOnly = false))
             assertThat(paged.map { it.message.id }).containsExactly(1L)
         }
 
@@ -171,14 +172,14 @@ class InboxPreviewRowDaoTest {
             // Unread filter: the thread's representative is read, so nothing shows ...
             assertThat(dao.observeInbox(category = null, unreadOnly = true).first()).isEmpty()
             assertThat(firstPage(dao.pagingInbox(null, true))).isEmpty()
-            assertThat(dao.inboxThreadIds(category = null, unreadOnly = true)).isEmpty()
+            assertThat(dao.inboxThreadIds(pill = null, unreadOnly = true)).isEmpty()
             // ... and the badge agrees with the filter.
             assertThat(dao.observeUnreadCounts().first()).isEmpty()
 
             // Category filter: the thread lives under its newest message's pill.
             assertThat(dao.observeInbox(Category.IMPORTANT, false).first().map { it.id }).containsExactly(1L)
             assertThat(dao.observeInbox(Category.PROMOTIONAL, false).first()).isEmpty()
-            assertThat(dao.inboxThreadIds(Category.IMPORTANT, false)).containsExactly(1L)
+            assertThat(dao.inboxThreadIds(InboxPill.IMPORTANT, false)).containsExactly(1L)
         }
 
     /**

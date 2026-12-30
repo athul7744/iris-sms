@@ -54,6 +54,7 @@ import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.awaitingFirstPage
 import app.clearsms.ui.components.displayName
+import app.clearsms.ui.components.previewText
 import app.clearsms.ui.navigation.DetailTopBar
 
 /** Full-text search with category and date filters and highlighted matches. */
@@ -228,7 +229,7 @@ private fun SearchRow(
                     // pending or failed downloads.
                     text =
                         MmsSnippet.overrideRes(message)?.let { AnnotatedString(stringResource(it)) }
-                            ?: highlight(snippetAround(message.body, query), query),
+                            ?: highlight(previewText(snippetAround(message.body, query)), query),
                     // The snippet reads in its own direction (GitHub #139).
                     style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
                     maxLines = 2,

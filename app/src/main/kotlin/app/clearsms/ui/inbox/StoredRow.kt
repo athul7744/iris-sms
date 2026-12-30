@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,7 @@ import app.clearsms.mms.MmsSnippet
 import app.clearsms.ui.components.CategoryBadge
 import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.SenderAvatar
+import app.clearsms.ui.components.previewText
 
 /**
  * A row in Archived and the Recycle bin: an inbox row with two lines of text
@@ -81,7 +83,8 @@ internal fun StoredRow(
                 Text(
                     // An MMS may have no text: MmsSnippet names photos and
                     // pending or failed downloads.
-                    text = MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: message.body,
+                    text =
+                        MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: remember(message.body) { previewText(message.body) },
                     // The snippet reads in its own direction (GitHub #139).
                     style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
                     maxLines = 2,

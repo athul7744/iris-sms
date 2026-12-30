@@ -10,6 +10,7 @@ import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import androidx.paging.map
 import androidx.work.WorkManager
+import app.clearsms.data.db.CategoryUnreadCount
 import app.clearsms.data.db.InboxThreadRow
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.data.prefs.SettingsRepository
@@ -81,9 +82,6 @@ data class InboxFilterState(
     val pill: InboxPill? = null,
     val unreadOnly: Boolean = false,
 ) {
-    /** The category the query filters on; null for All. */
-    val category: Category? get() = pill?.category
-
     /** Selects [value], or clears the pill when it is already selected. */
     fun selectPill(value: InboxPill): InboxFilterState = copy(pill = if (pill == value) null else value)
 
@@ -130,6 +128,12 @@ data class InboxItem(
     val tag: InboxTag? = null,
 )
 
+/** Each pill's unread conversations; the groups add up several categories. */
+internal fun unreadPerPill(counts: List<CategoryUnreadCount>): Map<InboxPill, Int> =
+    InboxPill.entries
+        .associateWith { pill -> counts.filter { pill.shows(it.category, it.fromPhone) }.sumOf { it.count } }
+        .filterValues { it > 0 }
+
 /** Most recent OTP eligible for the top banner. */
 data class LatestOtp(
     val code: String,
@@ -153,7 +157,8 @@ data class LatestOtp(
  */
 data class InboxUiState(
     val filter: InboxFilterState = InboxFilterState(),
-    val unreadCounts: Map<Category, Int> = emptyMap(),
+    /** Unread conversations per pill; pills with none are left out. */
+    val unreadCounts: Map<InboxPill, Int> = emptyMap(),
     /** Pill order, hidden set and labels the user configured in Settings. */
     val pills: InboxPillConfig = InboxPillConfig(),
     /** Whether the "Unread" switch above the pills is rendered at all. */
@@ -295,8 +300,8 @@ class InboxViewModel
             // session; a user selection made in the meantime is never clobbered
             // (only the not-yet-read null is replaced).
             viewModelScope.launch(ioDispatcher) {
-                val startCategory = settings.defaultInboxFilter.first()
-                filter.compareAndSet(null, InboxFilterState(pill = startCategory?.let(InboxPill::of)))
+                val start = InboxPill.startingWith(settings.defaultInboxFilter.first(), settings.inboxHiddenPills.first())
+                filter.compareAndSet(null, InboxFilterState(pill = start))
             }
             // The rows' time labels are pre-formatted in the language and
             // 12/24-hour format of the moment they were mapped (see
@@ -369,7 +374,7 @@ class InboxViewModel
                             ),
                         pagingSourceFactory = {
                             messageRepository
-                                .pagedInbox(key.category, key.unreadOnly, key.sortOrder)
+                                .pagedInbox(key.pill, key.unreadOnly, key.sortOrder)
                                 .also { activePagingSource = it }
                         },
                     ).flow
@@ -482,7 +487,7 @@ class InboxViewModel
             ) { currentFilter, counts, otp, chromeState, sorting ->
                 InboxUiState(
                     filter = currentFilter,
-                    unreadCounts = counts.associate { it.category to it.count },
+                    unreadCounts = unreadPerPill(counts),
                     totalUnread = counts.sumOf { it.count },
                     latestOtp = otp,
                     richAvatars = chromeState.richAvatars,
@@ -631,7 +636,7 @@ class InboxViewModel
         fun selectAll() {
             viewModelScope.launch(ioDispatcher) {
                 val current = effectiveFilter.first()
-                val ids = messageRepository.inboxThreadIds(current.category, current.unreadOnly)
+                val ids = messageRepository.inboxThreadIds(current.pill, current.unreadOnly)
                 selectionState.update { it.withAll(ids) }
             }
         }

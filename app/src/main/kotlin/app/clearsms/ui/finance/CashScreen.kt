@@ -607,7 +607,7 @@ private fun QuickCashSheet(
                         else -> R.string.cash_edit_entry
                     },
                 ),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineMedium,
             )
             OutlinedTextField(
                 shape = MaterialTheme.shapes.medium,

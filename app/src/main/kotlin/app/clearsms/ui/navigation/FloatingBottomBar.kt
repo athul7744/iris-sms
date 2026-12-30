@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.clearsms.ui.theme.PillLabel
+import app.clearsms.ui.theme.BarLabel
 
 /** Whether the tabs have a bottom bar to make room for; set once by the shell. */
 val LocalBottomBarShown = staticCompositionLocalOf { false }
@@ -121,9 +121,9 @@ internal fun RowScope.FloatingBarItem(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = titleWithDot(label),
-                style = PillLabel,
+                style = BarLabel,
                 // Long names and large text shrink before they are cut off.
-                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = PillLabel.fontSize),
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = BarLabel.fontSize),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

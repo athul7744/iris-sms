@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.clearsms.R
-import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.navigation.PillConfig
 
@@ -44,9 +44,9 @@ fun <T> VisiblePillsDialog(
     onDismiss: () -> Unit,
 ) {
     var hidden by remember(pills) { mutableStateOf(pills.hidden) }
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_inbox_visible_pills)) },
+        title = stringResource(R.string.settings_inbox_visible_pills),
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(

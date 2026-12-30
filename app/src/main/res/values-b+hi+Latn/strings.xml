@@ -388,6 +388,7 @@
     <string name="logo_background_dynamic">App colors se match</string>
     <string name="logo_background_none">None</string>
     <string name="settings_theme">Theme</string>
+    <string name="settings_heading_font">Heading ka font</string>
     <string name="settings_dynamic_color">Dynamic color</string>
     <string name="settings_dynamic_color_summary">Aapke wallpaper ke colors use karein (Android 12+)</string>
     <string name="settings_show_rich_avatars">Logo aur contact photo dikhayein</string>
@@ -633,6 +634,7 @@
     <string name="alerts_collapse_past">Purane alert collapse karein</string>
     <string name="alerts_restore">Restore</string>
     <string name="alerts_delete_forever">Delete</string>
+    <string name="alerts_none_due">Abhi kuch due nahi hai.</string>
     <string name="alerts_show_more_older">Aur dikhayein (%1$d)</string>
     <string name="alerts_clear_older">Purane clear karein</string>
     <string name="alerts_clear_older_title">Purane alert clear karein?</string>
@@ -788,6 +790,7 @@
     <string name="category_important">Important</string>
     <string name="category_promotional">Promotional</string>
     <string name="category_personal">Personal</string>
+    <string name="inbox_pill_transactional">Transactional</string>
     <string name="category_unknown">Unknown</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">Spam</string>

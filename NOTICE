@@ -64,11 +64,18 @@ MIT-licensed projects, pinned to exact commits:
 --------------------------------------------------------------------------
 
 The UI fonts in `app/src/main/res/font/` are fixed-weight, reduced
-copies of these fonts, made by `scripts/build_fonts.py`. Both are under
+copies of these fonts, made by `scripts/build_fonts.py`. All are under
 the SIL Open Font License, Version 1.1 (https://openfontlicense.org):
 
 - Fraunces, Copyright 2018 The Fraunces Project Authors
   (https://github.com/undercasetype/Fraunces)
+- Hanken Grotesk, Copyright 2021 The Hanken Grotesk Project Authors
+  (https://github.com/marcologous/hanken-grotesk)
+- Lora, Copyright 2011 The Lora Project Authors
+  (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name
+  "Lora". Our reduced copy is named "ClearSMSSerif" inside the file.
+- Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project
+  Authors (https://github.com/ateliertriay/bricolage)
 - Inter, Copyright 2020 The Inter Project Authors
   (https://github.com/rsms/inter)
 

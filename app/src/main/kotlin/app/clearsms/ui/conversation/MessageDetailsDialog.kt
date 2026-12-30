@@ -20,7 +20,7 @@ import app.clearsms.mms.DataSimHint
 import app.clearsms.sms.SimInfo
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberIs24Hour
-import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppSheet
 
 /**
  * The "More details" dialog for ONE selected message. Rows come from the
@@ -60,9 +60,9 @@ internal fun MessageDetailsDialog(
         remember(message, resolvedName, activeSims, dataSimHint) {
             MessageDetails.rowsFor(message, resolvedName, activeSims, dataSimHint)
         }
-    AppAlertDialog(
+    AppSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.message_details_title)) },
+        title = stringResource(R.string.message_details_title),
         text = {
             SelectionContainer {
                 Column(

@@ -378,6 +378,7 @@
     <string name="logo_background_dynamic">An App-Farben anpassen</string>
     <string name="logo_background_none">Keiner</string>
     <string name="settings_theme">Design</string>
+    <string name="settings_heading_font">Schriftart für Überschriften</string>
     <string name="settings_dynamic_color">Dynamische Farben</string>
     <string name="settings_dynamic_color_summary">Farben aus Ihrem Hintergrundbild verwenden (Android 12+)</string>
     <string name="settings_show_rich_avatars">Logos und Kontaktfotos anzeigen</string>
@@ -623,6 +624,7 @@
     <string name="alerts_collapse_past">Ältere Hinweise einklappen</string>
     <string name="alerts_restore">Wiederherstellen</string>
     <string name="alerts_delete_forever">Löschen</string>
+    <string name="alerts_none_due">Derzeit ist nichts fällig.</string>
     <string name="alerts_show_more_older">Mehr anzeigen (%1$d)</string>
     <string name="alerts_clear_older">Ältere löschen</string>
     <string name="alerts_clear_older_title">Ältere Hinweise löschen?</string>
@@ -778,6 +780,7 @@
     <string name="category_important">Wichtig</string>
     <string name="category_promotional">Werbung</string>
     <string name="category_personal">Persönlich</string>
+    <string name="inbox_pill_transactional">Transaktionen</string>
     <string name="category_unknown">Unbekannt</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">Spam</string>

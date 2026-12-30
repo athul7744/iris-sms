@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.Flow
 data class CategoryUnreadCount(
     val category: Category,
     val count: Int,
+    /** Only for [Category.UNKNOWN], which the inbox groups split by sender. */
+    val fromPhone: Boolean = false,
 )
 
 @Dao
@@ -49,8 +52,8 @@ interface MessageDao {
 
     /**
      * Paged variant of [observeInbox]: same latest-per-thread rows, loaded
-     * incrementally, each joined with its thread's draft and pin. Every
-     * pill, Spam included, is a plain [category] filter. Draft
+     * incrementally, each joined with its thread's draft and pin. [pill]
+     * picks its conversations through [InboxPillSql]. Draft
      * presence never changes the ordering or the unread state - it only
      * decorates the preview. Pinned threads sort ABOVE everything else
      * (normal recency order within each group), and the category / unread
@@ -65,13 +68,13 @@ interface MessageDao {
         LEFT JOIN drafts d ON d.threadId = m.threadId
         LEFT JOIN thread_pins p ON p.normalizedSender = m.normalizedSender
         WHERE m.isArchived = 0
-          AND (:category IS NULL OR m.category = :category)
+          AND ${InboxPillSql.SHOWS}
           AND (:unreadOnly = 0 OR m.isRead = 0)
         ORDER BY (p.pinnedAt IS NOT NULL) DESC, m.timestamp DESC
         """,
     )
     fun pagingInbox(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
     ): PagingSource<Int, InboxThreadRow>
 
@@ -96,13 +99,13 @@ interface MessageDao {
         LEFT JOIN drafts d ON d.threadId = m.threadId
         LEFT JOIN thread_pins p ON p.normalizedSender = m.normalizedSender
         WHERE m.isArchived = 0
-          AND (:category IS NULL OR m.category = :category)
+          AND ${InboxPillSql.SHOWS}
           AND (:unreadOnly = 0 OR m.isRead = 0)
         ORDER BY (p.pinnedAt IS NOT NULL) DESC, COALESCE(m.dateSent, m.timestamp) DESC, m.id DESC
         """,
     )
     fun pagingInboxBySent(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
     ): PagingSource<Int, InboxThreadRow>
 
@@ -201,13 +204,13 @@ interface MessageDao {
         SELECT m.threadId FROM messages m
         ${LatestPerThreadSql.JOIN_BY_RECEIVED}
         WHERE m.isArchived = 0
-          AND (:category IS NULL OR m.category = :category)
+          AND ${InboxPillSql.SHOWS}
           AND (:unreadOnly = 0 OR m.isRead = 0)
         ORDER BY m.timestamp DESC
         """,
     )
     suspend fun inboxThreadIds(
-        category: Category?,
+        pill: InboxPill?,
         unreadOnly: Boolean,
     ): List<Long>
 
@@ -284,10 +287,12 @@ interface MessageDao {
      */
     @Query(
         """
-        SELECT m.category AS category, COUNT(*) AS count FROM messages m
+        SELECT m.category AS category, COUNT(*) AS count,
+               (m.category = 'UNKNOWN' AND ${InboxPillSql.FROM_PHONE}) AS fromPhone
+        FROM messages m
         ${LatestPerThreadSql.JOIN_BY_RECEIVED}
         WHERE m.isRead = 0 AND m.isArchived = 0
-        GROUP BY m.category
+        GROUP BY m.category, fromPhone
         """,
     )
     fun observeUnreadCounts(): Flow<List<CategoryUnreadCount>>

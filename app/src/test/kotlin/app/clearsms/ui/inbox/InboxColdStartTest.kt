@@ -76,7 +76,7 @@ class InboxColdStartTest {
     private val pillOrders = MutableSharedFlow<List<InboxPill>>(replay = 1)
     private val hiddenPills = MutableSharedFlow<Set<InboxPill>>(replay = 1)
     private val unreadToggles = MutableSharedFlow<Boolean>(replay = 1)
-    private val defaultFilters = MutableSharedFlow<Category?>(replay = 1)
+    private val defaultFilters = MutableSharedFlow<InboxPill?>(replay = 1)
 
     /** The reporter's configuration: Personal and OTP only, no Unread switch, opens on Personal. */
     private val configuredOrder =
@@ -116,7 +116,7 @@ class InboxColdStartTest {
                 override val inboxPillOrder: Flow<List<InboxPill>> = pillOrders
                 override val inboxHiddenPills: Flow<Set<InboxPill>> = hiddenPills
                 override val inboxUnreadToggle: Flow<Boolean> = unreadToggles
-                override val defaultInboxFilter: Flow<Category?> = defaultFilters
+                override val defaultInboxFilter: Flow<InboxPill?> = defaultFilters
             }
         val senderMuter = SenderMuter(settings)
         val vm =
@@ -148,7 +148,7 @@ class InboxColdStartTest {
         order: List<InboxPill> = configuredOrder,
         hidden: Set<InboxPill> = configuredHidden,
         unreadToggle: Boolean = false,
-        defaultFilter: Category? = Category.PERSONAL,
+        defaultFilter: InboxPill? = InboxPill.PERSONAL,
     ) {
         pillOrders.emit(order)
         hiddenPills.emit(hidden)
@@ -230,9 +230,9 @@ class InboxColdStartTest {
                 advanceUntilIdle()
                 // Nothing to query until the default filter preference is read.
                 expectNoEvents()
-                settingsArrive(defaultFilter = Category.PERSONAL)
+                settingsArrive(defaultFilter = InboxPill.PERSONAL)
                 advanceUntilIdle()
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(Category.PERSONAL, false, MessageSortOrder.RECEIVED))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.PERSONAL, false, MessageSortOrder.RECEIVED))
                 expectNoEvents()
             }
         }
@@ -255,7 +255,7 @@ class InboxColdStartTest {
                 val loaded = awaitItem()
                 assertThat(loaded).isEqualTo(
                     InboxUiState(
-                        unreadCounts = mapOf(Category.PERSONAL to 2, Category.OTP to 1),
+                        unreadCounts = mapOf(InboxPill.PERSONAL to 2, InboxPill.TRANSACTIONAL to 1, InboxPill.OTP to 1),
                         pills = InboxPillConfig(order = InboxPill.entries.toList(), hidden = emptySet()),
                         totalUnread = 3,
                         // Archiving is on by default, so the pull-down row
@@ -282,7 +282,7 @@ class InboxColdStartTest {
         assertThat(vm).contains("loaded = true,")
         // The default filter is part of the read: no seeded InboxFilterState().
         assertThat(vm).contains("MutableStateFlow<InboxFilterState?>(null)")
-        assertThat(vm).contains("filter.compareAndSet(null, InboxFilterState(pill = startCategory?.let(InboxPill::of)))")
+        assertThat(vm).contains("filter.compareAndSet(null, InboxFilterState(pill = start))")
         assertThat(vm).contains("combine(filter.filterNotNull(), pillConfig, settings.inboxUnreadToggle)")
     }
 

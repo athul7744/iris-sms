@@ -133,7 +133,7 @@ fun ClearSmsApp(
     appViewModel: AppViewModel = hiltViewModel(),
 ) {
     val state by appViewModel.uiState.collectAsStateWithLifecycle()
-    ClearSmsTheme(themeMode = state.themeMode, dynamicColor = state.dynamicColor) {
+    ClearSmsTheme(themeMode = state.themeMode, dynamicColor = state.dynamicColor, headingFont = state.headingFont) {
         CompositionLocalProvider(
             LocalLogoBackground provides state.logoBackground,
             // One resolver for every clock the app writes (#158)...

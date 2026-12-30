@@ -30,7 +30,7 @@ class InboxPillConfigTest {
     fun `hiding removes exactly the hidden pills and keeps the rest in order`() {
         val config = InboxPillConfig(hidden = setOf(InboxPill.PROMOTIONAL, InboxPill.UNKNOWN))
         assertThat(config.visible)
-            .containsExactly(InboxPill.IMPORTANT, InboxPill.PERSONAL, InboxPill.OTP, InboxPill.SPAM)
+            .containsExactly(InboxPill.PERSONAL, InboxPill.TRANSACTIONAL, InboxPill.SPAM, InboxPill.IMPORTANT, InboxPill.OTP)
             .inOrder()
         // The Settings view still lists every pill, hidden ones included.
         assertThat(config.ordered).isEqualTo(all)
@@ -38,7 +38,7 @@ class InboxPillConfigTest {
 
     @Test
     fun `every subset of hidden pills resolves to its complement`() {
-        // 2^6 combinations, including the reporter's "only Personal and OTP".
+        // 2^7 combinations, including the reporter's "only Personal and OTP".
         for (mask in 0 until (1 shl all.size)) {
             val hidden = all.filterIndexed { index, _ -> mask and (1 shl index) != 0 }.toSet()
             val config = InboxPillConfig(hidden = hidden)
@@ -70,6 +70,7 @@ class InboxPillConfigTest {
                 InboxPill.OTP,
                 InboxPill.PERSONAL,
                 InboxPill.IMPORTANT,
+                InboxPill.TRANSACTIONAL,
                 InboxPill.PROMOTIONAL,
                 InboxPill.UNKNOWN,
             ).inOrder()
@@ -90,7 +91,7 @@ class InboxPillConfigTest {
     @Test
     fun `selecting a pill filters its own category`() {
         assertThat(InboxPill.IMPORTANT.category).isEqualTo(Category.IMPORTANT)
-        assertThat(InboxFilterState().selectPill(InboxPill.IMPORTANT).category).isEqualTo(Category.IMPORTANT)
+        assertThat(InboxFilterState().selectPill(InboxPill.IMPORTANT).pill).isEqualTo(InboxPill.IMPORTANT)
     }
 
     @Test

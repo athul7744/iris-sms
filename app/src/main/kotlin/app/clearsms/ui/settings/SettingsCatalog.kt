@@ -157,6 +157,7 @@ enum class SettingsItem(
     // progress banner.
     SORT_AGAIN(SettingsSection.MESSAGES, R.string.settings_sort_again),
     THEME(SettingsSection.APPEARANCE, R.string.settings_theme),
+    HEADING_FONT(SettingsSection.APPEARANCE, R.string.settings_heading_font),
     DYNAMIC_COLOR(SettingsSection.APPEARANCE, R.string.settings_dynamic_color),
     SHOW_RICH_AVATARS(SettingsSection.APPEARANCE, R.string.settings_show_rich_avatars),
     LOGO_BACKGROUND(SettingsSection.APPEARANCE, R.string.settings_logo_background),

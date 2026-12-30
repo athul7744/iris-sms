@@ -21,6 +21,7 @@ import app.clearsms.data.repository.MessageRepository
 import app.clearsms.data.repository.RecategorizeCheckpoint
 import app.clearsms.data.repository.RecategorizeCheckpointStore
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MessageSortOrder
 import app.clearsms.testing.FakeSettingsRepository
 import app.clearsms.testing.InMemoryPreferencesDataStore
@@ -82,7 +83,7 @@ class RecategorizeWorkerTest {
             override fun observeThread(threadId: Long): Flow<List<MessageEntity>> = emptyFlow()
 
             override fun pagedInbox(
-                category: Category?,
+                pill: InboxPill?,
                 unreadOnly: Boolean,
                 sortOrder: MessageSortOrder,
             ): PagingSource<Int, InboxThreadRow> = throw UnsupportedOperationException()
@@ -109,7 +110,7 @@ class RecategorizeWorkerTest {
             override suspend fun firstInThread(threadId: Long): MessageEntity? = null
 
             override suspend fun inboxThreadIds(
-                category: Category?,
+                pill: InboxPill?,
                 unreadOnly: Boolean,
             ): List<Long> = emptyList()
 
