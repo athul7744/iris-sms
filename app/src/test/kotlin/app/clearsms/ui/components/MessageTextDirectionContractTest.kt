@@ -29,7 +29,8 @@ class MessageTextDirectionContractTest {
             "ui/components/MessageComposerBar.kt",
             "ui/inbox/InboxRow.kt",
             "ui/search/SearchScreen.kt",
-            "ui/inbox/ArchivedScreen.kt",
+            // Archived and the bin draw their rows with it.
+            "ui/inbox/StoredRow.kt",
             "ui/inbox/BinScreen.kt",
         )
 

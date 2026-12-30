@@ -32,7 +32,8 @@ class CategoryTagSurfacesTest {
 
     @Test
     fun `archived rows always carry the category tag`() {
-        val archived = source("ui/inbox/ArchivedScreen.kt")
+        assertThat(source("ui/inbox/ArchivedScreen.kt")).contains("StoredRow(")
+        val archived = source("ui/inbox/StoredRow.kt")
         assertThat(archived).contains("CategoryBadge(category = message.category)")
         // Archived has no category pills, so nothing may gate its badge.
         assertThat(archived).doesNotContain("showsCategoryTags")
