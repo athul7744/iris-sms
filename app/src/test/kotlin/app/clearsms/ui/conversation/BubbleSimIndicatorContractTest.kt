@@ -100,6 +100,6 @@ class BubbleSimIndicatorContractTest {
         // Same on-bubble tint as the time label and the tick.
         assertThat(icon).contains("tint = tint,")
         assertThat(screen.substringAfter("sim = BubbleSimIndicators.forItem(item, activeSims),"))
-            .startsWith("\n                                tint = textColor.copy(alpha = 0.7f),")
+            .containsMatch("^\\s+tint = metaColor,")
     }
 }

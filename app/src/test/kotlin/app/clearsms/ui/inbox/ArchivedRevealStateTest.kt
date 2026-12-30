@@ -311,7 +311,9 @@ class InboxBannersTest {
         assertThat(InboxBanners.archivedRowIndex(none, pillRowShown = false)).isEqualTo(0)
         val all = InboxBanners.shown(otp = true, defaultSms = true, contactsPermission = true, sorting = true, appLockPaused = true)
         assertThat(all).containsExactlyElementsIn(InboxBannerSlot.entries).inOrder()
-        assertThat(InboxBanners.archivedRowIndex(all, pillRowShown = true)).isEqualTo(InboxBannerSlot.entries.size + 1)
+        assertThat(
+            InboxBanners.archivedRowIndex(all, pillRowShown = true),
+        ).isEqualTo(InboxBannerSlot.entries.size + 1)
         val two = InboxBanners.shown(otp = true, defaultSms = false, contactsPermission = false, sorting = true)
         assertThat(two).containsExactly(InboxBannerSlot.OTP, InboxBannerSlot.SORTING).inOrder()
         // The app lock's paused banner (#192) counts like any other.

@@ -126,7 +126,8 @@ class ClockFormatContractTest {
             )
         for (path in sites) {
             val text = source(path)
-            assertThat(text).contains("RelativeTime.format(")
+            // A bubble shows the time of day alone; the rest show a relative day.
+            assertThat(text).containsMatch("RelativeTime\\.format\\(|ClockFormat\\.clock\\(")
             // Either the view model resolved Strings against the preference,
             // or the composable reads them from LocalTimeFormat.
             val resolved =

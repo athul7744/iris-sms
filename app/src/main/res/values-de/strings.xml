@@ -36,6 +36,10 @@
     <string name="inbox_row_actions">Nachrichtenaktionen</string>
     <string name="inbox_draft_preview">Entwurf: %1$s</string>
     <string name="inbox_pinned">Angepinnt</string>
+    <string name="inbox_section_recent">Neueste</string>
+    <string name="inbox_tag_arriving_today">Kommt heute</string>
+    <string name="inbox_tag_arriving_on">Kommt am %1$s</string>
+    <string name="conversation_card_account">Konto</string>
     <string name="inbox_muted">Stummgeschaltet - keine Benachrichtigungen</string>
     <string name="filter_unread">Ungelesen</string>
     <string name="inbox_unread_toggle_count">Ungelesen · %1$d</string>
@@ -168,6 +172,7 @@
     <string name="account_reference">Ref.: %1$s</string>
     <string name="alerts_empty_title">Keine anstehenden Rechnungen</string>
     <string name="alerts_empty_subtitle">Rechnungserinnerungen und Zahlungsfristen aus Ihren SMS erscheinen hier.</string>
+    <string name="inbox_filter_all">Alle</string>
     <string name="alerts_filter_all">Alle</string>
     <string name="alerts_filter_credit_cards">Kreditkarten</string>
     <string name="alerts_filter_emi">Raten</string>
@@ -386,7 +391,7 @@
     <string name="settings_direct_call_denied">Telefonberechtigung nicht erteilt, Direktanruf bleibt aus. Anrufe öffnen die Telefon-App</string>
     <string name="settings_direct_call_revoked">Direktanruf wurde ausgeschaltet, weil die Telefonberechtigung entzogen wurde. Anrufe öffnen die Telefon-App</string>
     <string name="selection_action_order_drag_hint">Ziehen Sie einen Griff, um die Reihenfolge zu ändern. Die ersten drei stehen in der Leiste, der Rest unter Weitere Optionen. Aktionen für eine einzelne Nachricht werden ausgeblendet, wenn mehrere ausgewählt sind, und die nächste rückt auf.</string>
-    <string name="settings_show_transaction_details_summary">Standardmäßig aus. Wenn ein, zeigt das Antippen einer Bank- oder OTP-Nachricht in einer Unterhaltung auch die ausgelesene Karte (Betrag, Händler, Konto)</string>
+    <string name="settings_show_transaction_details_summary">Standardmäßig aus. Wenn ein, zeigen Banknachrichten in einer Unterhaltung unter dem Text auch Betrag, Händler und Konto</string>
     <string name="settings_strip_accents">Akzente beim Senden entfernen</string>
     <string name="settings_strip_accents_summary">Buchstaben mit Akzent automatisch durch einfache ersetzen (č→c), nur wenn ein Text dadurch als weniger SMS gesendet wird</string>
     <string name="settings_mms_sending">Bildnachrichten senden</string>

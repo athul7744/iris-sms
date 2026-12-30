@@ -207,8 +207,8 @@ class OtpCodeFitTest {
         assertThat(codeText).contains("maxFontSize = plan.maxFontSp.sp,")
         assertThat(codeText).contains("stepSize = OtpCodeFit.StepSize,")
         assertThat(codeText).doesNotContainMatch("minFontSize = \\d")
-        // The drawn text is the plan's (spaced or not); the ceiling is the user's banner size.
-        assertThat(codeText).contains("text = plan.text,")
+        // The drawn text is the plan's, in two halves when the wider spaced form fits; the ceiling is the user's banner size.
+        assertThat(codeText).contains("text = if (plan.spaced) OtpCodeFit.grouped(plan.code) else plan.text,")
         assertThat(banner).contains("OtpCode(code = code, ceilingSp = otpBannerFontSp(displaySize))")
         // The plan is measured against the real slot width with the real text engine.
         assertThat(codeText).contains("BoxWithConstraints(")

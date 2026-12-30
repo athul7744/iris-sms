@@ -35,7 +35,7 @@ class MutedIndicatorContractTest {
     @Test
     fun `the inbox row draws the shared glyph and no private copy`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
-        assertThat(inbox).contains("MutedIndicatorIcon(size = MutedIndicator.InboxRowSize)")
+        assertThat(source("ui/inbox/InboxRow.kt")).contains("MutedIndicatorIcon(size = MutedIndicator.InboxRowSize)")
         // No second bell with its own description anywhere in the inbox: the
         // overflow's Mute/Unmute entries carry contentDescription = null (the
         // menu text is their label), so the only labelled bell is the shared one.
@@ -53,7 +53,7 @@ class MutedIndicatorContractTest {
         val rows = source("ui/inbox/InboxScreen.kt").substringAfter("val item = items[index]")
         val guard =
             rows.indexOf(
-                "if (item == null) {\n                            PagedRowPlaceholder()\n                            return@items\n                        }",
+                "if (item == null) {\n                            PagedRowPlaceholder(height = InboxRowPlaceholderHeight)\n                            return@items\n                        }",
             )
         val mute = rows.indexOf("muted = state.isMuted(item),")
         assertThat(guard).isGreaterThan(-1)
@@ -132,7 +132,7 @@ class MutedIndicatorContractTest {
                 conversation.indexOf("TopAppBar(\n                    title = {"),
                 conversation.indexOf("navigationIcon = {"),
             )
-        val nameText = titleSlot.substring(titleSlot.indexOf("text = state.title,"), titleSlot.indexOf("if (state.muted) {"))
+        val nameText = titleSlot.substring(titleSlot.indexOf("text = state.title,"), titleSlot.indexOf("if (showAddress) {\n"))
         // Two lines, then ellipsis - the line bound comes from the ONE
         // contract object (ConversationTitleFitTest pins its value).
         assertThat(nameText).contains("maxLines = ConversationTitleFit.MaxLines,")
@@ -140,7 +140,7 @@ class MutedIndicatorContractTest {
         assertThat(nameText).contains("overflow = TextOverflow.Ellipsis,")
         // weight(fill = false): the name takes what is left AFTER the glyph
         // is measured, and a short name does not stretch the row.
-        assertThat(nameText).contains(".weight(1f, fill = false)")
+        assertThat(titleSlot).contains("Column(Modifier.weight(1f, fill = false)) {")
         // The bar's other occupants are untouched: call button, tap-the-name
         // contact action, and the overflow all still there. Change category
         // is NOT a bar icon any more - it lives in the overflow (see

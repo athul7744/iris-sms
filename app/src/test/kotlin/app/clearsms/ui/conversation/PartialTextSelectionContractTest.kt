@@ -92,9 +92,9 @@ class PartialTextSelectionContractTest {
         // merged in (#139), shared with the non-text-mode branch below.
         assertThat(bubble).contains(
             "val bodyStyle =\n" +
-                "                                    MaterialTheme.typography.bodyLarge\n" +
-                "                                        .scaledBy(LocalMessageTextScale.current)\n" +
-                "                                        .merge(MessageTextDirection.style)",
+                "                                        MaterialTheme.typography.bodyLarge\n" +
+                "                                            .scaledBy(LocalMessageTextScale.current)\n" +
+                "                                            .merge(MessageTextDirection.style)",
         )
         assertThat(bubble).containsMatch(
             """TextSelectionBody\(\s*body = item\.body,\s*fieldState = textSelectionField,\s*style = bodyStyle,\s*color = textColor,""",
@@ -146,14 +146,14 @@ class PartialTextSelectionContractTest {
         // links, phone numbers and UPI links are untouched.
         assertThat(bubble).contains(
             """
-            |                                } else {
-            |                                    LinkifiedBodyText(
-            |                                        body = item.body,
-            |                                        onLinkClick = onLinkClick,
-            |                                        style = bodyStyle,
-            |                                        color = textColor,
-            |                                    )
-            |                                }
+            |                                    } else {
+            |                                        LinkifiedBodyText(
+            |                                            body = item.body,
+            |                                            onLinkClick = onLinkClick,
+            |                                            style = bodyStyle,
+            |                                            color = textColor,
+            |                                        )
+            |                                    }
             """.trimMargin(),
         )
         assertThat(bubble.split("LinkifiedBodyText(").size - 1).isEqualTo(1)

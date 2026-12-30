@@ -8,15 +8,15 @@ import java.io.File
  * Source contract for edge-to-edge system-bar insets: ONE owner per inset.
  *
  * The bars own the system-bar insets - each screen's TopAppBar pads for the
- * status bar, and the shell's NavigationBar pads for the system navigation
+ * status bar, and the shell's floating bar pads for the system navigation
  * bar. Applying the same inset a second time (the shell's default
  * contentWindowInsets, or an explicit inset modifier in screen content)
  * produced an inset-high dead strip under the status bar on every screen
  * and, with 3-button navigation, another above the bottom bar.
  *
- * 1. The shell scaffold contributes no content insets of its own and
- *    CONSUMES the bottom-bar padding, so the nested per-screen scaffolds
- *    cannot re-apply the navigation-bar inset that padding already covers.
+ * 1. The shell scaffold contributes no content insets of its own. Its bar
+ *    floats, and each tab reserves the bar's space, system inset included,
+ *    with BottomBarSpace.
  * 2. No screen content applies system-bar insets directly. The two allowed
  *    exceptions: the shared MessageComposerBar, whose expanded state
  *    deliberately reads the IME and navigation-bar insets live and pads for
@@ -35,14 +35,13 @@ class SystemBarInsetOwnershipConventionTest {
     private fun source(path: String): String = File(srcRoot, path).readText()
 
     @Test
-    fun `the shell scaffold owns no content insets and consumes its bottom-bar padding`() {
+    fun `the shell scaffold owns no content insets`() {
         val shell = source("ui/navigation/ClearSmsApp.kt")
         // Without the zeroing, the shell pads the NavHost by the status bar
         // that every screen's TopAppBar pads for again.
         assertThat(shell).contains("contentWindowInsets = WindowInsets(0)")
-        // Without the consumption, every nested Scaffold still sees the full
-        // navigationBars inset and pads its content by it a second time.
-        assertThat(shell).contains(".consumeWindowInsets(padding)")
+        // The bar floats: its height never pads the routes.
+        assertThat(shell).doesNotContain(".padding(padding)")
     }
 
     @Test
@@ -93,6 +92,8 @@ class SystemBarInsetOwnershipConventionTest {
             setOf(
                 "ui/components/MessageComposerBar.kt",
                 "ui/navigation/ClearSmsApp.kt",
+                // The floating bar and the space the tabs keep for it.
+                "ui/navigation/FloatingBottomBar.kt",
                 // The app lock screen (GitHub #192) is drawn OVER the shell,
                 // outside every scaffold and bar, so it owns its insets.
                 "ui/applock/AppLockGate.kt",

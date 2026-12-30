@@ -13,7 +13,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,11 +28,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.clearsms.R
 import app.clearsms.domain.model.OtpDisplaySize
@@ -40,7 +40,7 @@ import app.clearsms.ui.theme.ClearSmsTheme
 
 /**
  * Full-width banner at the top of the inbox for the most recent OTP:
- * large monospaced code (sized per the OTP display-size setting), sender
+ * large code (sized per the OTP display-size setting), sender
  * attribution and one-tap copy. Tapping the banner body opens the source
  * message; the X dismisses it. Both copying and dismissing mark the OTP
  * handled so it never reappears.
@@ -78,7 +78,7 @@ fun OtpBanner(
                 )
                 OtpCode(code = code, ceilingSp = otpBannerFontSp(displaySize))
             }
-            FilledTonalIconButton(
+            FilledIconButton(
                 onClick = {
                     clipboard.setText(AnnotatedString(code))
                     onCopied()
@@ -128,12 +128,12 @@ private fun OtpCode(
     code: String,
     ceilingSp: Int,
 ) {
-    // Exactly what Material3's Text(style = displaySmall, fontSize,
-    // fontFamily) built: the given style with the two overrides merged in
+    // Exactly what Material3's Text(style = displaySmall, fontSize)
+    // built: the given style with the override merged in
     // (M3 Text does not fold LocalTextStyle into an explicit style).
     val baseStyle =
         MaterialTheme.typography.displaySmall.merge(
-            TextStyle(fontSize = ceilingSp.sp, fontFamily = FontFamily.Monospace),
+            TextStyle(fontSize = ceilingSp.sp),
         )
     val color = MaterialTheme.colorScheme.onPrimaryContainer
     val measurer = rememberTextMeasurer()
@@ -159,8 +159,9 @@ private fun OtpCode(
                 }
             }
         BasicText(
-            text = plan.text,
-            style = baseStyle,
+            // Grouped is always narrower than the spaced form the plan measured.
+            text = if (plan.spaced) OtpCodeFit.grouped(plan.code) else plan.text,
+            style = if (plan.spaced) baseStyle.copy(letterSpacing = 0.06.em) else baseStyle,
             color = { color },
             maxLines = OtpCodeFit.MaxLines,
             softWrap = false,

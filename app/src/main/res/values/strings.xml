@@ -46,6 +46,10 @@
     <string name="inbox_row_actions">Message actions</string>
     <string name="inbox_draft_preview">Draft: %1$s</string>
     <string name="inbox_pinned">Pinned</string>
+    <string name="inbox_section_recent">Recent</string>
+    <string name="inbox_tag_arriving_today">Arriving today</string>
+    <string name="inbox_tag_arriving_on">Arriving %1$s</string>
+    <string name="conversation_card_account">Account</string>
     <string name="inbox_muted">Muted - no notifications</string>
     <string name="filter_unread">Unread</string>
     <string name="inbox_unread_toggle_count">Unread · %1$d</string>
@@ -206,6 +210,7 @@
     <!-- Alerts -->
     <string name="alerts_empty_title">No upcoming bills</string>
     <string name="alerts_empty_subtitle">Bill reminders and payment due dates from your SMS will show up here.</string>
+    <string name="inbox_filter_all">All</string>
     <string name="alerts_filter_all">All</string>
     <string name="alerts_filter_credit_cards">Credit cards</string>
     <string name="alerts_filter_emi">EMI</string>
@@ -439,7 +444,7 @@
     <string name="settings_direct_call_denied">Phone permission not granted, so Direct call stays off. Calls open the dialer</string>
     <string name="settings_direct_call_revoked">Direct call was turned off because the phone permission was removed. Calls open the dialer</string>
     <string name="selection_action_order_drag_hint">Drag a handle to reorder. The first three sit in the bar; the rest go under More options. Actions for a single message hide when several are selected and the next one moves up.</string>
-    <string name="settings_show_transaction_details_summary">Off by default. When on, tapping a bank or OTP message in a conversation also shows the parsed card (amount, merchant, account)</string>
+    <string name="settings_show_transaction_details_summary">Off by default. When on, bank messages in a conversation also show the amount, merchant and account below the text</string>
     <string name="settings_strip_accents">Strip accents when sending</string>
     <string name="settings_strip_accents_summary">Swap accented letters for plain ones (č→c) automatically, only when that makes a text send as fewer SMS</string>
     <string name="settings_mms_sending">Send picture messages</string>

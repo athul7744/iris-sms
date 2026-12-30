@@ -55,7 +55,7 @@ class DeliveryTickContractTest {
         assertThat(icon).contains("LocalDensity.current")
         assertThat(icon).contains("tint = tint")
         // The caller passes the same colour the time label uses.
-        assertThat(screen).contains("tint = textColor.copy(alpha = 0.7f)")
+        assertThat(screen).contains("tint = metaColor")
     }
 
     @Test

@@ -22,7 +22,7 @@ data class AppUiState(
     /** Null until the settings DataStore has been read. */
     val onboardingComplete: Boolean? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = false,
     val defaultDestination: StartDestination = StartDestination.INBOX,
     /** Which top-level sections (tabs) exist for this user; never all-off. */
     val sections: EnabledSections = EnabledSections(),

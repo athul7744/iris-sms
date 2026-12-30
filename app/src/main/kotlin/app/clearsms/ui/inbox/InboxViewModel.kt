@@ -37,6 +37,7 @@ import app.clearsms.ui.components.SelectionState
 import app.clearsms.ui.components.SenderDisplay
 import app.clearsms.ui.components.brandGlyphFor
 import app.clearsms.ui.components.resolveSenderDisplay
+import app.clearsms.ui.conversation.parseDetails
 import app.clearsms.ui.navigation.activePill
 import app.clearsms.work.CatchUpSyncScheduler
 import app.clearsms.work.RecategorizeWorker
@@ -65,6 +66,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
@@ -105,14 +107,6 @@ data class InboxFilterState(
             pill = activePill(pill, visible, fallback = null),
             unreadOnly = unreadOnly && unreadControl,
         )
-
-    /**
-     * Whether inbox rows should carry their category tag. Only views that mix
-     * categories need it to disambiguate: no pill selected (all messages),
-     * with or without the Unread toggle. Under a single-category pill every
-     * row would repeat the pill's own label, so the tag is hidden.
-     */
-    val showsCategoryTags: Boolean get() = category == null
 }
 
 /**
@@ -132,6 +126,8 @@ data class InboxItem(
     val draftText: String? = null,
     /** Whether the thread is pinned (sorted above everything, pin glyph). */
     val pinned: Boolean = false,
+    /** The fact shown under the preview (a bill, an amount, a parcel), or null. */
+    val tag: InboxTag? = null,
 )
 
 /** Most recent OTP eligible for the top banner. */
@@ -686,13 +682,15 @@ class InboxViewModel
         /** The row's time label shows the instant the list is sorted by. */
         private fun InboxThreadRow.toInboxItem(sortOrder: MessageSortOrder): InboxItem {
             val display = resolveDisplay(message.sender)
+            val strings = timeStrings()
             return InboxItem(
                 message = message,
                 display = display,
                 glyph = brandGlyphFor(message.subCategory, display.name),
-                timeLabel = RelativeTime.format(sortOrder.sortTimestamp(message.timestamp, message.dateSent), timeStrings()),
+                timeLabel = RelativeTime.format(sortOrder.sortTimestamp(message.timestamp, message.dateSent), strings),
                 draftText = draftText?.takeIf { it.isNotBlank() },
                 pinned = pinned,
+                tag = inboxTagFor(message, parseDetails(Json, message.extractedDataJson), strings.locale),
             )
         }
 

@@ -1,18 +1,27 @@
 package app.clearsms.ui.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import app.clearsms.R
 import app.clearsms.ui.components.TooltipIconButton
 
 /**
- * The ONE search + settings action pair shared by every top-level tab's app
- * bar (Inbox, Finance, Alerts), so the three screens cannot drift apart:
- * search always opens the same message search, settings always opens the same
- * Settings screen, with identical icons and content descriptions.
+ * The ONE search button and overflow menu shared by every top-level tab
+ * (Inbox, Finance, Alerts), so the three screens cannot drift apart. The
+ * menu holds Settings.
  *
  * [TooltipIconButton] already enforces the 48dp minimum touch target and
  * reveals the label on long-press.
@@ -27,9 +36,22 @@ fun SearchSettingsActions(
         onClick = onSearch,
         icon = Icons.Outlined.Search,
     )
-    TooltipIconButton(
-        label = stringResource(R.string.action_settings),
-        onClick = onSettings,
-        icon = Icons.Outlined.Settings,
-    )
+    Box {
+        var open by remember { mutableStateOf(false) }
+        TooltipIconButton(
+            label = stringResource(R.string.action_more_options),
+            onClick = { open = true },
+            icon = Icons.Outlined.MoreVert,
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_settings)) },
+                leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                onClick = {
+                    open = false
+                    onSettings()
+                },
+            )
+        }
+    }
 }

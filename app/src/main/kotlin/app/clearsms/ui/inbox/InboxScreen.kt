@@ -9,8 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,12 +28,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Contacts
@@ -48,17 +48,11 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material3.Badge
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -70,6 +64,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -100,8 +95,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -114,30 +107,28 @@ import app.clearsms.R
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.SwipeAction
-import app.clearsms.mms.MmsSnippet
 import app.clearsms.sms.DefaultSmsAppHelper
 import app.clearsms.ui.applock.LocalAppLockPaused
 import app.clearsms.ui.common.CrossScreenUndoEffect
 import app.clearsms.ui.common.DeleteConfirmationText
 import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.ui.components.AvatarDefaults
-import app.clearsms.ui.components.CategoryBadge
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.EmptyState
-import app.clearsms.ui.components.MessageTextDirection
-import app.clearsms.ui.components.MutedIndicator
-import app.clearsms.ui.components.MutedIndicatorIcon
+import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.OtpBanner
 import app.clearsms.ui.components.PagedRowPlaceholder
+import app.clearsms.ui.components.PillButton
 import app.clearsms.ui.components.SelectionState
-import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.SwipeableMessageItem
 import app.clearsms.ui.components.TooltipIconButton
 import app.clearsms.ui.components.awaitingFirstPage
 import app.clearsms.ui.components.defaultLabel
+import app.clearsms.ui.navigation.BottomBarSpace
 import app.clearsms.ui.navigation.ScrollToTopTitle
 import app.clearsms.ui.navigation.SearchSettingsActions
+import app.clearsms.ui.navigation.SectionTopBar
 import app.clearsms.ui.navigation.bringItemIntoView
 import app.clearsms.ui.navigation.isFullyExpanded
 import app.clearsms.ui.navigation.scrollToTopShowing
@@ -167,7 +158,7 @@ fun InboxScreen(
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val allSelectedPinned by viewModel.allSelectedPinned.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     // Hoisted so the title's tap-to-top (ScrollToTopTitle) can drive the list.
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -305,7 +296,11 @@ fun InboxScreen(
             sorting = state.sortingBanner != null,
             appLockPaused = appLockPaused,
         )
-    val archivedRowIndex = InboxBanners.archivedRowIndex(shownBanners, pillRowShown = state.pills.showsRow)
+    val archivedRowIndex =
+        InboxBanners.archivedRowIndex(
+            shownBanners,
+            pillRowShown = state.pills.showsRow,
+        )
     val currentRowIndex by rememberUpdatedState(archivedRowIndex)
     LaunchedEffect(reveal, listState) {
         snapshotFlow { reveal.isScrolledAway(listState.firstVisibleItemIndex, currentRowIndex) }
@@ -420,22 +415,13 @@ fun InboxScreen(
                     },
                 )
             } else {
-                LargeTopAppBar(
+                SectionTopBar(
                     title = {
-                        // "Unread only" is a view mode, not a category: it
-                        // shares the title LINE (never the pill row, where it
-                        // read as one more mutually exclusive chip) and leaves
-                        // with the expanded title as the bar collapses - see
-                        // TitleCollapse. The user can hide it in Settings
-                        // (issue #49); counts and badges are unaffected.
-                        // Gated on the LOADED state first (issue #63): before the
-                        // first settings read, showUnreadToggle and totalUnread
-                        // are the class defaults, not the user's - a cold start
-                        // used to show a countless switch the user may have
-                        // hidden, then swap it. Until then the title stands alone.
                         ScrollToTopTitle(
                             scrollBehavior = scrollBehavior,
                             listState = listState,
+                            icon = Icons.Outlined.ChatBubbleOutline,
+                            label = stringResource(R.string.nav_inbox),
                             // The non-gesture way to the Archived row for a
                             // screen reader: scroll up, unfold the row, focus it.
                             accessibilityActions =
@@ -468,20 +454,6 @@ fun InboxScreen(
                                 } else {
                                     emptyList()
                                 },
-                            expandedTrailing =
-                                if (!state.loaded) {
-                                    null
-                                } else if (state.showUnreadToggle) {
-                                    {
-                                        UnreadSwitch(
-                                            unreadOnly = state.filter.unreadOnly,
-                                            totalUnread = state.totalUnread,
-                                            onToggleUnread = viewModel::toggleUnread,
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
                         )
                     },
                     actions = {
@@ -502,6 +474,7 @@ fun InboxScreen(
                 )
             }
         },
+        bottomBar = { BottomBarSpace() },
         floatingActionButton = {
             // Material stacks the snackbar ABOVE the FAB so the FAB cannot
             // cover its action, which on a tall screen pushes "Undo" towards
@@ -512,9 +485,7 @@ fun InboxScreen(
             // In a short window there is no FAB at all - the compose action
             // is in the app bar above (InboxFabPlacement).
             if (!selection.active && !snackbarShowing && fabPlacement == FabPlacement.FLOATING) {
-                FloatingActionButton(onClick = onCompose) {
-                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.action_compose))
-                }
+                PillButton(label = stringResource(R.string.action_compose), icon = Icons.Outlined.Add, onClick = onCompose)
             }
         },
     ) { padding ->
@@ -526,7 +497,7 @@ fun InboxScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(padding)
+                    .padding(top = padding.calculateTopPadding())
                     // Tells the reveal when a finger (or stylus) goes down
                     // and lifts: only those gestures may pull. Observes on
                     // the Initial pass and consumes nothing.
@@ -540,7 +511,7 @@ fun InboxScreen(
             // second stacked banner - can be scrolled clear of it
             // (InboxFabPlacement.ListClearance); with the action in the app
             // bar nothing floats and nothing is reserved.
-            val listClearance = PaddingValues(bottom = InboxFabPlacement.listBottomPadding(fabPlacement))
+            val listClearance = PaddingValues(bottom = InboxFabPlacement.listBottomPadding(fabPlacement) + padding.calculateBottomPadding())
             // Issue #63: until the settings have been READ, the whole body is
             // preference-derived defaults (the built-in pill set, an Unread
             // switch that may be hidden, swipe actions, the OTP banner's
@@ -562,6 +533,7 @@ fun InboxScreen(
                     icon = Icons.Outlined.Inbox,
                     title = stringResource(R.string.inbox_empty_title),
                     subtitle = stringResource(R.string.inbox_empty_subtitle),
+                    modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
                 )
             } else if (!awaitingFirstPage) {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = listClearance) {
@@ -661,6 +633,30 @@ fun InboxScreen(
                             )
                         }
                     }
+                    // The first section title, with the "Unread only" switch at
+                    // its end. The user can hide the switch in Settings (issue
+                    // #49). Always emitted, like the Archived row above, so
+                    // pinning a conversation never shifts the rows' indices.
+                    item(key = "unread_toggle") {
+                        val firstPinned = items.itemCount > 0 && items.peek(0)?.pinned == true
+                        if (firstPinned || state.showUnreadToggle) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 48.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.weight(1f)) {
+                                    if (firstPinned) InboxSectionTitle(stringResource(R.string.inbox_pinned))
+                                }
+                                if (state.showUnreadToggle) {
+                                    UnreadSwitch(
+                                        unreadOnly = state.filter.unreadOnly,
+                                        totalUnread = state.totalUnread,
+                                        onToggleUnread = viewModel::toggleUnread,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     if (emptyLoaded) {
                         item(key = "empty_filter") {
                             Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -688,11 +684,20 @@ fun InboxScreen(
                         // row's height - see PagedListRestore.
                         val item = items[index]
                         if (item == null) {
-                            PagedRowPlaceholder()
+                            PagedRowPlaceholder(height = InboxRowPlaceholderHeight)
                             return@items
                         }
                         val threadId = item.message.threadId
                         val selected = selection.isSelected(threadId)
+                        // Drawn inside the first unpinned row: a list item of
+                        // its own would shift the paged rows' indices.
+                        val startsRecent = !item.pinned && index > 0 && items.peek(index - 1)?.pinned == true
+                        if (startsRecent) {
+                            InboxSectionTitle(
+                                stringResource(R.string.inbox_section_recent),
+                                Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 4.dp),
+                            )
+                        }
                         SwipeableMessageItem(
                             // Swipes are disabled entirely while selecting.
                             startAction = if (selection.active) SwipeAction.NONE else state.swipeStart,
@@ -721,7 +726,6 @@ fun InboxScreen(
                             InboxRow(
                                 item = item,
                                 richAvatars = state.richAvatars,
-                                showCategoryTag = state.filter.showsCategoryTags,
                                 selected = selected,
                                 // Read only for a LOADED row: the null
                                 // placeholder above returned before this, so
@@ -1165,12 +1169,10 @@ private fun SortingProgressBanner(
 }
 
 /**
- * The "Unread" view-mode switch that ends the title line of the expanded app
- * bar. A labeled [Switch] (not a [FilterChip]) so it reads as a mode toggle
- * that composes with the pills, rather than one more mutually-exclusive
- * category; the label carries the total unread count the old pill's badge
- * used to show. Labeled, so it needs no long-press tooltip. The label style
- * is set explicitly because the title slot provides the headline style.
+ * The "Unread" view-mode switch on its own line under the pills. A labeled
+ * [Switch] (not a pill) so it reads as a mode toggle that composes with the
+ * pills, rather than one more mutually-exclusive category; the label carries the total unread count the old pill's badge
+ * used to show. Labeled, so it needs no long-press tooltip.
  */
 @Composable
 private fun UnreadSwitch(
@@ -1182,7 +1184,7 @@ private fun UnreadSwitch(
         // One semantics node (Switch's own onCheckedChange is null below):
         // TalkBack reads "Unread · N, switch, on/off" as a single control.
         modifier =
-            Modifier.toggleable(
+            Modifier.minimumInteractiveComponentSize().toggleable(
                 value = unreadOnly,
                 role = Role.Switch,
                 onValueChange = { onToggleUnread() },
@@ -1204,10 +1206,10 @@ private fun UnreadSwitch(
 }
 
 /**
- * The pill row: the user's VISIBLE pills in their order, each under its
+ * The pill row: "All", then the user's VISIBLE pills in their order, each under its
  * display label. Selection and keys go by [InboxPill] identity, never by
  * label, so a renamed pill filters exactly what it did before. The scam pill
- * carries no badge: unread counts are per category, and it spans them.
+ * carries no count: unread counts are per category, and it spans them.
  */
 @Composable
 private fun FilterChipRow(
@@ -1220,156 +1222,24 @@ private fun FilterChipRow(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item(key = "all") {
+            // Clears the category; tapping the selected pill still does too.
+            FilterPill(
+                label = stringResource(R.string.inbox_filter_all),
+                selected = filter.pill == null,
+                onClick = { filter.pill?.let(onSelectPill) },
+            )
+        }
         items(pills.visible, key = { it.name }) { pill ->
             val count = pill.category?.let { unreadCounts[it] } ?: 0
-            FilterChip(
-                selected = filter.pill == pill,
-                onClick = { onSelectPill(pill) },
-                label = { Text(pill.defaultLabel()) },
-                trailingIcon =
-                    if (count > 0) {
-                        { Badge { Text(count.toString()) } }
-                    } else {
-                        null
-                    },
-            )
+            FilterPill(label = pill.defaultLabel(), selected = filter.pill == pill, onClick = { onSelectPill(pill) }, count = count)
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun InboxRow(
-    item: InboxItem,
-    richAvatars: Boolean,
-    showCategoryTag: Boolean,
-    selected: Boolean,
-    /** Draws the muted-bell glyph: the visible reason this thread never notifies. */
-    muted: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    val message = item.message
-    val unread = !message.isRead
-    ListItem(
-        modifier =
-            Modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = stringResource(R.string.inbox_row_actions),
-            ),
-        colors =
-            ListItemDefaults.colors(
-                containerColor =
-                    if (selected) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    },
-            ),
-        leadingContent = {
-            if (selected) {
-                SelectedCheckAvatar()
-            } else {
-                SenderAvatar(
-                    name = item.display.name,
-                    richAvatars = richAvatars,
-                    photoUri = item.display.photoUri,
-                    isKnownSender = item.display.isKnownSender,
-                    glyph = item.glyph,
-                )
-            }
-        },
-        headlineContent = {
-            Text(
-                text = item.display.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        supportingContent = {
-            Column {
-                val draft = item.draftText
-                if (draft != null) {
-                    // Draft preview replaces the last-message snippet (mail-app
-                    // convention); the tertiary tone marks it as YOUR unsent
-                    // text, not an incoming message. Presence never bolds the
-                    // row or moves it - unread/sort come from messages only.
-                    Text(
-                        text = stringResource(R.string.inbox_draft_preview, draft),
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.tertiary,
-                    )
-                } else {
-                    Text(
-                        // MMS rows may have no body text: the shared snippet
-                        // helper labels image-only messages ("📷 Photo") and
-                        // pending/failed downloads.
-                        text = MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: message.body,
-                        // The snippet reads in its own direction (GitHub #139).
-                        style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
-                        fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (showCategoryTag) {
-                    Spacer(Modifier.height(4.dp))
-                    CategoryBadge(category = message.category)
-                }
-            }
-        },
-        trailingContent = {
-            Column(horizontalAlignment = Alignment.End) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (muted) {
-                        // The shared muted glyph (same icon and label as the
-                        // conversation title bar): the visible reason this
-                        // thread is quiet - see MutedIndicator.
-                        MutedIndicatorIcon(size = MutedIndicator.InboxRowSize)
-                        Spacer(Modifier.width(4.dp))
-                    }
-                    if (item.pinned) {
-                        Icon(
-                            Icons.Outlined.PushPin,
-                            contentDescription = stringResource(R.string.inbox_pinned),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                    }
-                    Text(
-                        text = item.timeLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color =
-                            if (unread) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                    )
-                }
-                if (unread) {
-                    Spacer(Modifier.height(6.dp))
-                    Surface(
-                        modifier = Modifier.size(10.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary,
-                    ) {}
-                }
-            }
-        },
-    )
-}
-
 /** Check-mark avatar replacing the sender avatar on selected rows. */
 @Composable
-private fun SelectedCheckAvatar() {
+internal fun SelectedCheckAvatar() {
     Surface(
         modifier = Modifier.size(AvatarDefaults.size),
         shape = AvatarDefaults.shape,

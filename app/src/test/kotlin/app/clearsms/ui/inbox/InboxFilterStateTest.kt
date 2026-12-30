@@ -52,33 +52,14 @@ class InboxFilterStateTest {
     }
 
     @Test
-    fun `every single-category pill hides the tags, with or without unread`() {
-        InboxPill.entries.forEach { pill ->
-            assertThat(InboxFilterState(pill = pill).showsCategoryTags).isFalse()
-            assertThat(InboxFilterState(pill = pill, unreadOnly = true).showsCategoryTags).isFalse()
-        }
-    }
-
-    @Test
     fun `the spam pill is a single-category pill like every other`() {
         val state = InboxFilterState(pill = InboxPill.SPAM)
         assertThat(state.category).isEqualTo(Category.SPAM)
-        assertThat(state.showsCategoryTags).isFalse()
     }
 
     @Test
-    fun `the all view shows the tags`() {
-        assertThat(InboxFilterState().showsCategoryTags).isTrue()
-    }
-
-    @Test
-    fun `unread without a category mixes categories so tags stay visible`() {
-        assertThat(InboxFilterState(unreadOnly = true).showsCategoryTags).isTrue()
-    }
-
-    @Test
-    fun `clearing the active pill brings the tags back`() {
+    fun `clearing the active pill returns to every category`() {
         val state = InboxFilterState(pill = InboxPill.IMPORTANT).selectPill(InboxPill.IMPORTANT)
-        assertThat(state.showsCategoryTags).isTrue()
+        assertThat(state.category).isNull()
     }
 }

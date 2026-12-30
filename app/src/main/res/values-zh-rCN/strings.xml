@@ -37,6 +37,10 @@
     <string name="inbox_row_actions">消息操作</string>
     <string name="inbox_draft_preview">草稿：%1$s</string>
     <string name="inbox_pinned">已置顶</string>
+    <string name="inbox_section_recent">最近</string>
+    <string name="inbox_tag_arriving_today">今天送达</string>
+    <string name="inbox_tag_arriving_on">%1$s送达</string>
+    <string name="conversation_card_account">账户</string>
     <string name="inbox_muted">已静音 - 不再通知</string>
     <string name="filter_unread">未读</string>
     <string name="inbox_unread_toggle_count">未读 · %1$d</string>
@@ -176,6 +180,7 @@
 
     <string name="alerts_empty_title">没有即将到期的账单</string>
     <string name="alerts_empty_subtitle">来自短信的账单提醒和还款日期会显示在这里。</string>
+    <string name="inbox_filter_all">全部</string>
     <string name="alerts_filter_all">全部</string>
     <string name="alerts_filter_credit_cards">信用卡</string>
     <string name="alerts_filter_emi">分期付款</string>
@@ -394,7 +399,7 @@
     <string name="settings_direct_call_denied">未授予电话权限，因此直接拨号保持关闭。通话将打开拨号盘</string>
     <string name="settings_direct_call_revoked">由于电话权限已被移除，直接拨号已关闭。通话将打开拨号盘</string>
     <string name="selection_action_order_drag_hint">拖动把手可重新排序。前三个位于操作栏中，其余归入“更多选项”。选中多条消息时，单条消息的操作会隐藏，下一个操作会前移。</string>
-    <string name="settings_show_transaction_details_summary">默认关闭。开启后，在会话中点按银行或验证码消息时，还会显示解析出的详情卡（金额、商户、账户）</string>
+    <string name="settings_show_transaction_details_summary">默认关闭。开启后，会话中的银行消息还会在正文下方显示金额、商户和账户</string>
     <string name="settings_strip_accents">发送时去除变音符号</string>
     <string name="settings_strip_accents_summary">自动将带变音符号的字母替换为普通字母（č→c），仅在能让短信按更少条数发送时才进行</string>
     <string name="settings_mms_sending">发送图片消息</string>

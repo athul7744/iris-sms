@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.dp
 
 /** Where the inbox's compose action lives for the current window. */
 enum class FabPlacement {
-    /** The Material FAB, floating over the list's bottom-end corner. */
+    /** The main button, floating over the list's bottom-end corner. */
     FLOATING,
 
     /**
@@ -19,56 +19,18 @@ enum class FabPlacement {
 /**
  * Pure rule: a floating button must not cover a list control at rest.
  *
- * The FAB floats over the Scaffold content's bottom-end corner and covers
- * a [FabFootprint]-square there: the 56dp button plus the 16dp margin the
- * Scaffold places it at. Whatever the list shows in that corner is
- * obscured - and the inbox's top banners (OTP, default-SMS, contacts; see
- * [InboxBannerSlot]) all keep their controls at their TRAILING edge, the X
- * and Copy of the OTP banner among them. At rest the first banner starts
- * at the top of the content area, so its controls land under the FAB
- * exactly when the content area is too short to hold the banner AND the
- * footprint one above the other.
+ * The button floats over the list's bottom-end corner and covers a
+ * [FabFootprint]-high strip there: 48dp plus the Scaffold's 16dp margin.
+ * The inbox's top banners (see [InboxBannerSlot]) keep their controls at
+ * their trailing edge, so a window too short to hold the chrome, the
+ * tallest banner and the button one above the other would hide them.
  *
- * Measured, at rest (list at the top, LargeTopAppBar expanded, three
- * sections so the bottom bar shows):
+ * The condition is the WINDOW HEIGHT, not the orientation: a tablet in
+ * landscape is not short, a phone in portrait split-screen is. Multi-window
+ * is handled for free: the height is the app's own window.
  *
- *  - chrome: status bar 24 + LargeTopAppBar 152 + NavigationBar 80 = 256dp,
- *    plus up to 24dp of gesture-navigation inset under the bar = 280dp
- *    ([RestChrome]); so a phone's landscape window of 360-432dp leaves a
- *    content area of 80-176dp, of which the FAB owns the bottom 72dp;
- *  - the OTP banner, the tallest single banner: 8dp list gutter + 12dp
- *    card padding + label (12sp on a 16sp line) + code (32sp on
- *    displaySmall's 44sp line) + 12dp = 92dp at font scale 1.0, and
- *    152dp at scale 2.0 with linear sp scaling ([TallestBannerAtRest];
- *    Android 14's non-linear scaling lands nearer 110dp). Its 48dp X
- *    button is centred on the card, trailing, directly above the FAB in
- *    the horizontal (both end 16dp + 8dp in from the edge, X 48dp wide,
- *    FAB 56dp - the X lies entirely within the FAB's columns).
- *
- * So on a 411dp-tall landscape window (3-button navigation, content 155dp,
- * FAB at 83-139dp): at scale 1.0 the X spans 26-74dp and clears the FAB by
- * 9dp; at scale 2.0 it spans 56-104dp and the FAB covers its lower 21dp -
- * the defect. With gesture navigation (content 131dp, FAB at 59-115dp) the
- * X is covered at scale 1.0 as well, and the Copy button, whose trailing
- * edge meets the FAB's leading edge, has no clearance at any scale.
- *
- * The honest condition is therefore the WINDOW HEIGHT, not the
- * orientation: a window shorter than [ShortWindowLimit] cannot hold the
- * chrome, the tallest banner and the FAB footprint, so the compose action
- * moves into the app bar ([FabPlacement.APP_BAR]) and nothing floats over
- * the list. A tablet in landscape (600dp+) is not short and keeps its FAB;
- * a phone in portrait split-screen (a ~400dp window) IS short and gets the
- * app-bar action, as it should - "landscape" would have been wrong both
- * ways. Multi-window is handled for free: the window height is the app's
- * own window, not the display.
- *
- * In the floating case the list also carries [listBottomPadding] - the
- * standard Material clearance - so EVERY row, the last conversation and a
- * second or third stacked banner included, can be scrolled fully clear of
- * the FAB: the padding makes any item ending inside the footprint
- * scrollable by at least the footprint. At rest on a window that is not
- * short, a single banner clears the FAB by construction (that is what the
- * limit guarantees).
+ * In the floating case the list also carries [listBottomPadding], so every
+ * row can be scrolled fully clear of the button.
  *
  * Why relocate rather than hide: the FAB already yields while a snackbar
  * is up, because composing is never urgent while an undo is on offer. But
@@ -77,15 +39,11 @@ enum class FabPlacement {
  * of vanishing.
  */
 object InboxFabPlacement {
-    /** The FAB (56dp) plus the Scaffold's 16dp margin: the square it covers at the content's bottom-end. */
-    val FabFootprint: Dp = 72.dp
+    /** The button (48dp) plus the Scaffold's 16dp margin. */
+    val FabFootprint: Dp = 64.dp
 
-    /**
-     * Status bar (24) + LargeTopAppBar expanded (152) + NavigationBar (80)
-     * + gesture-navigation bottom inset (24): the most the fixed chrome
-     * takes from the window at rest.
-     */
-    val RestChrome: Dp = 280.dp
+    /** Status bar (24) + top bar (65) + floating bar and its margin (68) + gesture inset (24). */
+    val RestChrome: Dp = 181.dp
 
     /**
      * The OTP banner at font scale 2.0 with linear sp scaling, list gutter
@@ -95,18 +53,15 @@ object InboxFabPlacement {
     val TallestBannerAtRest: Dp = 152.dp
 
     /**
-     * A window shorter than this cannot show the chrome, the tallest banner
-     * and the FAB footprint one above the other: 280 + 152 + 72 = 504dp.
-     * Every phone in landscape (360-432dp) is below it; every tablet, and a
-     * phone in portrait (640dp+), is above it. It sits just above Material's
-     * 480dp compact-height boundary for the same reason that boundary
-     * exists.
+     * Material's compact-height boundary. The chrome, tallest banner and
+     * button need 397dp, so any window at or above this holds all three;
+     * every phone in landscape (360-448dp) is below it.
      */
-    val ShortWindowLimit: Dp = RestChrome + TallestBannerAtRest + FabFootprint
+    val ShortWindowLimit: Dp = 480.dp
 
     /**
      * Bottom contentPadding of the list while the FAB floats: the footprint
-     * plus one 16dp gutter (Material's customary 88dp), so a row that ends
+     * plus a gutter, so a row that ends
      * under the FAB can always be scrolled above it.
      */
     val ListClearance: Dp = 88.dp

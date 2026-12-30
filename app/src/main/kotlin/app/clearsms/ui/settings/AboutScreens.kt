@@ -97,6 +97,8 @@ fun LicensesScreen(onBack: () -> Unit) {
                 "Dagger / Hilt" to stringResource(R.string.licenses_apache2),
                 "Accompanist" to stringResource(R.string.licenses_apache2),
                 "Coil" to stringResource(R.string.licenses_apache2),
+                "Fraunces" to stringResource(R.string.licenses_ofl),
+                "Inter" to stringResource(R.string.licenses_ofl),
             ),
     )
 }

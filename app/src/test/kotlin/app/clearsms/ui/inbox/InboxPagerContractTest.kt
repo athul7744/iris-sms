@@ -81,7 +81,7 @@ class InboxPagerContractTest {
             val src = source(screen)
             // Null rows keep a row's height, never collapse to zero.
             assertThat(src).doesNotContain("[index] ?: return@items")
-            assertThat(src).contains("PagedRowPlaceholder()")
+            assertThat(src).contains("PagedRowPlaceholder(")
         }
     }
 

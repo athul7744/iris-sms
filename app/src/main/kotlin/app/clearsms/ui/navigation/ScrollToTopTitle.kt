@@ -1,33 +1,46 @@
 package app.clearsms.ui.navigation
 
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.TopAppBarState
-import androidx.compose.material3.Typography
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.clearsms.R
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -50,62 +63,25 @@ object ScrollToTop {
     ): Boolean = firstVisibleItemIndex == TOP_INDEX && firstVisibleItemScrollOffset == 0
 }
 
-/**
- * Pure decisions for what may share the title LINE of a collapsing
- * [androidx.compose.material3.LargeTopAppBar].
- *
- * Material's two-row bar composes the SAME `title` slot twice: once in the
- * always-visible collapsed row (small text style, fading IN with the
- * collapsed fraction) and once in the expanded row (headline text style,
- * fading OUT with `1 - collapsedFraction` and clipped away as the bar
- * shrinks). Anything that sits beside the title but must vanish when the
- * bar collapses therefore needs two answers, both taken from the bar's own
- * state rather than from a scroll offset of our own:
- *
- *  1. [isExpandedRow] - is this composition the expanded row? The bar tells
- *     the slot which row it is in through the text style it provides
- *     (LargeTopAppBar's documented contract: the expanded title is composed
- *     with a larger style than the collapsed one), so the expanded row is
- *     the one whose style is larger than the collapsed row's `titleLarge`.
- *     Without this the affordance would ALSO be composed - invisible but
- *     still tappable - inside the collapsed row while the bar is expanded.
- *  2. [showsExpandedAffordance] - has the bar handed over to the collapsed
- *     row? Material switches the title's semantics from the expanded to the
- *     collapsed row at `collapsedFraction < 0.5f` (TwoRowsTopAppBar's
- *     `hideTopRowSemantics`); the affordance leaves at exactly that point,
- *     so it and the title can never disagree about which row is live.
- */
-object TitleCollapse {
-    /** Material's own handover point between the expanded and collapsed title rows. */
-    const val HANDOVER_FRACTION = 0.5f
-
-    /** Shown while the expanded row is the live one; gone once the bar has handed over. */
-    fun showsExpandedAffordance(collapsedFraction: Float): Boolean = collapsedFraction < HANDOVER_FRACTION
-
-    /** True in the expanded row (headline style), false in the collapsed row (`titleLarge`). */
-    fun isExpandedRow(
-        rowStyle: TextStyle,
-        typography: Typography,
-    ): Boolean {
-        val row = rowStyle.fontSize
-        val collapsed = typography.titleLarge.fontSize
-        return row.isSp && collapsed.isSp && row.value > collapsed.value
+/** [text] followed by a full stop in the section's accent colour. */
+@Composable
+fun titleWithDot(text: String): AnnotatedString {
+    val accent = MaterialTheme.colorScheme.primary
+    return remember(text, accent) {
+        buildAnnotatedString {
+            append(text)
+            withStyle(SpanStyle(color = accent)) { append(".") }
+        }
     }
 }
 
 /**
- * The ONE "Clear SMS" title shared by every top-level tab's app bar (Inbox,
- * Finance, Alerts), so the three cannot drift: same text, same tap-to-top
- * behaviour, same accessibility action. Tapping the title animates
- * [listState] back to its first item AND re-expands the collapsing bar
- * (a programmatic scroll bypasses the nested-scroll connection the bar
- * listens to, so the bar is animated open explicitly). Only the title text
- * is clickable - the bar's action icons beside it are untouched - and the
- * click carries an accessibility label so a screen reader announces the
- * gesture instead of leaving it undiscoverable.
- *
- * [expandedTrailing] is optional content placed at the END of the title line
- * in the EXPANDED row only, hidden by [TitleCollapse] as the bar collapses.
+ * The ONE title shared by every top-level tab's app bar (Inbox, Finance,
+ * Alerts), so the three cannot drift: icon tile, section name, tap-to-top
+ * and the same accessibility action. Tapping the name animates [listState]
+ * back to its first item AND re-expands the bar if it had collapsed. Only
+ * the name is clickable, and the click carries an accessibility label so a
+ * screen reader announces the gesture.
  *
  * [accessibilityActions] are extra screen-reader actions on the title, next
  * to its "Scroll to top" click (the Inbox adds "Show archived", issue #184).
@@ -116,21 +92,29 @@ object TitleCollapse {
 fun ScrollToTopTitle(
     scrollBehavior: TopAppBarScrollBehavior,
     listState: LazyListState,
-    expandedTrailing: (@Composable () -> Unit)? = null,
+    icon: ImageVector,
+    label: String,
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val scope = rememberCoroutineScope()
-    val expandedRow = TitleCollapse.isExpandedRow(LocalTextStyle.current, MaterialTheme.typography)
-    val showTrailing =
-        expandedTrailing != null &&
-            expandedRow &&
-            TitleCollapse.showsExpandedAffordance(scrollBehavior.state.collapsedFraction)
     Row(
-        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(34.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
+        }
         Text(
-            text = stringResource(R.string.app_name),
+            text = titleWithDot(label),
+            style = MaterialTheme.typography.headlineSmall,
+            // Long names and large text shrink before they are cut off.
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize),
             modifier =
                 Modifier
                     .minimumInteractiveComponentSize()
@@ -151,11 +135,28 @@ fun ScrollToTopTitle(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (showTrailing) {
-            Spacer(Modifier.weight(1f))
-            // 12dp + the slot's own 4dp = the 16dp edge the action icons keep.
-            Row(Modifier.padding(end = 12.dp)) { expandedTrailing?.invoke() }
-        }
+    }
+}
+
+/**
+ * The tabs' app bar: one compact row that stays put while the list scrolls,
+ * with a hairline under it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SectionTopBar(
+    title: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior,
+) {
+    Column {
+        TopAppBar(
+            title = title,
+            actions = actions,
+            scrollBehavior = scrollBehavior,
+            colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface),
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

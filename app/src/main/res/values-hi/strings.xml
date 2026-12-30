@@ -36,6 +36,10 @@
     <string name="inbox_row_actions">संदेश कार्रवाइयां</string>
     <string name="inbox_draft_preview">ड्राफ़्ट: %1$s</string>
     <string name="inbox_pinned">पिन किया गया</string>
+    <string name="inbox_section_recent">हाल के</string>
+    <string name="inbox_tag_arriving_today">आज पहुंचेगा</string>
+    <string name="inbox_tag_arriving_on">%1$s को पहुंचेगा</string>
+    <string name="conversation_card_account">खाता</string>
     <string name="inbox_muted">म्यूट - कोई सूचना नहीं</string>
     <string name="filter_unread">अपठित</string>
     <string name="inbox_unread_toggle_count">अपठित · %1$d</string>
@@ -168,6 +172,7 @@
     <string name="account_reference">रेफ़: %1$s</string>
     <string name="alerts_empty_title">कोई आने वाला बिल नहीं</string>
     <string name="alerts_empty_subtitle">आपके SMS से बिल रिमाइंडर और भुगतान की देय तिथियां यहां दिखेंगी।</string>
+    <string name="inbox_filter_all">सभी</string>
     <string name="alerts_filter_all">सभी</string>
     <string name="alerts_filter_credit_cards">क्रेडिट कार्ड</string>
     <string name="alerts_filter_emi">EMI</string>
@@ -386,7 +391,7 @@
     <string name="settings_direct_call_denied">फ़ोन अनुमति नहीं मिली, इसलिए सीधे कॉल बंद ही रहेगा। कॉल डायलर में खुलेंगे</string>
     <string name="settings_direct_call_revoked">फ़ोन अनुमति हटा दी गई थी, इसलिए सीधे कॉल बंद कर दिया गया। कॉल डायलर में खुलेंगे</string>
     <string name="selection_action_order_drag_hint">क्रम बदलने के लिए हैंडल खींचें। पहले तीन बार में रहते हैं; बाकी अधिक विकल्प के नीचे जाते हैं। एक संदेश वाली कार्रवाइयां कई चुने जाने पर छिप जाती हैं और अगली ऊपर आ जाती है।</string>
-    <string name="settings_show_transaction_details_summary">डिफ़ॉल्ट रूप से बंद। चालू होने पर, बातचीत में बैंक या OTP संदेश पर टैप करने से पार्स किया गया कार्ड (राशि, मर्चेंट, खाता) भी दिखता है</string>
+    <string name="settings_show_transaction_details_summary">डिफ़ॉल्ट रूप से बंद। चालू होने पर, बातचीत में बैंक संदेशों के नीचे राशि, मर्चेंट और खाता भी दिखते हैं</string>
     <string name="settings_strip_accents">भेजते समय एक्सेंट हटाएं</string>
     <string name="settings_strip_accents_summary">एक्सेंट वाले अक्षरों को अपने आप सादे अक्षरों से बदलें (č→c), केवल तब जब इससे संदेश कम SMS में जाए</string>
     <string name="settings_mms_sending">तस्वीर वाले संदेश भेजें</string>

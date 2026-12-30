@@ -207,7 +207,8 @@ class ComposerExpansionConventionTest {
         val fieldBox = bar.substringAfter("// ONE BasicTextField call").substringBefore("barState.simIndicatorVisible")
         assertThat(fieldBox).contains("OutlinedTextFieldDefaults.DecorationBox(")
         assertThat(fieldBox).contains("OutlinedTextFieldDefaults.Container(")
-        assertThat(fieldBox).contains("shape = RoundedCornerShape(28.dp)")
+        assertThat(fieldBox).contains("shape = ComposerShape")
+        assertThat(bar).contains("private val ComposerShape = RoundedCornerShape(28.dp)")
         assertThat(fieldBox).contains("minHeight = OutlinedTextFieldDefaults.MinHeight")
         assertThat(fieldBox).contains("R.string.conversation_reply_hint")
     }

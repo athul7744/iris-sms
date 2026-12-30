@@ -27,7 +27,7 @@ class MessageTextDirectionContractTest {
         listOf(
             "ui/conversation/ConversationScreen.kt",
             "ui/components/MessageComposerBar.kt",
-            "ui/inbox/InboxScreen.kt",
+            "ui/inbox/InboxRow.kt",
             "ui/search/SearchScreen.kt",
             "ui/inbox/ArchivedScreen.kt",
             "ui/inbox/BinScreen.kt",
@@ -67,9 +67,9 @@ class MessageTextDirectionContractTest {
         // applied BEFORE the direction merge so the direction is never scaled away.
         assertThat(conversation).contains(
             "val bodyStyle =\n" +
-                "                                    MaterialTheme.typography.bodyLarge\n" +
-                "                                        .scaledBy(LocalMessageTextScale.current)\n" +
-                "                                        .merge(MessageTextDirection.style)",
+                "                                        MaterialTheme.typography.bodyLarge\n" +
+                "                                            .scaledBy(LocalMessageTextScale.current)\n" +
+                "                                            .merge(MessageTextDirection.style)",
         )
         assertThat(conversation.windowAfter("TextSelectionBody(\n", lines = 5)).contains("style = bodyStyle")
         assertThat(conversation.windowAfter("LinkifiedBodyText(\n", lines = 5)).contains("style = bodyStyle")
@@ -95,8 +95,8 @@ class MessageTextDirectionContractTest {
         // Outgoing right, incoming left - exactly as before #139.
         assertThat(conversation).contains("val alignment = if (item.outgoing) Alignment.CenterEnd else Alignment.CenterStart")
         assertThat(conversation).contains("horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start")
-        // The time / tick / SIM row stays in the bubble's end corner.
-        assertThat(conversation).contains("modifier = Modifier.align(Alignment.End).padding(top = 2.dp)")
+        // The time / SIM / tick row sits under the bubble, on the bubble's side.
+        assertThat(conversation).contains("if (lastInGroup) {")
         // No forced text alignment anywhere in the conversation or composer:
         // Start is the only alignment, resolved per paragraph by the mechanism.
         for ((name, text) in listOf("ConversationScreen" to conversation, "MessageComposerBar" to composer)) {

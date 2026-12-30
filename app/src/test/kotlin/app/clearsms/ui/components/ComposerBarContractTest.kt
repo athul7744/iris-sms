@@ -48,11 +48,11 @@ class ComposerBarContractTest {
 
     @Test
     fun `composer row spacing comes from the one shared source and stays tight`() {
-        // The width-reclaim change: the collapsed row's own chrome is 4dp
+        // The width-reclaim change: the collapsed row's own chrome is 8dp
         // edges and 4dp gaps (the controls carry their remaining visual
         // slack internally), the expanded editor keeps its classic 16dp.
         // Pinned so a future edit cannot silently re-inflate the padding.
-        assertThat(ComposerBarSpacing.RowEdgePadding).isEqualTo(4.dp)
+        assertThat(ComposerBarSpacing.RowEdgePadding).isEqualTo(8.dp)
         assertThat(ComposerBarSpacing.InterElementSpacing).isEqualTo(4.dp)
         assertThat(ComposerBarSpacing.RowVerticalPadding).isEqualTo(8.dp)
         assertThat(ComposerBarSpacing.ExpandedRowEdgePadding).isEqualTo(16.dp)
@@ -80,8 +80,8 @@ class ComposerBarContractTest {
         // expansion around that box, which the padding must not undercut.
         val simBlock = bar.substringAfter("if (sim.visible)").substringBefore("// Send:")
         assertThat(simBlock).contains(".padding(6.dp)")
-        // Send keeps its 10dp icon inset (a 44dp surface, touch-expanded).
-        assertThat(bar).contains("modifier = Modifier.padding(10.dp)")
+        // Send is a full 48dp circle: a 24dp icon with a 12dp inset.
+        assertThat(bar).contains("modifier = Modifier.padding(12.dp)")
     }
 
     @Test

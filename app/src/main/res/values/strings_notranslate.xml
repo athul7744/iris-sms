@@ -14,4 +14,5 @@
     <string name="url_release_notes" translatable="false">https://github.com/itsluminous/ClearSMS/releases/tag/v%1$s</string>
     <string name="url_donate_paypal" translatable="false">https://paypal.me/prakashait</string>
     <string name="url_donate_upi" translatable="false">upi://pay?pa=electricprakash@axisb&amp;cn=ClearSMS</string>
+    <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
 </resources>

@@ -23,13 +23,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,11 +38,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -93,12 +91,15 @@ import app.clearsms.ui.components.BalanceRevealButton
 import app.clearsms.ui.components.BalanceRevealCardButton
 import app.clearsms.ui.components.BrandGlyph
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.MaskedAmountText
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
+import app.clearsms.ui.navigation.BottomBarSpace
 import app.clearsms.ui.navigation.PillConfig
 import app.clearsms.ui.navigation.ScrollToTopTitle
 import app.clearsms.ui.navigation.SearchSettingsActions
+import app.clearsms.ui.navigation.SectionTopBar
 import app.clearsms.ui.theme.LocalSemanticAmountColors
 import kotlinx.coroutines.launch
 
@@ -118,7 +119,7 @@ fun FinanceScreen(
     val summaryExpanded by viewModel.summaryExpanded.collectAsStateWithLifecycle()
     val showOlderAccounts by viewModel.showOlderAccounts.collectAsStateWithLifecycle()
     val showOlderCards by viewModel.showOlderCards.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     // Hoisted so the title's tap-to-top (ScrollToTopTitle) can drive the list.
     val listState = rememberLazyListState()
     var accountsCollapsed by rememberSaveable { mutableStateOf(false) }
@@ -164,14 +165,21 @@ fun FinanceScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
-            LargeTopAppBar(
-                // Same "Clear SMS" title as the Inbox, tap-to-top included (see ScrollToTopTitle).
-                title = { ScrollToTopTitle(scrollBehavior = scrollBehavior, listState = listState) },
-                // Same search + settings pair as the Inbox (see SearchSettingsActions).
+            SectionTopBar(
+                title = {
+                    ScrollToTopTitle(
+                        scrollBehavior = scrollBehavior,
+                        listState = listState,
+                        icon = Icons.Outlined.AccountBalanceWallet,
+                        label = stringResource(R.string.nav_finance),
+                    )
+                },
+                // Same search and menu as the Inbox (see SearchSettingsActions).
                 actions = { SearchSettingsActions(onSearch = onSearch, onSettings = onSettings) },
                 scrollBehavior = scrollBehavior,
             )
         },
+        bottomBar = { BottomBarSpace() },
     ) { padding ->
         // Issue #63: the state starts on FinanceUiState's defaults - the
         // built-in pill set and order, balances unmasked - until the first
@@ -197,8 +205,8 @@ fun FinanceScreen(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + padding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "summary") {
@@ -298,17 +306,7 @@ private fun FinancePillRow(
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(pills.visible, key = { it.name }) { tab ->
             val count = counts[tab] ?: 0
-            FilterChip(
-                selected = selected == tab,
-                onClick = { onSelect(tab) },
-                label = { Text(tab.displayName()) },
-                trailingIcon =
-                    if (count > 0) {
-                        { Badge { Text(count.toString()) } }
-                    } else {
-                        null
-                    },
-            )
+            FilterPill(label = tab.displayName(), selected = selected == tab, onClick = { onSelect(tab) }, count = count)
         }
     }
 }

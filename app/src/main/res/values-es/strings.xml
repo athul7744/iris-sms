@@ -36,6 +36,10 @@
     <string name="inbox_row_actions">Acciones del mensaje</string>
     <string name="inbox_draft_preview">Borrador: %1$s</string>
     <string name="inbox_pinned">Fijado</string>
+    <string name="inbox_section_recent">Recientes</string>
+    <string name="inbox_tag_arriving_today">Llega hoy</string>
+    <string name="inbox_tag_arriving_on">Llega el %1$s</string>
+    <string name="conversation_card_account">Cuenta</string>
     <string name="inbox_muted">Silenciado - sin notificaciones</string>
     <string name="filter_unread">No leídos</string>
     <string name="inbox_unread_toggle_count">No leídos · %1$d</string>
@@ -170,6 +174,7 @@
     <string name="account_reference">Ref.: %1$s</string>
     <string name="alerts_empty_title">Sin facturas próximas</string>
     <string name="alerts_empty_subtitle">Los recordatorios de facturas y fechas de pago de sus SMS aparecerán aquí.</string>
+    <string name="inbox_filter_all">Todas</string>
     <string name="alerts_filter_all">Todas</string>
     <string name="alerts_filter_credit_cards">Tarjetas de crédito</string>
     <string name="alerts_filter_emi">EMI</string>
@@ -393,7 +398,7 @@
     <string name="settings_direct_call_denied">Permiso de teléfono no concedido, así que Llamada directa sigue desactivada. Las llamadas abren el marcador</string>
     <string name="settings_direct_call_revoked">Llamada directa se desactivó porque se retiró el permiso de teléfono. Las llamadas abren el marcador</string>
     <string name="selection_action_order_drag_hint">Arrastre un controlador para reordenar. Las tres primeras van en la barra; el resto queda en Más opciones. Las acciones de un solo mensaje se ocultan al seleccionar varios y la siguiente sube de lugar.</string>
-    <string name="settings_show_transaction_details_summary">Desactivado de forma predeterminada. Si está activado, al tocar un mensaje bancario o de OTP en una conversación también se muestra la tarjeta analizada (importe, comercio, cuenta)</string>
+    <string name="settings_show_transaction_details_summary">Desactivado de forma predeterminada. Si está activado, los mensajes bancarios de una conversación también muestran el importe, el comercio y la cuenta debajo del texto</string>
     <string name="settings_strip_accents">Quitar acentos al enviar</string>
     <string name="settings_strip_accents_summary">Cambia automáticamente las letras acentuadas por simples (č→c), solo cuando así el texto se envía en menos SMS</string>
     <string name="settings_mms_sending">Enviar mensajes con imágenes</string>

@@ -73,6 +73,11 @@ object ConversationTitleFit {
      */
     val MaxHeight: Dp = 64.dp
 
+    /** The same cap when the sender id is shown under the name; it takes the rest of the bar. */
+    val MaxHeightWithAddress: Dp = 40.dp
+
+    fun maxHeight(withAddress: Boolean): Dp = if (withAddress) MaxHeightWithAddress else MaxHeight
+
     /** The bar's title size when the provided style carries none (Material3 titleLarge). */
     val FallbackMaxFontSize: TextUnit = 22.sp
 

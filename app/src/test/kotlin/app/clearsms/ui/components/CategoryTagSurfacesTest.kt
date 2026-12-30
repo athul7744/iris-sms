@@ -5,11 +5,10 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Tag-visibility contract across list surfaces. Hiding the category tag
- * under a single-category pill is an inbox-only behaviour (see
- * `InboxFilterState.showsCategoryTags`); search results and the archived
- * list always mix categories, so their rows must keep the tag
- * unconditionally. These are source-level contracts (the repo has no
+ * Tag-visibility contract across list surfaces. Search results and the
+ * archived list mix categories, so their rows keep the category tag
+ * unconditionally; an inbox row shows an extracted fact instead (see
+ * `InboxTag`). These are source-level contracts (the repo has no
  * Compose UI test infrastructure) in the same file-reading style as
  * `StringFormatResourcesTest`: they fail if someone reuses the inbox
  * visibility flag - or any other condition - around these badges.
@@ -40,8 +39,8 @@ class CategoryTagSurfacesTest {
     }
 
     @Test
-    fun `inbox rows gate the tag on the filter's mixed-category flag`() {
-        val inbox = source("ui/inbox/InboxScreen.kt")
-        assertThat(inbox).contains("showCategoryTag = state.filter.showsCategoryTags")
+    fun `inbox rows show an extracted fact in place of the category`() {
+        assertThat(source("ui/inbox/InboxRow.kt")).contains("item.tag?.let { InboxTagLabel(")
+        assertThat(source("ui/inbox/InboxRow.kt")).doesNotContain("CategoryBadge(")
     }
 }

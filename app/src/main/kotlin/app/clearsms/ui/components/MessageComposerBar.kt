@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -41,8 +42,8 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.CloseFullscreen
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.OpenInFull
@@ -309,196 +310,217 @@ fun MessageComposerBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ComposerBarSpacing.InterElementSpacing),
         ) {
-            if (barState.attachVisible && onAttachClick != null) {
-                TooltipIconButton(
-                    label = stringResource(R.string.compose_attach),
-                    onClick = onAttachClick,
-                    icon = Icons.Outlined.Add,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            // ONE BasicTextField call for both states (only modifiers and the
-            // line limit change), so the field node - and with it the in-flight
-            // selection and internal scroll - survives every expand/collapse.
-            // The STATE-based BasicTextField (TextFieldState), dressed as an
-            // OutlinedTextField via its DecorationBox, rather than the
-            // TextFieldValue OutlinedTextField, for issue #30's held-cursor
-            // scroll: the value-based field's cursor-handle drag clamps the
-            // pointer to the visible window (TextLayoutResultProxy coerces it
-            // into the scroll viewport), so the cursor could never leave the
-            // visible lines and the field never had an off-screen offset to
-            // follow - the drag "would not scroll past the visible text". The
-            // state-based field places the cursor from the un-clamped
-            // text-layout position and its core node scrolls its ScrollState
-            // (and bringIntoView) to follow the moved cursor, so holding the
-            // cursor and dragging past the top or bottom edge scrolls the
-            // field to the line under the finger. It also exposes the text
-            // layout (onTextLayout), the expand toggle's line count.
-            Box(
+            // One rounded field holds the attach button, the text and the SIM.
+            Row(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .then(if (barState.fieldFillsHeight) Modifier.fillMaxHeight() else Modifier),
+                        .then(if (barState.fieldFillsHeight) Modifier.fillMaxHeight() else Modifier)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, ComposerShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ComposerShape),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val interactionSource = remember { MutableInteractionSource() }
-                val focused by interactionSource.collectIsFocusedAsState()
-                val colors = OutlinedTextFieldDefaults.colors()
-                // The field's OWN vertical scroll: with the collapsed height
-                // capped in lines (fieldMaxLines), text beyond the cap scrolls
-                // here - no ancestor scroll, no clipping height modifier.
-                val fieldScroll = rememberScrollState()
-                CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
-                    BasicTextField(
-                        state = textState,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .then(if (barState.fieldFillsHeight) Modifier.fillMaxHeight() else Modifier)
-                                // What OutlinedTextField applies around its own
-                                // field: the same 56dp floor, so the bar's height
-                                // and touch geometry are unchanged.
-                                .defaultMinSize(
-                                    minWidth = OutlinedTextFieldDefaults.MinWidth,
-                                    minHeight = OutlinedTextFieldDefaults.MinHeight,
-                                ),
-                        // Direction follows what is being TYPED (GitHub
-                        // #139): the field re-lays its text out on every
-                        // edit, so the paragraph - with caret, alignment and
-                        // selection handles - flips to RTL on the first
-                        // Persian letter and back when the text is cleared,
-                        // whatever language the UI is in. Same mechanism as
-                        // the bubbles (MessageTextDirection), so a message
-                        // reads in the field as it will in the thread.
-                        textStyle =
-                            LocalTextStyle.current
-                                .merge(
-                                    TextStyle(color = if (focused) colors.focusedTextColor else colors.unfocusedTextColor),
-                                ).merge(MessageTextDirection.style),
-                        // Height-in-lines cap, NOT a layout line cap: the text
-                        // lays out in full (so lineCount is the real count) and
-                        // scrolls within the capped window.
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = barState.fieldMaxLines),
-                        // Ask for sentence capitalisation so the keyboard's own
-                        // auto-capitalisation setting applies (GitHub #171).
-                        keyboardOptions = MessageTextKeyboardOptions,
-                        onTextLayout = { getResult ->
-                            // The actual laid-out line count of the text as
-                            // rendered - font scale, emoji, CJK, soft wraps
-                            // included. A null result keeps the last count
-                            // (nextLaidOutLineCount) so the icon cannot blink.
-                            laidOutLines =
-                                ComposerExpansion.nextLaidOutLineCount(
-                                    current = laidOutLines,
-                                    reported = getResult()?.lineCount,
-                                )
-                        },
-                        interactionSource = interactionSource,
-                        cursorBrush = SolidColor(colors.cursorColor),
-                        scrollState = fieldScroll,
-                        decorator =
-                            TextFieldDecorator { innerTextField ->
-                                OutlinedTextFieldDefaults.DecorationBox(
-                                    value = textState.text.toString(),
-                                    innerTextField = innerTextField,
-                                    enabled = true,
-                                    singleLine = false,
-                                    visualTransformation = VisualTransformation.None,
-                                    interactionSource = interactionSource,
-                                    placeholder = { Text(stringResource(R.string.conversation_reply_hint)) },
-                                    colors = colors,
-                                    container = {
-                                        OutlinedTextFieldDefaults.Container(
-                                            enabled = true,
-                                            isError = false,
-                                            interactionSource = interactionSource,
-                                            colors = colors,
-                                            shape = RoundedCornerShape(28.dp),
-                                        )
-                                    },
-                                )
-                            },
+                if (barState.attachVisible && onAttachClick != null) {
+                    TooltipIconButton(
+                        label = stringResource(R.string.compose_attach),
+                        onClick = onAttachClick,
+                        icon = Icons.Outlined.Add,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                // The operator's "one small icon on top right": it rides the
-                // compose box's own top-right corner - in BOTH states. The
-                // shrink toggle used to sit in the recipient header at the
-                // very top of the screen, where issue #30's device delivered
-                // no taps to it (system chrome contests that band; see the
-                // header comment above); on the field's corner - the exact
-                // spot the working expand icon occupies - the finger that
-                // just expanded finds the shrink control in the same place.
-                // Shown only when useful (toggleVisible, pure): hidden for an
-                // empty or single-line draft, from the second laid-out line
-                // on, and always while expanded. It is an OVERLAY on the
-                // field's Box, never a trailing slot: it takes part in no
-                // measurement, so appearing/disappearing cannot re-wrap the
-                // text (no 1->2->1 feedback loop at the boundary) and the row
-                // does not jolt. A fade, not a pop, at the boundary.
-                ExpandToggle(
-                    visible = toggleVisible,
-                    expanded = expanded,
-                    onToggle = { expanded = ComposerExpansion.toggled(expanded) },
-                    modifier = Modifier.align(Alignment.TopEnd),
-                )
-            }
-            // Compact SIM indicator, dual-SIM devices only: a plain SIM-card
-            // outline whose ONLY content is the slot number - the stock icon's
-            // contact dots made the digit illegible (GitHub #7). Tapping
-            // cycles SIMs and toasts the slot-first label; long-press is the
-            // non-mutating identity hint ("Sends with SIM 1 - Airtel").
-            // Outline and digit take the system's SIM colour when it is
-            // legible on this theme's surface (see simIndicatorTint).
-            if (barState.simIndicatorVisible) {
-                if (sim.visible) {
-                    val simIdentity = stringResource(R.string.conversation_sim_identity)
-                    val simTint =
-                        simIndicatorTint(
-                            systemTint = sim.iconTint?.let { Color(it) },
-                            surface = MaterialTheme.colorScheme.surface,
-                            fallback = MaterialTheme.colorScheme.onSurfaceVariant,
+                // ONE BasicTextField call for both states (only modifiers and the
+                // line limit change), so the field node - and with it the in-flight
+                // selection and internal scroll - survives every expand/collapse.
+                // The STATE-based BasicTextField (TextFieldState), dressed as an
+                // OutlinedTextField via its DecorationBox, rather than the
+                // TextFieldValue OutlinedTextField, for issue #30's held-cursor
+                // scroll: the value-based field's cursor-handle drag clamps the
+                // pointer to the visible window (TextLayoutResultProxy coerces it
+                // into the scroll viewport), so the cursor could never leave the
+                // visible lines and the field never had an off-screen offset to
+                // follow - the drag "would not scroll past the visible text". The
+                // state-based field places the cursor from the un-clamped
+                // text-layout position and its core node scrolls its ScrollState
+                // (and bringIntoView) to follow the moved cursor, so holding the
+                // cursor and dragging past the top or bottom edge scrolls the
+                // field to the line under the finger. It also exposes the text
+                // layout (onTextLayout), the expand toggle's line count.
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .then(if (barState.fieldFillsHeight) Modifier.fillMaxHeight() else Modifier),
+                ) {
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val focused by interactionSource.collectIsFocusedAsState()
+                    // The Row around this Box draws the field's background and edge.
+                    val colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
                         )
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .clip(RoundedCornerShape(14.dp))
-                                .combinedClickable(
-                                    onClick = {
-                                        // Toast the POST-switch state the cycle returns - never
-                                        // the `sim` parameter: that is the state captured when
-                                        // this composition was built, so inside the click lambda
-                                        // it is one step BEHIND the switch it just made
-                                        // (switching to SIM 2 used to toast "SIM 1"). No switch
-                                        // (no active SIMs) means no toast.
-                                        onCycleSim()?.let { switched ->
-                                            Toast.makeText(context, switched.tapLabel, Toast.LENGTH_SHORT).show()
-                                        }
-                                    },
-                                    onClickLabel = stringResource(R.string.conversation_sim_switch),
-                                    onLongClick = {
-                                        Toast.makeText(context, sim.hintLabel, Toast.LENGTH_LONG).show()
-                                    },
-                                    onLongClickLabel = simIdentity,
-                                ).padding(6.dp),
-                    ) {
-                        Icon(
-                            SimOutlineGlyph,
-                            contentDescription = sim.contentDescription,
-                            tint = simTint,
+                    // The field's OWN vertical scroll: with the collapsed height
+                    // capped in lines (fieldMaxLines), text beyond the cap scrolls
+                    // here - no ancestor scroll, no clipping height modifier.
+                    val fieldScroll = rememberScrollState()
+                    CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
+                        BasicTextField(
+                            state = textState,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .then(if (barState.fieldFillsHeight) Modifier.fillMaxHeight() else Modifier)
+                                    // What OutlinedTextField applies around its own
+                                    // field: the same 56dp floor, so the bar's height
+                                    // and touch geometry are unchanged.
+                                    .defaultMinSize(
+                                        minWidth = OutlinedTextFieldDefaults.MinWidth,
+                                        minHeight = OutlinedTextFieldDefaults.MinHeight,
+                                    ),
+                            // Direction follows what is being TYPED (GitHub
+                            // #139): the field re-lays its text out on every
+                            // edit, so the paragraph - with caret, alignment and
+                            // selection handles - flips to RTL on the first
+                            // Persian letter and back when the text is cleared,
+                            // whatever language the UI is in. Same mechanism as
+                            // the bubbles (MessageTextDirection), so a message
+                            // reads in the field as it will in the thread.
+                            textStyle =
+                                LocalTextStyle.current
+                                    .merge(
+                                        TextStyle(color = if (focused) colors.focusedTextColor else colors.unfocusedTextColor),
+                                    ).merge(MessageTextDirection.style),
+                            // Height-in-lines cap, NOT a layout line cap: the text
+                            // lays out in full (so lineCount is the real count) and
+                            // scrolls within the capped window.
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = barState.fieldMaxLines),
+                            // Ask for sentence capitalisation so the keyboard's own
+                            // auto-capitalisation setting applies (GitHub #171).
+                            keyboardOptions = MessageTextKeyboardOptions,
+                            onTextLayout = { getResult ->
+                                // The actual laid-out line count of the text as
+                                // rendered - font scale, emoji, CJK, soft wraps
+                                // included. A null result keeps the last count
+                                // (nextLaidOutLineCount) so the icon cannot blink.
+                                laidOutLines =
+                                    ComposerExpansion.nextLaidOutLineCount(
+                                        current = laidOutLines,
+                                        reported = getResult()?.lineCount,
+                                    )
+                            },
+                            interactionSource = interactionSource,
+                            cursorBrush = SolidColor(colors.cursorColor),
+                            scrollState = fieldScroll,
+                            decorator =
+                                TextFieldDecorator { innerTextField ->
+                                    OutlinedTextFieldDefaults.DecorationBox(
+                                        value = textState.text.toString(),
+                                        innerTextField = innerTextField,
+                                        enabled = true,
+                                        singleLine = false,
+                                        visualTransformation = VisualTransformation.None,
+                                        interactionSource = interactionSource,
+                                        placeholder = { Text(stringResource(R.string.conversation_reply_hint)) },
+                                        colors = colors,
+                                        // The attach button already carries its own space.
+                                        contentPadding =
+                                            OutlinedTextFieldDefaults.contentPadding(
+                                                start = if (barState.attachVisible && onAttachClick != null) 4.dp else 16.dp,
+                                            ),
+                                        container = {
+                                            OutlinedTextFieldDefaults.Container(
+                                                enabled = true,
+                                                isError = false,
+                                                interactionSource = interactionSource,
+                                                colors = colors,
+                                                shape = ComposerShape,
+                                            )
+                                        },
+                                    )
+                                },
                         )
-                        // The digit IS the indicator: as large as the outline's
-                        // interior (~11dp wide at the 24dp icon size) allows
-                        // without clipping. Same tint as the outline, so the
-                        // system colour (or the onSurfaceVariant fallback) reads
-                        // as ONE mark that stays legible on the bar surface in
-                        // both light and dark themes.
-                        Text(
-                            text = sim.slot.toString(),
-                            fontSize = ComposeBarIndicatorMetrics.GlyphFontSize,
-                            lineHeight = ComposeBarIndicatorMetrics.GlyphFontSize,
-                            fontWeight = FontWeight.Bold,
-                            color = simTint,
-                        )
+                    }
+                    // The operator's "one small icon on top right": it rides the
+                    // compose box's own top-right corner - in BOTH states. The
+                    // shrink toggle used to sit in the recipient header at the
+                    // very top of the screen, where issue #30's device delivered
+                    // no taps to it (system chrome contests that band; see the
+                    // header comment above); on the field's corner - the exact
+                    // spot the working expand icon occupies - the finger that
+                    // just expanded finds the shrink control in the same place.
+                    // Shown only when useful (toggleVisible, pure): hidden for an
+                    // empty or single-line draft, from the second laid-out line
+                    // on, and always while expanded. It is an OVERLAY on the
+                    // field's Box, never a trailing slot: it takes part in no
+                    // measurement, so appearing/disappearing cannot re-wrap the
+                    // text (no 1->2->1 feedback loop at the boundary) and the row
+                    // does not jolt. A fade, not a pop, at the boundary.
+                    ExpandToggle(
+                        visible = toggleVisible,
+                        expanded = expanded,
+                        onToggle = { expanded = ComposerExpansion.toggled(expanded) },
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    )
+                }
+                // Compact SIM indicator, dual-SIM devices only: a plain SIM-card
+                // outline whose ONLY content is the slot number - the stock icon's
+                // contact dots made the digit illegible (GitHub #7). Tapping
+                // cycles SIMs and toasts the slot-first label; long-press is the
+                // non-mutating identity hint ("Sends with SIM 1 - Airtel").
+                // Outline and digit take the system's SIM colour when it is
+                // legible on this theme's surface (see simIndicatorTint).
+                if (barState.simIndicatorVisible) {
+                    if (sim.visible) {
+                        val simIdentity = stringResource(R.string.conversation_sim_identity)
+                        val simTint =
+                            simIndicatorTint(
+                                systemTint = sim.iconTint?.let { Color(it) },
+                                surface = MaterialTheme.colorScheme.surfaceVariant,
+                                fallback = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .combinedClickable(
+                                        onClick = {
+                                            // Toast the POST-switch state the cycle returns - never
+                                            // the `sim` parameter: that is the state captured when
+                                            // this composition was built, so inside the click lambda
+                                            // it is one step BEHIND the switch it just made
+                                            // (switching to SIM 2 used to toast "SIM 1"). No switch
+                                            // (no active SIMs) means no toast.
+                                            onCycleSim()?.let { switched ->
+                                                Toast.makeText(context, switched.tapLabel, Toast.LENGTH_SHORT).show()
+                                            }
+                                        },
+                                        onClickLabel = stringResource(R.string.conversation_sim_switch),
+                                        onLongClick = {
+                                            Toast.makeText(context, sim.hintLabel, Toast.LENGTH_LONG).show()
+                                        },
+                                        onLongClickLabel = simIdentity,
+                                    ).padding(6.dp),
+                        ) {
+                            Icon(
+                                SimOutlineGlyph,
+                                contentDescription = sim.contentDescription,
+                                tint = simTint,
+                            )
+                            // The digit IS the indicator: as large as the outline's
+                            // interior (~11dp wide at the 24dp icon size) allows
+                            // without clipping. Same tint as the outline, so the
+                            // system colour (or the onSurfaceVariant fallback) reads
+                            // as ONE mark that stays legible on the bar surface in
+                            // both light and dark themes.
+                            Text(
+                                text = sim.slot.toString(),
+                                fontSize = ComposeBarIndicatorMetrics.GlyphFontSize,
+                                lineHeight = ComposeBarIndicatorMetrics.GlyphFontSize,
+                                fontWeight = FontWeight.Bold,
+                                color = simTint,
+                            )
+                        }
                     }
                 }
             }
@@ -516,7 +538,7 @@ fun MessageComposerBar(
                 val scheduleSmsOnly = stringResource(R.string.compose_attachment_schedule_sms_only)
                 Box {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = CircleShape,
                         color =
                             if (enabled) {
                                 MaterialTheme.colorScheme.primary
@@ -538,7 +560,7 @@ fun MessageComposerBar(
                             ),
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Outlined.Send,
+                            Icons.Outlined.ArrowUpward,
                             contentDescription = stringResource(R.string.action_send),
                             tint =
                                 if (enabled) {
@@ -546,7 +568,7 @@ fun MessageComposerBar(
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
-                            modifier = Modifier.padding(10.dp),
+                            modifier = Modifier.padding(12.dp),
                         )
                     }
                     if (scheduleAvailable) {
@@ -648,6 +670,9 @@ internal fun scheduleHintVisible(
     attachmentCount: Int = 0,
 ): Boolean = draft.isNotBlank() && attachmentCount == 0
 
+/** The outline of the message field and of the notice that replaces it. */
+private val ComposerShape = RoundedCornerShape(28.dp)
+
 /**
  * The ONE source of the compose bar row's spacing values, so the text field's
  * reclaimed width cannot silently erode (ComposerBarContractTest pins these).
@@ -661,12 +686,10 @@ internal fun scheduleHintVisible(
  */
 internal object ComposerBarSpacing {
     /**
-     * Horizontal inset of the collapsed compose row. 4dp, not 16dp: the
-     * edge-most controls' touch boxes may hug the screen edge (easier to
-     * hit one-handed), while their glyphs stay ~16dp in via the built-in
-     * slack described above.
+     * Horizontal inset of the collapsed compose row. 8dp, not 16dp: enough
+     * for the rounded field and Send to clear the screen edge.
      */
-    val RowEdgePadding = 4.dp
+    val RowEdgePadding = 8.dp
 
     /** Vertical inset of the compose row (unchanged by the width reclaim). */
     val RowVerticalPadding = 8.dp
@@ -775,12 +798,15 @@ fun ReplyNoticeBar(
     repliability: Repliability,
     onReplyAnyway: () -> Unit,
 ) {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
+    Surface(
+        shape = ComposerShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
                     .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

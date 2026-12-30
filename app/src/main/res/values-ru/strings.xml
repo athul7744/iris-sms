@@ -36,6 +36,10 @@
     <string name="inbox_row_actions">Действия с сообщением</string>
     <string name="inbox_draft_preview">Черновик: %1$s</string>
     <string name="inbox_pinned">Закреплено</string>
+    <string name="inbox_section_recent">Недавние</string>
+    <string name="inbox_tag_arriving_today">Доставка сегодня</string>
+    <string name="inbox_tag_arriving_on">Доставка %1$s</string>
+    <string name="conversation_card_account">Счёт</string>
     <string name="inbox_muted">Звук отключён - без уведомлений</string>
     <string name="filter_unread">Непрочитанные</string>
     <string name="inbox_unread_toggle_count">Непрочитанные · %1$d</string>
@@ -172,6 +176,7 @@
     <string name="account_reference">Реф.: %1$s</string>
     <string name="alerts_empty_title">Нет предстоящих счетов к оплате</string>
     <string name="alerts_empty_subtitle">Напоминания о счетах к оплате и сроках платежей из ваших SMS появятся здесь.</string>
+    <string name="inbox_filter_all">Все</string>
     <string name="alerts_filter_all">Все</string>
     <string name="alerts_filter_credit_cards">Кредитные карты</string>
     <string name="alerts_filter_emi">EMI</string>
@@ -400,7 +405,7 @@
     <string name="settings_direct_call_denied">Разрешение на звонки не выдано, поэтому «Прямой вызов» остаётся выключенным. Звонки открывают приложение «Телефон»</string>
     <string name="settings_direct_call_revoked">«Прямой вызов» выключен, потому что разрешение на звонки было отозвано. Звонки открывают приложение «Телефон»</string>
     <string name="selection_action_order_drag_hint">Перетащите за маркер, чтобы изменить порядок. Первые три - в панели, остальные - в меню «Ещё». Действия для одного сообщения скрываются, при выборе нескольких сообщений, следующее сообщение поднимается выше.</string>
-    <string name="settings_show_transaction_details_summary">По умолчанию выключено. Если включено, при нажатии на банковское или OTP-сообщение в переписке также показывается разобранная карточка (сумма, продавец, счёт)</string>
+    <string name="settings_show_transaction_details_summary">По умолчанию выключено. Если включено, под текстом банковских сообщений в переписке также показываются сумма, продавец и счёт</string>
     <string name="settings_strip_accents">Убирать диакритику при отправке</string>
     <string name="settings_strip_accents_summary">Автоматически заменять буквы с диакритикой на простые (č→c), только если текст уместится в меньшее число SMS</string>
     <string name="settings_mms_sending">Отправка сообщений с фото</string>

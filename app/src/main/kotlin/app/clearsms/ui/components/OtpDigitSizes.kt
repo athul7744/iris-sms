@@ -104,6 +104,16 @@ object OtpCodeFit {
     /** "482910" -> "4 8 2 9 1 0": the drawn AND announced form of a code that has room. */
     fun spaced(code: String): String = code.toCharArray().joinToString(DigitSeparator)
 
+    /** "482910" -> "482 910": what is drawn when the spaced form fits. Odd lengths stay whole. */
+    fun grouped(code: String): String =
+        if (code.length >= 6 &&
+            code.length % 2 == 0
+        ) {
+            code.chunked(code.length / 2).joinToString(" ")
+        } else {
+            code
+        }
+
     /**
      * What the banner draws: the [text] (spaced or not), the auto-size
      * range `[minFontSp, maxFontSp]` it hands `TextAutoSize.StepBased`

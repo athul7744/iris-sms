@@ -18,14 +18,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -63,12 +61,15 @@ import app.clearsms.ui.common.CrossScreenUndoEffect
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.components.AvatarDefaults
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.finance.reminderGlyph
+import app.clearsms.ui.navigation.BottomBarSpace
 import app.clearsms.ui.navigation.PillConfig
 import app.clearsms.ui.navigation.ScrollToTopTitle
 import app.clearsms.ui.navigation.SearchSettingsActions
+import app.clearsms.ui.navigation.SectionTopBar
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -88,7 +89,7 @@ fun AlertsScreen(
     viewModel: AlertsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     // Hoisted so the title's tap-to-top (ScrollToTopTitle) can drive the list.
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -120,14 +121,21 @@ fun AlertsScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
-            LargeTopAppBar(
-                // Same "Clear SMS" title as the Inbox, tap-to-top included (see ScrollToTopTitle).
-                title = { ScrollToTopTitle(scrollBehavior = scrollBehavior, listState = listState) },
-                // Same search + settings pair as the Inbox (see SearchSettingsActions).
+            SectionTopBar(
+                title = {
+                    ScrollToTopTitle(
+                        scrollBehavior = scrollBehavior,
+                        listState = listState,
+                        icon = Icons.Outlined.Notifications,
+                        label = stringResource(R.string.nav_alerts),
+                    )
+                },
+                // Same search and menu as the Inbox (see SearchSettingsActions).
                 actions = { SearchSettingsActions(onSearch = onSearch, onSettings = onSettings) },
                 scrollBehavior = scrollBehavior,
             )
         },
+        bottomBar = { BottomBarSpace() },
     ) { padding ->
         // Issue #63: the state starts on AlertsUiState's defaults - the
         // built-in pill set and order - until the first settings + data
@@ -145,8 +153,8 @@ fun AlertsScreen(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding()),
         ) {
             // Every pill hidden = no pill row at all (shared PillConfig rule).
             if (state.pills.showsRow) {
@@ -248,23 +256,12 @@ private fun AlertsPillRow(
             val count = state.counts[option] ?: 0
             val description =
                 pluralStringResource(R.plurals.alerts_filter_pill_reminders, count, label, count)
-            FilterChip(
+            FilterPill(
+                label = label,
                 selected = state.filter == option,
                 onClick = { onSelect(option) },
-                label = { Text(label) },
-                trailingIcon =
-                    if (count > 0) {
-                        { Badge { Text(count.toString()) } }
-                    } else {
-                        null
-                    },
-                modifier =
-                    Modifier
-                        // No explicit height: M3 chips are 32dp tall and already
-                        // expand their touch target to the 48dp minimum, so forcing
-                        // a taller height here made this row inconsistent with the
-                        // Inbox and Finance chip rows.
-                        .semantics { contentDescription = description },
+                count = count,
+                modifier = Modifier.semantics { contentDescription = description },
             )
         }
     }

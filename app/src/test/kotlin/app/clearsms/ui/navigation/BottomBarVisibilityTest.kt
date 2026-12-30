@@ -123,14 +123,14 @@ class BottomBarVisibilityTest {
     fun `the bar slot animates in - keyed on the target, on the shared content spec`() {
         // AnimatedVisibility keyed on the pure decision...
         assertThat(shell).contains("visible = BottomBarVisibility.isVisible(currentRoute, sections)")
-        // ...entering on the SAME spec as the route crossfade (fade so the
-        // bar's opacity tracks the incoming content, expand so the growing
-        // slot pushes the outgoing screen up - overlap impossible).
+        // ...fading in on the SAME spec as the route crossfade, so its
+        // opacity tracks the incoming content...
         assertThat(shell).contains("fadeIn(BottomBarVisibility.contentTransitionSpec())")
-        assertThat(shell).contains("expandVertically(BottomBarVisibility.contentTransitionSpec())")
+        // ...taking no layout space, so nothing is measured again (#47)...
+        assertThat(shell).doesNotContain("expandVertically(")
         // ...and leaving instantly on forward navigation (chrome removed
         // early overlaps nothing; both prior versions behaved this way).
-        assertThat(shell).contains("exit = shrinkVertically(snap()) + fadeOut(snap())")
+        assertThat(shell).contains("exit = fadeOut(snap())")
     }
 
     @Test
@@ -188,7 +188,7 @@ class BottomBarVisibilityTest {
         val none = shell.indexOf("EnterTransition.None")
         assertThat(animated).isGreaterThan(-1)
         assertThat(none).isGreaterThan(animated)
-        assertThat(shell.indexOf("fadeIn(BottomBarVisibility.contentTransitionSpec()) +")).isGreaterThan(animated)
+        assertThat(shell.indexOf("fadeIn(BottomBarVisibility.contentTransitionSpec())")).isGreaterThan(animated)
     }
 
     @Test

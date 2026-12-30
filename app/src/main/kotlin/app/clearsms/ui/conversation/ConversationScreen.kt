@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,10 +92,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -150,6 +154,7 @@ import app.clearsms.ui.rules.SenderRuleDialog
 import app.clearsms.ui.rules.senderRuleSavedMessage
 import app.clearsms.ui.settings.DirectCall
 import app.clearsms.ui.settings.ExternalLinks
+import app.clearsms.ui.theme.PillLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -521,8 +526,9 @@ fun ConversationScreen(
                                 photoUri = state.photoUri,
                                 isKnownSender = state.isKnownSender,
                                 glyph = state.glyph,
+                                size = 38.dp,
                             )
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(10.dp))
                             // weight(fill = false): a long name ellipsises
                             // INSIDE the title slot instead of pushing the
                             // muted glyph off the bar; a short name keeps the
@@ -549,18 +555,32 @@ fun ConversationScreen(
                             // See ConversationTitleFit.
                             val titleStyle = ConversationTitleFit.style(LocalTextStyle.current)
                             val titleColor = LocalContentColor.current
-                            BasicText(
-                                text = state.title,
-                                style = titleStyle,
-                                color = { titleColor },
-                                maxLines = ConversationTitleFit.MaxLines,
-                                overflow = TextOverflow.Ellipsis,
-                                autoSize = ConversationTitleFit.autoSize(titleStyle.fontSize),
-                                modifier =
-                                    Modifier
-                                        .weight(1f, fill = false)
-                                        .heightIn(max = ConversationTitleFit.MaxHeight),
-                            )
+                            // The raw sender id or number under a resolved
+                            // name. Left out at large text sizes, where the
+                            // bar has room for the name alone.
+                            val showAddress =
+                                state.address.isNotBlank() && state.address != state.title && LocalDensity.current.fontScale <= 1.3f
+                            Column(Modifier.weight(1f, fill = false)) {
+                                BasicText(
+                                    text = state.title,
+                                    style = titleStyle,
+                                    color = { titleColor },
+                                    maxLines = ConversationTitleFit.MaxLines,
+                                    overflow = TextOverflow.Ellipsis,
+                                    autoSize = ConversationTitleFit.autoSize(titleStyle.fontSize),
+                                    modifier =
+                                        Modifier.heightIn(max = ConversationTitleFit.maxHeight(showAddress)),
+                                )
+                                if (showAddress) {
+                                    Text(
+                                        text = state.address,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                             if (state.muted) {
                                 // The same glyph the inbox row draws (one
                                 // definition, one label), so the reader of a
@@ -731,6 +751,7 @@ fun ConversationScreen(
                     } else {
                         items.loadState.append.endOfPaginationReached
                     }
+                val newer = if (index > 0) items.peek(index - 1) else null
                 Column {
                     if (showSeparator) DateSeparator(item.timestamp)
                     val selectableText =
@@ -748,6 +769,7 @@ fun ConversationScreen(
                             selectionMode.longPressAction(item.id, selectableText) ==
                                 ConversationSelectionMode.LongPress.SELECT_TEXT,
                         showDetails = state.showTransactionDetails,
+                        lastInGroup = !BubbleGrouping.continues(item, newer),
                         expanded = expandedId == item.id,
                         activeSims = state.activeSims,
                         attachments = attachmentsByMessage[item.id].orEmpty(),
@@ -1238,25 +1260,20 @@ private fun ConversationSelectionBar(
 
 @Composable
 private fun DateSeparator(timestamp: Long) {
-    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-            Text(
-                text = RelativeTime.dateLabel(timestamp, rememberRelativeTimeStrings()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-        }
-    }
+    Text(
+        text = RelativeTime.dateLabel(timestamp, rememberRelativeTimeStrings()),
+        style = PillLabel,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp).semantics { heading() },
+    )
 }
 
 /**
  * One chat bubble. Alignment and colors come from the PERSISTED direction
  * ([ConversationItem.outgoing]): outgoing right / `primaryContainer`,
- * incoming left / `surfaceVariant` - stable across app restarts.
+ * incoming left / a bordered card - stable across app restarts. A code or an
+ * amount is attached below the text, inside the same outline.
  *
  * Tapping (outside selection mode) toggles ONE expansion region below the
  * bubble holding the metadata line (exact timestamp; delivery status for
@@ -1271,6 +1288,8 @@ private fun MessageBubble(
     highlighted: Boolean,
     selected: Boolean,
     showDetails: Boolean,
+    /** Draws the tail corner and the time line; see [BubbleGrouping]. */
+    lastInGroup: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     textSelectionField: TextFieldState? = null,
@@ -1291,14 +1310,16 @@ private fun MessageBubble(
         when {
             selected -> MaterialTheme.colorScheme.secondaryContainer
             item.outgoing -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceVariant
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
         }
     val textColor =
         when {
             selected -> MaterialTheme.colorScheme.onSecondaryContainer
             item.outgoing -> MaterialTheme.colorScheme.onPrimaryContainer
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
+            else -> MaterialTheme.colorScheme.onSurface
         }
+    // The time line sits on the page, not on the bubble.
+    val metaColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Background behind the opened message. The screen holds `highlighted`
     // true for HighlightTiming.HOLD_MS, then this fades to transparent. The tint is
@@ -1333,278 +1354,255 @@ private fun MessageBubble(
         contentAlignment = alignment,
     ) {
         // ALWAYS-visible in-app twin of the OTP notification's Copy action
-        // (issue #4). ONLY for messages with an extracted OTP - same wording,
-        // same clipboard rule; hidden during selection mode (see
-        // OtpCopyAffordance). Rendered as a row ATTACHED to the bubble: same
-        // surface colour, squared seam with a hairline divider, outer corners
-        // keeping the bubble's radius - one continuous shape, so the button
-        // unambiguously belongs to THIS message, while staying outside the
-        // bubble's combinedClickable (tapping it neither expands nor selects).
+        // (issue #4). ONLY for messages with an extracted OTP - same clipboard
+        // rule; hidden during selection mode (see OtpCopyAffordance). It sits
+        // inside the bubble's outline but outside the text's
+        // combinedClickable, so tapping it neither expands nor selects.
         val showOtpCopy = OtpCopyAffordance.visible(item.message?.extractedOtp, selectionActive)
-        // The bubble's asymmetric bottom corners (small radius on the "tail"
-        // side) migrate to the attached button row when it is present.
-        val bottomStartRadius = if (item.outgoing) 20.dp else 6.dp
-        val bottomEndRadius = if (item.outgoing) 6.dp else 20.dp
+        // The amount card follows the "extracted details" setting.
+        val money = if (showDetails) remember(item.details) { MoneyCard.from(item.details) } else null
+        val attached = showOtpCopy || money != null
+        // A small corner on the "tail" side marks the last bubble of a group.
+        val tail = if (lastInGroup) 6.dp else 20.dp
         Column(
             modifier = Modifier.widthIn(max = 320.dp),
             horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start,
         ) {
-            Column(
-                // When the button row is attached, size the unit to the widest
-                // of bubble/button and stretch both to it, so their edges are
-                // flush and the pair reads as one object.
-                modifier = if (showOtpCopy) Modifier.width(IntrinsicSize.Max) else Modifier,
-                horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start,
+            Surface(
+                shape =
+                    RoundedCornerShape(
+                        topStart = 20.dp,
+                        topEnd = 20.dp,
+                        bottomStart = if (item.outgoing) 20.dp else tail,
+                        bottomEnd = if (item.outgoing) tail else 20.dp,
+                    ),
+                color = bubbleColor,
+                contentColor = textColor,
+                border = if (item.outgoing || selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
-                Surface(
-                    shape =
-                        RoundedCornerShape(
-                            topStart = 20.dp,
-                            topEnd = 20.dp,
-                            // Squared seam against the attached button row.
-                            bottomStart = if (showOtpCopy) 0.dp else bottomStartRadius,
-                            bottomEnd = if (showOtpCopy) 0.dp else bottomEndRadius,
-                        ),
-                    color = bubbleColor,
-                    modifier =
-                        Modifier
-                            .then(if (showOtpCopy) Modifier.fillMaxWidth() else Modifier)
-                            // Comfortable touch target for the tap-to-reveal gesture.
-                            .defaultMinSize(minHeight = 48.dp)
-                            // THE gesture separation for issue #103: a bubble
-                            // is either clickable OR text-selectable, never
-                            // both. In text-selection mode this bubble drops
-                            // its combinedClickable entirely, so the text
-                            // field's selection gestures (drag the handles,
-                            // tap to clear, long-press to re-select) are the
-                            // only pointer handlers on it - nothing competes
-                            // for the long-press. Every other bubble keeps
-                            // its tap / long-press exactly as before.
-                            .then(
-                                if (textSelecting) {
-                                    Modifier
-                                } else {
-                                    Modifier.combinedClickable(
-                                        onClick = onClick,
-                                        onClickLabel =
-                                            stringResource(
-                                                if (expanded) {
-                                                    R.string.conversation_hide_message_details
-                                                } else {
-                                                    R.string.conversation_show_message_details
-                                                },
-                                            ),
-                                        onLongClick = onLongClick,
-                                        // Screen readers get the long-press as a
-                                        // named custom action; on an already
-                                        // selected message with text it says
-                                        // what the second long-press now does.
-                                        onLongClickLabel =
-                                            stringResource(
-                                                if (offersTextSelection) R.string.action_select_text else R.string.inbox_row_actions,
-                                            ),
-                                    )
-                                },
-                            ),
-                ) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        // MMS content: image thumbnails and file chips above the
-                        // text. The body renders only when there is text; the
-                        // pending/failed download states replace it.
-                        if (attachments.isNotEmpty()) {
-                            MmsAttachmentContent(attachments = attachments, onImageTap = onImageTap)
-                        }
-                        when {
-                            item.message?.mmsStatus == MmsStatus.PENDING -> {
-                                Text(
-                                    text = stringResource(R.string.mms_downloading),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontStyle = FontStyle.Italic,
-                                    color = textColor.copy(alpha = 0.8f),
-                                )
+                Column(if (attached) Modifier.width(IntrinsicSize.Max) else Modifier) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .then(if (attached) Modifier.fillMaxWidth() else Modifier)
+                                // Comfortable touch target for the tap-to-reveal gesture.
+                                .defaultMinSize(minHeight = 48.dp)
+                                // THE gesture separation for issue #103: a bubble
+                                // is either clickable OR text-selectable, never
+                                // both. In text-selection mode this bubble drops
+                                // its combinedClickable entirely, so the text
+                                // field's selection gestures (drag the handles,
+                                // tap to clear, long-press to re-select) are the
+                                // only pointer handlers on it - nothing competes
+                                // for the long-press. Every other bubble keeps
+                                // its tap / long-press exactly as before.
+                                .then(
+                                    if (textSelecting) {
+                                        Modifier
+                                    } else {
+                                        Modifier.combinedClickable(
+                                            onClick = onClick,
+                                            onClickLabel =
+                                                stringResource(
+                                                    if (expanded) {
+                                                        R.string.conversation_hide_message_details
+                                                    } else {
+                                                        R.string.conversation_show_message_details
+                                                    },
+                                                ),
+                                            onLongClick = onLongClick,
+                                            // Screen readers get the long-press as a
+                                            // named custom action; on an already
+                                            // selected message with text it says
+                                            // what the second long-press now does.
+                                            onLongClickLabel =
+                                                stringResource(
+                                                    if (offersTextSelection) R.string.action_select_text else R.string.inbox_row_actions,
+                                                ),
+                                        )
+                                    },
+                                ),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            // MMS content: image thumbnails and file chips above the
+                            // text. The body renders only when there is text; the
+                            // pending/failed download states replace it.
+                            if (attachments.isNotEmpty()) {
+                                MmsAttachmentContent(attachments = attachments, onImageTap = onImageTap)
                             }
-
-                            item.message?.mmsStatus == MmsStatus.FAILED -> {
-                                Text(
-                                    text = stringResource(R.string.mms_download_failed),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                                Text(
-                                    text = stringResource(R.string.mms_failed_tap_retry),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
-                                )
-                            }
-
-                            item.body.isNotBlank() || attachments.isEmpty() -> {
-                                // Per-message direction (GitHub #139): the
-                                // body's paragraph direction and alignment
-                                // follow ITS text - Persian reads RTL and
-                                // right-aligned inside a bubble that stays
-                                // on its usual side. One merged style for
-                                // both branches, so entering text-selection
-                                // mode cannot re-flow a single glyph. The
-                                // user's text-size multiplier (#157) scales
-                                // this one style - sp stays sp, so Android's
-                                // own font-size setting still multiplies it.
-                                val bodyStyle =
-                                    MaterialTheme.typography.bodyLarge
-                                        .scaledBy(LocalMessageTextScale.current)
-                                        .merge(MessageTextDirection.style)
-                                if (textSelectionField != null) {
-                                    // Issue #103: partial text selection. The
-                                    // BODY only becomes selectable - time
-                                    // label, delivery state, OTP button and
-                                    // detail card stay outside, so a drag
-                                    // cannot sweep "12:04" into the clipboard
-                                    // and the bubble keeps its shape. Plain
-                                    // text, not the linkified body: in this
-                                    // mode the user is picking characters, and
-                                    // a live link under the finger would
-                                    // hijack the tap and long-press gestures.
-                                    TextSelectionBody(
-                                        body = item.body,
-                                        fieldState = textSelectionField,
-                                        style = bodyStyle,
-                                        color = textColor,
-                                    )
-                                } else {
-                                    LinkifiedBodyText(
-                                        body = item.body,
-                                        onLinkClick = onLinkClick,
-                                        style = bodyStyle,
-                                        color = textColor,
+                            when {
+                                item.message?.mmsStatus == MmsStatus.PENDING -> {
+                                    Text(
+                                        text = stringResource(R.string.mms_downloading),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontStyle = FontStyle.Italic,
+                                        color = textColor.copy(alpha = 0.8f),
                                     )
                                 }
-                            }
 
-                            // Image/file-only MMS: the attachments ARE the message.
-                            else -> {
-                                Unit
+                                item.message?.mmsStatus == MmsStatus.FAILED -> {
+                                    Text(
+                                        text = stringResource(R.string.mms_download_failed),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.mms_failed_tap_retry),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                                    )
+                                }
+
+                                item.body.isNotBlank() || attachments.isEmpty() -> {
+                                    // Per-message direction (GitHub #139): the
+                                    // body's paragraph direction and alignment
+                                    // follow ITS text - Persian reads RTL and
+                                    // right-aligned inside a bubble that stays
+                                    // on its usual side. One merged style for
+                                    // both branches, so entering text-selection
+                                    // mode cannot re-flow a single glyph. The
+                                    // user's text-size multiplier (#157) scales
+                                    // this one style - sp stays sp, so Android's
+                                    // own font-size setting still multiplies it.
+                                    val bodyStyle =
+                                        MaterialTheme.typography.bodyLarge
+                                            .scaledBy(LocalMessageTextScale.current)
+                                            .merge(MessageTextDirection.style)
+                                    if (textSelectionField != null) {
+                                        // Issue #103: partial text selection. The
+                                        // BODY only becomes selectable - time
+                                        // label, delivery state, OTP button and
+                                        // detail card stay outside, so a drag
+                                        // cannot sweep "12:04" into the clipboard
+                                        // and the bubble keeps its shape. Plain
+                                        // text, not the linkified body: in this
+                                        // mode the user is picking characters, and
+                                        // a live link under the finger would
+                                        // hijack the tap and long-press gestures.
+                                        TextSelectionBody(
+                                            body = item.body,
+                                            fieldState = textSelectionField,
+                                            style = bodyStyle,
+                                            color = textColor,
+                                        )
+                                    } else {
+                                        LinkifiedBodyText(
+                                            body = item.body,
+                                            onLinkClick = onLinkClick,
+                                            style = bodyStyle,
+                                            color = textColor,
+                                        )
+                                    }
+                                }
+
+                                // Image/file-only MMS: the attachments ARE the message.
+                                else -> {
+                                    Unit
+                                }
                             }
                         }
-                        // Time label with, for outgoing messages, the delivery
-                        // tick beside it (one tick = left the phone, two = a
-                        // real delivery report), and on a dual-SIM device the
-                        // SIM mark (GitHub #109) after that. Same row so
-                        // neither crowds the time; the full "SIM 1 - Airtel"
-                        // tag still lives in the revealed metadata line, so
-                        // nothing else competes for the corner. Failed /
-                        // sending / scheduled rows get NO tick - their
-                        // explicit line beneath says what is happening, and a
-                        // failed message must never read as a tick state.
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.align(Alignment.End).padding(top = 2.dp),
-                        ) {
-                            Text(
-                                text = item.timeLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = textColor.copy(alpha = 0.7f),
-                            )
-                            BubbleSimIcon(
-                                sim = BubbleSimIndicators.forItem(item, activeSims),
-                                tint = textColor.copy(alpha = 0.7f),
-                            )
-                            DeliveryTickIcon(
-                                tick = DeliveryTicks.tickFor(item),
-                                tint = textColor.copy(alpha = 0.7f),
-                            )
-                        }
-                        // In-flight, failed and scheduled sends stay visible on
-                        // the bubble itself; resolved statuses live in the
-                        // metadata line.
-                        when (item.deliveryStatus) {
-                            DeliveryStatus.SCHEDULED -> {
-                                val is24Hour = rememberIs24Hour()
-                                val locale = rememberDisplayLocale()
-                                val at = item.message?.scheduledAt ?: item.timestamp
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.conversation_scheduled_for,
-                                            MessageMetadata.timestampLabel(at, is24Hour, locale = locale),
-                                        ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.align(Alignment.End),
-                                )
-                            }
-
-                            DeliveryStatus.SENDING, DeliveryStatus.FAILED -> {
-                                Text(
-                                    text =
-                                        if (item.deliveryStatus == DeliveryStatus.FAILED) {
-                                            // "Not sent" plus the recorded reason in a
-                                            // few words - the same reason the Retry
-                                            // dialog and details row explain in full.
-                                            stringResource(
-                                                SendFailureText.bubbleLabelRes(
-                                                    SendFailureReason.fromName(item.message?.sendFailureReason),
-                                                ),
-                                            )
-                                        } else {
-                                            stringResource(R.string.conversation_sending)
-                                        },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color =
-                                        if (item.deliveryStatus == DeliveryStatus.FAILED) {
-                                            MaterialTheme.colorScheme.error
-                                        } else {
-                                            textColor.copy(alpha = 0.7f)
-                                        },
-                                    modifier = Modifier.align(Alignment.End),
-                                )
-                            }
-
-                            else -> {
-                                Unit
-                            }
-                        }
+                    }
+                    if (showOtpCopy) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        OtpCardContent(
+                            code = item.message?.extractedOtp.orEmpty(),
+                            onCopy = { item.message?.extractedOtp?.let(onCopyOtp) },
+                        )
+                    }
+                    if (money != null) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        MoneyCardContent(money)
                     }
                 }
-                if (showOtpCopy) {
-                    val rowShape =
-                        RoundedCornerShape(
-                            bottomStart = bottomStartRadius,
-                            bottomEnd = bottomEndRadius,
-                        )
-                    Surface(
-                        shape = rowShape,
-                        color = bubbleColor,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column {
-                            // Hairline scrim between text and action, so the
-                            // button still reads as tappable within the shared
-                            // surface. Tints with selection like the rest.
-                            HorizontalDivider(
-                                thickness = 1.dp,
-                                color = textColor.copy(alpha = 0.25f),
-                            )
-                            TextButton(
-                                onClick = { item.message?.extractedOtp?.let(onCopyOtp) },
-                                shape = rowShape,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.ContentCopy,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
+            }
+            // Under the last bubble of a group: the time label with, for outgoing messages, the delivery
+            // tick beside it (one tick = left the phone, two = a
+            // real delivery report), and on a dual-SIM device the
+            // SIM mark (GitHub #109) after that. Same row so
+            // neither crowds the time; the full "SIM 1 - Airtel"
+            // tag still lives in the revealed metadata line, so
+            // nothing else competes for the corner. Failed /
+            // sending / scheduled rows get NO tick - their
+            // explicit line beneath says what is happening, and a
+            // failed message must never read as a tick state.
+            if (lastInGroup) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 6.dp),
+                ) {
+                    Text(
+                        text = item.timeLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = metaColor,
+                    )
+                    BubbleSimIcon(
+                        sim = BubbleSimIndicators.forItem(item, activeSims),
+                        tint = metaColor,
+                    )
+                    DeliveryTickIcon(
+                        tick = DeliveryTicks.tickFor(item),
+                        tint = metaColor,
+                    )
+                }
+            }
+            // In-flight, failed and scheduled sends stay visible on
+            // the bubble's own line; resolved statuses live in the
+            // metadata line.
+            when (item.deliveryStatus) {
+                DeliveryStatus.SCHEDULED -> {
+                    val is24Hour = rememberIs24Hour()
+                    val locale = rememberDisplayLocale()
+                    val at = item.message?.scheduledAt ?: item.timestamp
+                    Text(
+                        text =
+                            stringResource(
+                                R.string.conversation_scheduled_for,
+                                MessageMetadata.timestampLabel(at, is24Hour, locale = locale),
+                            ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                    )
+                }
+
+                DeliveryStatus.SENDING, DeliveryStatus.FAILED -> {
+                    Text(
+                        text =
+                            if (item.deliveryStatus == DeliveryStatus.FAILED) {
+                                // "Not sent" plus the recorded reason in a
+                                // few words - the same reason the Retry
+                                // dialog and details row explain in full.
+                                stringResource(
+                                    SendFailureText.bubbleLabelRes(
+                                        SendFailureReason.fromName(item.message?.sendFailureReason),
+                                    ),
                                 )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.action_copy_otp))
-                            }
-                        }
-                    }
+                            } else {
+                                stringResource(R.string.conversation_sending)
+                            },
+                        style = MaterialTheme.typography.labelSmall,
+                        color =
+                            if (item.deliveryStatus == DeliveryStatus.FAILED) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                metaColor
+                            },
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                    )
+                }
+
+                else -> {
+                    Unit
                 }
             }
             AnimatedVisibility(visible = expanded) {
                 Column(horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start) {
                     MessageMetadataLine(item)
-                    if (DetailCardVisibility.shouldShow(item.details, showDetails)) {
-                        ParsedDetailCard(details = item.details)
+                    // Only what the bubble does not already show.
+                    val rest = item.details - money?.shownKeys.orEmpty() - (if (showOtpCopy) setOf("otp_code") else emptySet())
+                    if (DetailCardVisibility.shouldShow(rest, showDetails)) {
+                        ParsedDetailCard(details = rest)
                     }
                 }
             }
@@ -1724,7 +1722,7 @@ internal fun deliveryStatusLabelRes(status: DeliveryStatus?): Int =
  * size in sp, so it grows with the user's font scale instead of shrinking
  * beside enlarged text; tinted with the same on-bubble colour as the time
  * label, so it stays legible on both themes' bubble colours. The content
- * description says "Sent" / "Delivered" - merged into the bubble's
+ * description says "Sent" / "Delivered" as part of the time line's
  * announcement, so a screen reader hears the state, not silence.
  */
 @Composable
@@ -1762,7 +1760,7 @@ internal fun DeliveryTickIcon(
  * between the time label and the delivery tick, so the tick stays the
  * last thing on the row. The content
  * description is the row's own label ("SIM 1 - Airtel"), identical to the
- * details dialog's, merged into the bubble's announcement - never a bare
+ * details dialog's, read with the time line - never a bare
  * glyph.
  */
 @Composable
@@ -1805,14 +1803,14 @@ internal fun BubbleSimIcon(
 private fun ParsedDetailCard(details: Map<String, String>) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.padding(top = 4.dp),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(R.string.conversation_details_title),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             details.forEach { (key, value) ->
                 Row {
@@ -1823,7 +1821,7 @@ private fun ParsedDetailCard(details: Map<String, String>) {
                     Text(
                         text = extractKeyLabel(key) + ": ",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val kind =
                         when (key) {
@@ -1855,7 +1853,7 @@ private fun ParsedDetailCard(details: Map<String, String>) {
                         Text(
                             text = extractValueLabel(key, value),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

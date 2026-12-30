@@ -48,6 +48,7 @@ import app.clearsms.sms.SimSelector
 import app.clearsms.sms.SmsSender
 import app.clearsms.sms.SubscriptionSource
 import app.clearsms.ui.common.AttachmentError
+import app.clearsms.ui.common.ClockFormat
 import app.clearsms.ui.common.ComposerAttachments
 import app.clearsms.ui.common.ComposerHandOffs
 import app.clearsms.ui.common.RelativeTime
@@ -91,6 +92,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
@@ -105,7 +108,7 @@ data class ConversationItem(
     val message: MessageEntity? = null,
     /** Parsed extraction details (amount, bank, otp_code…) for the detail card. */
     val details: Map<String, String> = emptyMap(),
-    /** Precomputed in the mapper so composition never formats dates. */
+    /** Time of day only: the day heading above names the day. Precomputed in the mapper. */
     val timeLabel: String = "",
     /** Persisted send lifecycle for outgoing messages (null on incoming). */
     val deliveryStatus: DeliveryStatus? = null,
@@ -144,14 +147,20 @@ internal fun MessageEntity.toConversationItem(
         outgoing = isOutgoing,
         message = this,
         details = parseDetails(json, extractedDataJson),
-        timeLabel = RelativeTime.format(shownAt, timeStrings),
+        timeLabel =
+            ClockFormat.clock(
+                Instant.ofEpochMilli(shownAt).atZone(ZoneId.systemDefault()),
+                timeStrings.is24Hour,
+                timeStrings.locale,
+            ),
         deliveryStatus = if (isOutgoing) deliveryStatus else null,
         simLabel = simTagFor(subscriptionId),
         dataSimHint = if (isOutgoing && deliveryStatus == DeliveryStatus.FAILED) dataSimHintFor(this) else null,
     )
 }
 
-private fun parseDetails(
+/** The stored extraction map; empty when there is none or it cannot be read. */
+internal fun parseDetails(
     json: Json,
     raw: String?,
 ): Map<String, String> =

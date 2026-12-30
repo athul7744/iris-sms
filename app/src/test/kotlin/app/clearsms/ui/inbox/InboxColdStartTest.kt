@@ -289,10 +289,9 @@ class InboxColdStartTest {
     @Test
     fun `inbox pill row and body compose only once loaded`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
-        // The body's gate is the LAST loaded check in the file (the title's
-        // is the first, pinned below); it heads the if/else-if chain that
-        // owns the empty state, the pill row and the list.
-        val gate = inbox.lastIndexOf("if (!state.loaded) {")
+        // The body's gate heads the if/else-if chain that owns the empty
+        // state, the pill row, the Unread line and the list.
+        val gate = inbox.indexOf("if (!state.loaded) {")
         val pills = inbox.indexOf("item(key = \"filters\")")
         val list = inbox.indexOf("LazyColumn(state = listState")
         val empty = inbox.indexOf("icon = Icons.Outlined.Inbox,")
@@ -308,8 +307,6 @@ class InboxColdStartTest {
         assertThat(empty).isGreaterThan(gate)
         assertThat(list).isGreaterThan(gate)
         assertThat(pills).isGreaterThan(gate)
-        // Two gates, one per surface: the title's switch and the body.
-        assertThat(inbox.indexOf("if (!state.loaded) {")).isLessThan(gate)
     }
 
     @Test
@@ -319,9 +316,9 @@ class InboxColdStartTest {
         val toggle = inbox.indexOf("UnreadSwitch(")
         assertThat(gate).isGreaterThan(-1)
         assertThat(toggle).isGreaterThan(gate)
-        // The unloaded branch yields no trailing content at all.
-        assertThat(inbox.substring(gate, toggle)).contains("null")
-        assertThat(inbox.substring(gate, toggle)).contains("} else if (state.showUnreadToggle) {")
+        // Inside the gated list, and only while the setting is on.
+        assertThat(inbox.substring(gate, toggle)).contains("LazyColumn(state = listState")
+        assertThat(inbox.substring(gate, toggle)).contains("if (state.showUnreadToggle) {")
     }
 
     @Test

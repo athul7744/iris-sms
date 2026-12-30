@@ -175,7 +175,10 @@ class ConversationTitleFitTest {
         // is capped there so Compose's height-aware ellipsis drops lines
         // rather than the bar clipping them.
         assertThat(ConversationTitleFit.MaxHeight).isEqualTo(64.dp)
-        assertThat(nameText()).contains(".heightIn(max = ConversationTitleFit.MaxHeight)")
+        assertThat(nameText()).contains(".heightIn(max = ConversationTitleFit.maxHeight(showAddress))")
+        assertThat(ConversationTitleFit.maxHeight(withAddress = false)).isEqualTo(64.dp)
+        // With the 16dp address line below it, the name still clears the bar.
+        assertThat(ConversationTitleFit.maxHeight(withAddress = true)).isAtMost(48.dp)
         // The line height is 1.2 x the auto-sized font (see the test above),
         // so the height question is 1.2 x the font's dp size x lines. Two
         // lines are AT MOST 2 x line height: with Trim.Both they are one

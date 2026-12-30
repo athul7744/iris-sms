@@ -1,7 +1,7 @@
 package app.clearsms.ui.inbox
 
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.clearsms.ui.navigation.FloatingBar
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import java.io.File
@@ -15,55 +15,19 @@ import java.io.File
 class InboxFabPlacementTest {
     // region the measured geometry
 
-    /** Status bar 24 + LargeTopAppBar 152 + NavigationBar 80. */
-    private val chrome3Button = 256.dp
-
-    /** ...plus the 24dp gesture-navigation inset the bar pads for. */
-    private val chromeGesture = 280.dp
-
     /** 8dp list gutter + 12 + 16 (label line) + 44 (code line) + 12: the OTP card at font scale 1.0. */
     private val bannerAt1 = 8.dp + 84.dp
 
     /** 8 + 12 + 32 + 88 + 12: the same card at font scale 2.0 with linear sp scaling. */
     private val bannerAt2 = 8.dp + 144.dp
 
-    /** The 48dp X, vertically centred on the card. */
-    private fun xButton(bannerBottom: Dp): Pair<Dp, Dp> {
-        val centre = 8.dp + (bannerBottom - 8.dp) / 2
-        return (centre - 24.dp) to (centre + 24.dp)
-    }
-
-    @Test
-    fun `411dp landscape, 3-button navigation - the X clears the FAB at scale 1 and is covered at scale 2`() {
-        val content = 411.dp - chrome3Button // 155dp; the FAB owns 83-155
-        val (top1, bottom1) = xButton(bannerAt1) // 26-74
-        assertThat(InboxFabPlacement.inFootprint(content, top1, bottom1)).isFalse()
-        val (top2, bottom2) = xButton(bannerAt2) // 56-104
-        assertThat(InboxFabPlacement.inFootprint(content, top2, bottom2)).isTrue()
-        // The overlap the user saw: the FAB's top edge cuts 21dp into the X.
-        assertThat(bottom2 - (content - InboxFabPlacement.FabFootprint)).isEqualTo(21.dp)
-    }
-
-    @Test
-    fun `411dp landscape, gesture navigation - the X is covered even at scale 1`() {
-        val content = 411.dp - chromeGesture // 131dp; the FAB owns 59-131
-        val (top, bottom) = xButton(bannerAt1)
-        assertThat(InboxFabPlacement.inFootprint(content, top, bottom)).isTrue()
-    }
-
-    @Test
-    fun `a 360dp landscape window gives the FAB over two thirds of the content area`() {
-        val content = 360.dp - chrome3Button // 104dp
-        assertThat(InboxFabPlacement.FabFootprint / content).isGreaterThan(0.69f)
-        assertThat(InboxFabPlacement.inFootprint(content, xButton(bannerAt1).first, xButton(bannerAt1).second)).isTrue()
-    }
-
     @Test
     fun `the tallest banner constant is the OTP card at scale 2 with its gutter`() {
         assertThat(InboxFabPlacement.TallestBannerAtRest).isEqualTo(bannerAt2)
-        assertThat(InboxFabPlacement.RestChrome).isEqualTo(chromeGesture)
-        // 56dp FAB + the Scaffold's 16dp margin.
-        assertThat(InboxFabPlacement.FabFootprint).isEqualTo(56.dp + 16.dp)
+        // Status bar, top bar and its hairline, floating bar and its margin, gesture inset.
+        assertThat(InboxFabPlacement.RestChrome).isEqualTo(24.dp + 65.dp + FloatingBar.Reserved + 24.dp)
+        // 48dp button + the Scaffold's 16dp margin.
+        assertThat(InboxFabPlacement.FabFootprint).isEqualTo(48.dp + 16.dp)
     }
 
     // endregion
@@ -71,11 +35,10 @@ class InboxFabPlacementTest {
     // region the rule
 
     @Test
-    fun `the limit is derived from the geometry, not borrowed - and sits above Material's compact height`() {
+    fun `the limit is Material's compact height, and everything fits above it`() {
         assertThat(InboxFabPlacement.ShortWindowLimit)
-            .isEqualTo(InboxFabPlacement.RestChrome + InboxFabPlacement.TallestBannerAtRest + InboxFabPlacement.FabFootprint)
-        assertThat(InboxFabPlacement.ShortWindowLimit).isEqualTo(504.dp)
-        assertThat(InboxFabPlacement.ShortWindowLimit).isAtLeast(480.dp)
+            .isAtLeast(InboxFabPlacement.RestChrome + InboxFabPlacement.TallestBannerAtRest + InboxFabPlacement.FabFootprint)
+        assertThat(InboxFabPlacement.ShortWindowLimit).isEqualTo(480.dp)
     }
 
     @Test
@@ -156,7 +119,9 @@ class InboxFabPlacementTest {
     @Test
     fun `the FAB floats only when the rule says so, and still yields to a snackbar and to selection`() {
         assertThat(inbox).contains("if (!selection.active && !snackbarShowing && fabPlacement == FabPlacement.FLOATING) {")
-        assertThat(inbox).contains("FloatingActionButton(onClick = onCompose)")
+        assertThat(
+            inbox,
+        ).contains("PillButton(label = stringResource(R.string.action_compose), icon = Icons.Outlined.Add, onClick = onCompose)")
     }
 
     @Test
@@ -174,7 +139,9 @@ class InboxFabPlacementTest {
 
     @Test
     fun `the list's bottom clearance comes from the rule`() {
-        assertThat(inbox).contains("PaddingValues(bottom = InboxFabPlacement.listBottomPadding(fabPlacement))")
+        assertThat(
+            inbox,
+        ).contains("PaddingValues(bottom = InboxFabPlacement.listBottomPadding(fabPlacement) + padding.calculateBottomPadding())")
         assertThat(inbox).contains("contentPadding = listClearance")
     }
 

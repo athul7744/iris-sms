@@ -12,8 +12,7 @@ import java.io.File
  *
  * Users read the pill row as one vocabulary: chips select exclusively. The
  * Unread chip broke that (it composed with any category), so it now lives as
- * a labeled Switch on the app bar's TITLE LINE, leaving with the expanded
- * title as the bar collapses (ScrollToTopTitleTest). These are source-level
+ * a labeled Switch on its own line under the pills. These are source-level
  * contracts (the repo has no Compose UI test infrastructure, same style as
  * `CategoryTagSurfacesTest`) plus state-level assertions that the move did
  * not change filter semantics.
@@ -27,21 +26,19 @@ class UnreadToggleContractTest {
         // The old chip was the item keyed "unread" whose selection bound unreadOnly.
         assertThat(inbox).doesNotContain("item(key = \"unread\")")
         assertThat(inbox).doesNotContain("selected = filter.unreadOnly")
-        // The row's only content is the user's visible, reorderable pills.
+        // After "All", the row is the user's visible, reorderable pills.
         assertThat(inbox).contains("items(pills.visible, key = { it.name })")
     }
 
     @Test
-    fun `unread toggle ends the title line, above and apart from the pill row`() {
+    fun `unread toggle has its own line under the pill row`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
-        // It is the expanded-row trailing content of the shared title, so it
-        // is never a list item and can never be mistaken for a pill.
-        val toggle = inbox.indexOf("UnreadSwitch(")
+        val toggle = inbox.indexOf("item(key = \"unread_toggle\")")
         val pills = inbox.indexOf("item(key = \"filters\")")
         assertThat(toggle).isGreaterThan(-1)
         assertThat(pills).isGreaterThan(-1)
-        assertThat(toggle).isLessThan(pills)
-        assertThat(inbox).doesNotContain("item(key = \"unread_toggle\")")
+        assertThat(toggle).isGreaterThan(pills)
+        assertThat(inbox).contains("if (state.showUnreadToggle) {")
         // A Switch (view mode), not another chip.
         assertThat(inbox).contains("Switch(checked = unreadOnly, onCheckedChange = null)")
     }
