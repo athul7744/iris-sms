@@ -7,38 +7,30 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Rule
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,10 +38,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -58,12 +55,16 @@ import app.clearsms.R
 import app.clearsms.data.rules.RuleEngine
 import app.clearsms.ui.applock.LocalAppLockHandoff
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.GroupedRow
+import app.clearsms.ui.components.PillButton
+import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
 import app.clearsms.ui.components.displayName
+import app.clearsms.ui.navigation.DetailTitle
+import app.clearsms.ui.navigation.DetailTopBar
 
 /** Rule management: builtin/user groups, enable toggles, SAF import/export, share. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RulesScreen(
     onBack: () -> Unit,
@@ -130,15 +131,9 @@ fun RulesScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.rules_title)) },
-                navigationIcon = {
-                    TooltipIconButton(
-                        label = stringResource(R.string.action_back),
-                        onClick = onBack,
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                    )
-                },
+            DetailTopBar(
+                title = { DetailTitle(stringResource(R.string.rules_title)) },
+                onBack = onBack,
                 actions = {
                     TooltipIconButton(
                         label = stringResource(R.string.rules_import),
@@ -167,9 +162,7 @@ fun RulesScreen(
             // FAB, so the FAB yields while one is showing to keep it at the
             // bottom rather than floating mid-screen.
             if (snackbarHostState.currentSnackbarData == null) {
-                FloatingActionButton(onClick = onCreateRule) {
-                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.rules_new_rule))
-                }
+                PillButton(label = stringResource(R.string.rules_new_rule), icon = Icons.Outlined.Add, onClick = onCreateRule)
             }
         },
     ) { padding ->
@@ -186,28 +179,13 @@ fun RulesScreen(
             return@Scaffold
         }
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Search pill: rounded like the inbox filter pills, filtering both
-            // sections live on name or rule id.
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text(stringResource(R.string.rules_search_hint)) },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        TooltipIconButton(
-                            label = stringResource(R.string.rules_search_clear),
-                            onClick = { query = "" },
-                            icon = Icons.Outlined.Close,
-                        )
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(28.dp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+            // Filters both sections live on name or rule id.
+            SearchField(
+                query = query,
+                onQueryChange = { query = it },
+                hint = stringResource(R.string.rules_search_hint),
+                clearLabel = stringResource(R.string.rules_search_clear),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
             )
             if (state.unreadable > 0) {
                 // Legacy parked entries that no longer decode: say so rather
@@ -239,44 +217,38 @@ fun RulesScreen(
             ) {
                 if (shownUserRules.isNotEmpty()) {
                     item(key = "user_header") {
-                        Text(
-                            text = stringResource(R.string.rules_user_section),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        )
+                        RulesHeading(stringResource(R.string.rules_user_section))
                     }
-                    items(shownUserRules, key = { "user_${it.id}" }) { rule ->
-                        RuleRow(
-                            rule = rule,
-                            // A legacy parked rule is not in the database, and a
-                            // malformed row has nothing the editor could load.
-                            onClick = if (rule.canOpen) ({ onEditRule(rule.id) }) else null,
-                            onToggle = { viewModel.setEnabled(rule, it) },
-                            onDelete = { viewModel.deleteUserRule(rule.id) },
-                        )
+                    itemsIndexed(shownUserRules, key = { _, it -> "user_${it.id}" }) { index, rule ->
+                        GroupedRow(index, shownUserRules.size, Modifier.padding(horizontal = 16.dp)) {
+                            RuleRow(
+                                rule = rule,
+                                // A legacy parked rule is not in the database, and a
+                                // malformed row has nothing the editor could load.
+                                onClick = if (rule.canOpen) ({ onEditRule(rule.id) }) else null,
+                                onToggle = { viewModel.setEnabled(rule, it) },
+                                onDelete = { viewModel.deleteUserRule(rule.id) },
+                            )
+                        }
                     }
                 }
                 if (shownBuiltinRules.isNotEmpty()) {
                     item(key = "builtin_header") {
-                        Text(
-                            text = stringResource(R.string.rules_builtin_section),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        )
+                        RulesHeading(stringResource(R.string.rules_builtin_section))
                     }
                 }
-                items(shownBuiltinRules, key = { "builtin_${it.id}" }) { rule ->
-                    RuleRow(
-                        rule = rule,
-                        onClick = if (rule.canOpen) ({ viewModel.showDetail(rule.id) }) else null,
-                        onToggle = { viewModel.setEnabled(rule, it) },
-                        // A bundled row is normally not deletable (the reseed owns
-                        // it), but a malformed one is useless until the next
-                        // reseed replaces it, and removing it must stay possible.
-                        onDelete = if (rule.malformed) ({ viewModel.deleteUserRule(rule.id) }) else null,
-                    )
+                itemsIndexed(shownBuiltinRules, key = { _, it -> "builtin_${it.id}" }) { index, rule ->
+                    GroupedRow(index, shownBuiltinRules.size, Modifier.padding(horizontal = 16.dp)) {
+                        RuleRow(
+                            rule = rule,
+                            onClick = if (rule.canOpen) ({ viewModel.showDetail(rule.id) }) else null,
+                            onToggle = { viewModel.setEnabled(rule, it) },
+                            // A bundled row is normally not deletable (the reseed owns
+                            // it), but a malformed one is useless until the next
+                            // reseed replaces it, and removing it must stay possible.
+                            onDelete = if (rule.malformed) ({ viewModel.deleteUserRule(rule.id) }) else null,
+                        )
+                    }
                 }
             }
         }
@@ -295,6 +267,15 @@ fun RulesScreen(
 }
 
 @Composable
+private fun RulesHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+@Composable
 private fun RuleRow(
     rule: RuleItem,
     onClick: (() -> Unit)?,
@@ -302,6 +283,7 @@ private fun RuleRow(
     onDelete: (() -> Unit)?,
 ) {
     ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         // The switch and delete button consume their own taps, so the row
         // click never swallows the toggle.
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
@@ -323,18 +305,19 @@ private fun RuleRow(
             }
         },
         trailingContent = {
-            androidx.compose.foundation.layout.Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onDelete != null) {
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            Icons.Outlined.Delete,
-                            contentDescription = stringResource(R.string.ui_action_delete),
-                        )
-                    }
+                    TooltipIconButton(
+                        label = stringResource(R.string.ui_action_delete),
+                        onClick = onDelete,
+                        icon = Icons.Outlined.Delete,
+                    )
                 }
                 Switch(
                     checked = rule.enabled,
                     onCheckedChange = onToggle,
+                    // Its own tap target, so it carries the rule's name.
+                    modifier = Modifier.semantics { contentDescription = rule.name },
                 )
             }
         },

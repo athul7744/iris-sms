@@ -46,8 +46,7 @@ class TooltipIconButtonConventionTest {
             "ui/navigation/TopBarActions.kt" to 0,
             "ui/inbox/InboxScreen.kt" to 0,
             "ui/conversation/ConversationScreen.kt" to 0,
-            // Per-rule delete lives on a list row - out of scope.
-            "ui/rules/RulesScreen.kt" to 1,
+            "ui/rules/RulesScreen.kt" to 0,
             "ui/components/SearchField.kt" to 0,
             "ui/settings/SettingsScreen.kt" to 0,
             // The picked-recipient row's change-recipient X is a list-item

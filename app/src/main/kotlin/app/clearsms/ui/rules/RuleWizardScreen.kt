@@ -1,18 +1,21 @@
 package app.clearsms.ui.rules
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ExpandLess
@@ -20,16 +23,13 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.HighlightOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -37,7 +37,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -63,8 +64,12 @@ import app.clearsms.domain.rules.RuleSuggester
 import app.clearsms.domain.rules.SenderRule
 import app.clearsms.domain.rules.SuggestedToken
 import app.clearsms.domain.rules.TokenKind
+import app.clearsms.ui.components.FilterPill
+import app.clearsms.ui.components.PillButton
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.extractKeyLabel
+import app.clearsms.ui.navigation.DetailTitle
+import app.clearsms.ui.navigation.DetailTopBar
 
 /*
  * The rule-JSON ids a wizard chip SELECTS (what `action.category` /
@@ -93,7 +98,6 @@ private val SUB_CATEGORY_OPTIONS =
  * tokens and the app composes the regex - no hand-written patterns required.
  * An "Advanced: edit pattern" escape hatch remains for power users.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RuleWizardScreen(
     onBack: () -> Unit,
@@ -141,31 +145,20 @@ fun RuleWizardScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DetailTopBar(
                 title = {
-                    Text(
+                    DetailTitle(
                         stringResource(
                             if (state.editingRuleId != null) R.string.rule_wizard_title_edit else R.string.rule_wizard_title,
                         ),
                     )
                 },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
-                    }
-                },
+                onBack = onBack,
             )
         },
         floatingActionButton = {
             if (state.analyzed) {
-                ExtendedFloatingActionButton(
-                    onClick = viewModel::save,
-                    text = { Text(stringResource(R.string.action_save)) },
-                    icon = { Icon(Icons.Outlined.CheckCircle, contentDescription = null) },
-                )
+                PillButton(label = stringResource(R.string.action_save), icon = Icons.Outlined.CheckCircle, onClick = viewModel::save)
             }
         },
     ) { padding ->
@@ -196,6 +189,8 @@ fun RuleWizardScreen(
                 ConditionsStep(state, viewModel)
                 TestStep(state, viewModel)
                 SaveStep(state, viewModel)
+                // Room to scroll the last step clear of the Save button.
+                Spacer(Modifier.height(64.dp))
             }
         }
     }
@@ -209,6 +204,7 @@ private fun SampleMessageStep(
 ) {
     StepCard(title = stringResource(R.string.rule_wizard_step_source)) {
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.sourceSender,
             onValueChange = viewModel::onSourceSenderChange,
             modifier = Modifier.fillMaxWidth(),
@@ -216,6 +212,7 @@ private fun SampleMessageStep(
             singleLine = true,
         )
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.sourceBody,
             onValueChange = viewModel::onSourceBodyChange,
             modifier = Modifier.fillMaxWidth(),
@@ -310,22 +307,22 @@ private fun CategoryStep(
         Text(stringResource(R.string.rule_wizard_category), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CATEGORY_OPTIONS.forEach { option ->
-                FilterChip(
+                FilterPill(
                     selected = state.category == option,
                     onClick = { viewModel.onCategoryChange(option) },
-                    label = { Text(RuleEngine.categoryOf(option).displayName()) },
+                    label = RuleEngine.categoryOf(option).displayName(),
                 )
             }
         }
         Text(stringResource(R.string.rule_wizard_sub_category), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SUB_CATEGORY_OPTIONS.forEach { option ->
-                FilterChip(
+                FilterPill(
                     selected = state.subCategory == option,
                     onClick = {
                         viewModel.onSubCategoryChange(if (state.subCategory == option) null else option)
                     },
-                    label = { Text(RuleEngine.subCategoryOf(option)?.displayName() ?: option) },
+                    label = RuleEngine.subCategoryOf(option)?.displayName() ?: option,
                 )
             }
         }
@@ -408,6 +405,7 @@ private fun FieldSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
     AssistChip(
+        shape = CircleShape,
         onClick = { expanded = true },
         label = { Text(if (field == FIELD_IGNORE) stringResource(R.string.rule_wizard_field_ignore) else extractKeyLabel(field)) },
         trailingIcon = { Icon(Icons.Outlined.ExpandMore, contentDescription = null) },
@@ -439,15 +437,16 @@ private fun ConditionsStep(
             Text(stringResource(R.string.rule_wizard_keywords_hint), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.keywordOptions.forEach { word ->
-                    FilterChip(
+                    FilterPill(
                         selected = word in state.mustContain,
                         onClick = { viewModel.toggleKeyword(word) },
-                        label = { Text(word) },
+                        label = word,
                     )
                 }
             }
         }
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.mustNotContain,
             onValueChange = viewModel::onMustNotContainChange,
             modifier = Modifier.fillMaxWidth(),
@@ -525,6 +524,7 @@ private fun TestStep(
         HorizontalDivider()
         Text(stringResource(R.string.rule_wizard_try_another), style = MaterialTheme.typography.labelLarge)
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.testSender,
             onValueChange = viewModel::onTestSenderChange,
             modifier = Modifier.fillMaxWidth(),
@@ -532,6 +532,7 @@ private fun TestStep(
             singleLine = true,
         )
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.testBody,
             onValueChange = viewModel::onTestBodyChange,
             modifier = Modifier.fillMaxWidth(),
@@ -546,7 +547,7 @@ private fun TestStep(
                         R.string.rule_wizard_test_match,
                         state.testResult
                             ?.category
-                            ?.name
+                            ?.displayName()
                             .orEmpty(),
                         "",
                     ).trim(),
@@ -561,6 +562,7 @@ private fun TestStep(
         }
         if (advancedOpen) {
             OutlinedTextField(
+                shape = MaterialTheme.shapes.medium,
                 value = state.effectiveBodyPattern,
                 onValueChange = viewModel::onPatternOverrideChange,
                 modifier = Modifier.fillMaxWidth(),
@@ -587,6 +589,7 @@ private fun SaveStep(
 ) {
     StepCard(title = stringResource(R.string.rule_wizard_step_save)) {
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.name,
             onValueChange = viewModel::onNameChange,
             modifier = Modifier.fillMaxWidth(),
@@ -594,6 +597,7 @@ private fun SaveStep(
             singleLine = true,
         )
         OutlinedTextField(
+            shape = MaterialTheme.shapes.medium,
             value = state.priority,
             onValueChange = viewModel::onPriorityChange,
             modifier = Modifier.fillMaxWidth(),
@@ -637,7 +641,7 @@ private fun StepError(
 @Composable
 private fun SaveBlockedBanner(text: String) {
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -663,6 +667,7 @@ private fun QuickSenderRuleCard(
     onClick: () -> Unit,
 ) {
     Card(
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -684,7 +689,10 @@ private fun QuickSenderRuleCard(
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
-            TextButton(onClick = onClick) { Text(stringResource(R.string.rule_wizard_quick_action)) }
+            TextButton(
+                onClick = onClick,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+            ) { Text(stringResource(R.string.rule_wizard_quick_action)) }
         }
     }
 }
@@ -695,12 +703,14 @@ private fun StepCard(
     subtitle: String? = null,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            Text(text = title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             if (subtitle != null) {
                 Text(
                     text = subtitle,
@@ -741,7 +751,7 @@ private fun ExtractedValues(result: CategorizationResult?) {
     Text(stringResource(R.string.rule_wizard_extracted_values), style = MaterialTheme.typography.labelLarge)
     extracted.forEach { (key, value) ->
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = key, style = MaterialTheme.typography.bodyMedium)
+            Text(text = extractKeyLabel(key), style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
