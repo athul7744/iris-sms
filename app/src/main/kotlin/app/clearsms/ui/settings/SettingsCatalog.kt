@@ -262,6 +262,34 @@ enum class SettingsItem(
         get() = section.subScreen
 }
 
+/** The sections and rows that open a new card, so related ones sit together. */
+private val CARD_SECTIONS = setOf(SettingsSection.OTP, SettingsSection.BACKUP, SettingsSection.DONATE)
+private val CARD_ITEMS =
+    setOf(
+        SettingsItem.STRIP_ACCENTS,
+        SettingsItem.SHOW_EXTRACTED_DETAILS,
+        SettingsItem.SORT_AGAIN,
+        SettingsItem.MESSAGE_TEXT_SIZE,
+        SettingsItem.SYSTEM_NOTIFICATION_SETTINGS,
+        SettingsItem.CLEAR_OTP,
+        SettingsItem.INBOX_PILL_ORDER,
+        SettingsItem.SWIPE_RIGHT,
+        SettingsItem.FINANCE_PILL_ORDER,
+        SettingsItem.TRACK_CASH,
+        SettingsItem.ALERTS_PILL_ORDER,
+        SettingsItem.BACKUP_SETTINGS,
+        SettingsItem.BACKUP_FREQUENCY,
+        SettingsItem.PERMISSIONS,
+    )
+
+/** Which card holds the section on the top-level screen. */
+val SettingsSection.card: Int
+    get() = CARD_SECTIONS.count { it <= this }
+
+/** Which card holds the row on its sub-screen; unchanged when a row before it is hidden. */
+val SettingsItem.card: Int
+    get() = CARD_ITEMS.count { it <= this }
+
 /**
  * What the settings screens have to render with, beyond the catalog itself:
  * the two kinds of conditional visibility. Both follow the same pattern -

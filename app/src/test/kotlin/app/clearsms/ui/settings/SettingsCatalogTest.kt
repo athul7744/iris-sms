@@ -819,4 +819,14 @@ class SettingsCatalogTest {
         // sneak in a described (double-announcing) icon.
         assertThat(screen).doesNotContainMatch("leadingContent = \\{ Icon\\(")
     }
+
+    @Test
+    fun `a card keeps its rows when a row before them is hidden`() {
+        // Cards only ever grow down the list, so grouping never reorders rows.
+        assertThat(SettingsSection.entries.map { it.card }).isInOrder()
+        assertThat(SettingsItem.entries.map { it.card }).isInOrder()
+        // The delay row is hidden while delayed sending is off; its neighbours stay apart.
+        assertThat(SettingsItem.DELAYED_SEND_DELAY.card).isEqualTo(SettingsItem.DELAYED_SEND.card)
+        assertThat(SettingsItem.SHOW_EXTRACTED_DETAILS.card).isGreaterThan(SettingsItem.DELAYED_SEND.card)
+    }
 }

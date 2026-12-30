@@ -5,22 +5,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.clearsms.R
+import app.clearsms.ui.components.GroupedRow
+import app.clearsms.ui.navigation.DetailTitle
+import app.clearsms.ui.navigation.DetailTopBar
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StaticTextScreen(
     title: String,
@@ -29,17 +25,7 @@ private fun StaticTextScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
-                    }
-                },
-            )
+            DetailTopBar(title = { DetailTitle(title) }, onBack = onBack)
         },
     ) { padding ->
         Column(
@@ -48,19 +34,19 @@ private fun StaticTextScreen(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
-            paragraphs.forEach { (heading, body) ->
-                Text(
-                    text = heading,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
-                )
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            paragraphs.forEachIndexed { index, (heading, body) ->
+                GroupedRow(index, paragraphs.size) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
+                        Text(text = heading, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = body,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
     }

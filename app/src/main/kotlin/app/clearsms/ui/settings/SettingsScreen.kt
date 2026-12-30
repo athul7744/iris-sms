@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Close
@@ -37,6 +38,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -48,7 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,10 +68,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -103,6 +107,7 @@ import app.clearsms.ui.applock.LocalAppLockPaused
 import app.clearsms.ui.common.BackupFrequency
 import app.clearsms.ui.common.HighlightTiming
 import app.clearsms.ui.components.DeleteConfirmationDialog
+import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MessageTextKeyboardOptions
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
@@ -116,6 +121,8 @@ import app.clearsms.ui.conversation.MessageSelectionAction
 import app.clearsms.ui.finance.BalanceUnlock
 import app.clearsms.ui.finance.UnlockDecision
 import app.clearsms.ui.finance.displayName
+import app.clearsms.ui.navigation.DetailTitle
+import app.clearsms.ui.navigation.DetailTopBar
 import app.clearsms.ui.navigation.PillConfig
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -224,7 +231,7 @@ fun SettingsScreen(
     SettingsRowsHost(viewModel = viewModel, navigation = navigation) { rows, busy, snackbarHostState ->
         Scaffold(
             topBar = {
-                TopAppBar(
+                DetailTopBar(
                     title = {
                         if (searchActive) {
                             TextField(
@@ -242,27 +249,17 @@ fun SettingsScreen(
                                 modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                             )
                         } else {
-                            Text(stringResource(R.string.settings_title))
+                            DetailTitle(stringResource(R.string.settings_title))
                         }
                     },
-                    navigationIcon = {
-                        TooltipIconButton(
-                            label =
-                                if (searchActive) {
-                                    stringResource(R.string.settings_search_close)
-                                } else {
-                                    stringResource(R.string.action_back)
-                                },
-                            onClick = {
-                                if (searchActive) {
-                                    searchActive = false
-                                    query = ""
-                                } else {
-                                    onBack()
-                                }
-                            },
-                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        )
+                    backLabel = stringResource(if (searchActive) R.string.settings_search_close else R.string.action_back),
+                    onBack = {
+                        if (searchActive) {
+                            searchActive = false
+                            query = ""
+                        } else {
+                            onBack()
+                        }
                     },
                     actions = {
                         if (searchActive) {
@@ -307,6 +304,7 @@ fun SettingsScreen(
                                         title = sectionTitle,
                                         subtitle = heldRows,
                                         singleLineSubtitle = true,
+                                        opensScreen = true,
                                         onClick = { onOpenSection(entry.section, null) },
                                         leadingIcon = leadingIcon,
                                     )
@@ -319,6 +317,7 @@ fun SettingsScreen(
                     busy = busy,
                     showHeaders = false,
                     leadingIcon = { it.section.icon },
+                    cardOf = { it.section.card },
                     // A nested target flashes its section's entry: the row
                     // itself is on the sub-screen a deep link pushes next.
                     isHighlightTarget = { row ->
@@ -352,6 +351,7 @@ fun SettingsScreen(
                                     SettingRow(
                                         title = row.title,
                                         subtitle = row.summary,
+                                        opensScreen = true,
                                         onClick = { onOpenSection(item.section, item) },
                                     )
                                 }
@@ -364,6 +364,7 @@ fun SettingsScreen(
                         busy = busy,
                         showHeaders = true,
                         leadingIcon = { null },
+                        cardOf = { it.section.ordinal },
                         isHighlightTarget = { false },
                         highlightKey = null,
                         modifier = Modifier.fillMaxSize().padding(padding),
@@ -391,16 +392,7 @@ fun SettingsSectionScreen(
     SettingsRowsHost(viewModel = viewModel, navigation = navigation) { rows, busy, snackbarHostState ->
         Scaffold(
             topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(section.titleRes)) },
-                    navigationIcon = {
-                        TooltipIconButton(
-                            label = stringResource(R.string.action_back),
-                            onClick = onBack,
-                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        )
-                    },
-                )
+                DetailTopBar(title = { DetailTitle(stringResource(section.titleRes)) }, onBack = onBack)
             },
             snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         ) { padding ->
@@ -410,6 +402,7 @@ fun SettingsSectionScreen(
                 showHeaders = false,
                 // Sub-screen rows stay plain: only the root screen carries icons.
                 leadingIcon = { null },
+                cardOf = { it.item?.card ?: 0 },
                 isHighlightTarget = { row -> highlight != null && row.item == highlight },
                 highlightKey = highlight,
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -1260,6 +1253,8 @@ private fun SettingsRowList(
      * differ from its neighbours by accident.
      */
     leadingIcon: (SettingsRowEntry) -> ImageVector?,
+    /** Rows in a run with the same answer share one card. */
+    cardOf: (SettingsRowEntry) -> Int,
     isHighlightTarget: (SettingsRowEntry) -> Boolean,
     highlightKey: Any?,
     modifier: Modifier = Modifier,
@@ -1281,23 +1276,38 @@ private fun SettingsRowList(
         if (busy) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        var lastSection: SettingsSection? = null
-        rows.forEach { row ->
-            if (showHeaders && row.section != lastSection) {
-                lastSection = row.section
-                SectionHeader(stringResource(row.section.titleRes))
-            }
-            val icon = leadingIcon(row)
-            if (isHighlightTarget(row)) {
-                HighlightedRow(
-                    active = highlighted,
-                    onPositioned = { y -> if (highlightOffset == null) highlightOffset = y },
-                    content = { row.content(icon) },
-                )
+        rows.groupBy(cardOf).values.forEach { card ->
+            if (showHeaders) {
+                SectionHeader(stringResource(card.first().section.titleRes))
             } else {
-                row.content(icon)
+                Spacer(Modifier.height(14.dp))
+            }
+            card.forEachIndexed { index, row ->
+                val target = isHighlightTarget(row)
+                GroupedRow(
+                    index = index,
+                    count = card.size,
+                    modifier =
+                        Modifier.padding(horizontal = 16.dp).then(
+                            if (target) {
+                                Modifier.onGloballyPositioned {
+                                    if (highlightOffset == null) highlightOffset = it.positionInParent().y.toInt()
+                                }
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    val icon = leadingIcon(row)
+                    if (target) {
+                        HighlightedRow(active = highlighted) { row.content(icon) }
+                    } else {
+                        row.content(icon)
+                    }
+                }
             }
         }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -1337,9 +1347,10 @@ private fun settingsRowEntries(
         section: SettingsSection,
         title: String,
         summary: String,
+        opensScreen: Boolean = false,
         onClick: () -> Unit,
     ) = SettingsRowEntry(section, title, summary) { leadingIcon ->
-        SettingRow(title = title, subtitle = summary, onClick = onClick, leadingIcon = leadingIcon)
+        SettingRow(title = title, subtitle = summary, onClick = onClick, leadingIcon = leadingIcon, opensScreen = opensScreen)
     }
 
     fun toggle(
@@ -1524,6 +1535,7 @@ private fun settingsRowEntries(
                             // Running: determinate inline progress with "x of y", re-trigger
                             // disabled (row is not clickable), and a cancel affordance.
                             ListItem(
+                                colors = settingsRowColors(),
                                 headlineContent = { Text(stringResource(R.string.settings_sort_running)) },
                                 supportingContent = {
                                     Column {
@@ -1952,19 +1964,19 @@ private fun settingsRowEntries(
                 }
 
                 SettingsItem.BACKUP_NOW -> {
-                    row(section, title, stringResource(R.string.settings_backup_now_summary), onBackupNow)
+                    row(section, title, stringResource(R.string.settings_backup_now_summary), onClick = onBackupNow)
                 }
 
                 SettingsItem.RESTORE -> {
-                    row(section, title, stringResource(R.string.settings_restore_summary), onRestore)
+                    row(section, title, stringResource(R.string.settings_restore_summary), onClick = onRestore)
                 }
 
                 SettingsItem.BACKUP_SETTINGS -> {
-                    row(section, title, stringResource(R.string.settings_backup_settings_summary), onBackupSettings)
+                    row(section, title, stringResource(R.string.settings_backup_settings_summary), onClick = onBackupSettings)
                 }
 
                 SettingsItem.RESTORE_SETTINGS -> {
-                    row(section, title, stringResource(R.string.settings_restore_settings_summary), onRestoreSettings)
+                    row(section, title, stringResource(R.string.settings_restore_settings_summary), onClick = onRestoreSettings)
                 }
 
                 SettingsItem.BACKUP_FREQUENCY -> {
@@ -2009,12 +2021,12 @@ private fun settingsRowEntries(
                         title,
                         backupDirectoryDisplayName(state.backupDirectoryUri)
                             ?: stringResource(R.string.settings_backup_location_not_set),
-                        onPickBackupLocation,
+                        onClick = onPickBackupLocation,
                     )
                 }
 
                 SettingsItem.MANAGE_RULES -> {
-                    row(section, title, stringResource(R.string.settings_manage_rules_summary), onManageRules)
+                    row(section, title, stringResource(R.string.settings_manage_rules_summary), opensScreen = true, onClick = onManageRules)
                 }
 
                 SettingsItem.SIGNATURE -> {
@@ -2038,7 +2050,7 @@ private fun settingsRowEntries(
                 }
 
                 SettingsItem.SHARE_LOGS -> {
-                    row(section, title, stringResource(R.string.settings_share_logs_summary), onShareLogs)
+                    row(section, title, stringResource(R.string.settings_share_logs_summary), opensScreen = true, onClick = onShareLogs)
                 }
 
                 SettingsItem.UPI -> {
@@ -2059,15 +2071,21 @@ private fun settingsRowEntries(
                 }
 
                 SettingsItem.PERMISSIONS -> {
-                    row(section, title, stringResource(R.string.settings_permissions_summary), onPermissions)
+                    row(section, title, stringResource(R.string.settings_permissions_summary), opensScreen = true, onClick = onPermissions)
                 }
 
                 SettingsItem.PRIVACY_POLICY -> {
-                    row(section, title, stringResource(R.string.settings_privacy_policy_summary), onPrivacyPolicy)
+                    row(
+                        section,
+                        title,
+                        stringResource(R.string.settings_privacy_policy_summary),
+                        opensScreen = true,
+                        onClick = onPrivacyPolicy,
+                    )
                 }
 
                 SettingsItem.LICENSES -> {
-                    row(section, title, stringResource(R.string.settings_licenses_summary), onLicenses)
+                    row(section, title, stringResource(R.string.settings_licenses_summary), opensScreen = true, onClick = onLicenses)
                 }
             }
         SettingsRowEntry(entry.section, entry.title, entry.summary, item, content = entry.content)
@@ -2078,9 +2096,8 @@ private fun settingsRowEntries(
 private fun SectionHeader(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 
@@ -2096,6 +2113,7 @@ private fun ActionRow(
     onClick: () -> Unit,
 ) {
     ListItem(
+        colors = settingsRowColors(),
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = { DecorativeRowIcon(icon) },
         headlineContent = { Text(title) },
@@ -2190,8 +2208,11 @@ private fun SettingRow(
     /** Sub-screen entries list the rows they hold: one ellipsised line, not a paragraph. */
     singleLineSubtitle: Boolean = false,
     leadingIcon: ImageVector? = null,
+    /** Shows an arrow: a tap leads to another screen, not a dialog. */
+    opensScreen: Boolean = false,
 ) {
     ListItem(
+        colors = settingsRowColors(),
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = leadingIcon?.let { { DecorativeRowIcon(it) } },
         headlineContent = { Text(title) },
@@ -2204,8 +2225,24 @@ private fun SettingRow(
                 overflow = TextOverflow.Ellipsis,
             )
         },
+        trailingContent =
+            if (opensScreen) {
+                {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                null
+            },
     )
 }
+
+/** See-through: the card behind the row paints the surface. */
+@Composable
+private fun settingsRowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 /**
  * The one way a settings row draws a leading glyph: no content description
@@ -2226,6 +2263,7 @@ private fun ToggleRow(
     leadingIcon: ImageVector? = null,
 ) {
     ListItem(
+        colors = settingsRowColors(),
         modifier = Modifier.clickable { onToggle(!checked) },
         leadingContent = leadingIcon?.let { { DecorativeRowIcon(it) } },
         headlineContent = { Text(title) },
@@ -2256,8 +2294,10 @@ private fun NavigableToggleRow(
     icon: ImageVector? = null,
 ) {
     ListItem(
+        colors = settingsRowColors(),
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = icon?.let { { DecorativeRowIcon(it) } },
+        // In large text the words need the icon's room.
+        leadingContent = icon?.takeIf { LocalDensity.current.fontScale <= 1.3f }?.let { { DecorativeRowIcon(it) } },
         headlineContent = { Text(title) },
         supportingContent = {
             Text(
@@ -2270,11 +2310,15 @@ private fun NavigableToggleRow(
         // it carries the row's title: TalkBack reads "Recycle bin, switch,
         // on" instead of an unnamed "switch, on".
         trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onToggle,
-                modifier = Modifier.semantics { contentDescription = title },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // The line marks two separate tap targets.
+                VerticalDivider(Modifier.height(32.dp).padding(end = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onToggle,
+                    modifier = Modifier.semantics { contentDescription = title },
+                )
+            }
         },
     )
 }
@@ -2569,6 +2613,7 @@ private fun BlockListDialog(
                 // the explicit Block press stays the confirmation.
                 senderSuggestions.forEach { suggestion ->
                     ListItem(
+                        colors = settingsRowColors(),
                         modifier =
                             Modifier.clickable {
                                 newSender = suggestion.number
@@ -2730,6 +2775,7 @@ private fun MutedSendersDialog(
                 // the NUMBER (muting keys on the normalized sender).
                 senderSuggestions.forEach { suggestion ->
                     ListItem(
+                        colors = settingsRowColors(),
                         modifier =
                             Modifier.clickable {
                                 newSender = suggestion.number
@@ -2968,14 +3014,12 @@ private fun appVersion(): String {
 }
 
 /**
- * A settings row the screen arrived pointed at: reports its position so the
- * list can scroll to it, and carries the same primary-color wash a message
- * highlighted from search does, fading out after [HighlightTiming.HOLD_MS].
+ * A settings row the screen arrived pointed at: it carries the same
+ * primary-color wash a message highlighted from search does, fading out after [HighlightTiming.HOLD_MS].
  */
 @Composable
 private fun HighlightedRow(
     active: Boolean,
-    onPositioned: (Int) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val wash by animateColorAsState(
@@ -2992,16 +3036,11 @@ private fun HighlightedRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                // Drawn OVER the row, not behind it: a settings row is a
-                // Material ListItem, which paints its own opaque surface and
-                // would swallow a background tint. (The message bubbles get
-                // away with a background because a bubble is narrower than its
-                // row, so the wash shows around it.) At this alpha the row's
-                // text stays legible through the wash.
+                // Drawn over the row, so no surface inside it can hide the wash.
                 .drawWithContent {
                     drawContent()
                     drawRect(wash)
-                }.onGloballyPositioned { onPositioned(it.positionInParent().y.toInt()) },
+                },
     ) {
         content()
     }
