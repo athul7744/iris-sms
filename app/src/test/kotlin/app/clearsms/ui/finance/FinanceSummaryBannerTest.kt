@@ -175,6 +175,44 @@ class FinanceSummaryBannerTest {
         }
 
     @Test
+    fun `the card steps back while older transactions exist and never past the current month`() =
+        runTest(dispatcher) {
+            // The first, so stepping back a month cannot land on a missing day.
+            val now = ZonedDateTime.now().withDayOfMonth(1)
+            finance.transactions.value =
+                listOf(
+                    tx(1, 500.0, TransactionType.DEBIT, now.toInstant().toEpochMilli()),
+                    tx(2, 80.0, TransactionType.DEBIT, now.minusMonths(1).toInstant().toEpochMilli(), category = MerchantCategory.FOOD),
+                )
+            val vm = viewModel()
+            val job = launch { vm.uiState.collect {} }
+            val current = vm.uiState.value.month
+            assertThat(vm.uiState.value.hasEarlierMonth).isTrue()
+
+            vm.showLaterMonth()
+            assertThat(vm.uiState.value.month).isEqualTo(current)
+
+            vm.showEarlierMonth()
+            with(vm.uiState.value) {
+                assertThat(month).isEqualTo(current.minusMonths(1))
+                assertThat(monthDebits).isEqualTo(80.0)
+                assertThat(monthSpending).containsExactly(SpendShare(SpendGroup.FOOD, 80.0))
+                assertThat(hasEarlierMonth).isFalse()
+                // The pill still counts the current month.
+                assertThat(pillCounts[FinanceTab.TRANSACTIONS]).isEqualTo(1)
+            }
+
+            // Nothing older: the step does nothing.
+            vm.showEarlierMonth()
+            assertThat(vm.uiState.value.month).isEqualTo(current.minusMonths(1))
+
+            vm.showLaterMonth()
+            assertThat(vm.uiState.value.month).isEqualTo(current)
+            assertThat(vm.uiState.value.monthDebits).isEqualTo(500.0)
+            job.cancel()
+        }
+
+    @Test
     fun `with no account in a group the summary counts every account and offers no selector`() =
         runTest(dispatcher) {
             val now = ZonedDateTime.now().toInstant().toEpochMilli()

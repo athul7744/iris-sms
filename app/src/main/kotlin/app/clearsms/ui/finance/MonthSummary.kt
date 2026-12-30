@@ -36,6 +36,8 @@ data class MonthTotals(
      * total would be a guess presented as a fact.
      */
     val otherCurrencyCount: Int = 0,
+    /** [debits] split by kind of spending, in [currency]; adds up to [debits]. */
+    val spending: List<SpendShare> = emptyList(),
 )
 
 /**
@@ -181,6 +183,7 @@ object MonthSummary {
             excludedTotal = excludedInCurrency.sumOf { it.amount },
             currency = currency,
             otherCurrencyCount = otherCurrency.size,
+            spending = SpendSplit.of(counted),
         )
     }
 }

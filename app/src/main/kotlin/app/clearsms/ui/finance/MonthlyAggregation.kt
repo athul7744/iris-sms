@@ -7,6 +7,7 @@ import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 /**
@@ -33,6 +34,20 @@ data class MonthlyTotals(
         val MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM")
         val FULL_MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy")
     }
+}
+
+/** "December", or "December 2025" outside [current]'s year, in [locale]. */
+internal fun monthTitle(
+    month: YearMonth,
+    current: YearMonth,
+    locale: Locale,
+): String {
+    // Some Android versions give a number for the standalone name.
+    val name =
+        month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).takeUnless { it.first().isDigit() }
+            ?: month.month.getDisplayName(TextStyle.FULL, locale)
+    val title = name.replaceFirstChar { it.titlecase(locale) }
+    return if (month.year == current.year) title else "$title ${month.year}"
 }
 
 /** Pure aggregation of transactions into month buckets (chart + list headers). */

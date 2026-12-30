@@ -77,8 +77,8 @@ fun BalanceRevealCardButton(
                 onClick = onToggle,
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        contentColor = MaterialTheme.colorScheme.primaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                 modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
             ) {
@@ -92,7 +92,7 @@ fun BalanceRevealCardButton(
             val label = stringResource(R.string.balance_hide_balances)
             TextButton(
                 onClick = onToggle,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                 modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
             ) {
                 Icon(Icons.Outlined.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))

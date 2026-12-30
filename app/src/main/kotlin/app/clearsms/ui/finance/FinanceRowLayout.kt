@@ -1,5 +1,8 @@
 package app.clearsms.ui.finance
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+
 /**
  * Layout contract for Finance list rows (accounts, credit cards).
  *
@@ -12,4 +15,8 @@ package app.clearsms.ui.finance
 object FinanceRowLayout {
     /** Names get up to two lines before ellipsizing - never three. */
     const val MAX_NAME_LINES = 2
+
+    /** In large text the amount goes under the name; beside it, the name would lose most of its letters. */
+    @Composable
+    fun amountBelowName(): Boolean = LocalDensity.current.fontScale > 1.3f
 }

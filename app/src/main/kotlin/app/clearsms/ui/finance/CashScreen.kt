@@ -30,7 +30,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -117,55 +116,60 @@ import java.util.Locale
  * by the user, not read from an SMS.
  */
 @Composable
-fun CashAccountCard(
+fun CashAccountRow(
     summary: CashSummary,
     currency: String,
     gated: Boolean,
     revealed: Boolean,
     onOpen: () -> Unit,
 ) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(onClickLabel = stringResource(R.string.cash_open_screen), onClick = onOpen)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SenderAvatar(name = stringResource(R.string.cash_wallet_name), glyph = BrandGlyph.WALLET)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.cash_wallet_name),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text =
-                        if (summary.otherCurrencyCount > 0) {
-                            pluralStringResource(
-                                R.plurals.cash_other_currency_count,
-                                summary.otherCurrencyCount,
-                                summary.otherCurrencyCount,
-                            )
-                        } else {
-                            stringResource(R.string.cash_wallet_subtitle)
-                        },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            MaskedAmountText(
-                amount = summary.balance,
-                currency = currency,
-                kind = AmountKind.BALANCE,
-                gated = gated,
-                revealed = revealed,
+    val stacked = FinanceRowLayout.amountBelowName()
+    val balance: @Composable () -> Unit = {
+        MaskedAmountText(
+            amount = summary.balance,
+            currency = currency,
+            kind = AmountKind.BALANCE,
+            gated = gated,
+            revealed = revealed,
+        )
+    }
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(onClickLabel = stringResource(R.string.cash_open_screen), onClick = onOpen)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SenderAvatar(name = stringResource(R.string.cash_wallet_name), glyph = BrandGlyph.WALLET)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.cash_wallet_name),
+                style = MaterialTheme.typography.titleMedium,
             )
+            Text(
+                text =
+                    if (summary.otherCurrencyCount > 0) {
+                        pluralStringResource(
+                            R.plurals.cash_other_currency_count,
+                            summary.otherCurrencyCount,
+                            summary.otherCurrencyCount,
+                        )
+                    } else {
+                        stringResource(R.string.cash_wallet_subtitle)
+                    },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (stacked) balance()
+        }
+        if (!stacked) {
+            Spacer(Modifier.width(12.dp))
+            balance()
         }
     }
 }
