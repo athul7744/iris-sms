@@ -62,13 +62,16 @@ class InitialSyncWorker
             Channels.ensureCreated(applicationContext)
             val manager = NotificationManagerCompat.from(applicationContext)
             return try {
+                var large: Boolean? = null
                 val result =
                     systemSmsImporter.importAll { imported, total ->
+                        val isLarge = large ?: (total - imported >= LARGE_IMPORT).also { large = it }
                         setProgress(
                             Data
                                 .Builder()
                                 .putInt(PROGRESS_IMPORTED, imported)
                                 .putInt(PROGRESS_TOTAL, total)
+                                .putBoolean(PROGRESS_LARGE, isLarge)
                                 .build(),
                         )
                         postProgressNotification(manager, imported, total)
@@ -168,6 +171,10 @@ class InitialSyncWorker
             const val WORK_NAME = "initial_sync"
             const val PROGRESS_IMPORTED = "imported"
             const val PROGRESS_TOTAL = "total"
+
+            /** Whether this run adds enough messages for the inbox to wait for them all. */
+            const val PROGRESS_LARGE = "large"
+            private const val LARGE_IMPORT = 200
             private const val TAG = "InitialSyncWorker"
             private const val SYNC_NOTIFICATION_ID = 70_001
             private const val MAX_ATTEMPTS = 5

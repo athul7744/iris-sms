@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -691,7 +692,7 @@ fun InboxScreen(
                             }
                         }
                     }
-                    // The first import: no conversations until all are in.
+                    // A large import: no conversations until all are in.
                     if (importing != null) {
                         item(key = "importing") { ImportProgressPanel(importing, Modifier.fillParentMaxHeight(0.7f)) }
                         return@LazyColumn
@@ -1140,7 +1141,8 @@ private fun NoticeCard(
             Icon(icon, contentDescription = null, tint = iconTint)
             Column(Modifier.weight(1f)) {
                 Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                TextButton(onClick = onAction, contentPadding = PaddingValues(0.dp)) {
+                // Without a least width, a short label starts where the text does.
+                TextButton(onClick = onAction, modifier = Modifier.defaultMinSize(minWidth = 1.dp), contentPadding = PaddingValues(0.dp)) {
                     Text(actionLabel, fontWeight = FontWeight.SemiBold)
                 }
             }

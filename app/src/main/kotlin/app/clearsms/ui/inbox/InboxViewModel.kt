@@ -188,7 +188,7 @@ data class InboxUiState(
     val swipeDeadZone: SwipeDeadZone = SwipeDeadZone.DEFAULT,
     /** Automatic post-update re-sort in flight; null hides the banner. */
     val sortingBanner: SortingBanner? = null,
-    /** The first import in flight: it stands in for the conversations. */
+    /** A large import in flight: it stands in for the conversations. */
     val importing: ImportProgress? = null,
     /**
      * Normalized muted-sender set, so each row can draw its muted-bell
@@ -454,10 +454,10 @@ class InboxViewModel
                 .map { infos -> SortingBannerPolicy.select(infos) }
 
         private val importing: Flow<ImportProgress?> =
-            combine(
-                workManager.getWorkInfosForUniqueWorkFlow(InitialSyncWorker.WORK_NAME),
-                settings.lastSortedVersionCode,
-            ) { infos, sorted -> ImportProgress.select(infos, everSorted = sorted != 0) }.distinctUntilChanged()
+            workManager
+                .getWorkInfosForUniqueWorkFlow(InitialSyncWorker.WORK_NAME)
+                .map(ImportProgress::select)
+                .distinctUntilChanged()
 
         /** Bumped when contacts become readable, so the Archived row re-resolves its names. */
         private val contactsVersion = MutableStateFlow(0)

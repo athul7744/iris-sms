@@ -24,32 +24,28 @@ import app.clearsms.R
 import app.clearsms.work.InitialSyncWorker
 
 /**
- * How far the first import has got. While there is one the inbox shows it in
- * place of the conversations, which then appear all together.
+ * How far a large import has got: the first one, or the catch-up after a long
+ * time with another SMS app. While there is one the inbox shows it in place of
+ * the conversations, which then appear all together.
  */
 data class ImportProgress(
     val imported: Int,
-    /** 0 until the messages have been counted. */
     val total: Int,
 ) {
     companion object {
         /**
-         * Null when no first import is running. [everSorted] tells it from a
-         * later catch-up, which adds a few messages to a full inbox. Picture
-         * messages follow the texts and don't hold the inbox back.
+         * Null when no large import is running. Picture messages follow the
+         * texts and don't hold the inbox back.
          */
-        fun select(
-            infos: List<WorkInfo>,
-            everSorted: Boolean,
-        ): ImportProgress? {
-            if (everSorted) return null
+        fun select(infos: List<WorkInfo>): ImportProgress? {
             val run = infos.firstOrNull { it.state == WorkInfo.State.RUNNING } ?: return null
+            if (!run.progress.getBoolean(InitialSyncWorker.PROGRESS_LARGE, false)) return null
             val progress =
                 ImportProgress(
                     imported = run.progress.getInt(InitialSyncWorker.PROGRESS_IMPORTED, 0),
                     total = run.progress.getInt(InitialSyncWorker.PROGRESS_TOTAL, 0),
                 )
-            return progress.takeUnless { it.total > 0 && it.imported >= it.total }
+            return progress.takeIf { it.imported < it.total }
         }
     }
 }
@@ -76,16 +72,12 @@ internal fun ImportProgressPanel(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
-        if (progress.total > 0) {
-            LinearProgressIndicator(progress = { progress.imported.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.sync_progress, progress.imported, progress.total),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        } else {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
+        LinearProgressIndicator(progress = { progress.imported.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.sync_progress, progress.imported, progress.total),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
     }
 }
