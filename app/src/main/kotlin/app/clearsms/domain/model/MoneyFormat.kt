@@ -9,8 +9,8 @@ import kotlin.math.roundToLong
  * THE amount formatter - every rupee sign the app ever showed now comes
  * from here, driven by the currency stored with the amount.
  *
- * Indian rupees render EXACTLY as they always have: `₹1,23,456.78`, lakh
- * grouping, up to two decimals with trailing zeros dropped (`₹500.5`,
+ * Indian rupees: `₹1,23,456.78`, lakh
+ * grouping, two decimals when there are paise and none when whole (`₹500.50`,
  * `₹1,000`), compact axes in `k` / `L` / `Cr`. Every other currency uses its
  * own convention from [CurrencyCatalog]: `$1.000` for Chilean pesos (no
  * minor unit, `.` groups), `US$1,000.50`, `€1.000,50`, `¥1,000`; compact
@@ -102,12 +102,9 @@ object MoneyFormat {
         currency: CurrencyInfo,
     ): String {
         val scaled = BigDecimal(abs(value)).setScale(currency.minorUnits, RoundingMode.HALF_UP)
-        // INR keeps today's rendering (trailing zeros dropped: 500.50 → "500.5");
-        // other currencies print the full minor unit when a fraction exists.
+        // The full minor unit when a fraction exists, nothing when whole.
         val plain =
-            if (currency.indianGrouping) {
-                scaled.stripTrailingZeros().toPlainString()
-            } else if (scaled.signum() != 0 && scaled.remainder(BigDecimal.ONE).signum() == 0) {
+            if (scaled.signum() != 0 && scaled.remainder(BigDecimal.ONE).signum() == 0) {
                 scaled.setScale(0, RoundingMode.UNNECESSARY).toPlainString()
             } else if (scaled.signum() == 0) {
                 "0"

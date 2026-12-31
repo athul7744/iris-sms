@@ -494,4 +494,16 @@ class TransactionParserTest {
         val result = parser.parse("SBIBNK", "Avl Bal in A/c XX1234 is Rs.5,000.00 as on 20-07-26. Missed call to 09223766666 for balance.")
         assertThat(result).isNull()
     }
+
+    @Test
+    fun `a shop paid by UPI is spending, not a transfer`() {
+        fun category(payee: String) =
+            parser
+                .parse("HDFCBK", "Rs.860.00 debited from A/c XX4321 on 29-12-26 to VPA $payee via UPI. Avl Bal Rs.20,825.55 - HDFC Bank")!!
+                .merchantCategory
+        assertThat(category("bigbasket@ybl")).isEqualTo(MerchantCategory.FOOD)
+        assertThat(category("rapido@axl")).isEqualTo(MerchantCategory.TRANSPORTATION)
+        assertThat(category("croma@icici")).isEqualTo(MerchantCategory.SHOPPING)
+        assertThat(category("someone@okaxis")).isEqualTo(MerchantCategory.TRANSFER)
+    }
 }

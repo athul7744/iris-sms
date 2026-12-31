@@ -280,6 +280,8 @@ class ReminderParser(
         AUTOPAY_PAYEE_REGEX.find(body)?.let { return "${it.groupValues[1].trim()} autopay" }
         // "Tata Neu Infinity HDFC Bank Credit Card" -> the card product.
         CARD_PRODUCT_REGEX.find(body)?.let { return "${it.groupValues[1].trim()} Credit Card" }
+        // "your Tata Power electricity bill for Dec 2026 is Rs.X" -> the biller.
+        BILLER_BILL_REGEX.find(body)?.let { return "${it.groupValues[1].trim()} bill" }
         // "your Netflix plan / postpaid connection" -> "<name> plan".
         PLAN_REGEX.find(body)?.let { match ->
             return "${match.groupValues[1].trim()} ${match.groupValues[2].lowercase()}"
@@ -577,6 +579,9 @@ class ReminderParser(
 
         /** "your ACT Fibernet Broadband bill of Rs.X" - the biller product. */
         val BILLER_BILL_OF_REGEX = Regex("(?i)your\\s+([A-Za-z][A-Za-z0-9 ]{2,34}?)\\s+bill\\s+of\\b")
+
+        /** "your Tata Power electricity bill for / is / dated / due". */
+        val BILLER_BILL_REGEX = Regex("(?i)\\byour\\s+([A-Za-z][A-Za-z0-9 ]{2,34}?)\\s+bill\\s+(?:for|is|dated|due|no)\\b")
 
         /** "your <brand> policy <PLAN NAME> policy no H123" - the plan name. */
         val POLICY_PLAN_REGEX = Regex("(?i)policy\\s+([A-Za-z][A-Za-z0-9 .&'-]{3,38}?)\\s+policy\\s+no\\b")

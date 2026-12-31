@@ -325,4 +325,15 @@ class ReminderParserTest {
         val own = "Your membership plan is up for renewal. Valid till 12-01-2027."
         assertThat(ReminderParser().parse("VM-SAMPLE", own)?.dueDate).isEqualTo(LocalDate.of(2027, 1, 12))
     }
+
+    @Test
+    fun `a bill for a month is named after its biller`() {
+        val result =
+            parser.parse(
+                "TATAPR",
+                "Your Tata Power electricity bill for Dec 2026 is Rs.1,240.00, due on 06-01-27. Pay online to avoid late payment charges.",
+            )
+        assertThat(result!!.label).isEqualTo("Tata Power electricity bill")
+        assertThat(result.totalDue).isEqualTo(1240.0)
+    }
 }

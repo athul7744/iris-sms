@@ -45,6 +45,13 @@ class BookingParserTest {
             LocalDate.of(2027, 1, 12),
             "Bus \u00b7 Hosur to Salem \u00b7 dep 21:15",
         )
+        assertBooking(
+            "VM-GRNBUS-S",
+            "Your bus ticket is booked. Bengaluru to Hampi, From: Bengaluru To: Hampi, DOJ: 08-Jan-2027, Dep: 09:15 PM, Seat: L5, " +
+                "Operator: Greenline Travels, Boarding: Majestic",
+            LocalDate.of(2027, 1, 8),
+            "Bus \u00b7 Bengaluru to Hampi \u00b7 dep 21:15",
+        )
     }
 
     @Test

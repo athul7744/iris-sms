@@ -108,6 +108,7 @@ class DeliveryParser {
                 "arriv(?:ing|es?)\\s+(?:on|by)\\s+($DATE)",
                 "scheduled\\s+(?:for|on)\\s+($DATE)",
                 "expected\\s+by\\s+($DATE)",
+                "reach(?:es)?\\s+(?:you\\s+)?(?:by|on)\\s+($DATE)",
             ).map { Regex("(?i)$it") }
 
         val TOMORROW_REGEX =

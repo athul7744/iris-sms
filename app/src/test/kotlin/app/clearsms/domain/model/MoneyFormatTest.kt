@@ -20,7 +20,7 @@ class MoneyFormatTest {
 
     @Test
     fun `negative rupee amounts carry a leading minus`() {
-        assertThat(MoneyFormat.format(-500.5, "INR")).isEqualTo("-₹500.5")
+        assertThat(MoneyFormat.format(-500.5, "INR")).isEqualTo("-₹500.50")
     }
 
     @Test

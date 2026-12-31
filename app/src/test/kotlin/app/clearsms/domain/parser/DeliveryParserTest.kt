@@ -214,4 +214,15 @@ class DeliveryParserTest {
     }
 
     // endregion
+
+    @Test
+    fun `a parcel that will reach you by a date has that date`() {
+        val result =
+            parser.parse(
+                "BLUDRT",
+                "Your shipment with AWB 60000218845 has been dispatched via Bluedart and will reach you by 01-01-27. Track on bluedart.com",
+            )
+        assertThat(result!!.explicitDate).isEqualTo(LocalDate.of(2027, 1, 1))
+        assertThat(result.merchant).isEqualTo("Blue Dart")
+    }
 }

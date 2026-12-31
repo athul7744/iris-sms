@@ -123,4 +123,24 @@ class FlightJourneyIngestionTest {
             assertThat(entity.subCategory).isEqualTo(SubCategory.TRAVEL)
             assertThat(db.reminderDao().getAll()).isEmpty()
         }
+
+    @Test
+    fun `a bus ticket from an unknown operator is due on the journey date`() =
+        runBlocking {
+            val sent =
+                LocalDate
+                    .of(2026, 12, 29)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            repository.insertIncoming(
+                "VM-GRNBUS-S",
+                "Your bus ticket is booked. Bengaluru to Hampi, From: Bengaluru To: Hampi, DOJ: 08-Jan-2027, Dep: 09:15 PM, " +
+                    "Seat: L5, Operator: Greenline Travels, Boarding: Majestic",
+                sent,
+            )
+            val reminder = db.reminderDao().getAll().single()
+            assertThat(reminder.type).isEqualTo(ReminderType.TRAVEL)
+            assertThat(dueDay(reminder.dueDate)).isEqualTo(LocalDate.of(2027, 1, 8))
+        }
 }

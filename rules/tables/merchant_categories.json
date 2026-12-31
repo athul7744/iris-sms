@@ -45,6 +45,22 @@
     {
       "pattern": "(?i)\\brecharged?\\b",
       "category": "RECHARGE"
+    },
+    {
+      "pattern": "(?i)bigbasket|blinkit|zepto|instamart|\\bkfc\\b|mcdonald|domino'?s|starbucks|blue\\s*tokai",
+      "category": "FOOD"
+    },
+    {
+      "pattern": "(?i)\\bajio\\b|meesho|nykaa|\\bcroma\\b|decathlon|\\bdmart\\b",
+      "category": "SHOPPING"
+    },
+    {
+      "pattern": "(?i)\\brapido\\b|redbus|abhibus",
+      "category": "TRANSPORTATION"
+    },
+    {
+      "pattern": "(?i)goibibo|cleartrip|\\bixigo\\b|airbnb|\\bindigo\\b",
+      "category": "TRAVEL_HOTEL"
     }
   ]
 }
