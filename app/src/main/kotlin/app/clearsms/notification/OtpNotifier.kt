@@ -293,9 +293,9 @@ class OtpNotifier
                 when (displaySize) {
                     OtpDisplaySize.OPTION_1 -> 18
                     OtpDisplaySize.OPTION_2 -> 20
-                    OtpDisplaySize.OPTION_3 -> 22
-                    OtpDisplaySize.OPTION_4 -> 24
-                    OtpDisplaySize.OPTION_5 -> 26
+                    OtpDisplaySize.OPTION_3 -> 21
+                    OtpDisplaySize.OPTION_4 -> 22
+                    OtpDisplaySize.OPTION_5 -> 24
                 }
 
             /** The code's size once the notification is opened up, where there is room. */
