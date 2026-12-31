@@ -53,7 +53,7 @@ import app.clearsms.domain.parser.ReminderTypeClassifier
 import app.clearsms.domain.parser.SenderNameResolver
 import app.clearsms.domain.parser.TotalLimitStatement
 import app.clearsms.domain.parser.TransactionParser
-import kotlinx.coroutines.Dispatchers
+import app.clearsms.work.withBackgroundThreads
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -1007,46 +1007,46 @@ class MessageRepositoryImpl(
         onProgress(processed, total)
         // Classification (regex over the full rule set) dominates the cost
         // and is pure CPU - run it OUTSIDE the write transaction with the
-        // same bounded parallelism the initial import uses. Serial in-
+        // same background threads the initial import uses. Serial in-
         // transaction classification is why the settings re-sort used to be
         // many times slower than the fresh-install import over the same
         // corpus (~900us/msg serial on a desktop JVM; worse on phone cores).
-        val parallelism = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
-        val classifyDispatcher = Dispatchers.Default.limitedParallelism(parallelism)
         // Account ids persistDerived touches anywhere in this run (carried
         // across a resume) - the complement feeds the orphan sweep below.
         val touchedAccounts = mutableSetOf<Long>()
         resume?.let { touchedAccounts += it.touchedAccounts }
-        while (true) {
-            val page = messageDao.pageAfter(afterId, recategorizePageSize)
-            if (page.isEmpty()) break
-            val classified =
-                coroutineScope {
-                    page
-                        .map { message ->
-                            async(classifyDispatcher) {
-                                message to classify(snapshot, message.sender, message.body, message.timestamp)
-                            }
-                        }.awaitAll()
-                }
-            // One transaction per page (mirrors persistImportedPage): a page
-            // either fully commits or fully rolls back, so cancelling a
-            // running re-sort never leaves a message updated without its
-            // derived rows refreshed. The transaction now only writes.
-            refreshClassifiedPage(classified, touchedAccounts)
-            processed += page.size
-            afterId = page.last().id
-            // Checkpoint AFTER the commit, so a kill in between redoes at
-            // most this one page (idempotent: same rows, same rules).
-            checkpoints?.set(RecategorizeCheckpoint(afterId, processed, touchedAccounts.toSet()))
-            onProgress(processed, total)
-            // Pages are small on purpose (RECATEGORIZE_PAGE_SIZE) and the
-            // writer is released between them: SQLite has ONE writer, and a
-            // message being received or sent right now is queued behind
-            // whatever transaction this loop holds (issue #153). The yield
-            // is a cancellation point too, which is how a stopped worker
-            // leaves the loop between pages.
-            yield()
+        withBackgroundThreads { threads ->
+            while (true) {
+                val page = messageDao.pageAfter(afterId, recategorizePageSize)
+                if (page.isEmpty()) break
+                val classified =
+                    coroutineScope {
+                        page
+                            .map { message ->
+                                async(threads) {
+                                    message to classify(snapshot, message.sender, message.body, message.timestamp)
+                                }
+                            }.awaitAll()
+                    }
+                // One transaction per page (mirrors persistImportedPage): a page
+                // either fully commits or fully rolls back, so cancelling a
+                // running re-sort never leaves a message updated without its
+                // derived rows refreshed. The transaction now only writes.
+                refreshClassifiedPage(classified, touchedAccounts)
+                processed += page.size
+                afterId = page.last().id
+                // Checkpoint AFTER the commit, so a kill in between redoes at
+                // most this one page (idempotent: same rows, same rules).
+                checkpoints?.set(RecategorizeCheckpoint(afterId, processed, touchedAccounts.toSet()))
+                onProgress(processed, total)
+                // Pages are small on purpose (RECATEGORIZE_PAGE_SIZE) and the
+                // writer is released between them: SQLite has ONE writer, and a
+                // message being received or sent right now is queued behind
+                // whatever transaction this loop holds (issue #153). The yield
+                // is a cancellation point too, which is how a stopped worker
+                // leaves the loop between pages.
+                yield()
+            }
         }
         sweepOrphanedAccounts(touchedAccounts)
         checkpoints?.clear()

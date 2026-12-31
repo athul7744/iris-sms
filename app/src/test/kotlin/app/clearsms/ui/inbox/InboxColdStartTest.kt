@@ -306,7 +306,7 @@ class InboxColdStartTest {
         assertThat(empty).isGreaterThan(gate)
         assertThat(list).isGreaterThan(gate)
         // The pill row sits in the bottom bar, behind the same flag.
-        assertThat(inbox).contains("if (state.loaded && !inboxAndArchiveEmpty && !selection.active) {")
+        assertThat(inbox).contains("if (state.loaded && importing == null && !inboxAndArchiveEmpty && !selection.active) {")
     }
 
     @Test

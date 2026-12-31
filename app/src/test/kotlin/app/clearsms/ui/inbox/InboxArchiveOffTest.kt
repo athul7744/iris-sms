@@ -278,7 +278,9 @@ class ArchiveOffContractTest {
     @Test
     fun `an inbox with no conversation anywhere keeps its empty state and offers no row`() {
         val screen = source("ui/inbox/InboxScreen.kt")
-        assertThat(screen).contains("val archivedRow = state.archivedRow.takeIf { state.loaded && !inboxAndArchiveEmpty }")
+        assertThat(
+            screen,
+        ).contains("val archivedRow = state.archivedRow.takeIf { state.loaded && importing == null && !inboxAndArchiveEmpty }")
         assertThat(screen).contains("} else if (inboxAndArchiveEmpty) {")
     }
 

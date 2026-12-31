@@ -1,4 +1,5 @@
-- Long inboxes load faster
+- Long inboxes load faster, and scrolling stays smooth while messages are sorted
+- The first import shows its progress, then all your messages at once
 - What's new: see what changed in each release, in Settings
 - Iris looks for a new version on GitHub once a day and tells you in the inbox. It sends nothing about you or your messages, and you can turn it off in Settings
 - Setup asks for less: contacts, notifications and sending are asked for when you need them

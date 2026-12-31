@@ -287,13 +287,15 @@ fun InboxScreen(
     // With no conversation anywhere (inbox and archive both empty) the inbox
     // shows its empty state instead of the list, so there is no row to pull
     // for: an empty Archived row there would only repeat that state.
+    val importing = state.importing
     val inboxAndArchiveEmpty =
         state.loaded &&
+            importing == null &&
             items.loadState.refresh is LoadState.NotLoading &&
             items.itemCount == 0 &&
             state.filter == InboxFilterState() &&
             state.archivedRow?.isEmpty != false
-    val archivedRow = state.archivedRow.takeIf { state.loaded && !inboxAndArchiveEmpty }
+    val archivedRow = state.archivedRow.takeIf { state.loaded && importing == null && !inboxAndArchiveEmpty }
     val gestureAllowed =
         ArchivedRevealGesture.allowed(
             rowExists = archivedRow != null,
@@ -514,7 +516,7 @@ fun InboxScreen(
             Box {
                 // Every pill hidden = no row at all (see InboxPillConfig).
                 if (state.pills.showsRow) {
-                    if (state.loaded && !inboxAndArchiveEmpty && !selection.active) {
+                    if (state.loaded && importing == null && !inboxAndArchiveEmpty && !selection.active) {
                         FilterChipRow(
                             filter = state.filter,
                             unreadCounts = state.unreadCounts,
@@ -688,6 +690,11 @@ fun InboxScreen(
                                 }
                             }
                         }
+                    }
+                    // The first import: no conversations until all are in.
+                    if (importing != null) {
+                        item(key = "importing") { ImportProgressPanel(importing, Modifier.fillParentMaxHeight(0.7f)) }
+                        return@LazyColumn
                     }
                     // Always emitted, empty when there is no row to show, so
                     // its presence never shifts the conversations' indices

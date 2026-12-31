@@ -1,6 +1,7 @@
 package app.clearsms.ui.inbox
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -11,6 +12,7 @@ import androidx.paging.PagingDataPresenter
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import androidx.paging.map
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import app.clearsms.data.db.CategoryUnreadCount
 import app.clearsms.data.db.InboxThreadRow
@@ -45,6 +47,7 @@ import app.clearsms.ui.components.resolveSenderDisplay
 import app.clearsms.ui.conversation.parseDetails
 import app.clearsms.ui.navigation.activePill
 import app.clearsms.work.CatchUpSyncScheduler
+import app.clearsms.work.InitialSyncWorker
 import app.clearsms.work.RecategorizeWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -185,6 +188,8 @@ data class InboxUiState(
     val swipeDeadZone: SwipeDeadZone = SwipeDeadZone.DEFAULT,
     /** Automatic post-update re-sort in flight; null hides the banner. */
     val sortingBanner: SortingBanner? = null,
+    /** The first import in flight: it stands in for the conversations. */
+    val importing: ImportProgress? = null,
     /**
      * Normalized muted-sender set, so each row can draw its muted-bell
      * glyph and the selection overflow can label its Mute/Unmute toggle.
@@ -340,6 +345,15 @@ class InboxViewModel
                 current.constrainedTo(config.visible, unreadControl = unreadShown)
             }.distinctUntilChanged()
 
+        /** Whether an import or a re-sort is saving messages right now. */
+        private val savingMany: StateFlow<Boolean> =
+            combine(
+                listOf(InitialSyncWorker.WORK_NAME, RecategorizeWorker.WORK_NAME).map(workManager::getWorkInfosForUniqueWorkFlow),
+            ) { works -> works.any { infos -> infos.any { it.state == WorkInfo.State.RUNNING } } }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+        private val pace = InboxPace(savingMany, viewModelScope, SystemClock::elapsedRealtime)
+
         /**
          * What the pager is rebuilt from: ONLY the query inputs (see
          * [InboxPagerKey]). Everything presentational the rows also need -
@@ -388,6 +402,7 @@ class InboxViewModel
                         pagingSourceFactory = {
                             messageRepository
                                 .pagedInbox(key.pill, key.unreadOnly, key.sortOrder)
+                                .let(pace::spaced)
                                 .also { activePagingSource = it }
                         },
                     ).flow
@@ -412,7 +427,7 @@ class InboxViewModel
 
         private val latestOtp =
             combine(
-                messageRepository.observeInbox(category = Category.OTP, unreadOnly = false),
+                pace.spaced(messageRepository.observeInbox(category = Category.OTP, unreadOnly = false)),
                 settings.handledOtpMessageId,
             ) { messages, handledId ->
                 OtpBannerPolicy
@@ -438,6 +453,12 @@ class InboxViewModel
                 .getWorkInfosForUniqueWorkFlow(RecategorizeWorker.WORK_NAME)
                 .map { infos -> SortingBannerPolicy.select(infos) }
 
+        private val importing: Flow<ImportProgress?> =
+            combine(
+                workManager.getWorkInfosForUniqueWorkFlow(InitialSyncWorker.WORK_NAME),
+                settings.lastSortedVersionCode,
+            ) { infos, sorted -> ImportProgress.select(infos, everSorted = sorted != 0) }.distinctUntilChanged()
+
         /** Bumped when contacts become readable, so the Archived row re-resolves its names. */
         private val contactsVersion = MutableStateFlow(0)
 
@@ -457,8 +478,8 @@ class InboxViewModel
                         flowOf(null)
                     } else {
                         combine(
-                            messageRepository.observeArchivedCount(),
-                            messageRepository.observeArchivedSenders(ArchivedRowSummary.NAME_SCAN_LIMIT),
+                            pace.spaced(messageRepository.observeArchivedCount()),
+                            pace.spaced(messageRepository.observeArchivedSenders(ArchivedRowSummary.NAME_SCAN_LIMIT)),
                             contactsVersion,
                         ) { count, senders, _ ->
                             ArchivedRowSummary.from(count, senders) { resolveDisplay(it).name }
@@ -508,7 +529,7 @@ class InboxViewModel
         val uiState: StateFlow<InboxUiState> =
             combine(
                 effectiveFilter,
-                messageRepository.observeUnreadCounts(),
+                pace.spaced(messageRepository.observeUnreadCounts()),
                 latestOtp,
                 chrome,
                 sortingBanner,
@@ -534,7 +555,8 @@ class InboxViewModel
                     // are the user's values, not the defaults (issue #63).
                     loaded = true,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InboxUiState())
+            }.combine(importing) { state, progress -> state.copy(importing = progress) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InboxUiState())
 
         fun selectPill(pill: InboxPill) {
             // The chips are gated on the loaded state, so this cannot run on

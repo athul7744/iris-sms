@@ -10,9 +10,9 @@ import app.clearsms.diagnostics.Diag
 import app.clearsms.domain.model.sentTimestampOrNull
 import app.clearsms.notification.MutedSenderGate
 import app.clearsms.work.SyncCheckpointStore
+import app.clearsms.work.withBackgroundThreads
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -33,8 +33,8 @@ import javax.inject.Singleton
  * - **Idempotent** - every imported row carries its system `_id`, guarded by
  *   a unique index; re-processing a row can never duplicate it.
  * - **Parallel** - pages are read by a single reader on the IO dispatcher,
- *   classification (CPU-bound regex work) fans out across a bounded
- *   [Dispatchers.Default] slice, and results are batch-inserted in one
+ *   classification (CPU-bound regex work) fans out across a few background
+ *   threads ([withBackgroundThreads]), and results are batch-inserted in one
  *   transaction per page. The decoded rule set is snapshotted once for the
  *   whole run instead of being re-decoded per message.
  *
@@ -134,78 +134,77 @@ class SystemSmsImporter
                 val watermark = repository.newestTimestamp()
 
                 val snapshot = repository.rulesSnapshot()
-                val parallelism = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
-                val classifyDispatcher = Dispatchers.Default.limitedParallelism(parallelism)
-
                 var cursorId = checkpoint.lastSystemSmsId
                 var inserted = 0
                 val freshMessages = ArrayList<MessageEntity>(FRESH_SAMPLE_LIMIT)
                 var freshCount = 0
-                while (true) {
-                    val page = readPage(cursorId, PAGE_SIZE)
-                    if (page.isEmpty()) break
-                    val rows =
-                        coroutineScope {
-                            page
-                                .mapNotNull { raw ->
-                                    val address = raw.address ?: return@mapNotNull null
-                                    val body = raw.body ?: return@mapNotNull null
-                                    async(classifyDispatcher) {
-                                        ImportedSmsRow(
-                                            systemSmsId = raw.id,
-                                            sender = address,
-                                            body = body,
-                                            timestampMs = raw.date,
-                                            isRead = raw.read,
-                                            enriched =
-                                                if (raw.incoming) {
-                                                    repository.classify(snapshot, address, body, raw.date)
-                                                } else {
-                                                    null
-                                                },
-                                            delivered = raw.delivered,
-                                            subscriptionId = raw.subscriptionId,
-                                            // Only an incoming row has a sender
-                                            // timestamp distinct from its own;
-                                            // an outgoing row's send time IS date.
-                                            dateSentMs = if (raw.incoming) raw.dateSent else null,
-                                            providerThreadId = raw.threadId,
-                                        )
-                                    }
-                                }.awaitAll()
-                        }
-                    val insertedEntities = repository.persistImportedPage(rows)
-                    inserted += insertedEntities.size
-                    if (watermark != null) {
-                        for (entity in insertedEntities) {
-                            // deletedAt != null = keyword-binned at import:
-                            // never "fresh", never notified. A muted sender is
-                            // not fresh either: the summary is the one catch-up
-                            // notification that never sees a sender, so the
-                            // mute must be applied where the count is made.
-                            if (entity.isOutgoing ||
-                                entity.isBlockedSender ||
-                                entity.deletedAt != null ||
-                                entity.timestamp <= watermark ||
-                                mutedSenderGate.isMuted(entity.sender)
-                            ) {
-                                continue
+                withBackgroundThreads { threads ->
+                    while (true) {
+                        val page = readPage(cursorId, PAGE_SIZE)
+                        if (page.isEmpty()) break
+                        val rows =
+                            coroutineScope {
+                                page
+                                    .mapNotNull { raw ->
+                                        val address = raw.address ?: return@mapNotNull null
+                                        val body = raw.body ?: return@mapNotNull null
+                                        async(threads) {
+                                            ImportedSmsRow(
+                                                systemSmsId = raw.id,
+                                                sender = address,
+                                                body = body,
+                                                timestampMs = raw.date,
+                                                isRead = raw.read,
+                                                enriched =
+                                                    if (raw.incoming) {
+                                                        repository.classify(snapshot, address, body, raw.date)
+                                                    } else {
+                                                        null
+                                                    },
+                                                delivered = raw.delivered,
+                                                subscriptionId = raw.subscriptionId,
+                                                // Only an incoming row has a sender
+                                                // timestamp distinct from its own;
+                                                // an outgoing row's send time IS date.
+                                                dateSentMs = if (raw.incoming) raw.dateSent else null,
+                                                providerThreadId = raw.threadId,
+                                            )
+                                        }
+                                    }.awaitAll()
                             }
-                            freshCount++
-                            if (freshMessages.size < FRESH_SAMPLE_LIMIT) freshMessages += entity
+                        val insertedEntities = repository.persistImportedPage(rows)
+                        inserted += insertedEntities.size
+                        if (watermark != null) {
+                            for (entity in insertedEntities) {
+                                // deletedAt != null = keyword-binned at import:
+                                // never "fresh", never notified. A muted sender is
+                                // not fresh either: the summary is the one catch-up
+                                // notification that never sees a sender, so the
+                                // mute must be applied where the count is made.
+                                if (entity.isOutgoing ||
+                                    entity.isBlockedSender ||
+                                    entity.deletedAt != null ||
+                                    entity.timestamp <= watermark ||
+                                    mutedSenderGate.isMuted(entity.sender)
+                                ) {
+                                    continue
+                                }
+                                freshCount++
+                                if (freshMessages.size < FRESH_SAMPLE_LIMIT) freshMessages += entity
+                            }
                         }
+                        processed += page.size
+                        cursorId = page.last().id
+                        // Advance the checkpoint only after the page's transaction
+                        // committed, so an interruption redoes at most one page.
+                        checkpointStore.set(SyncCheckpointStore.Checkpoint(cursorId, processed))
+                        onProgress(processed, total)
+                        // Release the single SQLite writer between pages: a
+                        // message received or sent during the import is queued
+                        // behind the page transaction (issue #153), and the page
+                        // size above is chosen so that wait stays short.
+                        yield()
                     }
-                    processed += page.size
-                    cursorId = page.last().id
-                    // Advance the checkpoint only after the page's transaction
-                    // committed, so an interruption redoes at most one page.
-                    checkpointStore.set(SyncCheckpointStore.Checkpoint(cursorId, processed))
-                    onProgress(processed, total)
-                    // Release the single SQLite writer between pages: a
-                    // message received or sent during the import is queued
-                    // behind the page transaction (issue #153), and the page
-                    // size above is chosen so that wait stays short.
-                    yield()
                 }
                 ImportResult(inserted, freshMessages, freshCount, initialRun = watermark == null)
             }
