@@ -330,4 +330,4 @@ coverage audits reflect exactly what the app would do.
 ## License
 
 By contributing you agree that your contributions are licensed under the
-[Apache License 2.0](LICENSE).
+[GNU General Public License, version 3](LICENSE).

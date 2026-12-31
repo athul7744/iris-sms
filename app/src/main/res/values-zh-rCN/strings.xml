@@ -669,7 +669,7 @@
     <string name="privacy_rules_title">透明的规则</string>
     <string name="privacy_rules_body">每条分类规则都是人类可读的 JSON，你可以查看、编辑、导出并回馈给社区。与开发者分享规则始终是通过你的邮件应用进行的明确操作。</string>
 
-    <string name="licenses_app">Apache License 2.0 - 免费且开源。</string>
+    <string name="licenses_app">GNU 通用公共许可证第 3 版。自由软件，不提供任何担保。源代码在 GitHub 上。</string>
     <string name="licenses_apache2">Apache License 2.0</string>
 
     <string name="perm_sms_body">读取和接收短信，以便显示和归类消息。</string>

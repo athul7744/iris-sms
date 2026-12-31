@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96" />
+
 # Iris SMS
 
 [![Android CI](https://github.com/athul7744/iris-sms/actions/workflows/android.yml/badge.svg)](https://github.com/athul7744/iris-sms/actions/workflows/android.yml)
@@ -123,5 +125,9 @@ The design system and every screen are in [docs/design](docs/design/index.html).
 
 ## License
 
-[Apache License 2.0](LICENSE). [NOTICE](NOTICE) lists the original project and the bundled
-artwork and fonts.
+Iris SMS is free software under the [GNU General Public License, version 3](LICENSE): you may use,
+change and share it, and a version you share must stay under the same licence with its source code.
+
+The parts that come from Clear SMS were released under the
+[Apache License 2.0](LICENSES/Apache-2.0.txt), and keep its notices. [NOTICE](NOTICE) lists the
+original project and the bundled artwork and fonts.

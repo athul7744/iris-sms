@@ -718,7 +718,7 @@
     <string name="privacy_rules_body">Every categorization rule is human-readable JSON you can inspect, edit, export and contribute back to the community. Sharing rules with the developer is always an explicit action that uses your email app.</string>
 
     <!-- Licenses content -->
-    <string name="licenses_app">Apache License 2.0 - free and open source.</string>
+    <string name="licenses_app">GNU General Public License, version 3. Free software, with no warranty. The source code is on GitHub.</string>
     <string name="licenses_apache2">Apache License 2.0</string>
 
     <!-- Permission explanations -->

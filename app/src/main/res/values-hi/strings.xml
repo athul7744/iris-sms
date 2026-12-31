@@ -661,7 +661,7 @@
     <string name="privacy_backups_body">बैकअप सादी स्थानीय फ़ाइलें हैं जो आपकी चुनी जगह पर सहेजी जाती हैं। वे कभी अपने आप कहीं नहीं भेजी जातीं।</string>
     <string name="privacy_rules_title">पारदर्शी नियम</string>
     <string name="privacy_rules_body">हर वर्गीकरण नियम पढ़ने योग्य JSON है जिसे आप देख, संपादित, एक्सपोर्ट और समुदाय को वापस योगदान कर सकते हैं। डेवलपर के साथ नियम शेयर करना हमेशा एक स्पष्ट कार्रवाई है जो आपके ईमेल ऐप का इस्तेमाल करती है।</string>
-    <string name="licenses_app">Apache License 2.0 - मुफ़्त और ओपन सोर्स।</string>
+    <string name="licenses_app">GNU General Public License, संस्करण 3। मुफ़्त सॉफ़्टवेयर, बिना वारंटी के। सोर्स कोड GitHub पर है।</string>
     <string name="licenses_apache2">Apache License 2.0</string>
     <string name="perm_sms_body">SMS पढ़ें और प्राप्त करें ताकि संदेश दिखाए और वर्गीकृत किए जा सकें।</string>
     <string name="perm_send_body">SMS जवाब और नए संदेश भेजें।</string>

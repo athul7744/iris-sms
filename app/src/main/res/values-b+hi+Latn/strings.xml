@@ -671,7 +671,7 @@
     <string name="privacy_backups_body">Backup simple local file hain, jo aapki chuni jagah par save hoti hain. Yeh kabhi apne aap kahin nahi bheji jaati.</string>
     <string name="privacy_rules_title">Transparent rules</string>
     <string name="privacy_rules_body">Har categorization rule human-readable JSON hai, jise aap dekh, edit, export aur community ko wapas contribute kar sakte hain. Developer ke saath rules share karna hamesha aapka explicit action hota hai, jo aapke email app se hota hai.</string>
-    <string name="licenses_app">Apache License 2.0 - free aur open source.</string>
+    <string name="licenses_app">GNU General Public License, version 3. Free software hai, bina warranty ke. Source code GitHub par hai.</string>
     <string name="licenses_apache2">Apache License 2.0</string>
     <string name="perm_sms_body">SMS padhne aur receive karne ke liye, taaki message dikhaye aur categorize kiye ja sakein.</string>
     <string name="perm_send_body">SMS reply aur naye message bhejne ke liye.</string>

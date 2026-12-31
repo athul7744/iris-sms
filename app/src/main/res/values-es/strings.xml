@@ -671,7 +671,7 @@
     <string name="privacy_backups_body">Las copias de seguridad son archivos locales simples guardados donde usted elija. Nunca se envían a ningún lugar automáticamente.</string>
     <string name="privacy_rules_title">Reglas transparentes</string>
     <string name="privacy_rules_body">Cada regla de categorización es JSON legible que puede inspeccionar, editar, exportar y aportar a la comunidad. Compartir reglas con el desarrollador es siempre una acción explícita que usa su app de correo.</string>
-    <string name="licenses_app">Apache License 2.0: libre y de código abierto.</string>
+    <string name="licenses_app">GNU General Public License, versión 3. Software libre, sin garantía. El código fuente está en GitHub.</string>
     <string name="licenses_apache2">Apache License 2.0</string>
     <string name="perm_sms_body">Leer y recibir SMS para poder mostrar y categorizar los mensajes.</string>
     <string name="perm_send_body">Enviar respuestas y mensajes nuevos por SMS.</string>

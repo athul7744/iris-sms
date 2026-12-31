@@ -681,7 +681,7 @@
     <string name="privacy_backups_body">Kopie zapasowe to zwykłe pliki lokalne zapisywane tam, gdzie wybierzesz. Nigdy nie są nigdzie wysyłane automatycznie.</string>
     <string name="privacy_rules_title">Przejrzyste reguły</string>
     <string name="privacy_rules_body">Każda reguła kategoryzacji to czytelny dla człowieka plik JSON, który możesz przejrzeć, edytować, wyeksportować i przekazać społeczności. Udostępnienie reguł deweloperowi jest zawsze Twoim wyraźnym działaniem i korzysta z Twojej aplikacji e-mail.</string>
-    <string name="licenses_app">Licencja Apache 2.0 - wolne i otwarte oprogramowanie.</string>
+    <string name="licenses_app">GNU General Public License, wersja 3. Wolne oprogramowanie, bez gwarancji. Kod źródłowy jest na GitHubie.</string>
     <string name="licenses_apache2">Licencja Apache 2.0</string>
     <string name="perm_sms_body">Odczyt i odbieranie SMS, aby wiadomości mogły być wyświetlane i kategoryzowane.</string>
     <string name="perm_send_body">Wysyłanie odpowiedzi SMS i nowych wiadomości.</string>
