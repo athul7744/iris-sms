@@ -336,6 +336,11 @@ interface SettingsRepository {
 
     suspend fun setHandledOtpMessageId(value: Long)
 
+    /** The inbox's offer to turn notifications on was closed or refused; it never returns. */
+    val notificationsCardDismissed: Flow<Boolean>
+
+    suspend fun setNotificationsCardDismissed(value: Boolean)
+
     /**
      * User-chosen order of the Inbox pills. Always emits every [InboxPill]
      * exactly once: unknown stored names are dropped and entries missing

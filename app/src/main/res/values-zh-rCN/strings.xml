@@ -272,9 +272,6 @@
     <string name="onboarding_welcome_title">欢迎使用 Iris SMS</string>
     <string name="onboarding_welcome_body">你的收件箱，井然有序。消息自动归类，交易自动记录，验证码自动呈现 - 全部在这台设备上完成。没有服务器，没有广告，没有追踪。</string>
     <string name="onboarding_get_started">开始使用</string>
-    <string name="onboarding_permissions_title">权限</string>
-    <string name="onboarding_permissions_body">Iris SMS 需要短信权限来归类你的消息，需要联系人权限来识别你认识的人。任何内容都不会离开你的手机。</string>
-    <string name="onboarding_grant_permissions">授予权限</string>
     <string name="onboarding_default_sms_title">将 Iris SMS 设为短信应用</string>
     <string name="onboarding_default_sms_body">要接收和发送消息，Iris SMS 必须成为你的默认短信应用。你可以随时改回。</string>
     <string name="onboarding_set_default">设为默认</string>
@@ -282,6 +279,12 @@
     <string name="onboarding_sync_body">正在导入并归类现有消息。这会在后台继续进行。</string>
     <string name="onboarding_theme_title">选择主题</string>
     <string name="onboarding_theme_body">你可以随时在设置中更改。</string>
+    <string name="onboarding_read_title">导入你的短信</string>
+    <string name="onboarding_read_body">Iris SMS 需要读取你的短信才能分类。短信绝不会离开你的手机。</string>
+    <string name="onboarding_read_action">允许并导入</string>
+    <string name="send_needs_permission">未发送。请在 Android 设置中允许 Iris SMS 使用短信权限。</string>
+    <string name="inbox_notifications_permission">开启通知，及时看到新短信和验证码</string>
+    <string name="inbox_notifications_grant">开启</string>
     <string name="onboarding_skip">暂时跳过</string>
     <string name="onboarding_done">完成</string>
 

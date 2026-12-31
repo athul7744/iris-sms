@@ -460,6 +460,7 @@ object InboxBanners {
         contactsPermission: Boolean,
         sorting: Boolean,
         appLockPaused: Boolean = false,
+        notifications: Boolean = false,
     ): List<InboxBannerSlot> =
         InboxBannerSlot.entries.filter { slot ->
             when (slot) {
@@ -467,6 +468,7 @@ object InboxBanners {
                 InboxBannerSlot.DEFAULT_SMS -> defaultSms
                 InboxBannerSlot.APP_LOCK_PAUSED -> appLockPaused
                 InboxBannerSlot.CONTACTS_PERMISSION -> contactsPermission
+                InboxBannerSlot.NOTIFICATIONS -> notifications
                 InboxBannerSlot.SORTING -> sorting
             }
         }

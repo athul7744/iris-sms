@@ -310,6 +310,7 @@ class SettingsBackupManagerTest {
             repo.setShowBalance(true)
             repo.setOnboardingComplete(true)
             repo.setHandledOtpMessageId(42L)
+            repo.setNotificationsCardDismissed(true)
             repo.setScheduleSendTipShown(true)
             repo.setLastSortedVersionCode(3)
             repo.setDirectCall(true)

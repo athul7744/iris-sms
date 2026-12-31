@@ -124,11 +124,12 @@ class OtpNotifierLockscreenTest {
     }
 
     @Test
-    fun `code is spaced digit by digit in both the custom view and the title`() {
+    fun `code is drawn in groups but read out digit by digit`() {
         // Spaced digits are what TalkBack reads one at a time; the title stays
         // set for services and surfaces that ignore custom views.
         val notification = build(OtpDisplaySize.OPTION_5)
-        assertThat(codeView(notification).text.toString()).isEqualTo("1 2 3 4 5 6")
+        assertThat(codeView(notification).text.toString()).isEqualTo("123 456")
+        assertThat(codeView(notification).contentDescription.toString()).isEqualTo("1 2 3 4 5 6")
         assertThat(notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE).toString())
             .isEqualTo("1 2 3 4 5 6")
         // The clipboard payload is the unspaced code, carried by the Copy action's intent.

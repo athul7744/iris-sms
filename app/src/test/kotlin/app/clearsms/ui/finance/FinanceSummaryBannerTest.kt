@@ -660,6 +660,10 @@ private class FakeSettingsRepository : SettingsRepository {
         messageSelectionActionOrder.value = value
     }
 
+    override val notificationsCardDismissed = MutableStateFlow(false)
+
+    override suspend fun setNotificationsCardDismissed(value: Boolean) = Unit
+
     override val handledOtpMessageId = MutableStateFlow(0L)
 
     override suspend fun setHandledOtpMessageId(value: Long) = Unit

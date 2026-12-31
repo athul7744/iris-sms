@@ -549,6 +549,14 @@ class InboxViewModel
             viewModelScope.launch(ioDispatcher) { settings.setHandledOtpMessageId(messageId) }
         }
 
+        /** Whether the inbox may still offer to turn notifications on. False until the setting has been read. */
+        val notificationsCardOpen: StateFlow<Boolean> =
+            settings.notificationsCardDismissed.map { !it }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+        fun dismissNotificationsCard() {
+            viewModelScope.launch(ioDispatcher) { settings.setNotificationsCardDismissed(true) }
+        }
+
         fun toggleUnread() {
             filter.update { (it ?: InboxFilterState()).toggleUnread() }
         }

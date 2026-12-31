@@ -275,9 +275,6 @@
     <string name="onboarding_welcome_title">Iris SMS me aapka swagat hai</string>
     <string name="onboarding_welcome_body">Aapka inbox, organized. Messages categorize hote hain, transactions track hote hain aur OTP saamne aate hain - sab kuch sirf is device par. Koi server nahi, koi ads nahi, koi tracking nahi.</string>
     <string name="onboarding_get_started">Shuru karein</string>
-    <string name="onboarding_permissions_title">Permissions</string>
-    <string name="onboarding_permissions_body">Aapke messages organize karne ke liye Iris SMS ko SMS access chahiye, aur jaane-pehchaane logon ko recognize karne ke liye contacts access. Kuch bhi aapke phone se bahar nahi jaata.</string>
-    <string name="onboarding_grant_permissions">Permissions dein</string>
     <string name="onboarding_default_sms_title">Iris SMS ko apna SMS app banayein</string>
     <string name="onboarding_default_sms_body">Messages receive aur send karne ke liye Iris SMS aapka default SMS app hona chahiye. Aap kabhi bhi wapas switch kar sakte hain.</string>
     <string name="onboarding_set_default">Default set karein</string>
@@ -285,6 +282,12 @@
     <string name="onboarding_sync_body">Aapke existing messages import aur categorize ho rahe hain. Yeh background me chalta rahega.</string>
     <string name="onboarding_theme_title">Theme chunein</string>
     <string name="onboarding_theme_body">Aap ise kabhi bhi Settings me badal sakte hain.</string>
+    <string name="onboarding_read_title">Apne messages import karein</string>
+    <string name="onboarding_read_body">Messages sort karne ke liye Iris SMS ko unhe padhna hoga. Woh kabhi aapke phone se bahar nahi jaate.</string>
+    <string name="onboarding_read_action">Allow karke import karein</string>
+    <string name="send_needs_permission">Send nahi hua. Android settings mein Iris SMS ke liye SMS allow karein.</string>
+    <string name="inbox_notifications_permission">Naye messages aur codes dekhne ke liye notifications on karein</string>
+    <string name="inbox_notifications_grant">On karein</string>
     <string name="onboarding_skip">Abhi skip karein</string>
     <string name="onboarding_done">Ho gaya</string>
     <string name="settings_title">Settings</string>

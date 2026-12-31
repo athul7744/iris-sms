@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The code in an OTP notification. values-v26 adds the heading font. -->
+    <style name="NotificationCode" parent="@android:style/TextAppearance.Material.Notification.Title">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/notif_accent_messages</item>
+    </style>
+</resources>

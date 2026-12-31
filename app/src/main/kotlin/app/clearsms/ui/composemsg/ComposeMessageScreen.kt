@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
+import app.clearsms.ui.common.rememberSendGate
 import app.clearsms.ui.components.AttachmentPickerSheet
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MessageComposerBar
@@ -67,6 +68,7 @@ fun ComposeMessageScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val notSentMessage = stringResource(R.string.message_not_sent)
     val retryLabel = stringResource(R.string.action_retry)
+    val sendGate = rememberSendGate()
     var showSchedulePicker by rememberSaveable { mutableStateOf(false) }
 
     // Compose-bar attachments being staged for an MMS send, and the
@@ -110,7 +112,7 @@ fun ComposeMessageScreen(
                     actionLabel = retryLabel,
                     duration = SnackbarDuration.Long,
                 )
-            if (result == SnackbarResult.ActionPerformed) viewModel.send()
+            if (result == SnackbarResult.ActionPerformed) sendGate(viewModel::send)
         }
     }
 
@@ -132,10 +134,10 @@ fun ComposeMessageScreen(
             MessageComposerBar(
                 draft = state.body,
                 onDraftChange = viewModel::onBodyChange,
-                onSend = viewModel::send,
+                onSend = { sendGate(viewModel::send) },
                 sim = simState,
                 onCycleSim = viewModel::cycleSim,
-                onScheduleSend = { showSchedulePicker = true },
+                onScheduleSend = { sendGate { showSchedulePicker = true } },
                 // Shown while the box is EXPANDED: the picked contact's name,
                 // the typed number, or the screen title while neither exists.
                 recipientLabel =

@@ -272,9 +272,6 @@
     <string name="onboarding_welcome_title">Bienvenido a Iris SMS</string>
     <string name="onboarding_welcome_body">Su bandeja de entrada, organizada. Los mensajes se categorizan, las transacciones se registran y los OTP se destacan, todo en este dispositivo. Sin servidores, sin anuncios, sin rastreo.</string>
     <string name="onboarding_get_started">Comenzar</string>
-    <string name="onboarding_permissions_title">Permisos</string>
-    <string name="onboarding_permissions_body">Iris SMS necesita acceso a los SMS para organizar sus mensajes y acceso a los contactos para reconocer a las personas que conoce. Nada sale nunca de su teléfono.</string>
-    <string name="onboarding_grant_permissions">Conceder permisos</string>
     <string name="onboarding_default_sms_title">Haga de Iris SMS su app de SMS</string>
     <string name="onboarding_default_sms_body">Para recibir y enviar mensajes, Iris SMS debe ser su app de SMS predeterminada. Puede volver a cambiarla en cualquier momento.</string>
     <string name="onboarding_set_default">Establecer como predeterminada</string>
@@ -282,6 +279,12 @@
     <string name="onboarding_sync_body">Importando y categorizando sus mensajes existentes. Esto continúa en segundo plano.</string>
     <string name="onboarding_theme_title">Elija un tema</string>
     <string name="onboarding_theme_body">Puede cambiarlo en cualquier momento en Ajustes.</string>
+    <string name="onboarding_read_title">Importe sus mensajes</string>
+    <string name="onboarding_read_body">Iris SMS necesita leer sus mensajes para ordenarlos. Nunca salen de su teléfono.</string>
+    <string name="onboarding_read_action">Permitir e importar</string>
+    <string name="send_needs_permission">No enviado. Permita SMS para Iris SMS en los ajustes de Android.</string>
+    <string name="inbox_notifications_permission">Active las notificaciones para ver mensajes y códigos nuevos</string>
+    <string name="inbox_notifications_grant">Activar</string>
     <string name="onboarding_skip">Omitir por ahora</string>
     <string name="onboarding_done">Listo</string>
     <string name="settings_title">Ajustes</string>

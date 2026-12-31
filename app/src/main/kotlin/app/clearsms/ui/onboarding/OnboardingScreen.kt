@@ -1,7 +1,6 @@
 package app.clearsms.ui.onboarding
 
 import android.Manifest
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -57,10 +56,14 @@ import app.clearsms.ui.components.PageIcon
 import app.clearsms.ui.components.WIDE_PRESS
 import app.clearsms.ui.components.pressScale
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 
-/** Onboarding flow: welcome → permissions → default SMS app → initial sync → theme. */
-@OptIn(ExperimentalPermissionsApi::class)
+/** Onboarding flow: welcome → default SMS app → import → theme.
+ *
+ * No step asks for permissions up front. Being the default SMS app brings the
+ * ones for messages; without it, the import asks to read them when the user
+ * starts it. The rest are asked for where they are used. */
 @Composable
 fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,10 +79,6 @@ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
                     WelcomeStep(onNext = viewModel::next)
                 }
 
-                OnboardingStep.PERMISSIONS -> {
-                    PermissionsStep(onNext = viewModel::next)
-                }
-
                 OnboardingStep.DEFAULT_SMS -> {
                     DefaultSmsStep(onNext = viewModel::next)
                 }
@@ -88,6 +87,7 @@ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
                     SyncStep(
                         imported = state.syncImported,
                         total = state.syncTotal,
+                        onStart = viewModel::startImport,
                         onSkip = viewModel::next,
                     )
                 }
@@ -165,41 +165,6 @@ private fun WelcomeStep(onNext: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalPermissionsApi::class)
-@Composable
-private fun PermissionsStep(onNext: () -> Unit) {
-    val permissions =
-        buildList {
-            add(Manifest.permission.READ_SMS)
-            add(Manifest.permission.RECEIVE_SMS)
-            add(Manifest.permission.SEND_SMS)
-            add(Manifest.permission.READ_CONTACTS)
-            add(Manifest.permission.READ_PHONE_STATE)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-    val permissionsState = rememberMultiplePermissionsState(permissions)
-
-    LaunchedEffect(permissionsState.allPermissionsGranted) {
-        if (permissionsState.allPermissionsGranted) onNext()
-    }
-
-    StepScaffold(
-        icon = Icons.Outlined.ChatBubbleOutline,
-        title = stringResource(R.string.onboarding_permissions_title),
-        body = stringResource(R.string.onboarding_permissions_body),
-    ) {
-        StepButton(
-            label = stringResource(R.string.onboarding_grant_permissions),
-            onClick = { permissionsState.launchMultiplePermissionRequest() },
-        )
-        TextButton(onClick = onNext) {
-            Text(stringResource(R.string.onboarding_skip))
-        }
-    }
-}
-
 @Composable
 private fun DefaultSmsStep(onNext: () -> Unit) {
     val context = LocalContext.current
@@ -227,14 +192,36 @@ private fun DefaultSmsStep(onNext: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 private fun SyncStep(
     imported: Int,
     total: Int,
+    onStart: () -> Unit,
     onSkip: () -> Unit,
 ) {
+    val messages = rememberMultiplePermissionsState(listOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS))
+    val canRead =
+        messages.permissions
+            .first()
+            .status.isGranted
+    LaunchedEffect(canRead) { if (canRead) onStart() }
+    if (!canRead) {
+        StepScaffold(
+            icon = Icons.Outlined.Sync,
+            title = stringResource(R.string.onboarding_read_title),
+            body = stringResource(R.string.onboarding_read_body),
+        ) {
+            StepButton(stringResource(R.string.onboarding_read_action), messages::launchMultiplePermissionRequest)
+            TextButton(onClick = onSkip) {
+                Text(stringResource(R.string.onboarding_skip))
+            }
+        }
+        return
+    }
+
     // The import runs in a WorkManager worker enqueued by the ViewModel when
-    // this step is entered; this UI only renders the worker's progress and
+    // it may read messages; this UI only renders the worker's progress and
     // onboarding advances automatically when the work finishes. Leaving the
     // screen (or the app) never interrupts the import.
     StepScaffold(

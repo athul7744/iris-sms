@@ -347,6 +347,13 @@ class SettingsRepositoryImpl(
         dataStore.edit { it[KEY_SCHEDULE_SEND_TIP_SHOWN] = value }
     }
 
+    override val notificationsCardDismissed: Flow<Boolean> =
+        dataStore.data.map { it[KEY_NOTIFICATIONS_CARD_DISMISSED] ?: false }
+
+    override suspend fun setNotificationsCardDismissed(value: Boolean) {
+        dataStore.edit { it[KEY_NOTIFICATIONS_CARD_DISMISSED] = value }
+    }
+
     override val handledOtpMessageId: Flow<Long> =
         dataStore.data.map { it[KEY_HANDLED_OTP_MESSAGE_ID] ?: 0L }
 
@@ -536,6 +543,7 @@ class SettingsRepositoryImpl(
         val KEY_MESSAGE_TEXT_SIZE = stringPreferencesKey("message_text_size")
         val KEY_HEADING_FONT = stringPreferencesKey("heading_font")
         val KEY_TIME_FORMAT = stringPreferencesKey("time_format")
+        val KEY_NOTIFICATIONS_CARD_DISMISSED = booleanPreferencesKey("notifications_card_dismissed")
         val KEY_HANDLED_OTP_MESSAGE_ID = longPreferencesKey("handled_otp_message_id")
         val KEY_SCHEDULE_SEND_TIP_SHOWN = booleanPreferencesKey("schedule_send_tip_shown")
         val KEY_INBOX_PILL_ORDER = stringPreferencesKey("inbox_pill_order")

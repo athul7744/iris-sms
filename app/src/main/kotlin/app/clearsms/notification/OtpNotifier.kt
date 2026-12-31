@@ -10,12 +10,14 @@ import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import app.clearsms.ConversationDeepLink
 import app.clearsms.R
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.domain.model.NotificationAction
 import app.clearsms.domain.model.OtpDisplaySize
 import app.clearsms.domain.model.StartDestination
+import app.clearsms.ui.components.OtpCodeFit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,6 +43,9 @@ import javax.inject.Singleton
  * [TransactionNotifier] uses for its colored amount). On API 23 androidx
  * renders the decoration from its own compat template and the size call is
  * API 16+, so the same code path applies there.
+ *
+ * It looks like the inbox's code card: the heading font in the messages
+ * colour, on a tinted block once opened up.
  *
  * The spaced code is ALSO kept as the plain title (and the sender as the
  * text) so TalkBack's notification announcement, wearables and anything else
@@ -86,7 +91,7 @@ class OtpNotifier
                         build(message, otp, displaySize, selected, hideBody = textPrivacy.hideMessageText()),
                     )
             } catch (_: SecurityException) {
-                // POST_NOTIFICATIONS not granted; onboarding asks for it.
+                // POST_NOTIFICATIONS not granted; the inbox offers to turn them on.
             }
         }
 
@@ -129,9 +134,10 @@ class OtpNotifier
                     .setContentTitle(title)
                     .setContentText(context.getString(R.string.otp_from, senderName))
                     .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                    .setCustomContentView(codeView(R.layout.notification_otp, title, senderName, displaySize))
+                    .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
+                    .setCustomContentView(codeView(R.layout.notification_otp, otp, senderName, notificationFontSp(displaySize)))
                     .setCustomBigContentView(
-                        codeView(R.layout.notification_otp_big, title, senderName, displaySize)
+                        codeView(R.layout.notification_otp_big, otp, senderName, expandedFontSp(displaySize))
                             .apply {
                                 if (hideBody) {
                                     setViewVisibility(R.id.otp_body, View.GONE)
@@ -208,13 +214,15 @@ class OtpNotifier
         /** Inflates one of the custom layouts with the code at the chosen size and the sender line. */
         private fun codeView(
             @LayoutRes layout: Int,
-            code: CharSequence,
+            otp: String,
             senderName: String,
-            displaySize: OtpDisplaySize,
+            fontSp: Int,
         ): RemoteViews =
             RemoteViews(context.packageName, layout).apply {
-                setTextViewText(R.id.otp_code, code)
-                setTextViewTextSize(R.id.otp_code, TypedValue.COMPLEX_UNIT_SP, notificationFontSp(displaySize).toFloat())
+                // Drawn in two groups like the inbox's card, read out digit by digit.
+                setTextViewText(R.id.otp_code, OtpCodeFit.grouped(otp))
+                setContentDescription(R.id.otp_code, buildTitle(otp))
+                setTextViewTextSize(R.id.otp_code, TypedValue.COMPLEX_UNIT_SP, fontSp.toFloat())
                 setTextViewText(R.id.otp_sender, context.getString(R.string.otp_from, senderName))
             }
 
@@ -278,18 +286,26 @@ class OtpNotifier
 
             /**
              * Code-line text size per option, in sp - strictly increasing,
-             * with the default (Option 2) at the platform's own notification
-             * title size (16sp) so an untouched install looks exactly as
-             * before. The largest keeps an 8-digit spaced code on one line
-             * in the shade's content column.
+             * and small enough that the code and its sender fit the 48dp a
+             * collapsed notification gives its content.
              */
             internal fun notificationFontSp(displaySize: OtpDisplaySize): Int =
                 when (displaySize) {
-                    OtpDisplaySize.OPTION_1 -> 14
-                    OtpDisplaySize.OPTION_2 -> 16
-                    OtpDisplaySize.OPTION_3 -> 20
+                    OtpDisplaySize.OPTION_1 -> 18
+                    OtpDisplaySize.OPTION_2 -> 20
+                    OtpDisplaySize.OPTION_3 -> 22
                     OtpDisplaySize.OPTION_4 -> 24
-                    OtpDisplaySize.OPTION_5 -> 30
+                    OtpDisplaySize.OPTION_5 -> 26
+                }
+
+            /** The code's size once the notification is opened up, where there is room. */
+            internal fun expandedFontSp(displaySize: OtpDisplaySize): Int =
+                when (displaySize) {
+                    OtpDisplaySize.OPTION_1 -> 24
+                    OtpDisplaySize.OPTION_2 -> 28
+                    OtpDisplaySize.OPTION_3 -> 32
+                    OtpDisplaySize.OPTION_4 -> 36
+                    OtpDisplaySize.OPTION_5 -> 40
                 }
         }
     }

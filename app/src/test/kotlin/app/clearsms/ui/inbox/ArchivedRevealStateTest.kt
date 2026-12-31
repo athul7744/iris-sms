@@ -307,7 +307,15 @@ class InboxBannersTest {
     fun `the row index counts exactly the banners the list shows`() {
         val none = InboxBanners.shown(otp = false, defaultSms = false, contactsPermission = false, sorting = false)
         assertThat(InboxBanners.archivedRowIndex(none)).isEqualTo(0)
-        val all = InboxBanners.shown(otp = true, defaultSms = true, contactsPermission = true, sorting = true, appLockPaused = true)
+        val all =
+            InboxBanners.shown(
+                otp = true,
+                defaultSms = true,
+                contactsPermission = true,
+                sorting = true,
+                appLockPaused = true,
+                notifications = true,
+            )
         assertThat(all).containsExactlyElementsIn(InboxBannerSlot.entries).inOrder()
         assertThat(InboxBanners.archivedRowIndex(all)).isEqualTo(InboxBannerSlot.entries.size)
         val two = InboxBanners.shown(otp = true, defaultSms = false, contactsPermission = false, sorting = true)

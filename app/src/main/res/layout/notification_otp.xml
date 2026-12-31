@@ -8,8 +8,8 @@
     title: since API 24 Notification.safeCharSequence() strips every
     RelativeSizeSpan/AbsoluteSizeSpan from title, text and bigText, so a
     sized title renders at the platform's fixed size whatever the setting.
-    Both TextViews use the platform's own notification text appearances so
-    their colors come from the shade's theme (light/dark, Material You).
+    The code wears the app's heading font and messages colour; the sender
+    line keeps the shade's own text style.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,10 +21,10 @@
         android:id="@+id/otp_code"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxLines="2"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
-        android:textStyle="bold"
-        tools:text="4 8 2 9 1 3"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textAppearance="@style/NotificationCode"
+        tools:text="482 913"
         tools:textSize="20sp" />
 
     <TextView

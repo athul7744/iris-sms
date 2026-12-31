@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import app.clearsms.R
 import app.clearsms.domain.model.StartDestination
@@ -39,7 +40,7 @@ class ReminderNotifier
             try {
                 NotificationManagerCompat.from(context).notify(REMINDER_NOTIFICATION_ID_BASE + (reminderId % 1000).toInt(), notification)
             } catch (_: SecurityException) {
-                // POST_NOTIFICATIONS not granted; onboarding asks for it.
+                // POST_NOTIFICATIONS not granted; the inbox offers to turn them on.
             }
         }
 
@@ -80,6 +81,7 @@ class ReminderNotifier
             return NotificationCompat
                 .Builder(context, Channels.SUMMARY)
                 .setSmallIcon(R.drawable.ic_notification)
+                .setColor(ContextCompat.getColor(context, R.color.notif_accent_due))
                 .setContentTitle(title)
                 .apply { if (!hideDetails) setContentText(text) }
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)

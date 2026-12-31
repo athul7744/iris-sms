@@ -279,9 +279,6 @@
     <string name="onboarding_welcome_title">Witaj w Iris SMS</string>
     <string name="onboarding_welcome_body">Twoja skrzynka odbiorcza, uporządkowana. Wiadomości są kategoryzowane, transakcje śledzone, a kody OTP wyróżniane - wszystko na tym urządzeniu. Bez serwerów, bez reklam, bez śledzenia.</string>
     <string name="onboarding_get_started">Zaczynamy</string>
-    <string name="onboarding_permissions_title">Uprawnienia</string>
-    <string name="onboarding_permissions_body">Iris SMS potrzebuje dostępu do SMS-ów, aby porządkować wiadomości, oraz do kontaktów, aby rozpoznawać znane Ci osoby. Nic nigdy nie opuszcza Twojego telefonu.</string>
-    <string name="onboarding_grant_permissions">Przyznaj uprawnienia</string>
     <string name="onboarding_default_sms_title">Ustaw Iris SMS jako aplikację SMS</string>
     <string name="onboarding_default_sms_body">Aby odbierać i wysyłać wiadomości, Iris SMS musi być domyślną aplikacją SMS. Możesz to zmienić w każdej chwili.</string>
     <string name="onboarding_set_default">Ustaw jako domyślną</string>
@@ -289,6 +286,12 @@
     <string name="onboarding_sync_body">Importowanie i kategoryzowanie istniejących wiadomości. Trwa to dalej w tle.</string>
     <string name="onboarding_theme_title">Wybierz motyw</string>
     <string name="onboarding_theme_body">Możesz to zmienić w każdej chwili w Ustawieniach.</string>
+    <string name="onboarding_read_title">Zaimportuj wiadomości</string>
+    <string name="onboarding_read_body">Iris SMS musi odczytać wiadomości, aby je posortować. Nigdy nie opuszczają telefonu.</string>
+    <string name="onboarding_read_action">Zezwól i importuj</string>
+    <string name="send_needs_permission">Nie wysłano. Zezwól Iris SMS na SMS-y w ustawieniach Androida.</string>
+    <string name="inbox_notifications_permission">Włącz powiadomienia, aby widzieć nowe wiadomości i kody</string>
+    <string name="inbox_notifications_grant">Włącz</string>
     <string name="onboarding_skip">Pomiń na razie</string>
     <string name="onboarding_done">Gotowe</string>
     <string name="settings_title">Ustawienia</string>

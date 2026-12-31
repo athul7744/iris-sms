@@ -265,9 +265,6 @@
     <string name="onboarding_welcome_title">Willkommen bei Iris SMS</string>
     <string name="onboarding_welcome_body">Ihr Posteingang, aufgeräumt. Nachrichten werden kategorisiert, Transaktionen erfasst und OTPs hervorgehoben - vollständig auf diesem Gerät. Keine Server, keine Werbung, kein Tracking.</string>
     <string name="onboarding_get_started">Los geht\'s</string>
-    <string name="onboarding_permissions_title">Berechtigungen</string>
-    <string name="onboarding_permissions_body">Iris SMS benötigt SMS-Zugriff, um Ihre Nachrichten zu ordnen, und Kontakte-Zugriff, um bekannte Personen zu erkennen. Nichts verlässt jemals Ihr Telefon.</string>
-    <string name="onboarding_grant_permissions">Berechtigungen erteilen</string>
     <string name="onboarding_default_sms_title">Iris SMS zur SMS-App machen</string>
     <string name="onboarding_default_sms_body">Um Nachrichten zu empfangen und zu senden, muss Iris SMS Ihre Standard-SMS-App sein. Sie können jederzeit zurückwechseln.</string>
     <string name="onboarding_set_default">Als Standard festlegen</string>
@@ -275,6 +272,12 @@
     <string name="onboarding_sync_body">Ihre vorhandenen Nachrichten werden importiert und kategorisiert. Dies läuft im Hintergrund weiter.</string>
     <string name="onboarding_theme_title">Design wählen</string>
     <string name="onboarding_theme_body">Sie können dies jederzeit in den Einstellungen ändern.</string>
+    <string name="onboarding_read_title">Nachrichten importieren</string>
+    <string name="onboarding_read_body">Iris SMS muss Ihre Nachrichten lesen, um sie zu sortieren. Sie verlassen nie Ihr Telefon.</string>
+    <string name="onboarding_read_action">Erlauben und importieren</string>
+    <string name="send_needs_permission">Nicht gesendet. Erlauben Sie SMS für Iris SMS in den Android-Einstellungen.</string>
+    <string name="inbox_notifications_permission">Benachrichtigungen einschalten, um neue Nachrichten und Codes zu sehen</string>
+    <string name="inbox_notifications_grant">Einschalten</string>
     <string name="onboarding_skip">Vorerst überspringen</string>
     <string name="onboarding_done">Fertig</string>
     <string name="settings_title">Einstellungen</string>

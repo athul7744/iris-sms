@@ -181,6 +181,8 @@ internal object SettingsBackupCatalog {
      * - `onboarding_complete` - device lifecycle state: restoring `true`
      *   onto a fresh install would skip the permission/default-app
      *   onboarding the new device still needs;
+     * - `notifications_card_dismissed` - device-bound: Android's permission is
+     *   per phone, so a new phone is asked again.
      * - `handled_otp_message_id` - device-bound: message ids are local to
      *   this install's database, so the value is meaningless elsewhere and
      *   restoring it could hide a live OTP banner;
@@ -212,6 +214,7 @@ internal object SettingsBackupCatalog {
             "show_balance",
             "onboarding_complete",
             "handled_otp_message_id",
+            "notifications_card_dismissed",
             "schedule_send_tip_shown",
             "last_sorted_version_code",
             "direct_call",

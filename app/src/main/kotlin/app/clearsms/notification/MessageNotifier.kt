@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
+import androidx.core.content.ContextCompat
 import androidx.core.content.LocusIdCompat
 import app.clearsms.ConversationDeepLink
 import app.clearsms.R
@@ -172,6 +173,7 @@ class MessageNotifier
                 NotificationCompat
                     .Builder(context, channelId)
                     .setSmallIcon(R.drawable.ic_notification)
+                    .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
                     .setContentTitle(resolved.name)
                     .setContentText(displayBody)
                     .setStyle(style)
@@ -235,6 +237,7 @@ class MessageNotifier
             return NotificationCompat
                 .Builder(context, Channels.SECURITY)
                 .setSmallIcon(R.drawable.ic_notification)
+                .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
                 .setLargeIcon(iconFactory.largeIconFor(resolved))
                 .setContentTitle(context.getString(R.string.scam_warning_title))
                 .setContentText(warning)
@@ -274,6 +277,7 @@ class MessageNotifier
                 NotificationCompat
                     .Builder(context, Channels.MESSAGES)
                     .setSmallIcon(R.drawable.ic_notification)
+                    .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
                     .setContentTitle(context.getString(R.string.send_failed_title))
                     .setContentText(context.getString(R.string.send_failed_text, destination))
                     .setCategory(NotificationCompat.CATEGORY_ERROR)
@@ -345,7 +349,7 @@ class MessageNotifier
             try {
                 NotificationManagerCompat.from(context).notify(id, notification)
             } catch (_: SecurityException) {
-                // POST_NOTIFICATIONS not granted; onboarding asks for it.
+                // POST_NOTIFICATIONS not granted; the inbox offers to turn them on.
             }
         }
 

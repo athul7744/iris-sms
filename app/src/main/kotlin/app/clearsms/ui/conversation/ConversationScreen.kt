@@ -123,6 +123,7 @@ import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberIs24Hour
 import app.clearsms.ui.common.rememberRelativeTimeStrings
+import app.clearsms.ui.common.rememberSendGate
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.AmountText
 import app.clearsms.ui.components.AppAlertDialog
@@ -288,6 +289,7 @@ fun ConversationScreen(
     val notSentMessage = stringResource(R.string.message_not_sent)
     val mmsInFlightMessage = stringResource(R.string.message_mms_in_flight)
     val retryLabel = stringResource(R.string.action_retry)
+    val sendGate = rememberSendGate()
     val cancelSendLabel = stringResource(R.string.delayed_send_cancel)
     // Like the undo block below: Resources for a runtime-formatted string
     // (stringResource cannot be called inside collect).
@@ -336,7 +338,7 @@ fun ConversationScreen(
                             actionLabel = retryLabel,
                             duration = SnackbarDuration.Long,
                         )
-                    if (result == SnackbarResult.ActionPerformed) viewModel.retry(event.messageId)
+                    if (result == SnackbarResult.ActionPerformed) sendGate { viewModel.retry(event.messageId) }
                 }
 
                 is SendEvent.Delayed -> {
@@ -712,15 +714,17 @@ fun ConversationScreen(
                             // Optimistic: the ViewModel clears the field (and
                             // the saved draft) immediately; the bubble tracks
                             // the send state.
-                            viewModel.send(draft)
+                            sendGate { viewModel.send(draft) }
                         },
                         sim = simState,
                         onCycleSim = {
                             viewModel.cycleSim()
                         },
                         onScheduleSend = {
-                            scheduleEditTarget = null
-                            showSchedulePicker = true
+                            sendGate {
+                                scheduleEditTarget = null
+                                showSchedulePicker = true
+                            }
                         },
                         // Shown while the box is EXPANDED (full screen covers
                         // the top bar): the conversation's contact name or
@@ -915,7 +919,7 @@ fun ConversationScreen(
                 DialogButton(
                     onClick = {
                         failedMessageId = null
-                        viewModel.retry(messageId)
+                        sendGate { viewModel.retry(messageId) }
                     },
                 ) { Text(stringResource(R.string.action_retry)) }
             },

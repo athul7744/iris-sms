@@ -101,7 +101,7 @@ class TransactionNotifier
                 manager.notify(notificationId(message.id), notification)
                 manager.notify(GROUP_SUMMARY_ID, groupSummary())
             } catch (_: SecurityException) {
-                // POST_NOTIFICATIONS not granted; onboarding asks for it.
+                // POST_NOTIFICATIONS not granted; the inbox offers to turn them on.
             }
             return true
         }

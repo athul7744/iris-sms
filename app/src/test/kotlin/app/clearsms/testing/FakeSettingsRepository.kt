@@ -289,6 +289,12 @@ open class FakeSettingsRepository : SettingsRepository {
         mutedSenders.value = value
     }
 
+    override val notificationsCardDismissed = MutableStateFlow(false)
+
+    override suspend fun setNotificationsCardDismissed(value: Boolean) {
+        notificationsCardDismissed.value = value
+    }
+
     override val handledOtpMessageId = MutableStateFlow(0L)
 
     override suspend fun setHandledOtpMessageId(value: Long) {

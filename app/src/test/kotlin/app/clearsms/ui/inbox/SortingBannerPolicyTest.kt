@@ -84,6 +84,7 @@ class SortingBannerPolicyTest {
                 InboxBannerSlot.DEFAULT_SMS,
                 InboxBannerSlot.APP_LOCK_PAUSED,
                 InboxBannerSlot.CONTACTS_PERMISSION,
+                InboxBannerSlot.NOTIFICATIONS,
                 InboxBannerSlot.SORTING,
             ).inOrder()
     }

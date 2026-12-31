@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import app.clearsms.R
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.domain.model.StartDestination
@@ -74,6 +75,7 @@ class CatchUpNotifier
                 NotificationCompat
                     .Builder(context, Channels.MESSAGES)
                     .setSmallIcon(R.drawable.ic_notification)
+                    .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
                     .setContentTitle(
                         context.resources.getQuantityString(R.plurals.catch_up_summary_title, count, count),
                     ).setContentText(context.getString(R.string.catch_up_summary_text))

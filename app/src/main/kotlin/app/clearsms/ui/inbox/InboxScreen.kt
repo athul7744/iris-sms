@@ -2,6 +2,7 @@ package app.clearsms.ui.inbox
 
 import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MarkEmailRead
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
@@ -188,6 +190,18 @@ fun InboxScreen(
         hadContactsPermission = granted
     }
 
+    // Android 13 and later ask before an app may notify; older versions never do.
+    val notificationsPermission =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS) { granted ->
+                if (!granted) viewModel.dismissNotificationsCard()
+            }
+        } else {
+            null
+        }
+    val notificationsCardOpen by viewModel.notificationsCardOpen.collectAsStateWithLifecycle()
+    val notificationsCard = notificationsCardOpen && notificationsPermission?.status?.isGranted == false
+
     // Gmail-style transient undo: every delete/archive surfaces a snackbar
     // whose UNDO reverts the staged action (deletes commit to the system
     // provider only after the window closes - see UndoManager).
@@ -307,7 +321,9 @@ fun InboxScreen(
         InboxBanners.shown(
             otp = state.latestOtp != null,
             defaultSms = defaultSmsBanner.visible,
-            contactsPermission = !contactsPermission.status.isGranted,
+            // One request at a time: the default SMS app gets contacts with it.
+            contactsPermission = !defaultSmsBanner.visible && !contactsPermission.status.isGranted,
+            notifications = !defaultSmsBanner.visible && contactsPermission.status.isGranted && notificationsCard,
             sorting = state.sortingBanner != null,
             appLockPaused = appLockPaused,
         )
@@ -611,6 +627,19 @@ fun InboxScreen(
                                 item(key = "contacts_permission") {
                                     ContactsPermissionBanner(
                                         onGrant = { contactsPermission.launchPermissionRequest() },
+                                        modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+
+                            InboxBannerSlot.NOTIFICATIONS -> {
+                                item(key = "notifications_permission") {
+                                    NoticeCard(
+                                        icon = Icons.Outlined.Notifications,
+                                        text = stringResource(R.string.inbox_notifications_permission),
+                                        actionLabel = stringResource(R.string.inbox_notifications_grant),
+                                        onAction = { notificationsPermission?.launchPermissionRequest() },
+                                        onDismiss = viewModel::dismissNotificationsCard,
                                         modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
                                 }

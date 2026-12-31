@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Font resources need Android 8; see values/notification_styles.xml. -->
+    <style name="NotificationCode" parent="@android:style/TextAppearance.Material.Notification.Title">
+        <item name="android:fontFamily">@font/bricolage_bold</item>
+        <item name="android:textColor">@color/notif_accent_messages</item>
+    </style>
+</resources>

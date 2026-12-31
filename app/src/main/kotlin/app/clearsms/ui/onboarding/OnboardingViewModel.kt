@@ -19,7 +19,6 @@ import javax.inject.Inject
 /** Ordered onboarding steps. */
 enum class OnboardingStep {
     WELCOME,
-    PERMISSIONS,
     DEFAULT_SMS,
     SYNC,
     THEME,
@@ -70,16 +69,17 @@ class OnboardingViewModel
             val steps = OnboardingStep.entries
             val index = steps.indexOf(state.value.step)
             if (index < steps.lastIndex) {
-                val newStep = steps[index + 1]
-                state.update { it.copy(step = newStep) }
-                if (newStep == OnboardingStep.SYNC) {
-                    // KEEP policy + durable checkpoint: never restarts a
-                    // running import, and re-enqueueing after a completed one
-                    // only picks up rows not imported yet.
-                    InitialSyncWorker.enqueue(workManager)
-                }
+                state.update { it.copy(step = steps[index + 1]) }
             }
         }
+
+        /**
+         * Starts the import, once the app may read messages: without that it
+         * would find nothing and finish at once. KEEP policy + durable
+         * checkpoint: never restarts a running import, and re-enqueueing after
+         * a completed one only picks up rows not imported yet.
+         */
+        fun startImport() = InitialSyncWorker.enqueue(workManager)
 
         fun pickTheme(theme: ThemeMode) {
             state.update { it.copy(theme = theme) }

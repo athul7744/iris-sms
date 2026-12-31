@@ -311,9 +311,6 @@
     <string name="onboarding_welcome_title">Welcome to Iris SMS</string>
     <string name="onboarding_welcome_body">Your inbox, organized. Messages are categorized, transactions tracked and OTPs surfaced - entirely on this device. No servers, no ads, no tracking.</string>
     <string name="onboarding_get_started">Get started</string>
-    <string name="onboarding_permissions_title">Permissions</string>
-    <string name="onboarding_permissions_body">Iris SMS needs SMS access to organize your messages, and contacts access to recognize people you know. Nothing ever leaves your phone.</string>
-    <string name="onboarding_grant_permissions">Grant permissions</string>
     <string name="onboarding_default_sms_title">Make Iris SMS your SMS app</string>
     <string name="onboarding_default_sms_body">To receive and send messages, Iris SMS must be your default SMS app. You can switch back at any time.</string>
     <string name="onboarding_set_default">Set as default</string>
@@ -321,6 +318,12 @@
     <string name="onboarding_sync_body">Importing and categorizing your existing messages. This continues in the background.</string>
     <string name="onboarding_theme_title">Pick a theme</string>
     <string name="onboarding_theme_body">You can change this any time in Settings.</string>
+    <string name="onboarding_read_title">Import your messages</string>
+    <string name="onboarding_read_body">Iris SMS needs to read your messages to sort them. They never leave your phone.</string>
+    <string name="onboarding_read_action">Allow and import</string>
+    <string name="send_needs_permission">Not sent. Allow SMS for Iris SMS in Android settings.</string>
+    <string name="inbox_notifications_permission">Turn on notifications to see new messages and codes</string>
+    <string name="inbox_notifications_grant">Turn on</string>
     <string name="onboarding_skip">Skip for now</string>
     <string name="onboarding_done">Done</string>
 

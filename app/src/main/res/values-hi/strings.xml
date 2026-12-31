@@ -265,9 +265,6 @@
     <string name="onboarding_welcome_title">Iris SMS में आपका स्वागत है</string>
     <string name="onboarding_welcome_body">आपका इनबॉक्स, व्यवस्थित। संदेश श्रेणियों में बंटते हैं, लेन-देन ट्रैक होते हैं और OTP सामने आते हैं - पूरी तरह इसी डिवाइस पर। न सर्वर, न विज्ञापन, न ट्रैकिंग।</string>
     <string name="onboarding_get_started">शुरू करें</string>
-    <string name="onboarding_permissions_title">अनुमतियां</string>
-    <string name="onboarding_permissions_body">आपके संदेश व्यवस्थित करने के लिए Iris SMS को SMS की अनुमति चाहिए, और आपके परिचितों को पहचानने के लिए संपर्कों की अनुमति। कुछ भी कभी आपके फ़ोन से बाहर नहीं जाता।</string>
-    <string name="onboarding_grant_permissions">अनुमतियां दें</string>
     <string name="onboarding_default_sms_title">Iris SMS को अपना SMS ऐप बनाएं</string>
     <string name="onboarding_default_sms_body">संदेश पाने और भेजने के लिए Iris SMS आपका डिफ़ॉल्ट SMS ऐप होना चाहिए। आप कभी भी वापस बदल सकते हैं।</string>
     <string name="onboarding_set_default">डिफ़ॉल्ट बनाएं</string>
@@ -275,6 +272,12 @@
     <string name="onboarding_sync_body">आपके मौजूदा संदेश इंपोर्ट और वर्गीकृत हो रहे हैं। यह बैकग्राउंड में जारी रहता है।</string>
     <string name="onboarding_theme_title">थीम चुनें</string>
     <string name="onboarding_theme_body">इसे आप कभी भी सेटिंग में बदल सकते हैं।</string>
+    <string name="onboarding_read_title">अपने संदेश इंपोर्ट करें</string>
+    <string name="onboarding_read_body">संदेशों को छाँटने के लिए Iris SMS को उन्हें पढ़ना होगा। वे कभी आपके फ़ोन से बाहर नहीं जाते।</string>
+    <string name="onboarding_read_action">अनुमति दें और इंपोर्ट करें</string>
+    <string name="send_needs_permission">भेजा नहीं गया। Android सेटिंग में Iris SMS के लिए SMS की अनुमति दें।</string>
+    <string name="inbox_notifications_permission">नए संदेश और कोड देखने के लिए सूचनाएँ चालू करें</string>
+    <string name="inbox_notifications_grant">चालू करें</string>
     <string name="onboarding_skip">अभी छोड़ें</string>
     <string name="onboarding_done">हो गया</string>
     <string name="settings_title">सेटिंग</string>

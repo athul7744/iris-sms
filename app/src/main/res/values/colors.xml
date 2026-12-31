@@ -25,4 +25,10 @@
     <color name="notif_amount_debit">#FFE53935</color>
     <color name="notif_amount_credit">#FF43A047</color>
     <color name="notif_amount_balance">#FF1E88E5</color>
+
+    <!-- Notifications in their tab's colours: accents and the code's block. The
+         same values as ui/theme/AppSection.kt. -->
+    <color name="notif_accent_messages">#FF0A766C</color>
+    <color name="notif_code_block">#FFD3EBE6</color>
+    <color name="notif_accent_due">#FF5B3CC0</color>
 </resources>

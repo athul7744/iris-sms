@@ -279,9 +279,6 @@
     <string name="onboarding_welcome_title">Добро пожаловать в Iris SMS</string>
     <string name="onboarding_welcome_body">Ваши входящие в порядке. Сообщения распределяются по категориям, транзакции отслеживаются, OTP выводятся на видное место - всё только на этом устройстве. Без серверов, рекламы и слежки.</string>
     <string name="onboarding_get_started">Начать</string>
-    <string name="onboarding_permissions_title">Разрешения</string>
-    <string name="onboarding_permissions_body">Iris SMS нужен доступ к SMS, чтобы упорядочить сообщения, и доступ к контактам, чтобы узнавать знакомых вам людей. Ничто никогда не покидает ваш телефон.</string>
-    <string name="onboarding_grant_permissions">Дать разрешения</string>
     <string name="onboarding_default_sms_title">Сделать Iris SMS вашим SMS-приложением</string>
     <string name="onboarding_default_sms_body">Чтобы получать и отправлять сообщения, Iris SMS должно быть SMS-приложением по умолчанию. Вы можете вернуться к умолчаниям в любой момент.</string>
     <string name="onboarding_set_default">Назначить по умолчанию</string>
@@ -289,6 +286,12 @@
     <string name="onboarding_sync_body">Импортируем и сортируем ваши сообщения. Это продолжится в фоне.</string>
     <string name="onboarding_theme_title">Выберите тему</string>
     <string name="onboarding_theme_body">Это можно изменить в любой момент в настройках.</string>
+    <string name="onboarding_read_title">Импорт сообщений</string>
+    <string name="onboarding_read_body">Чтобы разобрать сообщения, Iris SMS нужно их прочитать. Они никогда не покидают телефон.</string>
+    <string name="onboarding_read_action">Разрешить и импортировать</string>
+    <string name="send_needs_permission">Не отправлено. Разрешите SMS для Iris SMS в настройках Android.</string>
+    <string name="inbox_notifications_permission">Включите уведомления, чтобы видеть новые сообщения и коды</string>
+    <string name="inbox_notifications_grant">Включить</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_done">Готово</string>
     <string name="settings_title">Настройки</string>
