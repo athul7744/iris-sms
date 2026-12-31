@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Iris SMS's mark: a message bubble under a rainbow in the tabs' colours,
-     with coral on top. Drawn on a 24 grid, inside the adaptive icon's 66dp
+     with sky blue on top. Drawn on a 24 grid, inside the adaptive icon's 66dp
      safe circle.
 
      No gradients, here or in mipmap-anydpi/ic_launcher.xml: with minSdk 23
@@ -29,7 +29,7 @@
         <path
             android:pathData="M1.4,15.7a10.6,10.6 0 0 1 21.2,0"
             android:strokeWidth="1.62"
-            android:strokeColor="#FFFF9A8C"
+            android:strokeColor="#FF7CC4FF"
             android:strokeLineCap="round" />
         <path
             android:pathData="M8,15.7a4,4 0 1 1 4,4h-2.88a1.12,1.12 0 0 1 -1.12,-1.12z"
