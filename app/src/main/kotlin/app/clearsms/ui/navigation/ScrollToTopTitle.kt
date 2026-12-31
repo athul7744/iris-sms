@@ -152,6 +152,7 @@ fun SectionTopBar(
     Column {
         TopAppBar(
             title = title,
+            expandedHeight = TopBarHeight,
             actions = actions,
             scrollBehavior = scrollBehavior,
             colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface),

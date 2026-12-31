@@ -145,7 +145,9 @@ open class FakeSettingsRepository : SettingsRepository {
 
     override val defaultInboxFilter = MutableStateFlow<InboxPill?>(null)
 
-    override suspend fun setDefaultInboxFilter(value: InboxPill?) = Unit
+    override suspend fun setDefaultInboxFilter(value: InboxPill?) {
+        defaultInboxFilter.value = value
+    }
 
     override val defaultFinanceFilter = MutableStateFlow(FinanceTab.ACCOUNTS)
 
@@ -203,7 +205,7 @@ open class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setLogoBackground(value: LogoBackground) = Unit
 
-    override val headingFont = MutableStateFlow(HeadingFont.FRAUNCES)
+    override val headingFont = MutableStateFlow(HeadingFont.DEFAULT)
 
     override suspend fun setHeadingFont(value: HeadingFont) {
         headingFont.value = value

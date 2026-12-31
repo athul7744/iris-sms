@@ -477,11 +477,8 @@ object InboxBanners {
             }
         }
 
-    /** The Archived row comes right after the shown banners and the pill row. */
-    fun archivedRowIndex(
-        shownBanners: List<InboxBannerSlot>,
-        pillRowShown: Boolean,
-    ): Int = shownBanners.size + if (pillRowShown) 1 else 0
+    /** The Archived row comes right after the shown banners. */
+    fun archivedRowIndex(shownBanners: List<InboxBannerSlot>): Int = shownBanners.size
 }
 
 /** The LazyColumn key of the Archived row. */

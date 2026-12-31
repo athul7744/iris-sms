@@ -100,7 +100,7 @@ data class SettingsUiState(
     val directCall: Boolean = false,
     val logoBackground: LogoBackground = LogoBackground.NONE,
     val messageTextSize: MessageTextSize = MessageTextSize.DEFAULT,
-    val headingFont: HeadingFont = HeadingFont.FRAUNCES,
+    val headingFont: HeadingFont = HeadingFont.DEFAULT,
     val timeFormat: TimeFormat = TimeFormat.SYSTEM,
     val swipeActionStart: SwipeAction = SwipeAction.ARCHIVE,
     val swipeActionEnd: SwipeAction = SwipeAction.DELETE,
@@ -368,7 +368,7 @@ class SettingsViewModel
             val messageSortOrder: MessageSortOrder = MessageSortOrder.RECEIVED,
             /** Filled by the fifth combine stage (GitHub #157). */
             val messageTextSize: MessageTextSize = MessageTextSize.DEFAULT,
-            val headingFont: HeadingFont = HeadingFont.FRAUNCES,
+            val headingFont: HeadingFont = HeadingFont.DEFAULT,
             /** Filled by the sixth combine stage (GitHub #158). */
             val timeFormat: TimeFormat = TimeFormat.SYSTEM,
         )

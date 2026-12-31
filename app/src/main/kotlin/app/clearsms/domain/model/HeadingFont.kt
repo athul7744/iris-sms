@@ -5,8 +5,13 @@ enum class HeadingFont(
     /** The typeface's own name, the same in every language. */
     val label: String,
 ) {
+    BRICOLAGE_GROTESQUE("Bricolage Grotesque"),
     FRAUNCES("Fraunces"),
     HANKEN_GROTESK("Hanken Grotesk"),
     LORA("Lora"),
-    BRICOLAGE_GROTESQUE("Bricolage Grotesque"),
+    ;
+
+    companion object {
+        val DEFAULT = BRICOLAGE_GROTESQUE
+    }
 }

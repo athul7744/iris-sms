@@ -38,7 +38,7 @@ fun FilterPill(
         modifier = modifier,
         shape = CircleShape,
         color = if (selected) colors.primary else colors.surfaceVariant,
-        contentColor = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+        contentColor = if (selected) colors.onPrimary else colors.onSurface.copy(alpha = 0.85f),
     ) {
         Row(
             modifier = Modifier.heightIn(min = 38.dp).padding(horizontal = 15.dp, vertical = 6.dp),

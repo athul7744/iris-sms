@@ -327,7 +327,7 @@ class SettingsRepositoryImpl(
     }
 
     override val headingFont: Flow<HeadingFont> =
-        dataStore.data.map { it[KEY_HEADING_FONT].toEnum(HeadingFont.FRAUNCES) }
+        dataStore.data.map { it[KEY_HEADING_FONT].toEnum(HeadingFont.DEFAULT) }
 
     override suspend fun setHeadingFont(value: HeadingFont) {
         dataStore.edit { it[KEY_HEADING_FONT] = value.name }

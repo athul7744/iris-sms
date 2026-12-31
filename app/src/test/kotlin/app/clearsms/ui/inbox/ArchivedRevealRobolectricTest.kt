@@ -291,13 +291,11 @@ class ArchivedRevealContractTest {
     }
 
     @Test
-    fun `the row sits between the pills and the conversations, always emitted, and never swipes`() {
+    fun `the row sits above the conversations, always emitted, and never swipes`() {
         val screen = source("ui/inbox/InboxScreen.kt")
-        val pills = screen.indexOf("item(key = \"filters\")")
         val row = screen.indexOf("item(key = ARCHIVED_ROW_KEY")
         val conversations = screen.indexOf("SwipeableMessageItem(")
-        assertThat(pills).isGreaterThan(0)
-        assertThat(row).isGreaterThan(pills)
+        assertThat(row).isGreaterThan(0)
         assertThat(conversations).isGreaterThan(row)
         val rowSource = source("ui/inbox/ArchivedReveal.kt")
         assertThat(rowSource).doesNotContain("SwipeableMessageItem")

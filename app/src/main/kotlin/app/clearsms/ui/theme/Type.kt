@@ -39,7 +39,7 @@ val HeadingFont.family: FontFamily
         }
 
 /** The user's heading typeface, for the styles outside [MaterialTheme]'s set. */
-internal val LocalHeadingFont = staticCompositionLocalOf { HeadingFont.FRAUNCES }
+internal val LocalHeadingFont = staticCompositionLocalOf { HeadingFont.DEFAULT }
 
 /** Everything that is not a heading. */
 val Inter =
@@ -96,7 +96,7 @@ fun clearSmsTypography(font: HeadingFont) =
         displaySmall = heading(font, 36.sp, 44.sp),
         headlineLarge = heading(font, 32.sp, 40.sp),
         headlineMedium = heading(font, 26.sp, 32.sp),
-        headlineSmall = heading(font, 24.sp, 32.sp),
+        headlineSmall = heading(font, 25.sp, 32.sp),
         titleLarge = heading(font, 17.sp, 24.sp),
         titleMedium = text(16.sp, 24.sp, FontWeight.Medium),
         titleSmall = text(14.sp, 20.sp, FontWeight.Medium),

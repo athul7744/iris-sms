@@ -29,7 +29,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +63,7 @@ import app.clearsms.domain.rules.TokenKind
 import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.AppSwitch
+import app.clearsms.ui.components.AppTextField
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.PillButton
@@ -204,16 +204,14 @@ private fun SampleMessageStep(
     viewModel: RuleWizardViewModel,
 ) {
     StepCard(title = stringResource(R.string.rule_wizard_step_source)) {
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.sourceSender,
             onValueChange = viewModel::onSourceSenderChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.rule_wizard_sample_sender)) },
             singleLine = true,
         )
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.sourceBody,
             onValueChange = viewModel::onSourceBodyChange,
             modifier = Modifier.fillMaxWidth(),
@@ -446,8 +444,7 @@ private fun ConditionsStep(
                 }
             }
         }
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.mustNotContain,
             onValueChange = viewModel::onMustNotContainChange,
             modifier = Modifier.fillMaxWidth(),
@@ -524,16 +521,14 @@ private fun TestStep(
 
         HorizontalDivider()
         Text(stringResource(R.string.rule_wizard_try_another), style = MaterialTheme.typography.labelLarge)
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.testSender,
             onValueChange = viewModel::onTestSenderChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.rule_wizard_test_sender)) },
             singleLine = true,
         )
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.testBody,
             onValueChange = viewModel::onTestBodyChange,
             modifier = Modifier.fillMaxWidth(),
@@ -562,8 +557,7 @@ private fun TestStep(
             Text(stringResource(R.string.rule_wizard_advanced))
         }
         if (advancedOpen) {
-            OutlinedTextField(
-                shape = MaterialTheme.shapes.medium,
+            AppTextField(
                 value = state.effectiveBodyPattern,
                 onValueChange = viewModel::onPatternOverrideChange,
                 modifier = Modifier.fillMaxWidth(),
@@ -589,16 +583,14 @@ private fun SaveStep(
     viewModel: RuleWizardViewModel,
 ) {
     StepCard(title = stringResource(R.string.rule_wizard_step_save)) {
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.name,
             onValueChange = viewModel::onNameChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.rule_wizard_name)) },
             singleLine = true,
         )
-        OutlinedTextField(
-            shape = MaterialTheme.shapes.medium,
+        AppTextField(
             value = state.priority,
             onValueChange = viewModel::onPriorityChange,
             modifier = Modifier.fillMaxWidth(),

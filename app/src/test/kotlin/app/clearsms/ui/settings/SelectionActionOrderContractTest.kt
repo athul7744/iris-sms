@@ -71,7 +71,7 @@ class SelectionActionOrderContractTest {
         assertThat(dialog).contains("text = hint,")
         val strings = DefaultStrings.ui
         assertThat(strings).contains("<string name=\"selection_action_order_drag_hint\">")
-        assertThat(strings).contains("<string name=\"settings_selection_action_order\">Message action order</string>")
+        assertThat(strings).contains("<string name=\"settings_selection_action_order\">Message actions</string>")
     }
 
     @Test
@@ -99,10 +99,10 @@ class SelectionActionOrderContractTest {
         val messagesRows = SettingsItem.entries.filter { it.section == SettingsSection.MESSAGES }
         assertThat(messagesRows.indexOf(SettingsItem.SELECTION_ACTION_ORDER))
             .isEqualTo(messagesRows.indexOf(SettingsItem.MESSAGE_SORT_ORDER) + 1)
-        // Only the Direct call toggle (what the Call button does) and then
-        // the Sort messages again action, which closes the section, follow it.
+        // The Direct call toggle (what the Call button does) and the
+        // shortcuts switch follow it.
         assertThat(messagesRows.takeLast(3))
-            .containsExactly(SettingsItem.SELECTION_ACTION_ORDER, SettingsItem.DIRECT_CALL, SettingsItem.SORT_AGAIN)
+            .containsExactly(SettingsItem.SELECTION_ACTION_ORDER, SettingsItem.DIRECT_CALL, SettingsItem.CONVERSATION_SHORTCUTS)
             .inOrder()
         // Searchability (needs resources) is pinned in SettingsCatalogTest.
         // The row opens the dialog and summarises the inline trio.

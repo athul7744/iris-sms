@@ -191,7 +191,7 @@ interface SettingsRepository {
 
     suspend fun setAlertsSectionEnabled(value: Boolean)
 
-    /** Inbox pill selected at startup; null means All. */
+    /** The Inbox pill used last, which the inbox reopens on; null means All. */
     val defaultInboxFilter: Flow<InboxPill?>
 
     suspend fun setDefaultInboxFilter(value: InboxPill?)

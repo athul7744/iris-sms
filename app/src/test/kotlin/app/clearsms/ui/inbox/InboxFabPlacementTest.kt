@@ -25,7 +25,7 @@ class InboxFabPlacementTest {
     fun `the tallest banner constant is the OTP card at scale 2 with its gutter`() {
         assertThat(InboxFabPlacement.TallestBannerAtRest).isEqualTo(bannerAt2)
         // Status bar, top bar and its hairline, floating bar and its margin, gesture inset.
-        assertThat(InboxFabPlacement.RestChrome).isEqualTo(24.dp + 65.dp + FloatingBar.Reserved + 24.dp)
+        assertThat(InboxFabPlacement.RestChrome).isEqualTo(24.dp + 53.dp + 66.dp + FloatingBar.Reserved + 24.dp)
         // 48dp button + the Scaffold's 16dp margin.
         assertThat(InboxFabPlacement.FabFootprint).isEqualTo(48.dp + 16.dp)
     }

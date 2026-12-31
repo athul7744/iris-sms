@@ -17,7 +17,7 @@ import app.clearsms.domain.model.ThemeMode
 fun ClearSmsTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = false,
-    headingFont: HeadingFont = HeadingFont.FRAUNCES,
+    headingFont: HeadingFont = HeadingFont.DEFAULT,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =

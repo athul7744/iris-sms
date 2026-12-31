@@ -42,8 +42,8 @@ object InboxFabPlacement {
     /** The button (48dp) plus the Scaffold's 16dp margin. */
     val FabFootprint: Dp = 64.dp
 
-    /** Status bar (24) + top bar (65) + floating bar and its margin (68) + gesture inset (24). */
-    val RestChrome: Dp = 181.dp
+    /** Status bar (24) + top bar (53) + pills (66) + floating bar and its margin (68) + gesture inset (24). */
+    val RestChrome: Dp = 235.dp
 
     /**
      * The OTP banner at font scale 2.0 with linear sp scaling, list gutter
@@ -54,7 +54,7 @@ object InboxFabPlacement {
 
     /**
      * Material's compact-height boundary. The chrome, tallest banner and
-     * button need 397dp, so any window at or above this holds all three;
+     * button need 451dp, so any window at or above this holds all three;
      * every phone in landscape (360-448dp) is below it.
      */
     val ShortWindowLimit: Dp = 480.dp

@@ -133,6 +133,10 @@ internal fun RowScope.FloatingBarItem(
     }
 }
 
+/** For a row above [BottomBarSpace]: keeps it off the system bar when there is no floating bar to do so. */
+@Composable
+fun Modifier.clearOfSystemBar(): Modifier = if (LocalBottomBarShown.current) this else navigationBarsPadding()
+
 /**
  * A tab's Scaffold `bottomBar`: empty space as tall as the floating bar, so
  * the button and snackbar sit above it. Without a bar it takes no room and

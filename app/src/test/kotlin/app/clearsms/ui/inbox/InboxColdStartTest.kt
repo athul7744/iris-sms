@@ -290,9 +290,8 @@ class InboxColdStartTest {
     fun `inbox pill row and body compose only once loaded`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
         // The body's gate heads the if/else-if chain that owns the empty
-        // state, the pill row, the Unread line and the list.
+        // state, the Unread line and the list.
         val gate = inbox.indexOf("if (!state.loaded) {")
-        val pills = inbox.indexOf("item(key = \"filters\")")
         val list = inbox.indexOf("LazyColumn(state = listState")
         val empty = inbox.indexOf("icon = Icons.Outlined.Inbox,")
         assertThat(gate).isGreaterThan(-1)
@@ -306,7 +305,8 @@ class InboxColdStartTest {
         ).isGreaterThan(gate)
         assertThat(empty).isGreaterThan(gate)
         assertThat(list).isGreaterThan(gate)
-        assertThat(pills).isGreaterThan(gate)
+        // The pill row sits in the bottom bar, behind the same flag.
+        assertThat(inbox).contains("if (state.loaded && !inboxAndArchiveEmpty && !selection.active) {")
     }
 
     @Test

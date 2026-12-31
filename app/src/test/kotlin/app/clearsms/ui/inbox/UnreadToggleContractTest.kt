@@ -30,13 +30,16 @@ class UnreadToggleContractTest {
     }
 
     @Test
-    fun `unread toggle has its own line under the pill row`() {
+    fun `unread toggle has its own line in the list, apart from the pill row`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
         val toggle = inbox.indexOf("item(key = \"unread_toggle\")")
-        val pills = inbox.indexOf("item(key = \"filters\")")
+        val pills = inbox.indexOf("FilterChipRow(")
+        val list = inbox.indexOf("LazyColumn(state = listState")
         assertThat(toggle).isGreaterThan(-1)
         assertThat(pills).isGreaterThan(-1)
-        assertThat(toggle).isGreaterThan(pills)
+        // The pills sit in the bottom bar, the toggle inside the list.
+        assertThat(list).isGreaterThan(pills)
+        assertThat(toggle).isGreaterThan(list)
         assertThat(inbox).contains("if (state.showUnreadToggle) {")
         // A Switch (view mode), not another chip.
         assertThat(inbox).contains("Switch(checked = unreadOnly, onCheckedChange = null)")

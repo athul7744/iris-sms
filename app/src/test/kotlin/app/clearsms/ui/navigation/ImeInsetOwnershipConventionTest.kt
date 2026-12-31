@@ -39,7 +39,7 @@ class ImeInsetOwnershipConventionTest {
     private fun source(path: String): String = File(srcRoot, path).readText()
 
     /** Call sites of a Material/foundation text field (not TextFieldValue etc). */
-    private val textFieldCall = Regex("""(OutlinedTextField|BasicTextField|[^.\w]TextField|[^.\w]SearchField)\s*\(""")
+    private val textFieldCall = Regex("""(OutlinedTextField|BasicTextField|[^.\w](?:App)?TextField|[^.\w]SearchField)\s*\(""")
 
     @Test
     fun `the shell NavHost is the single shared owner of the keyboard inset`() {
@@ -91,7 +91,7 @@ class ImeInsetOwnershipConventionTest {
         // through the shell (where the padding is automatic).
         // The shared search box is a component too: its call sites are matched
         // instead, so each screen using it must be shell-hosted.
-        val componentFiles = setOf("ui/components/MessageComposerBar.kt", "ui/components/SearchField.kt")
+        val componentFiles = setOf("ui/components/MessageComposerBar.kt", "ui/components/SearchField.kt", "ui/components/AppTextField.kt")
         val shell = source("ui/navigation/ClearSmsApp.kt")
         val fieldFiles =
             File(srcRoot, "ui")

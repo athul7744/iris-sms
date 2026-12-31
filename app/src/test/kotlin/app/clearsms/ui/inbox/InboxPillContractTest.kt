@@ -32,7 +32,7 @@ class InboxPillContractTest {
     fun `all pills hidden means no pill row at all`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
         val guard = inbox.indexOf("if (state.pills.showsRow) {")
-        val row = inbox.indexOf("item(key = \"filters\")")
+        val row = inbox.indexOf("FilterChipRow(")
         assertThat(guard).isGreaterThan(-1)
         assertThat(row).isGreaterThan(guard)
     }

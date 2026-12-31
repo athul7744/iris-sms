@@ -282,6 +282,17 @@ class InboxViewModelPagerTest {
     }
 
     @Test
+    fun `the inbox reopens on the filter used last`() =
+        runTest(dispatcher) {
+            viewModel().selectPill(InboxPill.PROMOTIONAL)
+            advanceUntilIdle()
+            viewModel().pagerKeys.test {
+                advanceUntilIdle()
+                assertThat(awaitItem().pill).isEqualTo(InboxPill.PROMOTIONAL)
+            }
+        }
+
+    @Test
     fun `a real query change rebuilds the pager exactly once`() =
         runTest(dispatcher) {
             val viewModel = viewModel()

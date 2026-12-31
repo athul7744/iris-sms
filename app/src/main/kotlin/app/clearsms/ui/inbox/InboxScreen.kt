@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,6 +81,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -131,6 +133,7 @@ import app.clearsms.ui.navigation.ScrollToTopTitle
 import app.clearsms.ui.navigation.SearchSettingsActions
 import app.clearsms.ui.navigation.SectionTopBar
 import app.clearsms.ui.navigation.bringItemIntoView
+import app.clearsms.ui.navigation.clearOfSystemBar
 import app.clearsms.ui.navigation.isFullyExpanded
 import app.clearsms.ui.navigation.scrollToTopShowing
 import app.clearsms.ui.rules.SenderRuleDialog
@@ -284,7 +287,7 @@ fun InboxScreen(
     // "Folds again once scrolled out of view": the open row leaves the
     // viewport (it can only leave upwards) and folds while nobody sees it -
     // the list keeps its first visible conversation by key, so nothing jumps.
-    // The row's list index: the shown banners and the pill row come first.
+    // The row's list index: the shown banners come first.
     // Read through rememberUpdatedState so the effects below see a banner
     // appearing or leaving.
     // The banners the list shows, in order - ONE answer for the list itself
@@ -310,7 +313,6 @@ fun InboxScreen(
     val archivedRowIndex =
         InboxBanners.archivedRowIndex(
             shownBanners,
-            pillRowShown = state.pills.showsRow,
         )
     val currentRowIndex by rememberUpdatedState(archivedRowIndex)
     LaunchedEffect(reveal, listState) {
@@ -485,7 +487,26 @@ fun InboxScreen(
                 )
             }
         },
-        bottomBar = { BottomBarSpace() },
+        bottomBar = {
+            Column {
+                // Every pill hidden = no row at all (see InboxPillConfig).
+                if (state.pills.showsRow) {
+                    if (state.loaded && !inboxAndArchiveEmpty && !selection.active) {
+                        FilterChipRow(
+                            filter = state.filter,
+                            unreadCounts = state.unreadCounts,
+                            pills = state.pills,
+                            onSelectPill = {
+                                viewModel.selectPill(it)
+                                // A new filter is a new list: start at its top.
+                                scope.launch { listState.scrollToItem(0) }
+                            },
+                        )
+                    }
+                }
+                BottomBarSpace()
+            }
+        },
         floatingActionButton = {
             // Material stacks the snackbar ABOVE the FAB so the FAB cannot
             // cover its action, which on a tall screen pushes "Undo" towards
@@ -616,17 +637,6 @@ fun InboxScreen(
                                     }
                                 }
                             }
-                        }
-                    }
-                    // Every pill hidden = no row at all (see InboxPillConfig).
-                    if (state.pills.showsRow) {
-                        item(key = "filters") {
-                            FilterChipRow(
-                                filter = state.filter,
-                                unreadCounts = state.unreadCounts,
-                                pills = state.pills,
-                                onSelectPill = viewModel::selectPill,
-                            )
                         }
                     }
                     // Always emitted, empty when there is no row to show, so
@@ -1221,7 +1231,7 @@ private fun UnreadSwitch(
 }
 
 /**
- * The pill row: "All", then the user's VISIBLE pills in their order, each under its
+ * The pill row, within the thumb's reach above the bottom bar: "All", then the user's VISIBLE pills in their order, each under its
  * display label. Selection and keys go by [InboxPill] identity, never by
  * label, so a renamed pill filters exactly what it did before.
  */
@@ -1232,8 +1242,19 @@ private fun FilterChipRow(
     pills: InboxPillConfig,
     onSelectPill: (InboxPill) -> Unit,
 ) {
+    val page = MaterialTheme.colorScheme.surface
+    val row = rememberLazyListState()
+    // The inbox may open on a pill that is off the edge.
+    LaunchedEffect(filter.pill, pills.visible) { row.animateScrollToItem(pills.visible.indexOf(filter.pill) + 1, -PILL_PEEK) }
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        state = row,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                // The list fades out behind the pills.
+                .background(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.4f to page))
+                .clearOfSystemBar(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all") {
@@ -1250,6 +1271,9 @@ private fun FilterChipRow(
         }
     }
 }
+
+/** How much of the pill before the selected one stays in view, in pixels. */
+private const val PILL_PEEK = 120
 
 /** Check-mark avatar replacing the sender avatar on selected rows. */
 @Composable

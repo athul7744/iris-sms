@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CompactRow(
     headlineContent: @Composable () -> Unit,
-    supportingContent: @Composable () -> Unit,
+    supportingContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
@@ -31,7 +31,7 @@ fun CompactRow(
         leadingContent?.invoke()
         Column(Modifier.weight(1f)) {
             ProvideTextStyle(LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge), headlineContent)
-            supportingContent()
+            supportingContent?.invoke()
         }
         trailingContent?.invoke()
     }

@@ -252,10 +252,10 @@
     <string name="search_min_length_hint">Type at least %1$d characters to search</string>
     <string name="search_sender_match">Sender match · %1$s</string>
     <string name="archived_title">Archived</string>
-    <string name="settings_section_messages">Messages</string>
-    <string name="settings_archived">Archived messages</string>
-    <string name="settings_archived_summary_on">Archive conversations from the inbox by swiping or selecting them, then pull down at the top of the inbox to show them. Tap to open.</string>
-    <string name="settings_archived_summary_off">Off: conversations cannot be archived. Tap to open.</string>
+    <string name="settings_section_messages">Conversations</string>
+    <string name="settings_archived">Archive</string>
+    <string name="settings_archived_summary_on">Swipe or select a conversation to archive it</string>
+    <string name="settings_archived_summary_off">Off</string>
     <string name="settings_archived_off_title">Turn off archiving?</string>
     <plurals name="settings_archived_off_text">
         <item quantity="one">Your %d archived conversation will go back to the inbox with your other messages.</item>
@@ -333,13 +333,21 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_block_list">Block &amp; allow list</string>
-    <string name="settings_block_list_summary">%1$d blocked sender(s)</string>
-    <string name="settings_block_list_summary_with_keywords">%1$d blocked sender(s), %2$d blocked keyword(s)</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_group_messages">Messages</string>
+    <string name="settings_group_tabs">Tabs</string>
+    <string name="settings_group_data">Your data</string>
+    <string name="settings_group_filters">Filters</string>
+    <string name="settings_group_swipes">Swipes</string>
+    <string name="settings_group_automatic">Automatic</string>
+    <string name="settings_section_sending">Sending</string>
+    <string name="settings_section_cleanup">Blocked and deleted</string>
+    <string name="settings_block_list">Blocked</string>
+    <string name="settings_block_list_summary_with_keywords">Senders: %1$d, keywords: %2$d</string>
     <string name="settings_blocked_senders_header">Blocked senders</string>
-    <string name="settings_blocked_senders_note">Blocking hides the conversation and sends the sender\'s future messages straight to the recycle bin (or deletes them when the bin is off), silently. Unblocking stops that but doesn\'t restore already-binned messages - restore them from the recycle bin.</string>
+    <string name="settings_blocked_senders_note">Their new messages go to the recycle bin without a notification, or are deleted if the bin is off.</string>
     <string name="settings_blocked_keywords_header">Blocked keywords</string>
-    <string name="settings_blocked_keywords_note">Incoming messages containing a keyword go straight to the recycle bin (or are deleted when the bin is off). No notification is shown.</string>
+    <string name="settings_blocked_keywords_note">The same happens to any message with one of these words.</string>
     <string name="settings_block_keyword_hint">Add keyword</string>
     <string name="settings_block_keyword_remove">Remove</string>
     <string name="settings_block_keyword_too_short">Keywords need at least 2 characters - shorter ones would match almost every message.</string>
@@ -350,25 +358,25 @@
     <string name="settings_unblock">Unblock</string>
     <string name="settings_muted_senders">Muted senders</string>
     <plurals name="settings_muted_senders_summary">
-        <item quantity="one">%1$d muted sender - messages arrive, nothing notifies</item>
-        <item quantity="other">%1$d muted senders - messages arrive, nothing notifies</item>
+        <item quantity="one">%1$d muted sender</item>
+        <item quantity="other">%1$d muted senders</item>
     </plurals>
-    <string name="settings_muted_senders_note">Muted senders keep arriving in the inbox as unread, and their transactions and OTPs are still extracted - they just never post a notification, OTPs included. Scam warnings are still shown. Muting is permanent until you unmute here or from the conversation. A blocked sender cannot be muted: it is already silent.</string>
+    <string name="settings_muted_senders_note">Their messages still arrive, but never notify you, codes included. Scam warnings still show.</string>
     <string name="settings_muted_senders_empty">No muted senders. Mute one from a conversation\'s menu, the inbox selection menu, or add it here.</string>
     <string name="settings_mute_add">Mute</string>
     <string name="settings_unmute">Unmute</string>
-    <string name="settings_conversation_shortcuts">Conversations in app shortcuts and sharing</string>
-    <string name="settings_conversation_shortcuts_on">Pinned and recent conversations open from a long-press on the app icon and appear as direct-share targets when another app shares text or a picture. Their contact names and photos are handed to the launcher and the share sheet, where anyone holding the phone can see them. Blocked, muted, binned and spam conversations are never included.</string>
-    <string name="settings_conversation_shortcuts_off">Only the \"New message\" shortcut is shown and no conversation is offered as a share target. No conversation names or photos are given to the launcher or the share sheet.</string>
+    <string name="settings_conversation_shortcuts">Show in shortcuts and sharing</string>
+    <string name="settings_conversation_shortcuts_on">Your launcher and share sheet can show names and photos</string>
+    <string name="settings_conversation_shortcuts_off">No names or photos are shared with the launcher</string>
     <string name="settings_mute_refused_blocked">That sender is blocked - blocked senders are already silent, so there is nothing to mute.</string>
     <string name="settings_section_backup">Backup &amp; restore</string>
-    <string name="settings_backup_now">Back up messages</string>
-    <string name="settings_backup_now_summary">Save all data to a local file you control</string>
-    <string name="settings_restore">Restore messages</string>
-    <string name="settings_restore_summary">Replace current data from a backup file</string>
-    <string name="settings_backup_frequency">Backup frequency</string>
+    <string name="settings_backup_now">Back up</string>
+    <string name="settings_backup_now_summary">Save everything to a file</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_restore_summary">Replaces what\'s in the app now</string>
+    <string name="settings_backup_frequency">How often</string>
     <string name="settings_backup_frequency_summary">%1$s · %2$s</string>
-    <string name="settings_backup_location">Backup location</string>
+    <string name="settings_backup_location">Folder</string>
     <string name="settings_backup_location_summary">Folder where automatic backups are saved</string>
     <string name="settings_backup_location_not_set">No folder chosen</string>
     <string name="settings_backup_dir_declined">Automatic backups stay off - no folder was chosen</string>
@@ -380,18 +388,17 @@
     <string name="settings_restore_failed">That file is not a valid backup</string>
     <string name="settings_restore_failed_reason">Restore failed: %1$s</string>
     <string name="settings_backup_settings">Back up settings</string>
-    <string name="settings_backup_settings_summary">Save your app settings and your own rules to a local file you control</string>
+    <string name="settings_backup_settings_summary">Settings and your own rules</string>
     <string name="settings_restore_settings">Restore settings</string>
-    <string name="settings_restore_settings_summary">Apply app settings and your own rules from a settings backup file</string>
+    <string name="settings_restore_settings_summary">From a settings file</string>
     <string name="settings_backup_settings_done">Settings backup saved</string>
     <string name="settings_backup_settings_failed">Settings backup failed</string>
     <string name="settings_restore_settings_done">Applied %1$d settings.</string>
     <string name="settings_restore_settings_skipped">Skipped %1$d unrecognized entries.</string>
     <string name="settings_restore_settings_rules">Restored %1$d rules.</string>
     <string name="settings_restore_settings_failed">That file is not a settings backup</string>
-    <string name="settings_auto_backup_note">Automatic backups save your messages and settings as unencrypted files in the folder you choose. Anyone with access to that folder can read them.</string>
-    <string name="settings_pill_order">Pill order</string>
-    <string name="settings_pill_order_summary">Reorder the filter chips on this screen</string>
+    <string name="settings_auto_backup_note">Backup files aren\'t encrypted. Anyone who can open the folder can read them.</string>
+    <string name="settings_pill_order">Order</string>
     <string name="pill_order_drag_hint">Drag a handle to reorder. Hidden pills keep their place.</string>
     <!-- Content description of the drag handle: %1$s is the pill's name -->
     <string name="pill_order_drag_handle">Reorder %1$s</string>
@@ -402,27 +409,26 @@
     <string name="pill_order_move_down">Move %1$s down</string>
     <string name="pill_order_reset">Reset</string>
     <!-- Inbox pill customisation (issue #49): visibility, spam pill, unread switch -->
-    <string name="settings_inbox_visible_pills">Visible pills</string>
-    <string name="settings_inbox_visible_pills_summary_all">All %1$d shown</string>
-    <string name="settings_inbox_visible_pills_summary_some">%1$d of %2$d shown</string>
-    <string name="settings_inbox_visible_pills_summary_none">None - the pill row is hidden</string>
-    <string name="settings_inbox_visible_pills_hint">Untick a pill to remove it from the inbox. Hiding all of them removes the row; the Unread switch still works.</string>
+    <string name="settings_inbox_visible_pills">Shown</string>
+    <string name="settings_inbox_visible_pills_summary_all">All %1$d</string>
+    <string name="settings_inbox_visible_pills_summary_some">%1$d of %2$d</string>
+    <string name="settings_inbox_visible_pills_summary_none">None</string>
+    <string name="settings_inbox_visible_pills_hint">Untick a filter to hide it.</string>
     <!-- Finance / Alerts pill visibility: the same mechanism, per screen -->
-    <string name="settings_finance_visible_pills_hint">Untick a pill to remove it from the Finance screen. Hiding all of them removes the row and leaves the month summary on its own.</string>
-    <string name="settings_alerts_visible_pills_hint">Untick a pill to remove it from the Alerts screen. Hiding all of them removes the row and shows every alert.</string>
+    <string name="settings_finance_visible_pills_hint">Untick a filter to hide it. The month summary always stays.</string>
+    <string name="settings_alerts_visible_pills_hint">Untick a filter to hide it. With none, every alert shows.</string>
     <string name="settings_inbox_unread_toggle">Unread switch</string>
-    <string name="settings_inbox_unread_toggle_on">Shown beside the title while the bar is expanded</string>
-    <string name="settings_inbox_unread_toggle_off">Hidden - unread counts and badges are unaffected</string>
+    <string name="settings_inbox_unread_toggle_on">At the top of the inbox</string>
+    <string name="settings_inbox_unread_toggle_off">Hidden</string>
     <string name="settings_section_inbox">Inbox</string>
     <string name="settings_section_finance">Finance</string>
     <string name="settings_section_alerts">Alerts</string>
     <string name="settings_show_inbox_tab">Show Inbox tab</string>
     <string name="settings_show_finance_tab">Show Finance tab</string>
     <string name="settings_show_alerts_tab">Show Alerts tab</string>
-    <string name="settings_show_tab_on">Shown in the bottom navigation</string>
-    <string name="settings_show_inbox_tab_off">Hidden - messages are still received and sorted</string>
-    <string name="settings_show_finance_tab_off">Hidden - transactions are still extracted</string>
-    <string name="settings_show_alerts_tab_off">Hidden - bills and reminders are still tracked</string>
+    <string name="settings_show_inbox_tab_off">Messages are still sorted</string>
+    <string name="settings_show_finance_tab_off">Transactions are still saved</string>
+    <string name="settings_show_alerts_tab_off">Bills are still tracked</string>
     <string name="settings_last_section_kept">At least one tab must stay on - enable another tab first</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_logo_background">Logo background</string>
@@ -432,13 +438,12 @@
     <string name="logo_background_none">None</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_heading_font">Heading font</string>
-    <string name="settings_dynamic_color">Dynamic color</string>
-    <string name="settings_dynamic_color_summary">Use colors from your wallpaper (Android 12+)</string>
-    <string name="settings_show_rich_avatars">Show logos and contact photos</string>
-    <string name="settings_show_rich_avatars_on">Contact photos and sender brand marks</string>
-    <string name="settings_show_rich_avatars_off">Plain icon and monogram avatars</string>
+    <string name="settings_dynamic_color">Wallpaper colors</string>
+    <string name="settings_dynamic_color_summary">Android 12 and later</string>
+    <string name="settings_show_rich_avatars">Logos and photos</string>
+    <string name="settings_show_rich_avatars_on">Shown beside each conversation</string>
+    <string name="settings_show_rich_avatars_off">Initials instead</string>
     <string name="settings_message_text_size">Message text size</string>
-    <string name="settings_message_text_size_summary">%1$s · Android\'s own font size setting already applies; this adds to it</string>
     <string name="message_text_size_small">Small</string>
     <string name="message_text_size_default">Default</string>
     <string name="message_text_size_large">Large</string>
@@ -447,34 +452,34 @@
     <string name="time_format_system">Follow system</string>
     <string name="time_format_12_hour">12-hour (2:05 pm)</string>
     <string name="time_format_24_hour">24-hour (14:05)</string>
-    <string name="settings_show_transaction_details">Show extracted message details</string>
-    <string name="settings_message_sort_order">Sort messages by</string>
+    <string name="settings_show_transaction_details">Details under bank messages</string>
+    <string name="settings_message_sort_order">Sort by</string>
     <string name="settings_message_sort_received">Time received</string>
-    <string name="settings_message_sort_sent">Time sent (falls back to received when the network reported none)</string>
-    <string name="settings_selection_action_order">Message action order</string>
-    <string name="settings_selection_action_order_summary">Choose which actions sit in the bar when you select messages; the first three are shown, the rest go under More options</string>
+    <string name="settings_message_sort_sent">Time sent, if known</string>
+    <string name="settings_selection_action_order">Message actions</string>
+    <string name="settings_selection_action_order_summary">The first three show when you select a message. The rest are under More options.</string>
     <string name="settings_direct_call">Direct call</string>
-    <string name="settings_direct_call_summary">The Call button in a conversation and the Call button on a notification place the call immediately - no dialer, no confirmation. When off, the dialer opens with the number filled in and you press call yourself. Needs the phone permission, which is asked for when you turn this on</string>
+    <string name="settings_direct_call_summary">Calls immediately, with no confirmation</string>
     <string name="settings_direct_call_short_summary">Place the call immediately, with no confirmation, instead of opening the dialer</string>
     <string name="settings_direct_call_denied">Phone permission not granted, so Direct call stays off. Calls open the dialer</string>
     <string name="settings_direct_call_revoked">Direct call was turned off because the phone permission was removed. Calls open the dialer</string>
     <string name="selection_action_order_drag_hint">Drag a handle to reorder. The first three sit in the bar; the rest go under More options. Actions for a single message hide when several are selected and the next one moves up.</string>
-    <string name="settings_show_transaction_details_summary">Off by default. When on, bank messages in a conversation also show the amount, merchant and account below the text</string>
-    <string name="settings_strip_accents">Strip accents when sending</string>
-    <string name="settings_strip_accents_summary">Swap accented letters for plain ones (č→c) automatically, only when that makes a text send as fewer SMS</string>
-    <string name="settings_mms_sending">Send picture messages</string>
-    <string name="settings_mms_sending_summary">Offer Photo, Camera and Any file in the compose bar\'s add menu so you can send pictures and files by MMS. Turn this off if your carrier no longer supports sending MMS - receiving is unaffected, and inserting a contact as text stays available</string>
+    <string name="settings_show_transaction_details_summary">Amount, merchant and account</string>
+    <string name="settings_strip_accents">Plain letters</string>
+    <string name="settings_strip_accents_summary">Swap č for c when that saves an SMS</string>
+    <string name="settings_mms_sending">Picture messages</string>
+    <string name="settings_mms_sending_summary">Send photos and files by MMS</string>
     <string name="settings_delayed_send">Delay before sending</string>
-    <string name="settings_delayed_send_summary">Hold each message for a few seconds after you press Send, so you can cancel and fix a typo</string>
+    <string name="settings_delayed_send_summary">A few seconds to cancel after you press Send</string>
     <string name="settings_delayed_send_delay">Sending delay</string>
     <string name="settings_delayed_send_seconds">%1$d seconds</string>
     <string name="delayed_send_pending">Sending in %1$d seconds</string>
     <string name="delayed_send_cancel">Cancel</string>
 
     <!-- Privacy: Show balance gate -->
-    <string name="settings_show_balance">Show balance</string>
-    <string name="settings_show_balance_on">Balances are visible in the Finance tab</string>
-    <string name="settings_show_balance_off">Balances stay hidden until you unlock with your device screen lock</string>
+    <string name="settings_show_balance">Show balances</string>
+    <string name="settings_show_balance_on">Visible in Finance</string>
+    <string name="settings_show_balance_off">Hidden until you unlock them</string>
     <string name="balance_hidden">Balance hidden</string>
     <string name="balance_show_balances">Show balances</string>
     <string name="balance_hide_balances">Hide balances</string>
@@ -488,7 +493,7 @@
     <!-- App lock (Settings > Privacy, GitHub #192) -->
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_app_lock">Lock app</string>
-    <string name="settings_app_lock_summary">Unlock with your screen lock when you open Clear SMS. Its preview also stays hidden in recent apps.</string>
+    <string name="settings_app_lock_summary">Use your screen lock to open the app</string>
     <string name="settings_app_relock">Lock again</string>
     <string name="settings_app_relock_immediately">Every time you leave the app</string>
     <plurals name="settings_app_relock_after_minutes">
@@ -496,8 +501,8 @@
         <item quantity="other">After %1$d minutes away</item>
     </plurals>
     <string name="settings_app_relock_screen_off">When the screen turns off</string>
-    <string name="settings_hide_notification_text">Hide message text in notifications</string>
-    <string name="settings_hide_notification_text_summary">With Lock app on, notifications show who wrote, not what they wrote. OTP codes still show.</string>
+    <string name="settings_hide_notification_text">Hide text in notifications</string>
+    <string name="settings_hide_notification_text_summary">Shows only who wrote. Codes still show. Needs Lock app.</string>
     <string name="app_lock_no_lock_text">Locking the app needs a device screen lock (PIN, pattern or password). Set one up in system settings first.</string>
     <string name="app_lock_unavailable_text">Device authentication is temporarily unavailable. Clear SMS stays locked - try again in a moment.</string>
     <string name="app_lock_title">Clear SMS is locked</string>
@@ -513,32 +518,30 @@
     <string name="action_not_now">Not now</string>
     <string name="rule_saved_needs_resort_body">This rule matches on the message text rather than a specific sender, so it could apply to any message. To apply it to messages you already have, go to Settings and tap "Sort messages again". New messages use it right away.</string>
     <string name="settings_section_notification">Notifications</string>
-    <string name="settings_delivery_reports">SMS delivery reports</string>
-    <string name="settings_delivery_reports_summary">Confirm when sent messages are delivered</string>
-    <string name="settings_notification_actions">Notification action buttons</string>
+    <string name="settings_delivery_reports">Delivery reports</string>
+    <string name="settings_delivery_reports_summary">Know when your message arrives</string>
+    <string name="settings_notification_actions">Buttons</string>
     <string name="settings_notification_actions_none">None</string>
-    <string name="settings_notification_actions_hint">Pick up to 3 - Android shows at most 3 buttons on a notification.</string>
-    <string name="settings_transaction_notifications">Transaction notifications</string>
-    <string name="settings_transaction_notifications_summary">Show the parsed amount instead of the raw message</string>
-    <string name="settings_system_notifications">Customise notifications</string>
-    <string name="settings_system_notifications_summary">Opens Android\'s settings for Clear SMS - sound, vibration and importance for each category live there</string>
+    <string name="settings_notification_actions_hint">Pick up to 3</string>
+    <string name="settings_transaction_notifications">Show amounts</string>
+    <string name="settings_transaction_notifications_summary">Bank alerts show the amount, not the whole text</string>
+    <string name="settings_system_notifications">Sound and vibration</string>
+    <string name="settings_system_notifications_summary">Opens Android settings</string>
     <string name="settings_system_notifications_no_handler">This device has no screen for notification settings</string>
-    <string name="settings_swipe_right">Swipe right action</string>
-    <string name="settings_swipe_left">Swipe left action</string>
-    <string name="settings_swipe_dead_zone">Swipe dead zone</string>
-    <string name="settings_swipe_dead_zone_summary_off">Off - swipes start anywhere on a row</string>
-    <string name="settings_swipe_dead_zone_summary_on">On - %1$d%% wide band on every row</string>
-    <string name="settings_swipe_dead_zone_enable">Use dead zone</string>
-    <string name="settings_swipe_dead_zone_hint">Swipes never start inside the shaded band. The rest of the row always stays swipeable, and taps and scrolling work everywhere.</string>
+    <string name="settings_swipe_right">Swipe right</string>
+    <string name="settings_swipe_left">Swipe left</string>
+    <string name="settings_swipe_dead_zone">No-swipe area</string>
+    <string name="settings_swipe_dead_zone_summary_off">Off</string>
+    <string name="settings_swipe_dead_zone_summary_on">%1$d%% of each row</string>
+    <string name="settings_swipe_dead_zone_enable">Use a no-swipe area</string>
+    <string name="settings_swipe_dead_zone_hint">Swipes don\'t start in the shaded part. Taps still work.</string>
     <string name="settings_swipe_dead_zone_position">Position</string>
     <string name="settings_swipe_dead_zone_width">Width</string>
     <string name="settings_swipe_dead_zone_height">Height</string>
     <string name="settings_swipe_dead_zone_percent">%1$d%%</string>
     <string name="settings_swipe_dead_zone_preview_description">Preview of three inbox rows with the swipe dead zone shaded on each</string>
     <string name="settings_section_startup">Startup</string>
-    <string name="settings_default_screen">Default screen</string>
-    <string name="settings_default_inbox_filter">Default inbox filter</string>
-    <string name="settings_filter_all">All</string>
+    <string name="settings_default_screen">Start screen</string>
     <string name="notification_action_reply">Reply</string>
     <string name="notification_action_call">Call</string>
     <string name="notification_action_share">Share</string>
@@ -546,8 +549,8 @@
     <string name="swipe_action_none">Do nothing</string>
     <string name="swipe_action_toggle_read">Toggle read</string>
     <string name="settings_sort_again">Sort messages again</string>
-    <string name="settings_sort_again_summary">Re-run categorization on all messages and refresh Finance and Alerts</string>
-    <string name="settings_sort_confirm">All messages will be re-categorized using the current rules, and Finance transactions and Alerts will be refreshed. Your notes and card limits are kept. This may take a moment.</string>
+    <string name="settings_sort_again_summary">Applies your rules to old messages too</string>
+    <string name="settings_sort_confirm">Every message is sorted again with your current rules, and Finance and Alerts are updated. Your notes and card limits stay.</string>
     <string name="settings_sort_go">Sort</string>
     <string name="settings_sort_done">Inbox sorted</string>
     <string name="settings_sort_running">Sorting inbox…</string>
@@ -556,12 +559,12 @@
     <string name="compose_change_recipient">Change recipient</string>
     <string name="settings_section_otp">OTP</string>
     <string name="settings_otp_auto_copy">Auto copy</string>
-    <string name="settings_otp_auto_copy_summary">Copy incoming OTPs to the clipboard automatically</string>
-    <string name="settings_otp_auto_delete">Auto delete OTP</string>
-    <string name="settings_otp_size">OTP display size</string>
-    <string name="settings_clear_otp">Clear older OTPs</string>
-    <string name="settings_clear_otp_summary">One-time cleanup - deletes now, nothing is saved</string>
-    <string name="settings_clear_otp_note">Runs once, right now - this is not a saved setting. For recurring cleanup use “Auto delete OTP” above.</string>
+    <string name="settings_otp_auto_copy_summary">Codes are ready to paste as they arrive</string>
+    <string name="settings_otp_auto_delete">Auto delete</string>
+    <string name="settings_otp_size">Code size</string>
+    <string name="settings_clear_otp">Delete old codes</string>
+    <string name="settings_clear_otp_summary">Once, right now</string>
+    <string name="settings_clear_otp_note">This runs once. To do it regularly, use Auto delete.</string>
     <string name="clear_otp_all">All</string>
     <string name="clear_otp_1_day">Older than 1 day</string>
     <string name="clear_otp_3_days">Older than 3 days</string>
@@ -573,7 +576,7 @@
     <string name="settings_clear_otp_done">%1$d OTP message(s) deleted</string>
     <string name="settings_clear_otp_empty">No OTP messages to clear</string>
     <string name="action_continue">Continue</string>
-    <string name="settings_section_rules">Rules</string>
+    <string name="settings_section_rules">Sorting</string>
     <string name="rules_search_hint">Search rules</string>
     <string name="rules_search_clear">Clear rules search</string>
     <string name="rules_search_empty">No rules match \"%1$s\"</string>
@@ -582,34 +585,31 @@
         <item quantity="one">%d disabled rule could not be read and is not shown</item>
         <item quantity="other">%d disabled rules could not be read and are not shown</item>
     </plurals>
-    <string name="settings_manage_rules">Manage rules</string>
-    <string name="settings_manage_rules_summary">View, create, import, export and share rules</string>
-    <string name="settings_section_signature">Signature</string>
-    <string name="settings_signature">SMS signature</string>
-    <string name="settings_signature_disabled">Disabled</string>
+    <string name="settings_manage_rules">Rules</string>
+    <string name="settings_manage_rules_summary">Create, import and share</string>
+    <string name="settings_signature">Signature</string>
+    <string name="settings_signature_disabled">None</string>
     <string name="settings_signature_hint">Appended to outgoing messages</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_permissions">Permissions</string>
-    <string name="settings_permissions_summary">Why each permission is needed</string>
+    <string name="settings_permissions_summary">Why each one is needed</string>
     <string name="settings_privacy_policy">Privacy policy</string>
-    <string name="settings_privacy_policy_summary">Everything stays on your device</string>
+    <string name="settings_privacy_policy_summary">Everything stays on your phone</string>
     <string name="settings_licenses">Open source licenses</string>
-    <string name="settings_licenses_summary">Libraries this app is built with</string>
-    <string name="settings_default_finance_filter">Default Finance filter</string>
+    <string name="settings_default_finance_filter">Opens on</string>
     <string name="settings_finance_currency">Currency</string>
     <string name="settings_finance_currency_auto">Automatic</string>
-    <string name="settings_finance_currency_auto_summary">From each message, else your SIM or device region</string>
-    <string name="settings_finance_currency_forced_summary">Amounts without a clear currency are read as %1$s. Use Sort messages again to re-read older messages.</string>
+    <string name="settings_finance_currency_forced_summary">%1$s. Sort messages again to update old ones.</string>
     <string name="settings_source_code">Source code</string>
-    <string name="settings_source_code_summary">View the project on GitHub</string>
+    <string name="settings_source_code_summary">On GitHub</string>
     <string name="settings_section_support">Support</string>
     <string name="settings_donate_paypal">Paypal</string>
     <string name="settings_donate_paypal_summary">If the app is useful to you, you can support it via PayPal</string>
     <string name="settings_donate_upi">UPI</string>
-    <string name="settings_donate_upi_summary">Support app development with a UPI payment</string>
+    <string name="settings_donate_upi_summary">Support the app\'s development</string>
     <string name="settings_star_on_github">Star on GitHub</string>
-    <string name="settings_star_on_github_summary">Free and takes a second - stars help other people find the app</string>
+    <string name="settings_star_on_github_summary">Free, and helps others find the app</string>
     <string name="settings_link_no_handler">No app found to open this link</string>
     <string name="link_scam_title">Open link from a suspicious message?</string>
     <string name="link_scam_body">This message is flagged as a possible scam. Links in scam messages are used to steal money and personal details.\n\n%1$s</string>
@@ -622,7 +622,7 @@
     <string name="link_scam_pay">Continue anyway</string>
 
     <!-- Enum labels -->
-    <string name="theme_system">System default</string>
+    <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="frequency_off">Off</string>
@@ -666,7 +666,7 @@
     <string name="perm_phone_body">Required by Android for default SMS app duties.</string>
     <string name="perm_notifications_body">Show new message and OTP notifications.</string>
     <string name="perm_boot_body">Reschedule background jobs (like OTP auto-delete) after a restart.</string>
-    <string name="perm_call_body">Place a call from the Call button only when Direct call is turned on in Settings → Messages. Asked for when you turn it on; never used while it is off - calls then open the dialer instead.</string>
+    <string name="perm_call_body">Place a call from the Call button only when Direct call is turned on in Settings → Conversations. Asked for when you turn it on; never used while it is off - calls then open the dialer instead.</string>
 
     <!-- Finance pills & monthly chart -->
     <string name="finance_section_empty">Nothing here yet.</string>
@@ -752,7 +752,7 @@
     <!-- One-step sender rule ("always sort this sender as ...") -->
     <string name="sender_rule_title">Always sort as…</string>
     <string name="sender_rule_body">Every message from %1$s - the ones you already have and the ones still to come - will be sorted as the category you pick. Nothing to type: the app builds the rule.</string>
-    <string name="sender_rule_hint">You can find, edit or delete this rule later under Settings → Rules.</string>
+    <string name="sender_rule_hint">You can find, edit or delete this rule later under Settings → Sorting.</string>
     <string name="sender_rule_detailed">Detailed rule</string>
     <string name="sender_rule_saved">%1$d messages from %2$s sorted as %3$s.</string>
     <string name="sender_rule_saved_none">Rule saved: new messages from %1$s will be sorted as %2$s.</string>
@@ -815,8 +815,8 @@
     </plurals>
 
     <string name="settings_recycle_bin">Recycle bin</string>
-    <string name="settings_recycle_bin_summary_on">Deleted messages are kept here for 30 days. Tap to open.</string>
-    <string name="settings_recycle_bin_summary_off">Off - deleted messages are removed permanently. Tap to open.</string>
+    <string name="settings_recycle_bin_summary_on">Keeps deleted messages for 30 days</string>
+    <string name="settings_recycle_bin_summary_off">Off. Deleted messages can\'t be restored</string>
 
     <string name="bin_title">Recycle bin</string>
     <string name="bin_empty_title">Recycle bin is empty</string>
@@ -883,7 +883,7 @@
          ============================================================ -->
     <!-- Settings → About → Share diagnostic logs: the in-app log report. -->
     <string name="settings_share_logs">Share diagnostic logs</string>
-    <string name="settings_share_logs_summary">Preview and send the app\'s own logs to help fix a bug. Never includes message text, numbers or names.</string>
+    <string name="settings_share_logs_summary">No message text, numbers or names</string>
     <string name="diagnostics_intro">This report contains the app\'s recent activity (what it did, not what your messages say) and basic device facts. Read the preview below - it is exactly what will be shared.</string>
     <string name="diagnostics_window">Include</string>
     <string name="diagnostics_window_minutes">Last %1$d min</string>
@@ -956,7 +956,7 @@
     <string name="transaction_type_credit">Credit</string>
     <!-- Track cash (Settings > Finance, PR #191) -->
     <string name="settings_track_cash">Track cash</string>
-    <string name="settings_track_cash_summary">Keep a cash balance you enter yourself, shown last in Accounts. Off by default.</string>
+    <string name="settings_track_cash_summary">A balance you enter yourself</string>
     <string name="cash_on_hand">Cash on hand</string>
     <string name="cash_wallet_name">Cash</string>
     <string name="cash_wallet_subtitle">Entered by you</string>

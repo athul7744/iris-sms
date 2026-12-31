@@ -66,6 +66,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.util.concurrent.ConcurrentHashMap
@@ -296,8 +297,7 @@ class InboxViewModel
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
         init {
-            // Honor the configured default filter on the first open of the
-            // session; a user selection made in the meantime is never clobbered
+            // Reopen on the filter used last; a user selection made in the meantime is never clobbered
             // (only the not-yet-read null is replaced).
             viewModelScope.launch(ioDispatcher) {
                 val start = InboxPill.startingWith(settings.defaultInboxFilter.first(), settings.inboxHiddenPills.first())
@@ -511,7 +511,8 @@ class InboxViewModel
         fun selectPill(pill: InboxPill) {
             // The chips are gated on the loaded state, so this cannot run on
             // the null placeholder; the fallback only keeps the type honest.
-            filter.update { (it ?: InboxFilterState()).selectPill(pill) }
+            val chosen = filter.updateAndGet { (it ?: InboxFilterState()).selectPill(pill) }?.pill
+            viewModelScope.launch(ioDispatcher) { settings.setDefaultInboxFilter(chosen) }
         }
 
         /**

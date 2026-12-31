@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearsms.R
 import app.clearsms.ui.components.TooltipIconButton
@@ -32,6 +33,7 @@ fun DetailTopBar(
     Column {
         TopAppBar(
             title = title,
+            expandedHeight = TopBarHeight,
             navigationIcon = {
                 TooltipIconButton(label = backLabel, onClick = onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack)
             },
@@ -40,6 +42,9 @@ fun DetailTopBar(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
+
+/** The title row of every screen that is not a conversation. */
+val TopBarHeight = 52.dp
 
 /** The name in a [DetailTopBar], in the style of the tabs' titles. */
 @Composable

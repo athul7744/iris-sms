@@ -557,7 +557,7 @@ private class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setLogoBackground(value: LogoBackground) = Unit
 
-    override val headingFont = MutableStateFlow(HeadingFont.FRAUNCES)
+    override val headingFont = MutableStateFlow(HeadingFont.DEFAULT)
 
     override suspend fun setHeadingFont(value: HeadingFont) = Unit
 

@@ -32,7 +32,7 @@ data class AppUiState(
     val timeFormat: TimeFormat = TimeFormat.SYSTEM,
     /** In-app multiplier for bubble text, on top of the system font scale (#157). */
     val messageTextSize: MessageTextSize = MessageTextSize.DEFAULT,
-    val headingFont: HeadingFont = HeadingFont.FRAUNCES,
+    val headingFont: HeadingFont = HeadingFont.DEFAULT,
 )
 
 /**

@@ -35,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarDuration
@@ -88,6 +87,7 @@ import app.clearsms.ui.common.ClockFormat
 import app.clearsms.ui.common.rememberIs24Hour
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.AppTextField
 import app.clearsms.ui.components.BalanceRevealButton
 import app.clearsms.ui.components.BalanceRevealCardButton
 import app.clearsms.ui.components.BrandGlyph
@@ -609,8 +609,7 @@ private fun QuickCashSheet(
                 ),
                 style = MaterialTheme.typography.headlineMedium,
             )
-            OutlinedTextField(
-                shape = MaterialTheme.shapes.medium,
+            AppTextField(
                 value = amount,
                 onValueChange = {
                     amount = it
@@ -656,8 +655,7 @@ private fun QuickCashSheet(
                     }
                 }
             }
-            OutlinedTextField(
-                shape = MaterialTheme.shapes.medium,
+            AppTextField(
                 value = note,
                 onValueChange = { note = it },
                 label = { Text(stringResource(R.string.cash_note_optional)) },
@@ -802,8 +800,7 @@ private fun CountCashDialog(
         text = {
             Column {
                 Text(stringResource(R.string.cash_count_explainer), style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(
-                    shape = MaterialTheme.shapes.medium,
+                AppTextField(
                     value = value,
                     onValueChange = {
                         value = it
