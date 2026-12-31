@@ -2,11 +2,13 @@ package app.clearsms.ui.alerts
 
 import app.clearsms.data.db.ReminderEntity
 import app.clearsms.domain.model.ReminderType
+import app.clearsms.domain.parser.DueKind
+import app.clearsms.domain.parser.DueReader
 
-/** The words of one alert card; every null part is simply left out. */
+/** The words of one card; every null part is simply left out. */
 internal data class AlertText(
     val title: String,
-    /** The kind of alert, when [title] does not already say it. */
+    /** The kind of reminder, when [title] does not already say it. */
     val type: String? = null,
     val detail: String? = null,
     /** A parcel's order or tracking number. */
@@ -14,10 +16,11 @@ internal data class AlertText(
     val last4: String? = null,
 )
 
-/** Titles the card with the most telling thing the message gave, else with [typeName]. */
+/** Titles the card with the most telling thing the message gave, else with [typeName], the kind in the app's language. */
 internal fun alertText(
     reminder: ReminderEntity,
     typeName: String,
+    kind: DueKind = DueReader.kindOf(reminder.type, reminder.label),
 ): AlertText {
     val label = reminder.label?.trim()?.takeIf { it.isNotEmpty() }
     val from = reminder.bankName?.trim()?.takeIf { it.isNotEmpty() }
@@ -28,10 +31,10 @@ internal fun alertText(
 
         // "Train 12345 \u00b7 DNR-BXR \u00b7 dep 11:58"
         ReminderType.TRAVEL -> {
-            val parts = label?.split(" \u00b7 ").orEmpty()
+            val journey = DueReader.readLabel(label)
             AlertText(
-                title = parts.firstOrNull() ?: typeName,
-                detail = (parts.drop(1) + listOfNotNull(from)).joinToString(", ").ifEmpty { null },
+                title = listOfNotNull(typeName, journey.vehicle).joinToString(" "),
+                detail = (journey.rest + listOfNotNull(from)).joinToString(", ").ifEmpty { null },
             )
         }
 
@@ -40,7 +43,7 @@ internal fun alertText(
             AlertText(
                 title = title,
                 // A labelled bill reads as one without the word "Bill".
-                type = typeName.takeIf { label != null && reminder.type != ReminderType.OTHER && !title.contains(it, ignoreCase = true) },
+                type = typeName.takeIf { label != null && kind != DueKind.BILL && !title.contains(it, ignoreCase = true) },
                 detail = from?.takeIf { !title.contains(it, ignoreCase = true) },
                 last4 = reminder.accountLast4?.takeIf { it !in title },
             )

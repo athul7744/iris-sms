@@ -1,14 +1,9 @@
 package app.clearsms.ui.components
 
 import android.widget.Toast
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -42,8 +37,8 @@ fun ScheduleTimePicker(
     val pastTimeMessage = stringResource(R.string.conversation_schedule_past_time)
 
     if (!pickingTime) {
-        DatePickerDialog(
-            colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        AppDatePickerDialog(
+            state = datePickerState,
             onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(
@@ -54,17 +49,12 @@ fun ScheduleTimePicker(
             dismissButton = {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             },
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            )
-        }
+        )
     } else {
         AppAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.conversation_schedule_send)) },
-            text = { TimePicker(state = timePickerState) },
+            text = { AppTimePicker(timePickerState) },
             confirmButton = {
                 DialogButton(
                     onClick = {

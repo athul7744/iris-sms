@@ -98,7 +98,7 @@ object BodyLinkFinder {
         PatternsCompat.WEB_URL.matcher(body).let { matcher ->
             while (matcher.find()) {
                 val trimmed = matcher.group().trimEnd('.', ',', ';', ':', ')', ']', '"', '\'')
-                if (trimmed.isEmpty()) continue
+                if (trimmed.isEmpty() || isJoinedSentence(trimmed)) continue
                 found +=
                     BodyLink(
                         start = matcher.start(),
@@ -149,6 +149,16 @@ object BodyLinkFinder {
         }
         return kept
     }
+
+    /**
+     * True for two sentences with no space between them ("22:39:59.Not You?"),
+     * which read as a host because "not" and many other words are real
+     * top-level domains: a number, or a word in small letters, then one
+     * capitalised word.
+     */
+    private fun isJoinedSentence(text: String): Boolean = joinedSentence.matches(text)
+
+    private val joinedSentence = Regex("(?:\\d+|[a-z]+)\\.[A-Z][a-z]*")
 
     // The dialable-number judgement lives in [DialableNumber] - shared with
     // the conversation top bar so body links and the call/save affordances

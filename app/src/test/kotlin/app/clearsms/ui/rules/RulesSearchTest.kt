@@ -33,6 +33,16 @@ class RulesSearchTest {
     }
 
     @Test
+    fun `matches the sender and the words the row shows`() {
+        val mine =
+            rule("user_1", "My rule").copy(
+                condition = RuleCondition(sender = "CITYBUS", words = listOf("school fee"), simple = true, ownName = null),
+            )
+        assertThat(filterRules(rules + mine, "citybus")).containsExactly(mine)
+        assertThat(filterRules(rules + mine, "school")).containsExactly(mine)
+    }
+
+    @Test
     fun `no match yields empty`() {
         assertThat(filterRules(rules, "icici")).isEmpty()
     }

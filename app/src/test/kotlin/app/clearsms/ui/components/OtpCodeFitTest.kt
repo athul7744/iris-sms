@@ -7,8 +7,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Pins how the inbox banner's code fits the width the Copy and Dismiss
- * buttons leave it (see [OtpCodeFit]): one line, every character, the
+ * Pins how the inbox banner's code fits the width the Copy button
+ * leaves it (see [OtpCodeFit]): one line, every character, the
  * user's size as a ceiling, spacing dropped before the floor is crossed,
  * and the floor crossed before anything is ever hidden. No Compose UI
  * harness here (repo convention): the fit decision is a pure function over
@@ -17,15 +17,26 @@ import java.io.File
  *
  * The model: Android's monospace (Droid Sans Mono) advances 0.6em per
  * glyph, so a string is `length x 0.6 x sp x fontScale` dp wide - the same
- * arithmetic the contract doc uses for its 115dp / 172dp proof.
+ * arithmetic the contract doc uses for its 115dp / 256dp proof.
  */
 class OtpCodeFitTest {
     private fun source(path: String) = File("src/main/kotlin/app/clearsms/$path").readText()
 
     private fun mono(scale: Float): (String, Int) -> Float = { text, sp -> text.length * 0.6f * sp * scale }
 
-    /** Width left for the code on a [screenDp]-wide phone: list padding, card padding, two buttons. */
-    private fun slot(screenDp: Int): Float = (screenDp - 2 * 16 - (20 + 8) - (40 + 48)).toFloat()
+    /**
+     * Width left for the code on a [screenDp]-wide phone: list padding and
+     * card padding, then the Copy button and its gap - which sits under the
+     * code instead at a large text size.
+     */
+    private fun slot(
+        screenDp: Int,
+        scale: Float,
+    ): Float {
+        val card = screenDp - 2 * 16 - 2 * 16
+        val copy = 16 + 20 + 8 + 36 * scale + 20
+        return if (scale > OtpCodeFit.STACKED_FONT_SCALE) card.toFloat() else card - 12 - copy
+    }
 
     private val ceilings = OtpDisplaySize.entries.map { otpBannerFontSp(it) }
     private val codes = listOf("4829", "48291", "482910", "4829105", "48291057", "4829105731", "A1B2C3D4")
@@ -36,10 +47,10 @@ class OtpCodeFitTest {
     fun `the screenshot's case - six digits at the largest setting - is one line at every scale and width`() {
         for (scale in scales) {
             for (screen in screens) {
-                val plan = OtpCodeFit.plan("229682", otpBannerFontSp(OtpDisplaySize.OPTION_5), slot(screen), mono(scale))
+                val plan = OtpCodeFit.plan("229682", otpBannerFontSp(OtpDisplaySize.OPTION_5), slot(screen, scale), mono(scale))
                 assertThat(plan.fitsOnOneLine).isTrue()
                 assertThat(plan.code).isEqualTo("229682")
-                assertThat(mono(scale)(plan.text, plan.fontSp)).isAtMost(slot(screen))
+                assertThat(mono(scale)(plan.text, plan.fontSp)).isAtMost(slot(screen, scale))
                 // ...and at the readability floor or above: the last resort is never needed for it.
                 assertThat(plan.fontSp).isAtLeast(OtpCodeFit.MinFontSize.value.toInt())
             }
@@ -48,12 +59,15 @@ class OtpCodeFitTest {
 
     @Test
     fun `a code that fits at the ceiling renders exactly as before - spaced, at the setting's size`() {
-        // 480dp phone, scale 1.0, 6 digits, largest setting: 11 x 0.6 x 50 = 330dp of 332.
-        val plan = OtpCodeFit.plan("482910", 50, slot(480), mono(1.0f))
+        // 6 digits at 50sp: 11 x 0.6 x 50 = 330dp of 332.
+        val plan = OtpCodeFit.plan("482910", 50, 332f, mono(1.0f))
         assertThat(plan).isEqualTo(OtpCodeFit.Plan("4 8 2 9 1 0", true, 20, 50, 50, true))
-        // The default setting's 6 digits fit every phone from 360dp at scale 1.0 (211.2 of 212)...
-        for (screen in screens.filter { it >= 360 }) {
-            assertThat(OtpCodeFit.plan("482910", 32, slot(screen), mono(1.0f)).let { it.spaced to it.fontSp }).isEqualTo(true to 32)
+        // The default setting's 6 digits are drawn in two halves ("482 910", 7 glyphs) at full size
+        // on every phone from 411dp at scale 1.0: 7 x 0.6 x 44 = 184.8 of 235.
+        for (screen in screens.filter { it >= 411 }) {
+            val ceiling = otpBannerFontSp(OtpDisplaySize.DEFAULT)
+            assertThat(OtpCodeFit.plan("482910", ceiling, slot(screen, 1.0f), mono(1.0f)).spaced).isTrue()
+            assertThat(mono(1.0f)(OtpCodeFit.grouped("482910"), ceiling)).isAtMost(slot(screen, 1.0f))
         }
         // ...and wherever the spaced code fits at the ceiling, the plan IS the ceiling, spaced: no visual change.
         var untouched = 0
@@ -61,7 +75,7 @@ class OtpCodeFitTest {
             for (ceiling in ceilings) {
                 for (scale in scales) {
                     for (screen in screens) {
-                        val width = slot(screen)
+                        val width = slot(screen, scale)
                         if (mono(scale)(OtpCodeFit.spaced(code), ceiling) <= width) {
                             val p = OtpCodeFit.plan(code, ceiling, width, mono(scale))
                             assertThat(p).isEqualTo(OtpCodeFit.Plan(OtpCodeFit.spaced(code), true, 20, ceiling, ceiling, true))
@@ -80,7 +94,7 @@ class OtpCodeFitTest {
             for (ceiling in ceilings) {
                 for (scale in scales) {
                     for (screen in screens) {
-                        val plan = OtpCodeFit.plan(code, ceiling, slot(screen), mono(scale))
+                        val plan = OtpCodeFit.plan(code, ceiling, slot(screen, scale), mono(scale))
                         assertThat(plan.fontSp).isAtMost(ceiling)
                         assertThat(plan.maxFontSp).isEqualTo(ceiling)
                         assertThat(plan.minFontSp).isAtMost(plan.fontSp)
@@ -95,7 +109,7 @@ class OtpCodeFitTest {
 
     @Test
     fun `the result never drops a character - not even when nothing fits`() {
-        val widths = listOf(0f, 1f, 50f, 100f, slot(320), slot(360), 10_000f)
+        val widths = listOf(0f, 1f, 50f, 100f, slot(320, 1.0f), slot(360, 1.0f), 10_000f)
         for (code in codes) {
             for (ceiling in ceilings) {
                 for (scale in scales) {
@@ -149,7 +163,7 @@ class OtpCodeFitTest {
             for (ceiling in ceilings) {
                 for (scale in scales) {
                     for (screen in screens) {
-                        val plan = OtpCodeFit.plan(code, ceiling, slot(screen), mono(scale))
+                        val plan = OtpCodeFit.plan(code, ceiling, slot(screen, scale), mono(scale))
                         assertThat(plan.fitsOnOneLine).isTrue()
                         assertThat(plan.fontSp).isAtLeast(12)
                         // Up to 7 digits, or any phone from 360dp, never even crosses the floor.
@@ -162,17 +176,16 @@ class OtpCodeFitTest {
             }
         }
         // The contract doc's figures: 8 unspaced digits at 12sp x 2.0 are
-        // 115dp, the 320dp slot is 172dp.
+        // 115dp, the 320dp slot is 256dp.
         assertThat(mono(2.0f)("48291057", 12)).isWithin(0.5f).of(115.2f)
-        assertThat(slot(320)).isEqualTo(172f)
-        // The one place the floor is crossed: 8 digits on a 320dp phone at
-        // scale 2.0 - spaced needs 15 x 0.6 x 20 x 2 = 360, unspaced at the
-        // floor 192, both over 172 - lands unspaced at 17sp (34sp physical),
-        // whole, on one line.
-        val tight = OtpCodeFit.plan("48291057", 50, slot(320), mono(2.0f))
+        assertThat(slot(320, 2.0f)).isEqualTo(256f)
+        // A narrower window crosses the floor: 8 digits in 172dp at scale
+        // 2.0 - spaced needs 15 x 0.6 x 20 x 2 = 360, unspaced at the floor
+        // 192 - land unspaced at 17sp (34sp physical), whole, on one line.
+        val tight = OtpCodeFit.plan("48291057", 50, 172f, mono(2.0f))
         assertThat(tight).isEqualTo(OtpCodeFit.Plan("48291057", false, 12, 50, 17, true))
-        // At scale 1.0 the same code on the same phone keeps the floor (unspaced, 35sp).
-        assertThat(OtpCodeFit.plan("48291057", 50, slot(320), mono(1.0f))).isEqualTo(OtpCodeFit.Plan("48291057", false, 20, 50, 35, true))
+        // At scale 1.0 the same code in the same width keeps the floor (unspaced, 35sp).
+        assertThat(OtpCodeFit.plan("48291057", 50, 172f, mono(1.0f))).isEqualTo(OtpCodeFit.Plan("48291057", false, 20, 50, 35, true))
     }
 
     @Test

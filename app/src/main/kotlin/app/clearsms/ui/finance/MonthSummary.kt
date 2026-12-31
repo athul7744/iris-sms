@@ -150,11 +150,14 @@ object MonthSummary {
      * over - the month PLUS the pairing window either side of it, so a pair
      * or a competing alert just across midnight on the first is still seen.
      * Defaults to the month alone.
+     *
+     * [currency] fixes the currency instead, so months drawn side by side share one.
      */
     fun compute(
         monthTransactions: List<TransactionEntity>,
         cards: CardIdentity,
         pairingRows: List<TransactionEntity> = monthTransactions,
+        currency: String? = null,
     ): MonthTotals {
         val (ruleExcluded, afterRules) = monthTransactions.partition { isExcluded(it, cards) }
         val echoedReceipts =
@@ -165,13 +168,13 @@ object MonthSummary {
             )
         val (echoes, countedAll) = afterRules.partition { it.id in echoedReceipts }
         val excluded = ruleExcluded + echoes
-        val currency = dominantCurrency(countedAll)
-        val (counted, otherCurrency) = countedAll.partition { it.currency == currency }
+        val shownCurrency = currency ?: dominantCurrency(countedAll)
+        val (counted, otherCurrency) = countedAll.partition { it.currency == shownCurrency }
         val debits = counted.filter { it.type == TransactionType.DEBIT }
         val credits = counted.filter { it.type == TransactionType.CREDIT }
         val debitTotal = debits.sumOf { it.amount }
         val creditTotal = credits.sumOf { it.amount }
-        val excludedInCurrency = excluded.filter { it.currency == currency }
+        val excludedInCurrency = excluded.filter { it.currency == shownCurrency }
         return MonthTotals(
             net = creditTotal - debitTotal,
             debits = debitTotal,
@@ -181,7 +184,7 @@ object MonthSummary {
             creditCount = credits.size,
             excludedCount = excluded.size,
             excludedTotal = excludedInCurrency.sumOf { it.amount },
-            currency = currency,
+            currency = shownCurrency,
             otherCurrencyCount = otherCurrency.size,
             spending = SpendSplit.of(counted),
         )

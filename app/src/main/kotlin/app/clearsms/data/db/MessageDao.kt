@@ -877,22 +877,25 @@ interface MessageDao {
         status: MmsStatus,
     )
 
-    @Query("UPDATE messages SET isRead = 1 WHERE threadId = :threadId")
+    // Each read-state update skips rows already in that state: a write that
+    // changes nothing would still reindex the row for search and make Room
+    // reload every list.
+    @Query("UPDATE messages SET isRead = 1 WHERE threadId = :threadId AND isRead != 1")
     suspend fun markThreadRead(threadId: Long)
 
-    @Query("UPDATE messages SET isRead = :read WHERE id = :id")
+    @Query("UPDATE messages SET isRead = :read WHERE id = :id AND isRead != :read")
     suspend fun markRead(
         id: Long,
         read: Boolean,
     )
 
-    @Query("UPDATE messages SET isRead = :read WHERE id IN (:ids)")
+    @Query("UPDATE messages SET isRead = :read WHERE id IN (:ids) AND isRead != :read")
     suspend fun setReadForIds(
         ids: List<Long>,
         read: Boolean,
     )
 
-    @Query("UPDATE messages SET isRead = :read WHERE threadId IN (:threadIds)")
+    @Query("UPDATE messages SET isRead = :read WHERE threadId IN (:threadIds) AND isRead != :read")
     suspend fun setReadForThreads(
         threadIds: List<Long>,
         read: Boolean,

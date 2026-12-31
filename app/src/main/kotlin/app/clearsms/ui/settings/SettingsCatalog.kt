@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.Rule
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.outlined.DoNotTouch
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FormatColorFill
@@ -80,7 +78,8 @@ import app.clearsms.domain.model.EnabledSections
  * Each section is either a SUB-SCREEN ([subScreen] true: the top-level
  * screen shows one entry that opens a screen listing the section's rows) or
  * a DIRECT entry ([subScreen] false: its one row sits on the top-level
- * screen itself). [group] titles the card the section sits in.
+ * screen itself; none does now). [group] titles the card the section sits
+ * in, [hintRes] says in a few words what is inside.
  *
  * The enum names are the sub-screens' route segments and the search
  * targets: change a label, never a name.
@@ -91,33 +90,89 @@ import app.clearsms.domain.model.EnabledSections
  */
 enum class SettingsSection(
     @StringRes val titleRes: Int,
+    @StringRes val hintRes: Int,
     val icon: ImageVector,
     @StringRes val group: Int,
     val subScreen: Boolean = true,
 ) {
-    APPEARANCE(R.string.settings_section_appearance, Icons.Outlined.Palette, R.string.settings_group_general),
-    NOTIFICATIONS(R.string.settings_section_notification, Icons.Outlined.Notifications, R.string.settings_group_general),
-    PRIVACY(R.string.settings_section_privacy, Icons.Outlined.Lock, R.string.settings_group_general),
-    MESSAGES(R.string.settings_section_messages, Icons.AutoMirrored.Outlined.Chat, R.string.settings_group_messages),
-    SENDING(R.string.settings_section_sending, Icons.AutoMirrored.Outlined.Send, R.string.settings_group_messages),
+    APPEARANCE(
+        R.string.settings_section_appearance,
+        R.string.settings_section_appearance_hint,
+        Icons.Outlined.Palette,
+        R.string.settings_group_app,
+    ),
+    NOTIFICATIONS(
+        R.string.settings_section_notification,
+        R.string.settings_section_notification_hint,
+        Icons.Outlined.Notifications,
+        R.string.settings_group_app,
+    ),
+    PRIVACY(
+        R.string.settings_section_privacy,
+        R.string.settings_section_privacy_hint,
+        Icons.Outlined.Lock,
+        R.string.settings_group_app,
+    ),
+    INBOX(
+        R.string.settings_section_inbox,
+        R.string.settings_section_inbox_hint,
+        Icons.Outlined.Inbox,
+        R.string.settings_group_messages,
+    ),
+    MESSAGES(
+        R.string.settings_section_messages,
+        R.string.settings_section_messages_hint,
+        Icons.AutoMirrored.Outlined.Chat,
+        R.string.settings_group_messages,
+    ),
 
     // The PIN-code glyph (a dotted code box), not a push pin.
-    OTP(R.string.settings_section_otp, Icons.Outlined.Pin, R.string.settings_group_messages),
-    CLEANUP(R.string.settings_section_cleanup, Icons.Outlined.DeleteOutline, R.string.settings_group_messages),
-    INBOX(R.string.settings_section_inbox, Icons.Outlined.Inbox, R.string.settings_group_tabs),
-    FINANCE(R.string.settings_section_finance, Icons.Outlined.AccountBalanceWallet, R.string.settings_group_tabs),
+    OTP(
+        R.string.settings_section_otp,
+        R.string.settings_section_otp_hint,
+        Icons.Outlined.Pin,
+        R.string.settings_group_messages,
+    ),
+    CLEANUP(
+        R.string.settings_section_cleanup,
+        R.string.settings_section_cleanup_hint,
+        Icons.Outlined.DeleteOutline,
+        R.string.settings_group_messages,
+    ),
+    FINANCE(
+        R.string.settings_section_finance,
+        R.string.settings_section_finance_hint,
+        Icons.Outlined.AccountBalanceWallet,
+        R.string.settings_group_money_due,
+    ),
 
-    // Alerts are due dates, so a calendar, not a second bell.
-    ALERTS(R.string.settings_section_alerts, Icons.Outlined.Event, R.string.settings_group_tabs),
-    STARTUP(R.string.settings_section_startup, Icons.Outlined.Home, R.string.settings_group_tabs, subScreen = false),
-    RULES(R.string.settings_section_rules, Icons.AutoMirrored.Outlined.Rule, R.string.settings_group_data),
+    // Due dates, so a calendar, not a second bell.
+    ALERTS(
+        R.string.settings_section_alerts,
+        R.string.settings_section_alerts_hint,
+        Icons.Outlined.Event,
+        R.string.settings_group_money_due,
+    ),
+    RULES(
+        R.string.settings_section_rules,
+        R.string.settings_section_rules_hint,
+        Icons.AutoMirrored.Outlined.Rule,
+        R.string.settings_group_data,
+    ),
 
     // The restore arrow rather than a cloud: backups stay in a local folder.
-    BACKUP(R.string.settings_section_backup, Icons.Outlined.SettingsBackupRestore, R.string.settings_group_data),
-
-    // Shown as "Support": ways to help the project, paid and free.
-    DONATE(R.string.settings_section_support, Icons.Outlined.FavoriteBorder, R.string.settings_section_about),
-    ABOUT(R.string.settings_section_about, Icons.Outlined.Info, R.string.settings_section_about),
+    BACKUP(
+        R.string.settings_section_backup,
+        R.string.settings_section_backup_hint,
+        Icons.Outlined.SettingsBackupRestore,
+        R.string.settings_group_data,
+    ),
+    ABOUT(
+        R.string.settings_section_about,
+        R.string.settings_section_about_hint,
+        Icons.Outlined.Info,
+        R.string.settings_group_data,
+    ),
     ;
 
     /** The rows this section hosts, in display order. */
@@ -139,11 +194,11 @@ enum class SettingsItem(
 ) {
     THEME(SettingsSection.APPEARANCE, R.string.settings_theme, Icons.Outlined.Contrast),
     HEADING_FONT(SettingsSection.APPEARANCE, R.string.settings_heading_font, Icons.Outlined.TextFields),
-    DYNAMIC_COLOR(SettingsSection.APPEARANCE, R.string.settings_dynamic_color, Icons.Outlined.Wallpaper),
-    SHOW_RICH_AVATARS(SettingsSection.APPEARANCE, R.string.settings_show_rich_avatars, Icons.Outlined.AccountCircle),
-    LOGO_BACKGROUND(SettingsSection.APPEARANCE, R.string.settings_logo_background, Icons.Outlined.FormatColorFill),
     MESSAGE_TEXT_SIZE(SettingsSection.APPEARANCE, R.string.settings_message_text_size, Icons.Outlined.FormatSize),
     TIME_FORMAT(SettingsSection.APPEARANCE, R.string.settings_time_format, Icons.Outlined.Schedule),
+    SHOW_RICH_AVATARS(SettingsSection.APPEARANCE, R.string.settings_show_rich_avatars, Icons.Outlined.AccountCircle),
+    LOGO_BACKGROUND(SettingsSection.APPEARANCE, R.string.settings_logo_background, Icons.Outlined.FormatColorFill),
+    DYNAMIC_COLOR(SettingsSection.APPEARANCE, R.string.settings_dynamic_color, Icons.Outlined.Wallpaper),
     NOTIFICATION_ACTIONS(SettingsSection.NOTIFICATIONS, R.string.settings_notification_actions, Icons.Outlined.SmartButton),
     TRANSACTION_NOTIFICATIONS(SettingsSection.NOTIFICATIONS, R.string.settings_transaction_notifications, Icons.Outlined.CurrencyRupee),
 
@@ -161,17 +216,25 @@ enum class SettingsItem(
     APP_RELOCK_DELAY(SettingsSection.PRIVACY, R.string.settings_app_relock, Icons.Outlined.LockClock),
     HIDE_NOTIFICATION_TEXT(SettingsSection.PRIVACY, R.string.settings_hide_notification_text, Icons.Outlined.VisibilityOff),
     SHOW_BALANCE(SettingsSection.PRIVACY, R.string.settings_show_balance, Icons.Outlined.AccountBalance),
+    SHOW_INBOX_TAB(SettingsSection.INBOX, R.string.settings_show_inbox_tab, Icons.Outlined.Inbox),
+    DEFAULT_SCREEN(SettingsSection.INBOX, R.string.settings_default_screen, Icons.Outlined.Home),
+    INBOX_PILL_ORDER(SettingsSection.INBOX, R.string.settings_pill_order, Icons.Outlined.LowPriority),
+    INBOX_VISIBLE_PILLS(SettingsSection.INBOX, R.string.settings_inbox_visible_pills, Icons.Outlined.FilterList),
+    INBOX_UNREAD_TOGGLE(SettingsSection.INBOX, R.string.settings_inbox_unread_toggle, Icons.Outlined.MarkChatUnread),
+    SWIPE_RIGHT(SettingsSection.INBOX, R.string.settings_swipe_right, Icons.Outlined.SwipeRight),
+    SWIPE_LEFT(SettingsSection.INBOX, R.string.settings_swipe_left, Icons.Outlined.SwipeLeft),
+    SWIPE_DEAD_ZONE(SettingsSection.INBOX, R.string.settings_swipe_dead_zone, Icons.Outlined.DoNotTouch),
     SHOW_EXTRACTED_DETAILS(SettingsSection.MESSAGES, R.string.settings_show_transaction_details, Icons.AutoMirrored.Outlined.ReceiptLong),
     MESSAGE_SORT_ORDER(SettingsSection.MESSAGES, R.string.settings_message_sort_order, Icons.Outlined.SwapVert),
     SELECTION_ACTION_ORDER(SettingsSection.MESSAGES, R.string.settings_selection_action_order, Icons.Outlined.TouchApp),
     DIRECT_CALL(SettingsSection.MESSAGES, R.string.settings_direct_call, Icons.Outlined.Call),
     CONVERSATION_SHORTCUTS(SettingsSection.MESSAGES, R.string.settings_conversation_shortcuts, Icons.Outlined.Share),
-    SIGNATURE(SettingsSection.SENDING, R.string.settings_signature, Icons.Outlined.Draw),
-    MMS_SENDING(SettingsSection.SENDING, R.string.settings_mms_sending, Icons.Outlined.Image),
-    STRIP_ACCENTS(SettingsSection.SENDING, R.string.settings_strip_accents, Icons.Outlined.Spellcheck),
-    DELIVERY_REPORTS(SettingsSection.SENDING, R.string.settings_delivery_reports, Icons.Outlined.DoneAll),
-    DELAYED_SEND(SettingsSection.SENDING, R.string.settings_delayed_send, Icons.Outlined.HourglassEmpty),
-    DELAYED_SEND_DELAY(SettingsSection.SENDING, R.string.settings_delayed_send_delay, Icons.Outlined.Timer),
+    SIGNATURE(SettingsSection.MESSAGES, R.string.settings_signature, Icons.Outlined.Draw),
+    MMS_SENDING(SettingsSection.MESSAGES, R.string.settings_mms_sending, Icons.Outlined.Image),
+    STRIP_ACCENTS(SettingsSection.MESSAGES, R.string.settings_strip_accents, Icons.Outlined.Spellcheck),
+    DELIVERY_REPORTS(SettingsSection.MESSAGES, R.string.settings_delivery_reports, Icons.Outlined.DoneAll),
+    DELAYED_SEND(SettingsSection.MESSAGES, R.string.settings_delayed_send, Icons.Outlined.HourglassEmpty),
+    DELAYED_SEND_DELAY(SettingsSection.MESSAGES, R.string.settings_delayed_send_delay, Icons.Outlined.Timer),
     OTP_AUTO_COPY(SettingsSection.OTP, R.string.settings_otp_auto_copy, Icons.Outlined.ContentCopy),
     OTP_AUTO_DELETE(SettingsSection.OTP, R.string.settings_otp_auto_delete, Icons.Outlined.AutoDelete),
     OTP_SIZE(SettingsSection.OTP, R.string.settings_otp_size, Icons.Outlined.FormatSize),
@@ -184,13 +247,6 @@ enum class SettingsItem(
     MUTED_SENDERS(SettingsSection.CLEANUP, R.string.settings_muted_senders, Icons.Outlined.NotificationsOff),
     ARCHIVED(SettingsSection.CLEANUP, R.string.settings_archived, Icons.Outlined.Archive),
     RECYCLE_BIN(SettingsSection.CLEANUP, R.string.settings_recycle_bin, Icons.Outlined.Delete),
-    SHOW_INBOX_TAB(SettingsSection.INBOX, R.string.settings_show_inbox_tab, Icons.Outlined.Inbox),
-    INBOX_PILL_ORDER(SettingsSection.INBOX, R.string.settings_pill_order, Icons.Outlined.LowPriority),
-    INBOX_VISIBLE_PILLS(SettingsSection.INBOX, R.string.settings_inbox_visible_pills, Icons.Outlined.FilterList),
-    INBOX_UNREAD_TOGGLE(SettingsSection.INBOX, R.string.settings_inbox_unread_toggle, Icons.Outlined.MarkChatUnread),
-    SWIPE_RIGHT(SettingsSection.INBOX, R.string.settings_swipe_right, Icons.Outlined.SwipeRight),
-    SWIPE_LEFT(SettingsSection.INBOX, R.string.settings_swipe_left, Icons.Outlined.SwipeLeft),
-    SWIPE_DEAD_ZONE(SettingsSection.INBOX, R.string.settings_swipe_dead_zone, Icons.Outlined.DoNotTouch),
     SHOW_FINANCE_TAB(SettingsSection.FINANCE, R.string.settings_show_finance_tab, Icons.Outlined.AccountBalanceWallet),
     DEFAULT_FINANCE_FILTER(SettingsSection.FINANCE, R.string.settings_default_finance_filter, Icons.Outlined.Home),
     FINANCE_PILL_ORDER(SettingsSection.FINANCE, R.string.settings_pill_order, Icons.Outlined.LowPriority),
@@ -208,7 +264,6 @@ enum class SettingsItem(
     SHOW_ALERTS_TAB(SettingsSection.ALERTS, R.string.settings_show_alerts_tab, Icons.Outlined.Event),
     ALERTS_PILL_ORDER(SettingsSection.ALERTS, R.string.settings_pill_order, Icons.Outlined.LowPriority),
     ALERTS_VISIBLE_PILLS(SettingsSection.ALERTS, R.string.settings_inbox_visible_pills, Icons.Outlined.FilterList),
-    DEFAULT_SCREEN(SettingsSection.STARTUP, R.string.settings_default_screen, Icons.Outlined.Home),
     MANAGE_RULES(SettingsSection.RULES, R.string.settings_manage_rules, Icons.AutoMirrored.Outlined.Rule),
     SORT_AGAIN(SettingsSection.RULES, R.string.settings_sort_again, Icons.Outlined.Refresh),
     BACKUP_NOW(SettingsSection.BACKUP, R.string.settings_backup_now, Icons.Outlined.Save),
@@ -217,22 +272,22 @@ enum class SettingsItem(
     RESTORE_SETTINGS(SettingsSection.BACKUP, R.string.settings_restore_settings, Icons.Outlined.SettingsBackupRestore),
     BACKUP_FREQUENCY(SettingsSection.BACKUP, R.string.settings_backup_frequency, Icons.Outlined.Update),
     BACKUP_LOCATION(SettingsSection.BACKUP, R.string.settings_backup_location, Icons.Outlined.Folder),
-    UPI(SettingsSection.DONATE, R.string.settings_donate_upi, Icons.Outlined.Payments),
-
-    // Rendered only while PAYPAL_DONATION_ENABLED is true (see
-    // visibleSettingsItems); the row, its strings and its URL stay so that
-    // bringing it back is a one-line flip.
-    PAYPAL(SettingsSection.DONATE, R.string.settings_donate_paypal, Icons.Outlined.Payments),
-
-    // The no-cost way to help: opens the repository (the same URL as About's
-    // Source code row) so the user can star it.
-    STAR_ON_GITHUB(SettingsSection.DONATE, R.string.settings_star_on_github, Icons.Outlined.StarBorder),
     VERSION(SettingsSection.ABOUT, R.string.settings_version, Icons.Outlined.NewReleases),
     SOURCE_CODE(SettingsSection.ABOUT, R.string.settings_source_code, Icons.Outlined.Code),
 
     // In-app diagnostic log report (preview + share); an action row that
     // opens its own screen, nothing stored, nothing to back up.
     SHARE_LOGS(SettingsSection.ABOUT, R.string.settings_share_logs, Icons.Outlined.BugReport),
+    UPI(SettingsSection.ABOUT, R.string.settings_donate_upi, Icons.Outlined.Payments),
+
+    // Rendered only while PAYPAL_DONATION_ENABLED is true (see
+    // visibleSettingsItems); the row, its strings and its URL stay so that
+    // bringing it back is a one-line flip.
+    PAYPAL(SettingsSection.ABOUT, R.string.settings_donate_paypal, Icons.Outlined.Payments),
+
+    // The no-cost way to help: opens the repository (the same URL as About's
+    // Source code row) so the user can star it.
+    STAR_ON_GITHUB(SettingsSection.ABOUT, R.string.settings_star_on_github, Icons.Outlined.StarBorder),
     PERMISSIONS(SettingsSection.ABOUT, R.string.settings_permissions, Icons.Outlined.VerifiedUser),
     PRIVACY_POLICY(SettingsSection.ABOUT, R.string.settings_privacy_policy, Icons.Outlined.PrivacyTip),
     LICENSES(SettingsSection.ABOUT, R.string.settings_licenses, Icons.Outlined.Description),
@@ -250,22 +305,25 @@ enum class SettingsItem(
 /** The rows that open a new card on their sub-screen, with the card's title, if it needs one. */
 private val CARDS: Map<SettingsItem, Int?> =
     mapOf(
-        SettingsItem.DYNAMIC_COLOR to null,
-        SettingsItem.MESSAGE_TEXT_SIZE to null,
+        SettingsItem.THEME to R.string.settings_theme,
+        SettingsItem.HEADING_FONT to R.string.settings_heading_font,
+        SettingsItem.MESSAGE_TEXT_SIZE to R.string.settings_group_messages,
         SettingsItem.SYSTEM_NOTIFICATION_SETTINGS to null,
         SettingsItem.HIDE_NOTIFICATION_TEXT to null,
-        SettingsItem.DIRECT_CALL to null,
+        SettingsItem.INBOX_PILL_ORDER to R.string.settings_group_filters,
+        SettingsItem.SWIPE_RIGHT to R.string.settings_group_swipes,
+        SettingsItem.DIRECT_CALL to R.string.settings_group_calls,
+        SettingsItem.SIGNATURE to R.string.settings_section_sending,
         SettingsItem.DELAYED_SEND to null,
         SettingsItem.CLEAR_OTP to null,
         SettingsItem.ARCHIVED to null,
-        SettingsItem.INBOX_PILL_ORDER to R.string.settings_group_filters,
-        SettingsItem.SWIPE_RIGHT to R.string.settings_group_swipes,
         SettingsItem.FINANCE_PILL_ORDER to R.string.settings_group_filters,
         SettingsItem.TRACK_CASH to null,
         SettingsItem.ALERTS_PILL_ORDER to R.string.settings_group_filters,
         SettingsItem.BACKUP_NOW to R.string.settings_group_messages,
         SettingsItem.BACKUP_SETTINGS to R.string.settings_title,
         SettingsItem.BACKUP_FREQUENCY to R.string.settings_group_automatic,
+        SettingsItem.UPI to R.string.settings_section_support,
         SettingsItem.PERMISSIONS to null,
     )
 
@@ -282,6 +340,18 @@ val SettingsItem.cardTitle: Int?
             ?.let(CARDS::get)
 
 /**
+ * The words that find the row besides its own title and hint: its page, its
+ * card, and "OTP" for the codes, which the page no longer says.
+ */
+val SettingsItem.searchRes: List<Int>
+    get() =
+        listOfNotNull(
+            section.titleRes,
+            cardTitle,
+            R.string.settings_search_otp.takeIf { section == SettingsSection.OTP },
+        )
+
+/**
  * What the settings screens have to render with, beyond the catalog itself:
  * the two kinds of conditional visibility. Both follow the same pattern -
  * a toggle row stays, the rows it gates disappear while it is off.
@@ -293,7 +363,7 @@ data class SettingsVisibility(
 )
 
 /**
- * Whether the PayPal row of the Support section is offered. Temporarily
+ * Whether the PayPal row of the Support card is offered. Temporarily
  * OFF: flip this one constant to `true` to bring the row back - nothing
  * else (row, strings, URL, tests) was removed. No reason is shown to users
  * by design; the row simply does not appear while this is false.
@@ -303,10 +373,11 @@ internal const val PAYPAL_DONATION_ENABLED = false
 /**
  * The rows the settings screens render given the current toggles.
  *
- * A disabled Inbox/Finance/Alerts section keeps ONLY its "Show … tab"
+ * A disabled Inbox/Money/Due section keeps ONLY its "Show … tab"
  * toggle - the remaining rows configure a screen that no longer exists, so
  * showing them would be noise (and the toggle staying visible is what lets
- * the user re-enable the section). The section's sub-screen therefore stays
+ * the user re-enable the section). "Start screen" sits with the Inbox but
+ * is about every tab, so it stays too. The section's sub-screen therefore stays
  * listed and reachable, showing just that toggle: hiding the sub-screen
  * would strand a user who disabled the section from inside it.
  *
@@ -321,15 +392,15 @@ fun visibleSettingsItems(
 ): List<SettingsItem> =
     SettingsItem.entries.filter { item ->
         when (item.section) {
-            SettingsSection.INBOX -> visibility.sections.inbox || item == SettingsItem.SHOW_INBOX_TAB
+            SettingsSection.INBOX -> visibility.sections.inbox || item in setOf(SettingsItem.SHOW_INBOX_TAB, SettingsItem.DEFAULT_SCREEN)
 
             SettingsSection.FINANCE -> visibility.sections.finance || item == SettingsItem.SHOW_FINANCE_TAB
 
             SettingsSection.ALERTS -> visibility.sections.alerts || item == SettingsItem.SHOW_ALERTS_TAB
 
-            SettingsSection.DONATE -> item != SettingsItem.PAYPAL || paypalEnabled
+            SettingsSection.ABOUT -> item != SettingsItem.PAYPAL || paypalEnabled
 
-            // Show balance is about the Finance tab's balances: it moved to
+            // Show balance is about the Money tab's balances: it moved to
             // Privacy (#192) but still goes with that tab.
             SettingsSection.PRIVACY -> item != SettingsItem.SHOW_BALANCE || visibility.sections.finance
 

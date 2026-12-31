@@ -3,6 +3,7 @@ package app.clearsms.ui.finance
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.clearsms.data.db.AccountEntity
+import app.clearsms.data.db.ReminderEntity
 import app.clearsms.data.db.TransactionEntity
 import app.clearsms.data.prefs.HomeCurrency
 import app.clearsms.data.prefs.SettingsRepository
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
@@ -40,6 +42,7 @@ import javax.inject.Inject
 data class CreditCardItem(
     val account: AccountEntity,
     val figures: CardFigures,
+    val due: CardDue? = null,
 )
 
 data class FinanceUiState(
@@ -48,6 +51,10 @@ data class FinanceUiState(
     val currentMonth: YearMonth = month,
     /** True while an older transaction exists, so stepping back leads somewhere. */
     val hasEarlierMonth: Boolean = false,
+    /** The month of the oldest transaction; the bars before it do nothing. */
+    val firstMonth: YearMonth = month,
+    /** Six months of the totals on the page, oldest first, [month] among them. All in one currency. */
+    val monthBars: List<MonthlyTotals> = emptyList(),
     /** [monthDebits] by kind of spending. */
     val monthSpending: List<SpendShare> = emptyList(),
     val monthNet: Double = 0.0,
@@ -158,7 +165,7 @@ class FinanceViewModel
         private val txLimit = MutableStateFlow(TransactionPaging.PAGE_SIZE)
         private val loadingMore = MutableStateFlow(false)
 
-        /** The month picked on the summary card; null follows the current month. Not stored. */
+        /** The month picked in the summary; null follows the current month. Not stored. */
         private val pickedMonth = MutableStateFlow<YearMonth?>(null)
 
         /**
@@ -200,12 +207,15 @@ class FinanceViewModel
                     .flatMapLatest { limit ->
                         combine(
                             financeRepository.observeTransactions(),
-                            financeRepository.observeAccounts(),
+                            combine(
+                                financeRepository.observeAccounts(),
+                                financeRepository.observeReminders(),
+                            ) { accounts, reminders -> accounts to reminders },
                             financeRepository.observeLatestTransactions(limit),
                             settingsRepository.financeAccountSelection,
                             pickedMonth,
-                        ) { transactions, accounts, page, selection, picked ->
-                            buildState(transactions, accounts, page, selection, picked)
+                        ) { transactions, (accounts, reminders), page, selection, picked ->
+                            buildState(transactions, accounts, reminders, page, selection, picked)
                         }
                     }.onEach { state ->
                         // The stored scope points at a group no live account
@@ -271,6 +281,7 @@ class FinanceViewModel
         private fun buildState(
             transactions: List<TransactionEntity>,
             accounts: List<AccountEntity>,
+            reminders: List<ReminderEntity>,
             page: List<TransactionEntity>,
             selection: FinanceAccountSelection,
             picked: YearMonth?,
@@ -286,10 +297,12 @@ class FinanceViewModel
                 monthScope.group?.let { group ->
                     FinanceAccountFilter.transactionsIn(group, accounts, transactions, selection)
                 } ?: transactions
-            val monthTxs =
-                scopedTransactions.filter {
-                    YearMonth.from(Instant.ofEpochMilli(it.timestamp).atZone(zone)) == month
-                }
+            val todayStart =
+                LocalDate
+                    .now(zone)
+                    .atStartOfDay(zone)
+                    .toInstant()
+                    .toEpochMilli()
             val cards =
                 accounts
                     .filter { it.type == AccountType.CREDIT_CARD }
@@ -302,30 +315,45 @@ class FinanceViewModel
                                     lastKnownBalance = account.lastKnownBalance,
                                     totalLimit = account.creditLimit,
                                 ),
+                            due = CreditCardFigures.nextDue(account, reminders, todayStart),
                         )
                     }
             val total = transactions.size
             // Headline totals go through MonthSummary so self-transfers and
             // card-bill payments are not double counted (see its kdoc).
-            val monthStart =
-                month
-                    .atDay(1)
-                    .atStartOfDay(zone)
-                    .toInstant()
-                    .toEpochMilli()
-            val nextMonthStart =
-                month
-                    .plusMonths(1)
-                    .atDay(1)
-                    .atStartOfDay(zone)
-                    .toInstant()
-                    .toEpochMilli()
-            val pairingRows =
-                transactions.filter {
-                    it.timestamp >= monthStart - ReceiptEchoPairing.WINDOW_MS &&
-                        it.timestamp < nextMonthStart + ReceiptEchoPairing.WINDOW_MS
+            val cardIdentity = MonthSummary.cardIdentity(accounts)
+
+            fun totalsOf(
+                target: YearMonth,
+                currency: String? = null,
+            ): MonthTotals {
+                val start = target.startMs(zone)
+                val end = target.plusMonths(1).startMs(zone)
+                return MonthSummary.compute(
+                    monthTransactions = scopedTransactions.filter { it.timestamp >= start && it.timestamp < end },
+                    cards = cardIdentity,
+                    pairingRows =
+                        transactions.filter {
+                            it.timestamp >= start - ReceiptEchoPairing.WINDOW_MS &&
+                                it.timestamp < end + ReceiptEchoPairing.WINDOW_MS
+                        },
+                    currency = currency,
+                )
+            }
+            val monthTotals = totalsOf(month)
+            // An empty month has no currency of its own to draw the others in.
+            val barCurrency =
+                if (monthTotals.txCount > 0) monthTotals.currency else MonthSummary.dominantCurrency(scopedTransactions)
+            val lastBar = MonthlyAggregation.barWindowEnd(month, currentMonth, MONTH_BARS)
+            val monthBars =
+                (MONTH_BARS - 1 downTo 0).map { back ->
+                    val barMonth = lastBar.minusMonths(back.toLong())
+                    val totals = totalsOf(barMonth, barCurrency)
+                    MonthlyTotals(barMonth, totals.debits, totals.credits, totals.currency, totals.otherCurrencyCount)
                 }
-            val monthTotals = MonthSummary.compute(monthTxs, MonthSummary.cardIdentity(accounts), pairingRows)
+            val firstMonth =
+                transactions.minOfOrNull { it.timestamp }?.let { YearMonth.from(Instant.ofEpochMilli(it).atZone(zone)) }
+                    ?: currentMonth
             val nowMs = System.currentTimeMillis()
             val accountSplit =
                 StaleAccounts.partition(
@@ -336,7 +364,9 @@ class FinanceViewModel
             return FinanceUiState(
                 month = month,
                 currentMonth = currentMonth,
-                hasEarlierMonth = transactions.any { it.timestamp < monthStart },
+                hasEarlierMonth = firstMonth < month,
+                firstMonth = firstMonth,
+                monthBars = monthBars,
                 monthSpending = monthTotals.spending,
                 monthNet = monthTotals.net,
                 monthDebits = monthTotals.debits,
@@ -393,18 +423,24 @@ class FinanceViewModel
                 SourceMessageResolver.resolve(latest?.let { messageLookup.byId(it.rawSmsId) })
             }
 
-        /** Moves the summary card one month back. The lists and pill counts do not follow it. */
+        /** Moves the summary one month back. The lists and pill counts do not follow it. */
         fun showEarlierMonth() {
             val state = uiState.value
             if (state.hasEarlierMonth) pickedMonth.value = state.month.minusMonths(1)
         }
 
-        /** Moves the summary card one month forward, never past the current month. */
+        /** Moves the summary one month forward, never past the current month. */
         fun showLaterMonth() {
             val state = uiState.value
             if (state.month < state.currentMonth) {
                 pickedMonth.value = state.month.plusMonths(1).takeIf { it < state.currentMonth }
             }
+        }
+
+        /** Shows the month of a tapped bar. */
+        fun showMonth(month: YearMonth) {
+            val state = uiState.value
+            if (month >= state.firstMonth) pickedMonth.value = month.takeIf { it < state.currentMonth }
         }
 
         /** Chooses which account group the month figures count. */
@@ -424,6 +460,11 @@ class FinanceViewModel
         /** Re-masks immediately (eye tap while revealed); no auth needed to hide. */
         fun concealBalances() = balanceVisibility.conceal()
     }
+
+/** Bars in the summary. */
+private const val MONTH_BARS = 6
+
+private fun YearMonth.startMs(zone: ZoneId): Long = atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
 private data class CashWallet(
     val currency: String,

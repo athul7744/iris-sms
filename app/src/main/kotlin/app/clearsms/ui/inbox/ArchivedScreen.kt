@@ -30,6 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
@@ -203,27 +206,35 @@ private fun ArchivedRow(
     onUnarchive: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val deleteLabel = stringResource(R.string.ui_action_delete)
     StoredRow(
         item = item,
         richAvatars = richAvatars,
         selected = selected,
         modifier =
-            Modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = stringResource(R.string.inbox_row_actions),
-            ),
+            Modifier
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = stringResource(R.string.inbox_row_actions),
+                )
+                // By touch, Delete is a long press away, in the selection bar.
+                .semantics {
+                    if (actionsEnabled) {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(deleteLabel) {
+                                    onDelete()
+                                    true
+                                },
+                            )
+                    }
+                },
     ) {
         TooltipIconButton(
             label = stringResource(R.string.action_unarchive),
             onClick = onUnarchive,
             icon = Icons.Outlined.Unarchive,
-            enabled = actionsEnabled,
-        )
-        TooltipIconButton(
-            label = stringResource(R.string.ui_action_delete),
-            onClick = onDelete,
-            icon = Icons.Outlined.Delete,
             enabled = actionsEnabled,
         )
     }

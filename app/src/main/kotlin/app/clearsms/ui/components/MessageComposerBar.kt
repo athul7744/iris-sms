@@ -3,11 +3,12 @@ package app.clearsms.ui.components
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,6 +23,8 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -30,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -42,10 +44,9 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.CloseFullscreen
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,6 +81,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -93,6 +95,7 @@ import app.clearsms.sms.SenderRepliability.Repliability
 import app.clearsms.sms.SimLabel
 import app.clearsms.ui.common.AttachmentError
 import app.clearsms.ui.common.RepliabilityText
+import app.clearsms.ui.navigation.DockShape
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -243,7 +246,7 @@ fun MessageComposerBar(
             if (expanded) {
                 modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .statusBarsPadding()
                     .padding(bottom = expandedBottomPad)
             } else {
@@ -253,6 +256,7 @@ fun MessageComposerBar(
                 // the field's bottom underneath it).
                 modifier
                     .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, DockShape)
                     .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
             },
     ) {
@@ -290,7 +294,7 @@ fun MessageComposerBar(
                 )
             } else {
                 // An error can outlive its refused attachment (nothing staged).
-                AttachmentErrorText(attachmentError)
+                attachmentError?.let { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) { AttachmentErrorText(it) } }
             }
         }
         Row(
@@ -310,24 +314,23 @@ fun MessageComposerBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ComposerBarSpacing.InterElementSpacing),
         ) {
-            // One rounded field holds the attach button, the text and the SIM.
+            if (barState.attachVisible && onAttachClick != null) {
+                TooltipIconButton(
+                    label = stringResource(R.string.compose_attach),
+                    onClick = onAttachClick,
+                    icon = Icons.Outlined.Add,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // One box, in the page's colour, holds the text and the SIM.
             Row(
                 modifier =
                     Modifier
                         .weight(1f)
                         .then(if (barState.fieldFillsHeight) Modifier.fillMaxHeight() else Modifier)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, ComposerShape)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ComposerShape),
+                        .background(MaterialTheme.colorScheme.surface, ComposerShape),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (barState.attachVisible && onAttachClick != null) {
-                    TooltipIconButton(
-                        label = stringResource(R.string.compose_attach),
-                        onClick = onAttachClick,
-                        icon = Icons.Outlined.Add,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
                 // ONE BasicTextField call for both states (only modifiers and the
                 // line limit change), so the field node - and with it the in-flight
                 // selection and internal scroll - survives every expand/collapse.
@@ -353,7 +356,7 @@ fun MessageComposerBar(
                 ) {
                     val interactionSource = remember { MutableInteractionSource() }
                     val focused by interactionSource.collectIsFocusedAsState()
-                    // The Row around this Box draws the field's background and edge.
+                    // The Row around this Box draws the field's background.
                     val colors =
                         OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color.Transparent,
@@ -422,11 +425,6 @@ fun MessageComposerBar(
                                         interactionSource = interactionSource,
                                         placeholder = { Text(stringResource(R.string.conversation_reply_hint)) },
                                         colors = colors,
-                                        // The attach button already carries its own space.
-                                        contentPadding =
-                                            OutlinedTextFieldDefaults.contentPadding(
-                                                start = if (barState.attachVisible && onAttachClick != null) 4.dp else 16.dp,
-                                            ),
                                         container = {
                                             OutlinedTextFieldDefaults.Container(
                                                 enabled = true,
@@ -475,7 +473,7 @@ fun MessageComposerBar(
                         val simTint =
                             simIndicatorTint(
                                 systemTint = sim.iconTint?.let { Color(it) },
-                                surface = MaterialTheme.colorScheme.surfaceVariant,
+                                surface = MaterialTheme.colorScheme.surface,
                                 fallback = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         Box(
@@ -511,7 +509,7 @@ fun MessageComposerBar(
                             // interior (~11dp wide at the 24dp icon size) allows
                             // without clipping. Same tint as the outline, so the
                             // system colour (or the onSurfaceVariant fallback) reads
-                            // as ONE mark that stays legible on the bar surface in
+                            // as ONE mark that stays legible on the text box in
                             // both light and dark themes.
                             Text(
                                 text = sim.slot.toString(),
@@ -526,6 +524,8 @@ fun MessageComposerBar(
             }
             // Send: tap sends now, long-press opens the schedule picker. A
             // custom surface because FilledIconButton exposes no long-press.
+            // With two SIMs it also names the one it sends with; the mark in
+            // the text box is what changes it.
             // While there is a text-only message to send, a small clock rides
             // the button's top-start corner hinting that Send has a long-press
             // behind it; with attachments staged, scheduling is SMS-only and
@@ -536,17 +536,26 @@ fun MessageComposerBar(
                 val enabled = draft.isNotBlank() || attachments.isNotEmpty()
                 val scheduleAvailable = scheduleHintVisible(draft, attachments.size)
                 val scheduleSmsOnly = stringResource(R.string.compose_attachment_schedule_sms_only)
+                val colors = MaterialTheme.colorScheme
+                val sendColor by animateColorAsState(
+                    if (enabled) colors.primary else colors.surfaceVariant,
+                    Motion.change(),
+                    label = "send",
+                )
+                val sendTint by animateColorAsState(
+                    if (enabled) colors.onPrimary else colors.onSurfaceVariant,
+                    Motion.change(),
+                    label = "send icon",
+                )
+                val sendPress = remember { MutableInteractionSource() }
                 Box {
                     Surface(
-                        shape = CircleShape,
-                        color =
-                            if (enabled) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            },
+                        shape = SendShape,
+                        color = sendColor,
                         modifier =
-                            Modifier.combinedClickable(
+                            Modifier.pressScale(sendPress).clip(SendShape).combinedClickable(
+                                interactionSource = sendPress,
+                                indication = LocalIndication.current,
                                 enabled = enabled,
                                 onClick = onSend,
                                 onClickLabel = stringResource(R.string.action_send),
@@ -559,17 +568,28 @@ fun MessageComposerBar(
                                 onLongClickLabel = stringResource(R.string.conversation_schedule_send),
                             ),
                     ) {
-                        Icon(
-                            Icons.Outlined.ArrowUpward,
-                            contentDescription = stringResource(R.string.action_send),
-                            tint =
-                                if (enabled) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            modifier = Modifier.padding(12.dp),
-                        )
+                        Row(
+                            modifier = Modifier.defaultMinSize(minWidth = 64.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.Send,
+                                contentDescription = stringResource(R.string.action_send),
+                                tint = sendTint,
+                                modifier = Modifier.padding(12.dp),
+                            )
+                            if (sim.visible && sim.slot > 0) {
+                                Text(
+                                    text = sim.slot.toString(),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = sendTint,
+                                    // The SIM mark already says it to a screen reader.
+                                    modifier = Modifier.padding(end = 16.dp).clearAndSetSemantics {},
+                                )
+                            }
+                        }
                     }
                     if (scheduleAvailable) {
                         Icon(
@@ -581,7 +601,7 @@ fun MessageComposerBar(
                                     .align(Alignment.TopStart)
                                     .offset(x = (-4).dp, y = (-4).dp)
                                     .size(14.dp)
-                                    .background(MaterialTheme.colorScheme.surface, CircleShape),
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow, CircleShape),
                         )
                     }
                 }
@@ -670,8 +690,11 @@ internal fun scheduleHintVisible(
     attachmentCount: Int = 0,
 ): Boolean = draft.isNotBlank() && attachmentCount == 0
 
-/** The outline of the message field and of the notice that replaces it. */
-private val ComposerShape = RoundedCornerShape(28.dp)
+/** The text box. */
+private val ComposerShape = RoundedCornerShape(16.dp)
+
+/** Send: the tight corner sits where a sent bubble has it. */
+private val SendShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 5.dp, bottomStart = 16.dp)
 
 /**
  * The ONE source of the compose bar row's spacing values, so the text field's
@@ -703,6 +726,9 @@ internal object ComposerBarSpacing {
      * explicitly leaves the expanded composer undisturbed.
      */
     val ExpandedRowEdgePadding = 16.dp
+
+    /** The dock with one line of text: the field's own minimum plus the row's inset. */
+    val DockHeight = 56.dp + RowVerticalPadding * 2
 }
 
 /**
@@ -798,24 +824,16 @@ fun ReplyNoticeBar(
     repliability: Repliability,
     onReplyAnyway: () -> Unit,
 ) {
-    Surface(
-        shape = ComposerShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
+    Surface(shape = DockShape, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    .navigationBarsPadding()
+                    .heightIn(min = ComposerBarSpacing.DockHeight)
+                    .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Outlined.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(RepliabilityText.messageRes(repliability)),
                 style = MaterialTheme.typography.bodyMedium,
@@ -829,4 +847,19 @@ fun ReplyNoticeBar(
             }
         }
     }
+}
+
+/**
+ * An empty dock, until the conversation knows whether it gets
+ * [MessageComposerBar] or [ReplyNoticeBar]: the messages above keep their place.
+ */
+@Composable
+fun ComposerDockPlaceholder() {
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, DockShape)
+            .navigationBarsPadding()
+            .height(ComposerBarSpacing.DockHeight),
+    )
 }

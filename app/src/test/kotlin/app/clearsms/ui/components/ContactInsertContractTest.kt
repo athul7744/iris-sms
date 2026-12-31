@@ -65,12 +65,12 @@ class ContactInsertContractTest {
         val body = sheet.substringAfter("fun AttachmentPickerSheet(").substringBefore("private fun SheetOption(")
         assertThat(body).contains("mmsAvailable: Boolean")
         // Photo / Camera / Any file inside the MMS gate...
-        val gated = body.substringAfter("if (mmsAvailable) {").substringBefore("HorizontalDivider")
+        val gated = body.substringAfter("if (mmsAvailable) {").substringBefore("Spacer(")
         assertThat(gated).contains("compose_attach_photo")
         assertThat(gated).contains("compose_attach_camera")
         assertThat(gated).contains("compose_attach_file")
         // ...and the Contact row after it, outside the gate.
-        val contact = body.substringAfter("HorizontalDivider")
+        val contact = body.substringAfter("Spacer(")
         assertThat(contact).contains("R.string.compose_attach_contact")
         assertThat(contact).contains("onInsertContact()")
         assertThat(contact).doesNotContain("mmsAvailable")

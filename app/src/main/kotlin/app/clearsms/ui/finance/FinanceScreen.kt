@@ -1,16 +1,30 @@
 package app.clearsms.ui.finance
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,37 +34,32 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -63,12 +72,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -80,14 +93,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.data.db.AccountEntity
 import app.clearsms.data.db.TransactionEntity
+import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.model.FinanceTab
 import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.ui.common.CrossScreenUndoEffect
@@ -95,28 +110,47 @@ import app.clearsms.ui.common.RelativeTime
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberRelativeTimeStrings
 import app.clearsms.ui.components.AmountKind
-import app.clearsms.ui.components.AmountText
 import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.BalanceMask
 import app.clearsms.ui.components.BalanceRevealButton
-import app.clearsms.ui.components.BalanceRevealCardButton
-import app.clearsms.ui.components.BrandGlyph
+import app.clearsms.ui.components.BalanceRevealEye
 import app.clearsms.ui.components.EmptyState
-import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MaskedAmountText
+import app.clearsms.ui.components.Motion
+import app.clearsms.ui.components.QuietButton
+import app.clearsms.ui.components.RevealButtonState
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
+import app.clearsms.ui.components.TurningArrow
+import app.clearsms.ui.components.Unfold
+import app.clearsms.ui.components.fadeInOn
+import app.clearsms.ui.components.pressScale
 import app.clearsms.ui.navigation.BottomBarSpace
+import app.clearsms.ui.navigation.FilterDock
+import app.clearsms.ui.navigation.FilterSegment
 import app.clearsms.ui.navigation.PillConfig
 import app.clearsms.ui.navigation.ScrollToTopTitle
 import app.clearsms.ui.navigation.SearchSettingsActions
 import app.clearsms.ui.navigation.SectionTopBar
+import app.clearsms.ui.theme.AmountStyle
+import app.clearsms.ui.theme.AppSection
+import app.clearsms.ui.theme.LocalBuiltInPaletteDark
 import app.clearsms.ui.theme.LocalSemanticAmountColors
+import app.clearsms.ui.theme.bubbleShape
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 
-/** Finance dashboard: monthly net, then one pill-selected section - accounts, credit cards or latest transactions. */
+/**
+ * The Money tab: what the month cost, then the section its pill picks. The
+ * first pill is the overview: accounts and cards, where the money went and
+ * the latest payments. The others are full lists.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FinanceScreen(
@@ -125,6 +159,8 @@ fun FinanceScreen(
     onOpenMessage: (threadId: Long, messageId: Long) -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    /** Rolls the filters up from the bottom bar with the tab, and back down when it leaves. */
+    filterMotion: Modifier = Modifier,
     viewModel: FinanceViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -135,7 +171,7 @@ fun FinanceScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     // Hoisted so the title's tap-to-top (ScrollToTopTitle) can drive the list.
     val listState = rememberLazyListState()
-    var accountsCollapsed by rememberSaveable { mutableStateOf(false) }
+    var allAccountsShown by rememberSaveable { mutableStateOf(false) }
     // Single-expansion contract shared with the account detail screen: at
     // most one transaction row (across the Transactions and Recharges
     // pills) shows its inline details at a time.
@@ -163,16 +199,29 @@ fun FinanceScreen(
         scope.launch { openRef(viewModel.sourceMessageForAccount(account)) }
     }
 
-    // ONE screen-level reveal, now a labelled button INSIDE the summary card
-    // (the bare top-bar eye floated in empty app-bar space and was easy to
-    // miss). The gate is still global: authenticating once reveals every
-    // gated figure on the screen.
+    // ONE screen-level reveal, the floating eye. The gate is global:
+    // authenticating once reveals every gated figure on the screen.
     val onToggleBalances =
         balanceToggleHandler(
             revealed = state.balancesRevealed,
             onReveal = viewModel::revealBalances,
             onConceal = viewModel::concealBalances,
         )
+    val hasAccounts =
+        state.bankAccounts.isNotEmpty() ||
+            state.staleBankAccounts.isNotEmpty() ||
+            state.creditCards.isNotEmpty() ||
+            state.staleCreditCards.isNotEmpty()
+    // With Track cash on, the cash row is an account of its own: a user
+    // with no bank SMS yet still reaches it instead of the empty state.
+    val nothingYet = state.latestTransactions.isEmpty() && !hasAccounts && !state.trackCash
+    // Nothing to hide until the settings are known, nor on the empty page.
+    val eye =
+        if (state.loaded && !nothingYet) {
+            BalanceRevealButton.state(gated = state.balanceGated, revealed = state.balancesRevealed)
+        } else {
+            RevealButtonState.NONE
+        }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -183,16 +232,38 @@ fun FinanceScreen(
                     ScrollToTopTitle(
                         scrollBehavior = scrollBehavior,
                         listState = listState,
-                        icon = Icons.Outlined.AccountBalanceWallet,
                         label = stringResource(R.string.nav_finance),
                     )
                 },
-                // Same search and menu as the Inbox (see SearchSettingsActions).
-                actions = { SearchSettingsActions(onSearch = onSearch, onSettings = onSettings) },
+                actions = {
+                    // Same search and menu as the Inbox (see SearchSettingsActions).
+                    SearchSettingsActions(onSearch = onSearch, onSettings = onSettings)
+                },
                 scrollBehavior = scrollBehavior,
             )
         },
-        bottomBar = { BottomBarSpace() },
+        bottomBar = {
+            // The filters' card holds its own space for the bottom bar, so
+            // the two overlap rather than stack.
+            Box {
+                if (state.loaded && !nothingYet) {
+                    // Every pill hidden = no pills at all (shared PillConfig
+                    // rule); the eye still needs its place.
+                    if (state.pills.showsRow || eye != RevealButtonState.NONE) {
+                        FinanceDock(
+                            selected = selectedTab,
+                            counts = state.pillCounts,
+                            pills = state.pills,
+                            onSelect = viewModel::setTab,
+                            eye = eye,
+                            onToggleBalances = onToggleBalances,
+                            modifier = filterMotion,
+                        )
+                    }
+                }
+                BottomBarSpace()
+            }
+        },
     ) { padding ->
         // Issue #63: the state starts on FinanceUiState's defaults - the
         // built-in pill set and order, balances unmasked - until the first
@@ -200,14 +271,7 @@ fun FinanceScreen(
         // values, so the body stays blank (title bar only) until they are;
         // same gate as the Inbox and Alerts, same reason no spinner.
         if (!state.loaded) return@Scaffold
-        val hasAccounts =
-            state.bankAccounts.isNotEmpty() ||
-                state.staleBankAccounts.isNotEmpty() ||
-                state.creditCards.isNotEmpty() ||
-                state.staleCreditCards.isNotEmpty()
-        // With Track cash on, the cash row is an account of its own: a user
-        // with no bank SMS yet still reaches it instead of the empty state.
-        if (state.loaded && state.latestTransactions.isEmpty() && !hasAccounts && !state.trackCash) {
+        if (nothingYet) {
             EmptyState(
                 icon = Icons.Outlined.Wallet,
                 title = stringResource(R.string.finance_empty_title),
@@ -216,46 +280,28 @@ fun FinanceScreen(
             )
             return@Scaffold
         }
+        // Side by side, a large figure would break over two lines in large text.
+        val tileColumns = if (FinanceRowLayout.amountBelowName()) 1 else 2
+        // With the overview's own pill hidden, the split moves up so that it is never lost.
+        val overviewHidden = FinanceTab.ACCOUNTS !in state.pills.visible
+        val bottomRoom = 16.dp
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + padding.calculateBottomPadding()),
+            contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = bottomRoom + padding.calculateBottomPadding()),
         ) {
             item(key = "summary") {
-                MonthSummaryCard(
-                    month = monthTitle(state.month, state.currentMonth, rememberDisplayLocale()),
-                    onEarlier = viewModel::showEarlierMonth.takeIf { state.hasEarlierMonth },
-                    onLater = viewModel::showLaterMonth.takeIf { state.month < state.currentMonth },
-                    spending = state.monthSpending,
-                    net = state.monthNet,
-                    debits = state.monthDebits,
-                    credits = state.monthCredits,
-                    txCount = state.monthTxCount,
-                    debitCount = state.monthDebitCount,
-                    creditCount = state.monthCreditCount,
-                    currency = state.monthCurrency,
-                    otherCurrencyCount = state.monthOtherCurrencyCount,
+                MonthSummarySection(
+                    state = state,
                     expanded = summaryExpanded,
                     onToggle = viewModel::toggleSummaryBreakdown,
-                    gated = state.balanceGated,
-                    revealed = state.balancesRevealed,
-                    onToggleBalances = onToggleBalances,
-                    scope = state.monthScope,
-                    usedGroups = state.usedGroups,
+                    onEarlier = viewModel::showEarlierMonth.takeIf { state.hasEarlierMonth },
+                    onLater = viewModel::showLaterMonth.takeIf { state.month < state.currentMonth },
+                    onPickMonth = viewModel::showMonth,
                     onScopeChange = viewModel::setMonthScope,
                 )
             }
-            // Every pill hidden = no pill row at all (shared PillConfig rule).
-            if (state.pills.showsRow) {
-                item(key = "pills") {
-                    FinancePillRow(
-                        selected = selectedTab,
-                        counts = state.pillCounts,
-                        pills = state.pills,
-                        onSelect = viewModel::setTab,
-                    )
-                }
-            }
+            if (overviewHidden) spendingSection(state)
             when (selectedTab) {
                 // Every tab hidden: the screen is the month summary alone.
                 null -> {
@@ -265,13 +311,27 @@ fun FinanceScreen(
                 FinanceTab.ACCOUNTS -> {
                     accountsSection(
                         state = state,
-                        collapsed = accountsCollapsed,
+                        columns = tileColumns,
+                        showAll = allAccountsShown,
+                        onToggleShowAll = { allAccountsShown = !allAccountsShown },
                         showOlder = showOlderAccounts,
                         onToggleShowOlder = viewModel::toggleShowOlderAccounts,
-                        onToggleCollapsed = { accountsCollapsed = !accountsCollapsed },
                         onOpenAccount = onOpenAccount,
                         onOpenSource = openAccountSource,
                         onOpenCash = onOpenCash,
+                    )
+                    spendingSection(state)
+                    latestSection(
+                        state = state,
+                        expandedTxId = expandedTxId,
+                        onToggleExpanded = { expandedTxId = TransactionExpansion.toggle(expandedTxId, it) },
+                        loadSms = viewModel::smsBodyFor,
+                        onOpenTransaction = openTransaction,
+                        onSeeAll = {
+                            viewModel.setTab(FinanceTab.TRANSACTIONS)
+                            // The new list starts at its top.
+                            listState.requestScrollToItem(FIRST_AFTER_SUMMARY)
+                        },
                     )
                 }
 
@@ -310,27 +370,38 @@ fun FinanceScreen(
     }
 }
 
+/** The chosen filter's list starts here while the overview shows. */
+private const val FIRST_AFTER_SUMMARY = 1
+
+/** Accounts and cards shown before "See all". */
+private const val TILES_SHOWN = 4
+
+/** Payments on the overview. */
+private const val LATEST_SHOWN = 5
+
+/** The filters and the balances' eye, on the bottom bar's card. */
 @Composable
-private fun FinancePillRow(
+private fun FinanceDock(
     selected: FinanceTab?,
     counts: Map<FinanceTab, Int>,
     pills: PillConfig<FinanceTab>,
     onSelect: (FinanceTab) -> Unit,
+    eye: RevealButtonState,
+    onToggleBalances: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        // Past the list's side padding, so pills scroll off at the screen edge.
-        modifier =
-            Modifier.layout { measurable, constraints ->
-                val side = 16.dp.roundToPx()
-                val row = measurable.measure(constraints.offset(horizontal = side * 2))
-                layout(constraints.maxWidth, row.height) { row.place(-side, 0) }
-            },
+    FilterDock(
+        selectedIndex = pills.visible.indexOf(selected),
+        modifier = modifier,
+        end = { BalanceRevealEye(state = eye, onToggle = onToggleBalances) },
     ) {
         items(pills.visible, key = { it.name }) { tab ->
-            val count = counts[tab] ?: 0
-            FilterPill(label = tab.displayName(), selected = selected == tab, onClick = { onSelect(tab) }, count = count)
+            FilterSegment(
+                label = tab.displayName(),
+                selected = selected == tab,
+                onClick = { onSelect(tab) },
+                count = counts[tab] ?: 0,
+            )
         }
     }
 }
@@ -344,168 +415,411 @@ internal fun FinanceTab.displayName(): String =
         FinanceTab.RECHARGES -> stringResource(R.string.finance_recharges)
     }
 
+/** One tile of "Accounts and cards". */
+private sealed interface MoneyTile {
+    val key: String
+
+    data class Bank(
+        val account: AccountEntity,
+    ) : MoneyTile {
+        override val key get() = "acc_${account.id}"
+    }
+
+    data class Card(
+        val item: CreditCardItem,
+    ) : MoneyTile {
+        override val key get() = "card_${item.account.id}"
+    }
+
+    data object Cash : MoneyTile {
+        override val key get() = "acc_cash"
+    }
+}
+
+/** Banks and cards, the last used first. Cash is always among the first few. */
+private fun FinanceUiState.tiles(): List<MoneyTile> {
+    val used =
+        buildList<Pair<Long, MoneyTile>> {
+            bankAccounts.forEach { add(it.lastUpdated to MoneyTile.Bank(it)) }
+            creditCards.forEach { add(it.account.lastUpdated to MoneyTile.Card(it)) }
+        }
+    val tiles = used.sortedByDescending { it.first }.mapTo(mutableListOf()) { it.second }
+    if (trackCash) tiles.add(minOf(tiles.size, TILES_SHOWN - 1), MoneyTile.Cash)
+    return tiles
+}
+
 private fun LazyListScope.accountsSection(
     state: FinanceUiState,
-    collapsed: Boolean,
+    columns: Int,
+    showAll: Boolean,
+    onToggleShowAll: () -> Unit,
     showOlder: Boolean,
     onToggleShowOlder: () -> Unit,
-    onToggleCollapsed: () -> Unit,
     onOpenAccount: (accountNumber: String, bank: String) -> Unit,
     onOpenSource: (AccountEntity) -> Unit,
     onOpenCash: () -> Unit,
 ) {
-    if (state.bankAccounts.isEmpty() && state.staleBankAccounts.isEmpty() && !state.trackCash) {
-        emptySectionItem()
-        return
-    }
+    val tiles = state.tiles()
+    if (tiles.isEmpty() && state.staleBankAccounts.isEmpty()) return
+    val folds = tiles.size > TILES_SHOWN
     item(key = "accounts_header") {
-        SectionHeader(
-            title = stringResource(R.string.finance_accounts),
-            collapsed = collapsed,
-            onToggle = onToggleCollapsed,
-        )
-    }
-    if (!collapsed) {
-        // One card: the live accounts, then the cash wallet when Track cash is on.
-        val rows = state.bankAccounts.size + if (state.trackCash) 1 else 0
-        itemsIndexed(state.bankAccounts, key = { _, it -> "acc_${it.id}" }) { index, account ->
-            GroupedRow(index, rows) {
-                BankAccountRow(
-                    account = account,
-                    nickname = state.accountSelection.accountLabel(account),
-                    richAvatars = state.showRichAvatars,
-                    gated = state.balanceGated,
-                    revealed = state.balancesRevealed,
-                    onOpen = { onOpenAccount(account.accountNumber, account.bankName) },
-                    onOpenSource = { onOpenSource(account) },
+        SectionTitle(stringResource(R.string.finance_accounts_cards)) {
+            if (folds) {
+                HeaderAction(
+                    label =
+                        if (showAll) stringResource(R.string.finance_see_less) else stringResource(R.string.finance_see_all, tiles.size),
+                    onClick = onToggleShowAll,
                 )
             }
         }
-        if (state.trackCash) {
-            item(key = "acc_cash") {
-                GroupedRow(rows - 1, rows) {
-                    CashAccountRow(
-                        summary = state.cashSummary,
-                        currency = state.cashCurrency,
-                        gated = state.balanceGated,
-                        revealed = state.balancesRevealed,
-                        onOpen = onOpenCash,
-                    )
-                }
-            }
+    }
+    val tileRows: @Composable (List<MoneyTile>) -> Unit = { some ->
+        some.chunked(columns).forEach { TileRow(it, state, columns, onOpenAccount, onOpenSource, onOpenCash) }
+    }
+    items(tiles.take(TILES_SHOWN).chunked(columns), key = { it.first().key }) { row ->
+        TileRow(row, state, columns, onOpenAccount, onOpenSource, onOpenCash)
+    }
+    // One item each: a dozen tiles at most, and it unfolds as one.
+    if (folds) {
+        item(key = "accounts_rest") {
+            Unfold(showAll) { tileRows(tiles.drop(TILES_SHOWN)) }
         }
-        if (state.staleBankAccounts.isNotEmpty()) {
-            item(key = "accounts_show_older") {
+    }
+    if (state.staleBankAccounts.isNotEmpty()) {
+        item(key = "accounts_show_older") {
+            Unfold(showAll || !folds) {
                 ShowOlderRow(
                     count = state.staleBankAccounts.size,
                     expanded = showOlder,
                     onToggle = onToggleShowOlder,
                 )
-            }
-            if (showOlder) {
-                itemsIndexed(state.staleBankAccounts, key = { _, it -> "acc_${it.id}" }) { index, account ->
-                    GroupedRow(index, state.staleBankAccounts.size) {
-                        BankAccountRow(
-                            account = account,
-                            nickname = state.accountSelection.accountLabel(account),
-                            richAvatars = state.showRichAvatars,
-                            gated = state.balanceGated,
-                            revealed = state.balancesRevealed,
-                            onOpen = { onOpenAccount(account.accountNumber, account.bankName) },
-                            onOpenSource = { onOpenSource(account) },
-                        )
-                    }
-                }
+                Unfold(showOlder) { tileRows(state.staleBankAccounts.map { MoneyTile.Bank(it) }) }
             }
         }
     }
 }
 
+/** One or two tiles side by side. */
+@Composable
+private fun TileRow(
+    row: List<MoneyTile>,
+    state: FinanceUiState,
+    columns: Int,
+    onOpenAccount: (accountNumber: String, bank: String) -> Unit,
+    onOpenSource: (AccountEntity) -> Unit,
+    onOpenCash: () -> Unit,
+) {
+    // Neighbours share the taller one's height.
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max).padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        row.forEach { tile ->
+            val modifier = Modifier.weight(1f).fillMaxHeight()
+            when (tile) {
+                is MoneyTile.Bank -> {
+                    val account = tile.account
+                    BankTile(
+                        account = account,
+                        nickname = state.accountSelection.accountLabel(account),
+                        gated = state.balanceGated,
+                        revealed = state.balancesRevealed,
+                        onOpen = { onOpenAccount(account.accountNumber, account.bankName) },
+                        onOpenSource = { onOpenSource(account) },
+                        modifier = modifier,
+                    )
+                }
+
+                is MoneyTile.Card -> {
+                    val account = tile.item.account
+                    CardTile(
+                        card = tile.item,
+                        nickname = state.accountSelection.accountLabel(account),
+                        gated = state.balanceGated,
+                        revealed = state.balancesRevealed,
+                        onOpen = { onOpenAccount(account.accountNumber, account.bankName) },
+                        onOpenSource = { onOpenSource(account) },
+                        modifier = modifier,
+                    )
+                }
+
+                MoneyTile.Cash -> {
+                    CashTile(state = state, onOpen = onOpenCash, modifier = modifier)
+                }
+            }
+        }
+        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
 /**
- * One bank account / wallet row - shared by the active and older lists.
- *
- * Layout contract: the trailing amount measures FIRST at its natural width
- * (never squeezed), the name column takes the remaining width and wraps to
- * at most [FinanceRowLayout.MAX_NAME_LINES] lines before ellipsizing. The
- * per-row eye and open-in-new buttons are gone: revealing is screen-level
- * (top-bar eye) and the whole card opens the account detail - the source
- * message stays reachable via long-press and from the detail screen's rows.
+ * One account, card or the cash wallet: a name, a figure and a quiet line.
+ * A tap opens it; a long press on an account opens its source message.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BankAccountRow(
+private fun TileFrame(
+    name: String,
+    nickname: String?,
+    line: String,
+    onClickLabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    lineColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    onLongClick: (() -> Unit)? = null,
+    figure: @Composable () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    Column(
+        modifier
+            .pressScale(source)
+            .clip(bubbleShape())
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .combinedClickable(
+                interactionSource = source,
+                indication = LocalIndication.current,
+                onClickLabel = onClickLabel,
+                onLongClickLabel = stringResource(R.string.finance_open_source_sms).takeIf { onLongClick != null },
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = FinanceRowLayout.MAX_NAME_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
+        AccountNickname(nickname)
+        figure()
+        Text(text = line, style = MaterialTheme.typography.bodyMedium, color = lineColor)
+    }
+}
+
+@Composable
+private fun BankTile(
     account: AccountEntity,
     nickname: String?,
-    richAvatars: Boolean,
     gated: Boolean,
     revealed: Boolean,
     onOpen: () -> Unit,
     onOpenSource: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val stacked = FinanceRowLayout.amountBelowName()
-    val balance: @Composable () -> Unit = {
-        account.lastKnownBalance?.let { balance ->
-            MaskedAmountText(
-                amount = balance,
-                currency = account.currency,
-                kind = AmountKind.BALANCE,
-                gated = gated,
-                revealed = revealed,
-            )
-        } ?: Text(
-            text = "-",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+    TileFrame(
+        name = accountName(account.bankName, account.accountNumber),
+        nickname = nickname,
+        line =
+            stringResource(
+                R.string.finance_updated,
+                RelativeTime.format(account.lastUpdated, rememberRelativeTimeStrings()),
+            ),
+        onClickLabel = stringResource(R.string.finance_open_account_detail),
+        onClick = onOpen,
+        onLongClick = onOpenSource,
+        modifier = modifier,
+    ) {
+        account.lastKnownBalance?.let { TileAmount(it, account.currency, gated, revealed) } ?: Text(text = "-", style = AmountStyle)
+    }
+}
+
+/** A card's next bill when an SMS gave one, else its limit. */
+@Composable
+private fun CardTile(
+    card: CreditCardItem,
+    nickname: String?,
+    gated: Boolean,
+    revealed: Boolean,
+    onOpen: () -> Unit,
+    onOpenSource: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val account = card.account
+    val headline = CreditCardFigures.headline(card.figures)
+    val line =
+        when {
+            card.due != null -> {
+                stringResource(R.string.finance_due_on, dueDay(card.due.dueDate, rememberDisplayLocale()))
+            }
+
+            headline is CardHeadline.AvailableLimit -> {
+                stringResource(R.string.finance_available_limit)
+            }
+
+            headline is CardHeadline.Outstanding -> {
+                stringResource(R.string.finance_outstanding)
+            }
+
+            else -> {
+                stringResource(R.string.finance_no_limit_data)
+            }
+        }
+    TileFrame(
+        name = accountName(account.bankName, account.accountNumber),
+        nickname = nickname,
+        line = line,
+        lineColor = if (card.due != null) dueColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+        onClickLabel = stringResource(R.string.finance_open_account_detail),
+        onClick = onOpen,
+        onLongClick = onOpenSource,
+        modifier = modifier,
+    ) {
+        when {
+            card.due != null -> TileAmount(card.due.amount, CurrencyCatalog.INR_CODE, gated, revealed)
+            headline is CardHeadline.AvailableLimit -> TileAmount(headline.amount, account.currency, gated, revealed)
+            headline is CardHeadline.Outstanding -> TileAmount(headline.amount, account.currency, gated, revealed)
+        }
+    }
+}
+
+/** Cash is an account of its own while Settings > Track cash is on. The user types its figure; no SMS gives it. */
+@Composable
+private fun CashTile(
+    state: FinanceUiState,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val others = state.cashSummary.otherCurrencyCount
+    TileFrame(
+        name = stringResource(R.string.cash_wallet_name),
+        nickname = null,
+        line =
+            if (others > 0) {
+                pluralStringResource(R.plurals.cash_other_currency_count, others, others)
+            } else {
+                stringResource(R.string.cash_wallet_subtitle)
+            },
+        onClickLabel = stringResource(R.string.cash_open_screen),
+        onClick = onOpen,
+        modifier = modifier,
+    ) {
+        TileAmount(state.cashSummary.balance, state.cashCurrency, state.balanceGated, state.balancesRevealed)
+    }
+}
+
+@Composable
+private fun TileAmount(
+    amount: Double,
+    currency: String,
+    gated: Boolean,
+    revealed: Boolean,
+) {
+    MaskedAmountText(
+        amount = amount,
+        currency = currency,
+        kind = AmountKind.BALANCE,
+        gated = gated,
+        revealed = revealed,
+        style = AmountStyle,
+    )
+}
+
+private val DUE_DAY = DateTimeFormatter.ofPattern("d MMM")
+
+private fun dueDay(
+    dueDate: Long,
+    locale: Locale,
+): String = DUE_DAY.withLocale(locale).format(Instant.ofEpochMilli(dueDate).atZone(ZoneId.systemDefault()))
+
+/** A date wears the Due tab's colour, unless wallpaper colours replace every tab's own. */
+@Composable
+private fun dueColor(): Color =
+    when (LocalBuiltInPaletteDark.current) {
+        true -> AppSection.ALERTS.dark.accent
+        false -> AppSection.ALERTS.light.accent
+        null -> MaterialTheme.colorScheme.primary
+    }
+
+/** Where the month's money went. Hidden with the balances: the bars would give the amounts away. */
+private fun LazyListScope.spendingSection(state: FinanceUiState) {
+    if (state.monthSpending.isEmpty() || BalanceMask.isMasked(state.balanceGated, state.balancesRevealed)) return
+    item(key = "spending") {
+        // Fades in with a reveal, and goes at once when balances are hidden again.
+        Column(Modifier.animateItem(fadeInSpec = Motion.change(), placementSpec = null, fadeOutSpec = null)) {
+            SectionTitle(stringResource(R.string.finance_where_it_went))
+            SpendBars(state.monthSpending, state.monthCurrency, Modifier.padding(top = 4.dp, bottom = 8.dp))
+        }
+    }
+}
+
+private fun LazyListScope.latestSection(
+    state: FinanceUiState,
+    expandedTxId: Long?,
+    onToggleExpanded: (Long) -> Unit,
+    loadSms: suspend (rawSmsId: Long) -> String?,
+    onOpenTransaction: (TransactionEntity) -> Unit,
+    onSeeAll: () -> Unit,
+) {
+    if (state.latestTransactions.isEmpty()) return
+    item(key = "latest_header") {
+        SectionTitle(stringResource(R.string.finance_latest)) {
+            // A hidden pill cannot be opened, so nothing may lead to it.
+            if (FinanceTab.TRANSACTIONS in state.pills.visible) {
+                HeaderAction(stringResource(R.string.finance_see_all_plain), onSeeAll)
+            }
+        }
+    }
+    transactionRows(state.latestTransactions.take(LATEST_SHOWN), "tx", state, expandedTxId, onToggleExpanded, loadSms, onOpenTransaction)
+}
+
+/** Every list of payments on this tab. */
+private fun LazyListScope.transactionRows(
+    transactions: List<TransactionEntity>,
+    keyPrefix: String,
+    state: FinanceUiState,
+    expandedTxId: Long?,
+    onToggleExpanded: (Long) -> Unit,
+    loadSms: suspend (rawSmsId: Long) -> String?,
+    onOpenTransaction: (TransactionEntity) -> Unit,
+) {
+    items(transactions, key = { "${keyPrefix}_${it.id}" }) { tx ->
+        TransactionRow(
+            tx = tx,
+            withAccount = true,
+            richAvatars = state.showRichAvatars,
+            expanded = expandedTxId == tx.id,
+            onToggleExpanded = { onToggleExpanded(tx.id) },
+            loadSms = { loadSms(tx.rawSmsId) },
+            balanceGated = state.balanceGated,
+            balancesRevealed = state.balancesRevealed,
+            onOpenMessage = { onOpenTransaction(tx) },
         )
     }
+}
+
+/** A section's name with an action beside it. */
+@Composable
+private fun SectionTitle(
+    title: String,
+    action: @Composable () -> Unit = {},
+) {
     Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(text = title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        action()
+    }
+}
+
+@Composable
+private fun HeaderAction(
+    label: String,
+    onClick: () -> Unit,
+) {
+    Box(
         modifier =
             Modifier
-                .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .combinedClickable(
-                    onClickLabel = stringResource(R.string.finance_open_account_detail),
-                    onLongClickLabel = stringResource(R.string.finance_open_source_sms),
-                    onClick = onOpen,
-                    onLongClick = onOpenSource,
-                ).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .clip(MaterialTheme.shapes.small)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(start = 12.dp),
+        contentAlignment = Alignment.CenterEnd,
     ) {
-        SenderAvatar(
-            name = account.bankName.ifBlank { stringResource(R.string.finance_unknown_bank) },
-            richAvatars = richAvatars,
-            isKnownSender = account.bankName.isNotBlank(),
-            glyph = accountGlyph(account.type),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = account.bankName.ifBlank { stringResource(R.string.finance_unknown_bank) },
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = FinanceRowLayout.MAX_NAME_LINES,
-                overflow = TextOverflow.Ellipsis,
-            )
-            AccountNickname(nickname)
-            Text(
-                text =
-                    listOfNotNull(
-                        maskedAccountLabel(account.accountNumber),
-                        stringResource(
-                            R.string.finance_updated,
-                            RelativeTime.format(account.lastUpdated, rememberRelativeTimeStrings()),
-                        ),
-                    ).joinToString(", "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (stacked) balance()
-        }
-        if (!stacked) {
-            Spacer(Modifier.width(12.dp))
-            balance()
-        }
+        Text(text = label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -529,11 +843,7 @@ private fun ShowOlderRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        TurningArrow(expanded)
         Text(
             text =
                 if (expanded) {
@@ -560,10 +870,10 @@ private fun LazyListScope.creditCardsSection(
     }
     if (state.cardsAboveSafeLimit > 0) {
         item(key = "cards_alert") {
-            Card(
+            Surface(
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                modifier = Modifier.padding(bottom = 12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -573,11 +883,11 @@ private fun LazyListScope.creditCardsSection(
                     Icon(
                         Icons.Outlined.WarningAmber,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = stringResource(R.string.finance_high_usage_alert, state.cardsAboveSafeLimit),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -605,18 +915,20 @@ private fun LazyListScope.creditCardsSection(
                 onToggle = onToggleShowOlder,
             )
         }
-        if (showOlder) {
-            itemsIndexed(state.staleCreditCards, key = { _, it -> "card_${it.account.id}" }) { index, card ->
-                GroupedRow(index, state.staleCreditCards.size) {
-                    CreditCardRow(
-                        card = card,
-                        nickname = state.accountSelection.accountLabel(card.account),
-                        richAvatars = state.showRichAvatars,
-                        gated = state.balanceGated,
-                        revealed = state.balancesRevealed,
-                        onOpen = { onOpenAccount(card.account.accountNumber, card.account.bankName) },
-                        onOpenSource = { onOpenSource(card.account) },
-                    )
+        item(key = "cards_older") {
+            Unfold(showOlder) {
+                state.staleCreditCards.forEachIndexed { index, card ->
+                    GroupedRow(index, state.staleCreditCards.size) {
+                        CreditCardRow(
+                            card = card,
+                            nickname = state.accountSelection.accountLabel(card.account),
+                            richAvatars = state.showRichAvatars,
+                            gated = state.balanceGated,
+                            revealed = state.balancesRevealed,
+                            onOpen = { onOpenAccount(card.account.accountNumber, card.account.bankName) },
+                            onOpenSource = { onOpenSource(card.account) },
+                        )
+                    }
                 }
             }
         }
@@ -635,20 +947,7 @@ private fun LazyListScope.transactionsSection(
         emptySectionItem()
         return
     }
-    itemsIndexed(state.latestTransactions, key = { _, it -> "tx_${it.id}" }) { index, tx ->
-        GroupedRow(index, state.latestTransactions.size) {
-            TransactionRow(
-                tx = tx,
-                showRichAvatars = state.showRichAvatars,
-                expanded = expandedTxId == tx.id,
-                onToggleExpanded = { onToggleExpanded(tx.id) },
-                loadSms = { loadSms(tx.rawSmsId) },
-                balanceGated = state.balanceGated,
-                balancesRevealed = state.balancesRevealed,
-                onOpenTransaction = onOpenTransaction,
-            )
-        }
-    }
+    transactionRows(state.latestTransactions, "tx", state, expandedTxId, onToggleExpanded, loadSms, onOpenTransaction)
     item(key = "tx_load_more") {
         LoadMoreRow(
             hasMore = state.hasMoreTransactions,
@@ -670,99 +969,7 @@ private fun LazyListScope.rechargesSection(
         emptySectionItem()
         return
     }
-    itemsIndexed(state.rechargeTransactions, key = { _, it -> "rc_${it.id}" }) { index, tx ->
-        GroupedRow(index, state.rechargeTransactions.size) {
-            TransactionRow(
-                tx = tx,
-                showRichAvatars = state.showRichAvatars,
-                expanded = expandedTxId == tx.id,
-                onToggleExpanded = { onToggleExpanded(tx.id) },
-                loadSms = { loadSms(tx.rawSmsId) },
-                balanceGated = state.balanceGated,
-                balancesRevealed = state.balancesRevealed,
-                onOpenTransaction = onOpenTransaction,
-            )
-        }
-    }
-}
-
-/**
- * One transaction row on the Transactions/Recharges pills. Tapping now
- * expands the row inline - the same shared expansion as the account detail
- * screen ([TransactionExpansionDetails]), full SMS text included - and the
- * jump to the source conversation moved onto the expansion's Open message
- * button instead of being the whole row's tap.
- */
-@Composable
-private fun TransactionRow(
-    tx: TransactionEntity,
-    showRichAvatars: Boolean,
-    expanded: Boolean,
-    onToggleExpanded: () -> Unit,
-    loadSms: suspend () -> String?,
-    balanceGated: Boolean,
-    balancesRevealed: Boolean,
-    onOpenTransaction: (TransactionEntity) -> Unit,
-) {
-    val stacked = FinanceRowLayout.amountBelowName()
-    val amount: @Composable () -> Unit = { AmountText(amount = tx.amount, currency = tx.currency, type = tx.type) }
-    Column {
-        ListItem(
-            modifier =
-                Modifier.clickable(
-                    onClickLabel =
-                        if (expanded) {
-                            stringResource(R.string.finance_collapse_section)
-                        } else {
-                            stringResource(R.string.finance_expand_section)
-                        },
-                    onClick = onToggleExpanded,
-                ),
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            leadingContent = {
-                SenderAvatar(
-                    name = financeTransactionAvatarName(tx.merchantName, tx.bankName),
-                    richAvatars = showRichAvatars,
-                    isKnownSender = tx.bankName.isNotBlank(),
-                    glyph = BrandGlyph.BANK,
-                )
-            },
-            headlineContent = {
-                Text(
-                    text = tx.merchantName ?: tx.bankName.ifBlank { stringResource(R.string.finance_transaction) },
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            supportingContent = {
-                Column {
-                    Text(
-                        text =
-                            listOfNotNull(
-                                tx.bankName.takeIf { it.isNotBlank() },
-                                maskedAccountLabel(tx.accountNumber),
-                                RelativeTime.format(tx.timestamp, rememberRelativeTimeStrings()),
-                            ).joinToString(", "),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (stacked) amount()
-                }
-            },
-            trailingContent = if (stacked) null else amount,
-        )
-        AnimatedVisibility(visible = expanded) {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                TransactionExpansionDetails(
-                    tx = tx,
-                    loadSms = loadSms,
-                    balanceGated = balanceGated,
-                    balancesRevealed = balancesRevealed,
-                    onOpenMessage = { onOpenTransaction(tx) },
-                )
-            }
-        }
-    }
+    transactionRows(state.rechargeTransactions, "rc", state, expandedTxId, onToggleExpanded, loadSms, onOpenTransaction)
 }
 
 /** "Load more" control, replaced by a subtle terminator once everything is loaded. */
@@ -776,7 +983,7 @@ fun LoadMoreRow(
     Box(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
         if (hasMore) {
             val description = stringResource(R.string.finance_load_more_desc)
-            OutlinedButton(
+            QuietButton(
                 onClick = onLoadMore,
                 enabled = !loading,
                 modifier = Modifier.semantics { contentDescription = description },
@@ -812,31 +1019,6 @@ private fun LazyListScope.emptySectionItem() {
 }
 
 @Composable
-private fun SectionHeader(
-    title: String,
-    collapsed: Boolean,
-    onToggle: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
-        IconButton(onClick = onToggle) {
-            Icon(
-                imageVector = if (collapsed) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
-                contentDescription =
-                    if (collapsed) {
-                        stringResource(R.string.finance_expand_section)
-                    } else {
-                        stringResource(R.string.finance_collapse_section)
-                    },
-            )
-        }
-    }
-}
-
-@Composable
 private fun AccountNickname(nickname: String?) {
     if (nickname.isNullOrBlank()) return
     Text(
@@ -860,9 +1042,8 @@ internal fun FinanceAccountScope.displayName(): String =
     )
 
 /**
- * The account-group switch on the month card: the current group's name and
- * a menu of All accounts plus the groups in use. A separate clickable
- * inside the card, so tapping it never toggles the breakdown.
+ * The account-group switch in the summary: the current group's name and
+ * a menu of All accounts plus the groups in use.
  */
 @Composable
 private fun MonthScopeSelector(
@@ -913,79 +1094,56 @@ private fun MonthScopeSelector(
 }
 
 /**
- * What the month cost: money spent, what came in, what is left, and a bar of
- * where it went. Tapping the figures opens the counts in place; it does not
+ * What the month cost: money spent, what is left of what came in, and six
+ * months of bars. Tapping the figures opens the counts in place; it does not
  * open the transaction list, which has no month filter.
  *
  * The totals exclude self-transfers and credit-card bill payments (see
- * [MonthSummary]). While balances are hidden every amount is masked, and so
- * is the bar, whose parts would give the amounts away.
+ * [MonthSummary]). While balances are hidden every amount is masked and the
+ * bars lie flat: their heights would give the amounts away.
  */
 @Composable
-private fun MonthSummaryCard(
-    /** Shown month, already in words. */
-    month: String,
+private fun MonthSummarySection(
+    state: FinanceUiState,
+    expanded: Boolean,
+    onToggle: () -> Unit,
     /** Step to the month before; null when there is nothing older. */
     onEarlier: (() -> Unit)?,
     /** Step to the month after; null on the current month. */
     onLater: (() -> Unit)?,
-    spending: List<SpendShare>,
-    net: Double,
-    debits: Double,
-    credits: Double,
-    txCount: Int,
-    debitCount: Int,
-    creditCount: Int,
-    /** The currency every figure is in; rows in others are only counted. */
-    currency: String,
-    otherCurrencyCount: Int,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    gated: Boolean,
-    revealed: Boolean,
-    onToggleBalances: () -> Unit,
-    /** Account group the figures count; ALL for every user who has no group in use. */
-    scope: FinanceAccountScope,
-    /** Groups holding at least one account. Empty hides the selector entirely. */
-    usedGroups: List<FinanceAccountGroup>,
+    onPickMonth: (YearMonth) -> Unit,
     onScopeChange: (FinanceAccountScope) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val amountColors = LocalSemanticAmountColors.current
-    val scopeName = scope.displayName()
+    val credit = LocalSemanticAmountColors.current.credit
+    val currency = state.monthCurrency
+    val month = monthTitle(state.month, state.currentMonth, rememberDisplayLocale())
+    val scopeName = state.monthScope.displayName()
     // Counts stay visible: they carry no amounts.
-    val masked = BalanceMask.isMasked(gated, revealed)
-    val creditsText = if (masked) BalanceMask.mask(currency) else MoneyFormat.format(credits, currency)
-    val debitsText = if (masked) BalanceMask.mask(currency) else MoneyFormat.format(debits, currency)
+    val masked = BalanceMask.isMasked(state.balanceGated, state.balancesRevealed)
+    val creditsText = if (masked) BalanceMask.mask(currency) else MoneyFormat.format(state.monthCredits, currency)
+    val debitsText = if (masked) BalanceMask.mask(currency) else MoneyFormat.format(state.monthDebits, currency)
     val valueDescription =
         if (masked) {
             stringResource(R.string.balance_hidden)
         } else {
             stringResource(
                 R.string.finance_month_desc,
-                if (scope == FinanceAccountScope.ALL) month else "$month, $scopeName",
+                if (state.monthScope == FinanceAccountScope.ALL) month else "$month, $scopeName",
                 debitsText,
                 creditsText,
-                MoneyFormat.format(net, currency),
-                txCount,
+                MoneyFormat.format(state.monthNet, currency),
+                state.monthTxCount,
             )
         }
     val clickLabel =
         stringResource(
             if (expanded) R.string.finance_summary_hide_breakdown else R.string.finance_summary_show_breakdown,
         )
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow, contentColor = colors.onSurface),
-        border = BorderStroke(1.dp, colors.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = month,
+                text = stringResource(R.string.finance_spent_in, month),
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -993,11 +1151,11 @@ private fun MonthSummaryCard(
                 modifier = Modifier.weight(1f),
             )
             // Only once the user has put an account in a group.
-            if (usedGroups.isNotEmpty()) {
+            if (state.usedGroups.isNotEmpty()) {
                 MonthScopeSelector(
-                    scope = scope,
+                    scope = state.monthScope,
                     scopeName = scopeName,
-                    usedGroups = usedGroups,
+                    usedGroups = state.usedGroups,
                     onScopeChange = onScopeChange,
                     // At most half the space, so a long group name in large
                     // text is cut short before it squeezes out the month.
@@ -1019,66 +1177,58 @@ private fun MonthSummaryCard(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
+                .clip(MaterialTheme.shapes.medium)
                 .clickable(onClickLabel = clickLabel, onClick = onToggle)
                 .semantics { contentDescription = valueDescription }
-                .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                .padding(bottom = 6.dp),
         ) {
-            Text(
-                text =
-                    withStyledAmounts(
-                        stringResource(R.string.finance_month_spent, debitsText),
-                        debitsText to
-                            MaterialTheme.typography.displaySmall
-                                .copy(fontSize = 40.sp, color = colors.onSurface)
-                                .toSpanStyle(),
-                    ),
-                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 48.sp),
-                color = colors.onSurfaceVariant,
-            )
-            BalanceRevealCardButton(
-                state = BalanceRevealButton.state(gated = gated, revealed = revealed),
-                onToggle = onToggleBalances,
-                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-            )
+            SpentFigure(month = state.month, text = debitsText, masked = masked)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val left = if (masked) BalanceMask.mask(currency) else MoneyFormat.format(abs(net), currency)
-                val template =
-                    if (net < 0 && !masked) R.string.finance_month_overspent else R.string.finance_month_left_over
-                val leftColor = if (net < 0 && !masked) amountColors.debit else amountColors.credit
                 Text(
                     text =
-                        withStyledAmounts(
-                            stringResource(template, creditsText, left),
-                            creditsText to SpanStyle(color = amountColors.credit, fontWeight = FontWeight.SemiBold),
-                            left to SpanStyle(color = leftColor, fontWeight = FontWeight.SemiBold),
-                        ),
-                    style = MaterialTheme.typography.bodyMedium,
+                        when {
+                            masked -> {
+                                leftLine(R.string.finance_left_of, creditsText, creditsText, credit)
+                            }
+
+                            state.monthCredits <= 0.0 -> {
+                                AnnotatedString(stringResource(R.string.finance_none_received))
+                            }
+
+                            state.monthNet < 0 -> {
+                                leftLine(
+                                    R.string.finance_overspent,
+                                    MoneyFormat.format(abs(state.monthNet), currency),
+                                    creditsText,
+                                    colors.error,
+                                )
+                            }
+
+                            else -> {
+                                leftLine(R.string.finance_left_of, MoneyFormat.format(state.monthNet, currency), creditsText, credit)
+                            }
+                        },
+                    style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fadeInOn(state.month to masked),
                 )
-                Icon(
-                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = null,
-                    tint = colors.onSurfaceVariant,
-                )
+                TurningArrow(expanded)
             }
-            AnimatedVisibility(visible = expanded) {
+            Unfold(expanded) {
                 Column(Modifier.padding(top = 8.dp)) {
-                    HorizontalDivider(color = colors.outlineVariant)
-                    Spacer(Modifier.height(8.dp))
                     SummaryBreakdownRow(
-                        label = stringResource(R.string.finance_breakdown_received, creditCount),
+                        label = stringResource(R.string.finance_breakdown_received, state.monthCreditCount),
                         amountText = creditsText,
-                        color = amountColors.credit,
+                        color = credit,
                     )
                     SummaryBreakdownRow(
-                        label = stringResource(R.string.finance_breakdown_spent, debitCount),
+                        label = stringResource(R.string.finance_breakdown_spent, state.monthDebitCount),
                         amountText = debitsText,
-                        color = amountColors.debit,
+                        color = colors.onSurface,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.finance_summary_tx_count, txCount),
+                        text = stringResource(R.string.finance_summary_tx_count, state.monthTxCount),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -1086,9 +1236,10 @@ private fun MonthSummaryCard(
                     // figures (no exchange rates, so a converted total would
                     // be a guess); it is reported as a count instead, so a
                     // foreign card spend is never silently missing either.
-                    if (otherCurrencyCount > 0) {
+                    val others = state.monthOtherCurrencyCount
+                    if (others > 0) {
                         Text(
-                            text = pluralStringResource(R.plurals.finance_summary_other_currency, otherCurrencyCount, otherCurrencyCount),
+                            text = pluralStringResource(R.plurals.finance_summary_other_currency, others, others),
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.onSurfaceVariant,
                         )
@@ -1096,8 +1247,119 @@ private fun MonthSummaryCard(
                 }
             }
         }
-        if (!masked) {
-            SpendSplitChart(spending, currency, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+        MonthBars(
+            bars = state.monthBars,
+            shown = state.month,
+            firstMonth = state.firstMonth,
+            masked = masked,
+            onPick = onPickMonth,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+/**
+ * The month's main figure. Another month's slides in from the side it lies
+ * on; a changed total fades over the old one. A hidden figure goes at once
+ * instead, so it is never on screen after the balances were hidden.
+ */
+@Composable
+private fun SpentFigure(
+    month: YearMonth,
+    text: String,
+    masked: Boolean,
+) {
+    val figure: @Composable (String) -> Unit = {
+        Text(text = it, style = MaterialTheme.typography.displaySmall, autoSize = mainFigureSize(), maxLines = 1)
+    }
+    Box(Modifier.fillMaxWidth().fadeInOn(masked)) {
+        if (masked) {
+            figure(text)
+        } else {
+            val later = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+            AnimatedContent(
+                targetState = month to text,
+                transitionSpec = {
+                    val side = later * targetState.first.compareTo(initialState.first).coerceIn(-1, 1)
+                    val enter = slideInHorizontally(Motion.move()) { side * it / 8 } + fadeIn(Motion.change())
+                    val exit = slideOutHorizontally(Motion.move()) { -side * it / 8 } + fadeOut(Motion.change())
+                    (enter togetherWith exit).using(SizeTransform(clip = false))
+                },
+                label = "month figure",
+                modifier = Modifier.fillMaxWidth(),
+            ) { (_, shown) ->
+                Box(Modifier.fillMaxWidth()) { figure(shown) }
+            }
+        }
+    }
+}
+
+private val BAR_HEIGHT = 72.dp
+
+/** Every bar's height while the amounts are hidden, as a share of [BAR_HEIGHT]. */
+private const val MASKED_BAR = 0.4f
+
+/** Money spent by month. A tap shows that month above. */
+@Composable
+private fun MonthBars(
+    bars: List<MonthlyTotals>,
+    shown: YearMonth,
+    firstMonth: YearMonth,
+    masked: Boolean,
+    onPick: (YearMonth) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val locale = rememberDisplayLocale()
+    val tallest = remember(bars) { bars.maxOfOrNull { it.debits }?.takeIf { it > 0 } ?: 1.0 }
+    val hidden = stringResource(R.string.balance_hidden)
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        bars.forEach { bar ->
+            val isShown = bar.month == shown
+            val part = if (masked) MASKED_BAR else (bar.debits / tallest).toFloat()
+            val grown = animateFloatAsState(part, Motion.move(), label = "month bar")
+            val fill by animateColorAsState(if (isShown) colors.primary else colors.surfaceVariant, Motion.change(), label = "month")
+            val spent =
+                if (masked) hidden else stringResource(R.string.finance_month_spent, MoneyFormat.format(bar.debits, bar.currency))
+            val description = "${bar.fullLabel(locale)}, $spent"
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .clip(MaterialTheme.shapes.small)
+                        .selectable(
+                            selected = isShown,
+                            // Nothing was recorded before the first month.
+                            enabled = bar.month >= firstMonth,
+                            role = Role.Tab,
+                            onClick = { onPick(bar.month) },
+                        ).semantics { contentDescription = description },
+            ) {
+                Box(Modifier.fillMaxWidth().height(BAR_HEIGHT), contentAlignment = Alignment.BottomCenter) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .layout { measurable, constraints ->
+                                // Hidden bars fall flat at once: a shrinking one would still tell the amount.
+                                val share = if (masked) MASKED_BAR else grown.value
+                                val height = (BAR_HEIGHT * share).coerceIn(4.dp, BAR_HEIGHT).roundToPx()
+                                val drawn = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                                layout(drawn.width, height) { drawn.place(0, 0) }
+                            }.background(fill, RoundedCornerShape(10.dp)),
+                    )
+                }
+                Text(
+                    text = bar.label(locale),
+                    style = MaterialTheme.typography.labelMedium,
+                    // Large text shrinks to fit its column, never breaks a word.
+                    autoSize =
+                        TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
+                    color = if (isShown) colors.onSurface else colors.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.padding(vertical = 6.dp).clearAndSetSemantics {},
+                )
+            }
         }
     }
 }
@@ -1117,22 +1379,24 @@ private fun MonthStepButton(
     }
 }
 
-/** [text] with each amount styled. Amounts are looked for in order, so two equal ones both match. */
-private fun withStyledAmounts(
-    text: String,
-    vararg amounts: Pair<String, SpanStyle>,
-): AnnotatedString =
-    buildAnnotatedString {
-        append(text)
-        var from = 0
-        amounts.forEach { (amount, style) ->
-            val at = text.indexOf(amount, from)
-            if (at >= 0) {
-                from = at + amount.length
-                addStyle(style, at, from)
-            }
-        }
+/** Stands in for the amount while the text is put together, so it is found wherever a language puts it. */
+private const val AMOUNT_MARK = "\u0001"
+
+/** [template] with [amount] in [color]; [received] stays quiet. */
+@Composable
+private fun leftLine(
+    @StringRes template: Int,
+    amount: String,
+    received: String,
+    color: Color,
+): AnnotatedString {
+    val text = stringResource(template, AMOUNT_MARK, received)
+    return buildAnnotatedString {
+        append(text.substringBefore(AMOUNT_MARK))
+        withStyle(SpanStyle(color = color, fontWeight = FontWeight.SemiBold)) { append(amount) }
+        append(text.substringAfter(AMOUNT_MARK))
     }
+}
 
 @Composable
 private fun SummaryBreakdownRow(
@@ -1157,7 +1421,7 @@ private fun SummaryBreakdownRow(
 }
 
 /**
- * One credit card. The headline figure is the issuer-reported AVAILABLE
+ * One credit card in the Credit cards list. The headline figure is the issuer-reported AVAILABLE
  * LIMIT (see [CreditCardFigures.headline]) - never a fabricated ₹0 balance.
  * When both the total limit and the available limit are known, outstanding
  * (total − available) is shown as a secondary line and drives the
@@ -1176,12 +1440,7 @@ private fun CreditCardRow(
     onOpenSource: () -> Unit,
 ) {
     val figures = card.figures
-    val barColor =
-        when (figures.level) {
-            UtilizationLevel.NORMAL -> LocalSemanticAmountColors.current.credit
-            UtilizationLevel.WARNING -> MaterialTheme.colorScheme.primary
-            UtilizationLevel.DANGER -> MaterialTheme.colorScheme.error
-        }
+    val barColor = MaterialTheme.colorScheme.primary
     val stacked = FinanceRowLayout.amountBelowName()
     val headline: @Composable () -> Unit = {
         Column(horizontalAlignment = if (stacked) Alignment.Start else Alignment.End) {

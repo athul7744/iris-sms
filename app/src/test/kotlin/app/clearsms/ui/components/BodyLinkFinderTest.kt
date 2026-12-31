@@ -28,6 +28,13 @@ class BodyLinkFinderTest {
     }
 
     @Test
+    fun `two sentences with no space between them are not a link`() {
+        assertThat(texts("on 2026-12-28:21:43:36.Not You? Call us")).isEmpty()
+        assertThat(texts("Card blocked.Call us now")).isEmpty()
+        assertThat(texts("Pay at Example.In or example.com")).containsExactly("Example.In", "example.com").inOrder()
+    }
+
+    @Test
     fun `an https link keeps its own scheme`() {
         val body = "Click to deactivate https://viapp.onelink.me/bSC3/hns1 and select 'Others'"
 

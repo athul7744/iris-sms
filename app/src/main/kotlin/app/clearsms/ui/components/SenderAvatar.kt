@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -31,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.domain.model.LogoBackground
 import app.clearsms.ui.theme.ClearSmsTheme
-import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.AsyncImage
 import kotlin.math.roundToInt
 
 /**
@@ -105,28 +104,36 @@ fun SenderAvatar(
     when (style) {
         AvatarStyle.PHOTO -> {
             Box(modifier = modifier.size(size)) {
-                SubcomposeAsyncImage(
-                    model = photoUri,
-                    contentDescription = stringResource(R.string.avatar_contact_photo),
-                    // Center-crop: non-square photos fill the circle, never squashed.
-                    contentScale = ContentScale.Crop,
-                    error = { PlainAvatar(name = name, size = size) },
-                    modifier =
-                        Modifier
-                            .size(size)
-                            .clip(AvatarDefaults.shapeFor(style)),
-                )
+                // Not SubcomposeAsyncImage, which is slow in a list.
+                var failed by remember(photoUri) { mutableStateOf(false) }
+                if (failed) {
+                    PlainAvatar(name = name, size = size)
+                } else {
+                    AsyncImage(
+                        model = photoUri,
+                        contentDescription = stringResource(R.string.avatar_contact_photo),
+                        // Center-crop: non-square photos fill the circle, never squashed.
+                        contentScale = ContentScale.Crop,
+                        onError = { failed = true },
+                        modifier =
+                            Modifier
+                                .size(size)
+                                .clip(AvatarDefaults.shapeFor(style)),
+                    )
+                }
                 GlyphBadge(glyph = avatarBadgeGlyph(brand?.category, glyph), avatarSize = size)
             }
         }
 
         AvatarStyle.BUNDLED -> {
-            // Decoded once per key on IO (BundledLogoCache); the brand tile
-            // renders immediately so a list item's first frame never waits
-            // on the decode, and a corrupt asset simply keeps the tile.
-            var bitmap by remember(bundledKey) { mutableStateOf<ImageBitmap?>(null) }
-            LaunchedEffect(bundledKey) {
-                bitmap = bundledKey?.let { BundledLogos.bitmap(it) }
+            // Decoded once per key on IO (BundledLogoCache). A decoded logo
+            // is there in the first frame; otherwise the brand tile shows
+            // until the decode lands, and a corrupt asset keeps the tile.
+            var bitmap by remember(bundledKey) { mutableStateOf(bundledKey?.let(BundledLogos::cached)) }
+            if (bitmap == null) {
+                LaunchedEffect(bundledKey) {
+                    bitmap = bundledKey?.let { BundledLogos.bitmap(it) }
+                }
             }
             val logo = bitmap
             if (logo != null) {
@@ -180,7 +187,7 @@ fun SenderAvatar(
             // The category glyph is informational, so it stays visible even
             // with "Show logos and contact photos" off.
             Box(modifier = modifier.size(size)) {
-                PlainAvatar(name = name, size = size)
+                PlainAvatar(name = name, size = size, machine = isKnownSender || glyph != BrandGlyph.NONE)
                 GlyphBadge(glyph = avatarBadgeGlyph(brandCategory = null, glyph = glyph), avatarSize = size)
             }
         }
@@ -199,13 +206,14 @@ private fun PlainAvatar(
     name: String,
     modifier: Modifier = Modifier,
     size: Dp = AvatarDefaults.size,
+    machine: Boolean = false,
 ) {
     val background = Color(plainAvatarColorArgb(name, MaterialTheme.colorScheme.surfaceVariant.toArgb()))
     Box(
         modifier =
             modifier
                 .size(size)
-                .clip(AvatarDefaults.shapeFor(AvatarStyle.PLAIN))
+                .clip(AvatarDefaults.shapeFor(AvatarStyle.PLAIN, machine))
                 .background(background),
         contentAlignment = Alignment.Center,
     ) {

@@ -4,14 +4,18 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,9 +26,13 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,13 +44,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,14 +67,20 @@ import app.clearsms.ui.components.AppSwitch
 import app.clearsms.ui.components.CompactRow
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.FactTag
+import app.clearsms.ui.components.GroupHeader
 import app.clearsms.ui.components.GroupedRow
-import app.clearsms.ui.components.PillButton
 import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
+import app.clearsms.ui.components.WIDE_PRESS
 import app.clearsms.ui.components.displayName
+import app.clearsms.ui.components.movingItem
+import app.clearsms.ui.components.pressScale
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
+import app.clearsms.ui.theme.AppSection
+import app.clearsms.ui.theme.BarLabel
 
 /** Rule management: builtin/user groups, enable toggles, SAF import/export, share. */
 @Composable
@@ -161,9 +180,10 @@ fun RulesScreen(
             // FAB, so the FAB yields while one is showing to keep it at the
             // bottom rather than floating mid-screen.
             if (snackbarHostState.currentSnackbarData == null) {
-                PillButton(label = stringResource(R.string.rules_new_rule), icon = Icons.Outlined.Add, onClick = onCreateRule)
+                WideButton(label = stringResource(R.string.rules_new_rule), icon = Icons.Outlined.Add, onClick = onCreateRule)
             }
         },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { padding ->
         var query by rememberSaveable { mutableStateOf("") }
         val shownUserRules = filterRules(state.userRules, query)
@@ -186,6 +206,14 @@ fun RulesScreen(
                 clearLabel = stringResource(R.string.rules_search_clear),
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
             )
+            if (query.isBlank()) {
+                Text(
+                    text = stringResource(R.string.rules_order_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                )
+            }
             if (state.unreadable > 0) {
                 // Legacy parked entries that no longer decode: say so rather
                 // than pretend they do not exist (they are skipped, never
@@ -212,14 +240,19 @@ fun RulesScreen(
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 88.dp),
+                // Room for the last row clear of the New rule button.
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             ) {
                 if (shownUserRules.isNotEmpty()) {
                     item(key = "user_header") {
-                        RulesHeading(stringResource(R.string.rules_user_section))
+                        GroupHeader(stringResource(R.string.rules_user_section), movingItem()) { RuleCount(shownUserRules.size) }
                     }
-                    itemsIndexed(shownUserRules, key = { _, it -> "user_${it.id}" }) { index, rule ->
-                        GroupedRow(index, shownUserRules.size, Modifier.padding(horizontal = 16.dp)) {
+                    items(shownUserRules, key = { "user_${it.id}" }) { rule ->
+                        Surface(
+                            modifier = movingItem().fillMaxWidth().padding(bottom = 8.dp),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
                             RuleRow(
                                 rule = rule,
                                 // A legacy parked rule is not in the database, and a
@@ -233,11 +266,11 @@ fun RulesScreen(
                 }
                 if (shownBuiltinRules.isNotEmpty()) {
                     item(key = "builtin_header") {
-                        RulesHeading(stringResource(R.string.rules_builtin_section))
+                        GroupHeader(stringResource(R.string.rules_builtin_section), movingItem()) { RuleCount(shownBuiltinRules.size) }
                     }
                 }
                 itemsIndexed(shownBuiltinRules, key = { _, it -> "builtin_${it.id}" }) { index, rule ->
-                    GroupedRow(index, shownBuiltinRules.size, Modifier.padding(horizontal = 16.dp)) {
+                    GroupedRow(index, shownBuiltinRules.size, movingItem()) {
                         RuleRow(
                             rule = rule,
                             onClick = if (rule.canOpen) ({ viewModel.showDetail(rule.id) }) else null,
@@ -265,13 +298,89 @@ fun RulesScreen(
     }
 }
 
+/** A screen's main action, the full width of the page, at the bottom. */
 @Composable
-private fun RulesHeading(text: String) {
+internal fun WideButton(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    val page = MaterialTheme.colorScheme.surface
+    val source = remember { MutableInteractionSource() }
+    Button(
+        onClick = onClick,
+        interactionSource = source,
+        shape = MaterialTheme.shapes.medium,
+        // Rows fade out behind the button, down to the screen's edge.
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    val fade = 20.dp.toPx()
+                    drawRect(
+                        brush = Brush.verticalGradient(listOf(page.copy(alpha = 0f), page), startY = -fade, endY = 0f),
+                        topLeft = Offset(0f, -fade),
+                        size = Size(size.width, size.height + fade + 96.dp.toPx()),
+                    )
+                }.padding(horizontal = 16.dp)
+                // After the fade, which stays still.
+                .pressScale(source, WIDE_PRESS)
+                .heightIn(min = 52.dp),
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
+        Text(label, style = BarLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun RuleCount(count: Int) {
     Text(
-        text = text,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp).semantics { heading() },
+        text = count.toString(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** What the rule looks for, in a few words; its name when only a pattern can say it. */
+@Composable
+private fun ruleTitle(rule: RuleItem): String {
+    val condition = rule.condition ?: return rule.name
+    return when {
+        condition.sender != null -> stringResource(R.string.rules_from_sender, condition.sender)
+        condition.words.isNotEmpty() -> stringResource(R.string.rules_says, condition.words.joinToString(", "))
+        else -> rule.name
+    }
+}
+
+/** The rest of the rule under its [ruleTitle]; null when there is no more to say. */
+@Composable
+private fun ruleHint(rule: RuleItem): String? {
+    val condition = rule.condition ?: return null
+    val rest =
+        when {
+            condition.sender != null && condition.words.isNotEmpty() -> {
+                stringResource(R.string.rules_says, condition.words.joinToString(", "))
+            }
+
+            !condition.simple -> {
+                stringResource(R.string.rules_some_messages)
+            }
+
+            condition.sender != null -> {
+                stringResource(R.string.rules_any_message)
+            }
+
+            condition.words.isNotEmpty() -> {
+                stringResource(R.string.rules_any_sender)
+            }
+
+            else -> {
+                null
+            }
+        }
+    // The title already is the name when there is neither a sender nor a word.
+    val name = condition.ownName?.takeIf { condition.sender != null || condition.words.isNotEmpty() }
+    return listOfNotNull(rest, name).joinToString(" · ").ifEmpty { null }
 }
 
 @Composable
@@ -281,18 +390,20 @@ private fun RuleRow(
     onToggle: (Boolean) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
+    val title = ruleTitle(rule)
     CompactRow(
         // The switch and delete button consume their own taps, so the row
         // click never swallows the toggle.
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-        headlineContent = { Text(rule.name) },
+        headlineContent = { Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
-            Column {
-                Text(
-                    text = rule.id,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Column(horizontalAlignment = Alignment.Start) {
+                ruleHint(rule)?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                rule.category?.let {
+                    FactTag(RuleEngine.categoryOf(it).displayName(), home = AppSection.INBOX, modifier = Modifier.padding(top = 6.dp))
+                }
                 if (rule.malformed) {
                     Text(
                         text = stringResource(R.string.rules_row_malformed),
@@ -314,8 +425,8 @@ private fun RuleRow(
                 AppSwitch(
                     checked = rule.enabled,
                     onCheckedChange = onToggle,
-                    // Its own tap target, so it carries the rule's name.
-                    modifier = Modifier.semantics { contentDescription = rule.name },
+                    // Its own tap target, so it carries the row's title.
+                    modifier = Modifier.semantics { contentDescription = title },
                 )
             }
         },

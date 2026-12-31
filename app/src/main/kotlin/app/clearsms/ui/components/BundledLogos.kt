@@ -63,6 +63,10 @@ class BundledLogoCache<T : Any>(
         return if (value === Miss) null else value as T
     }
 
+    /** The value for [key] if it is already decoded; never loads. */
+    @Suppress("UNCHECKED_CAST")
+    fun peek(key: String): T? = cache[key]?.takeIf { it !== Miss } as T?
+
     private object Miss
 }
 
@@ -108,6 +112,26 @@ object BundledLogos {
                     )
                 }.getOrDefault(emptySet())
         }
+    }
+
+    /** The logo for [key] if it is already decoded, so a row can draw it in its first frame. */
+    fun cached(key: String): ImageBitmap? = bitmaps.peek(key)
+
+    /**
+     * Resolves [name]'s brand and decodes its logo ahead of the row that
+     * shows it. Call off the main thread, where the rows are mapped.
+     */
+    fun prepare(
+        context: Context,
+        name: String,
+    ) {
+        ensureLoaded(context)
+        BrandCatalog
+            .get(context)
+            .resolve(name)
+            ?.key
+            ?.takeIf { it in keysFlow.value }
+            ?.let(bitmaps::get)
     }
 
     /** Decodes (or returns the cached) logo bitmap for [key] on IO. */

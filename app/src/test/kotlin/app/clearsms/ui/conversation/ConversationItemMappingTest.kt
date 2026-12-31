@@ -4,6 +4,7 @@ import app.clearsms.data.db.DeliveryStatus
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.MessageSortOrder
+import app.clearsms.domain.model.SubCategory
 import app.clearsms.mms.DataSimHint
 import app.clearsms.ui.common.RelativeTime
 import com.google.common.truth.Truth.assertThat
@@ -71,6 +72,16 @@ class ConversationItemMappingTest {
         assertThat(asked).containsExactly(5L)
         // Default: no hint source, no hint.
         assertThat(entity(outgoing = true, status = DeliveryStatus.FAILED).toConversationItem(json, english).dataSimHint).isNull()
+    }
+
+    @Test
+    fun `only an incoming message that is not a scam carries a tag`() {
+        val details = "{\"amount\":\"1840\",\"type\":\"debit\"}"
+        val incoming = entity(outgoing = false).copy(extractedDataJson = details)
+
+        assertThat(incoming.toConversationItem(json, english).fact).isEqualTo(MessageFact.Money("₹1,840"))
+        assertThat(incoming.copy(subCategory = SubCategory.SCAM).toConversationItem(json, english).fact).isNull()
+        assertThat(entity(outgoing = true).copy(extractedDataJson = details).toConversationItem(json, english).fact).isNull()
     }
 
     @Test

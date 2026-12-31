@@ -9,20 +9,20 @@ import app.clearsms.domain.parser.AmountParser
  * Material palette).
  */
 enum class AmountKind {
-    /** Money left an account - always red. */
+    /** Money left an account - plain ink, no sign. */
     DEBIT,
 
-    /** Money arrived - always green. */
+    /** Money arrived - always green, with a plus. */
     CREDIT,
 
-    /** A balance report with no movement - always blue. */
+    /** A balance report with no movement - plain ink. */
     BALANCE,
 }
 
 /**
  * Detail-map keys written only for bill/payment reminders (due date, total
  * due, minimum due). Their presence means the amount is informational - a
- * bill to be paid, not money that moved - so it must never render as a red
+ * bill to be paid, not money that moved - so it must never render as a
  * debit.
  */
 private val BILL_MARKER_KEYS = setOf("due_date", "total_due", "min_due")
@@ -41,8 +41,8 @@ fun isBillDetails(details: Map<String, String>): Boolean = BILL_MARKER_KEYS.any 
  * ([app.clearsms.data.db.MessageEntity.extractedDataJson] decoded).
  *
  * Bill/reminder-derived amounts win first: a bill is informational (nothing
- * moved yet), so it always renders in the blue [AmountKind.BALANCE]
- * treatment with no sign - even if a parser also stamped a debit `type` on
+ * moved yet), so it always gets the [AmountKind.BALANCE]
+ * treatment - even if a parser also stamped a debit `type` on
  * the same message. Otherwise an explicit `type` wins; a parsed `balance`
  * with no transaction type is a balance-only message; anything else has no
  * semantic amount.

@@ -74,30 +74,36 @@ private fun text(
 )
 
 /** Filter pills. */
-val PillLabel: TextStyle
-    @Composable @ReadOnlyComposable
-    get() = heading(LocalHeadingFont.current, 15.sp, 20.sp).copy(fontWeight = FontWeight.SemiBold)
+val PillLabel: TextStyle = text(15.sp, 20.sp, FontWeight.Medium)
 
-/** The main button and the bottom bar's label. */
-val BarLabel: TextStyle
+/** Buttons. */
+val BarLabel: TextStyle = text(15.sp, 20.sp, FontWeight.SemiBold)
+
+/** The name of a screen opened from another one. */
+val DetailTitleStyle: TextStyle
     @Composable @ReadOnlyComposable
-    get() = heading(LocalHeadingFont.current, 16.sp, 20.sp)
+    get() = heading(LocalHeadingFont.current, 21.sp, 26.sp)
+
+/** A row's amount and a card's figure. */
+val AmountStyle: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = heading(LocalHeadingFont.current, 17.sp, 22.sp).copy(fontFeatureSettings = "tnum")
 
 /**
  * [font] for display, headline and large titles; Inter for the rest.
  * HeadlineMedium names a sheet, headlineSmall a page, titleLarge a section.
- * DisplaySmall is used for OTP codes and the finance summary figure.
+ * DisplaySmall is a code or the one main figure of Money and Due.
  * Nothing is smaller than 12sp.
  */
 fun clearSmsTypography(font: HeadingFont) =
     Typography(
         displayLarge = heading(font, 57.sp, 64.sp),
         displayMedium = heading(font, 45.sp, 52.sp),
-        displaySmall = heading(font, 36.sp, 44.sp),
+        displaySmall = heading(font, 44.sp, 50.sp),
         headlineLarge = heading(font, 32.sp, 40.sp),
         headlineMedium = heading(font, 26.sp, 32.sp),
-        headlineSmall = heading(font, 25.sp, 32.sp),
-        titleLarge = heading(font, 17.sp, 24.sp),
+        headlineSmall = heading(font, 30.sp, 36.sp),
+        titleLarge = heading(font, 18.sp, 24.sp),
         titleMedium = text(16.sp, 24.sp, FontWeight.Medium),
         titleSmall = text(14.sp, 20.sp, FontWeight.Medium),
         bodyLarge = text(16.sp, 24.sp),

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.em
 import app.clearsms.R
 import app.clearsms.data.db.DeliveryStatus
 import app.clearsms.domain.model.CurrencyCatalog
+import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.AmountText
@@ -34,6 +35,7 @@ import app.clearsms.ui.components.isBillDetails
 import app.clearsms.ui.components.parsedAmount
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * The money part of a bank or bill message, attached to its bubble. Null
@@ -76,6 +78,36 @@ internal data class MoneyCard(
                     },
                 facts = FACTS.mapNotNull { key -> details[key]?.let { key to it } },
             )
+        }
+    }
+}
+
+/** What the app read from a message, as the tag beside its time. */
+sealed interface MessageFact {
+    /** An amount that moved, and who it went to or came from. */
+    data class Money(
+        val text: String,
+    ) : MessageFact
+
+    data class Due(
+        val date: String,
+    ) : MessageFact
+
+    companion object {
+        fun from(
+            details: Map<String, String>,
+            locale: Locale,
+        ): MessageFact? {
+            val due = details["due_date"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            if (due != null) return Due(due.format(DateTimeFormatter.ofPattern("d MMM", locale)))
+            val card = MoneyCard.from(details) ?: return null
+            val amount =
+                if (card.kind == AmountKind.CREDIT) {
+                    MoneyFormat.signed(card.amount, positive = true, currencyCode = card.currency)
+                } else {
+                    MoneyFormat.format(card.amount, card.currency)
+                }
+            return Money(listOfNotNull(amount, details["merchant"]).joinToString(", "))
         }
     }
 }

@@ -24,7 +24,7 @@ class TabContentInsetTest {
     fun `every tab reserves the floating bar's space`() {
         assertThat(Routes.topLevel).hasSize(tabs.size)
         tabs.forEach { path ->
-            assertWithMessage(path).that(source(path)).contains("bottomBar = { BottomBarSpace() }")
+            assertWithMessage(path).that(source(path)).contains("BottomBarSpace()")
         }
     }
 
@@ -39,7 +39,7 @@ class TabContentInsetTest {
 
     @Test
     fun `the reserved space is fixed, and there is none without a bar`() {
-        assertThat(FloatingBar.Reserved).isEqualTo(68.dp)
+        assertThat(FloatingBar.Reserved).isEqualTo(72.dp)
         val bar = source("navigation/FloatingBottomBar.kt")
         assertThat(bar).contains("if (LocalBottomBarShown.current) {")
         assertThat(bar).contains("Spacer(Modifier.navigationBarsPadding().height(FloatingBar.Reserved))")

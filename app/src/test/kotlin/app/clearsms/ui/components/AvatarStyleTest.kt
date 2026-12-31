@@ -102,10 +102,13 @@ class AvatarStyleTest {
  */
 class AvatarShapeConsistencyTest {
     @Test
-    fun `every avatar variant resolves to the same shape`() {
-        AvatarStyle.entries.forEach { style ->
-            assertThat(AvatarDefaults.shapeFor(style)).isEqualTo(AvatarDefaults.shape)
+    fun `people are round and services have the bubble corner`() {
+        for (style in listOf(AvatarStyle.BUNDLED, AvatarStyle.BRAND, AvatarStyle.BRAND_MARK)) {
+            assertThat(AvatarDefaults.shapeFor(style)).isEqualTo(AvatarDefaults.machineShape)
         }
+        assertThat(AvatarDefaults.shapeFor(AvatarStyle.PHOTO, machine = true)).isEqualTo(AvatarDefaults.shape)
+        assertThat(AvatarDefaults.shapeFor(AvatarStyle.PLAIN)).isEqualTo(AvatarDefaults.shape)
+        assertThat(AvatarDefaults.shapeFor(AvatarStyle.PLAIN, machine = true)).isEqualTo(AvatarDefaults.machineShape)
     }
 
     @Test
@@ -116,7 +119,7 @@ class AvatarShapeConsistencyTest {
     }
 
     @Test
-    fun `the shared avatar shape is circular`() {
+    fun `a person's avatar is circular`() {
         assertThat(AvatarDefaults.shape).isEqualTo(CircleShape)
     }
 }

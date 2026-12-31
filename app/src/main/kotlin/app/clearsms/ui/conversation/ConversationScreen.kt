@@ -1,11 +1,11 @@
 package app.clearsms.ui.conversation
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,10 +52,8 @@ import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -67,6 +65,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +78,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -99,6 +100,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -127,13 +129,16 @@ import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.AttachmentPickerSheet
 import app.clearsms.ui.components.BodyLink
+import app.clearsms.ui.components.ComposerDockPlaceholder
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.DialableNumber
 import app.clearsms.ui.components.DialogButton
+import app.clearsms.ui.components.FactTag
 import app.clearsms.ui.components.LinkifiedBodyText
 import app.clearsms.ui.components.LocalMessageTextScale
 import app.clearsms.ui.components.MessageComposerBar
 import app.clearsms.ui.components.MessageTextDirection
+import app.clearsms.ui.components.Motion
 import app.clearsms.ui.components.MutedIndicator
 import app.clearsms.ui.components.MutedIndicatorIcon
 import app.clearsms.ui.components.ReplyNoticeBar
@@ -143,6 +148,7 @@ import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SimOutlineGlyph
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
+import app.clearsms.ui.components.Unfold
 import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.extractKeyLabel
@@ -152,14 +158,22 @@ import app.clearsms.ui.components.rememberAttachmentLaunchers
 import app.clearsms.ui.components.rememberComposerInsertions
 import app.clearsms.ui.components.rememberContactInsertLauncher
 import app.clearsms.ui.components.scaledBy
+import app.clearsms.ui.navigation.TopBarHeight
 import app.clearsms.ui.rules.SenderRuleDialog
 import app.clearsms.ui.rules.senderRuleSavedMessage
 import app.clearsms.ui.settings.DirectCall
 import app.clearsms.ui.settings.ExternalLinks
-import app.clearsms.ui.theme.PillLabel
+import app.clearsms.ui.theme.AppSection
+import app.clearsms.ui.theme.DetailTitleStyle
+import app.clearsms.ui.theme.bubbleShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+
+private val IncomingShape = bubbleShape()
+
+/** [bubbleShape] with the tight corner on the user's side. */
+private val OutgoingShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 5.dp, bottomStart = 20.dp)
 
 /** Conversation thread: chat bubbles, date separators, parsed-detail cards and reply. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -397,8 +411,9 @@ fun ConversationScreen(
     // silently dropped the highlight).
     val highlight = remember { MessageHighlightState(viewModel.highlightTarget) }
     var highlightedItemId by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(items.itemCount) {
-        if (items.itemCount == 0) return@LaunchedEffect
+    LaunchedEffect(items.itemCount, state.ready) {
+        // The list is not on screen until ready; see the Scaffold's content.
+        if (items.itemCount == 0 || !state.ready) return@LaunchedEffect
         val index = highlight.onItemsLoaded(items.itemSnapshotList.items.map { it.id })
         if (index != null) {
             listState.scrollToItem(index)
@@ -528,7 +543,7 @@ fun ConversationScreen(
                                 photoUri = state.photoUri,
                                 isKnownSender = state.isKnownSender,
                                 glyph = state.glyph,
-                                size = 38.dp,
+                                size = 40.dp,
                             )
                             Spacer(Modifier.width(10.dp))
                             // weight(fill = false): a long name ellipsises
@@ -537,8 +552,8 @@ fun ConversationScreen(
                             // glyph snug beside it.
                             //
                             // BasicText, not Text: Material3 1.3's Text has
-                            // no autoSize yet. Style and colour are the ones
-                            // TopAppBar provides for its title slot - with
+                            // no autoSize yet. The style is every detail
+                            // screen's title and the colour the bar's own - with
                             // only the line height swapped for one that
                             // follows the auto-sized font, since autoSize
                             // shrinks the font and NOT the line height - so
@@ -552,10 +567,10 @@ fun ConversationScreen(
                             // The sizer is ConversationTitleFit's own, not
                             // TextAutoSize.StepBased: StepBased searches a
                             // px grid that non-linear font scaling (1.03+)
-                            // keeps from ever reaching the 22sp ceiling, so
+                            // keeps from ever reaching the ceiling, so
                             // it shrank EVERY name at large font scales.
                             // See ConversationTitleFit.
-                            val titleStyle = ConversationTitleFit.style(LocalTextStyle.current)
+                            val titleStyle = ConversationTitleFit.style(DetailTitleStyle)
                             val titleColor = LocalContentColor.current
                             // The raw sender id or number under a resolved
                             // name. Left out at large text sizes, where the
@@ -595,6 +610,7 @@ fun ConversationScreen(
                             }
                         }
                     },
+                    expandedHeight = TopBarHeight,
                     navigationIcon = {
                         TooltipIconButton(
                             label = stringResource(R.string.action_back),
@@ -627,7 +643,7 @@ fun ConversationScreen(
                         // sender address. Delete conversation (issue #184)
                         // needs only the thread, so the menu always exists
                         // and is never empty, and the destructive entry sits
-                        // last, below a divider.
+                        // last.
                         var menuOpen by remember { mutableStateOf(false) }
                         TooltipIconButton(
                             label = stringResource(R.string.action_more_options),
@@ -667,7 +683,6 @@ fun ConversationScreen(
                                         changeCategoryOpen = true
                                     },
                                 )
-                                HorizontalDivider()
                             }
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_delete_conversation)) },
@@ -686,7 +701,7 @@ fun ConversationScreen(
         bottomBar = {
             when {
                 !state.loaded -> {
-                    Unit
+                    ComposerDockPlaceholder()
                 }
 
                 state.repliable -> {
@@ -733,6 +748,18 @@ fun ConversationScreen(
             }
         },
     ) { padding ->
+        // Whether a message is a card or a bubble depends on the sender, so
+        // the first frame with messages waits for it instead of redrawing.
+        if (!state.ready) return@Scaffold
+        val arrivals = remember { NewMessages() }
+        // Known once the list reaches its newest end; it changes only when a
+        // message comes or goes, not as pages load.
+        val newestId by remember(items) {
+            derivedStateOf {
+                if (items.itemCount > 0 && items.loadState.prepend.endOfPaginationReached) items.peek(0)?.id else null
+            }
+        }
+        newestId?.let { arrivals.onNewest(it, SystemClock.uptimeMillis()) }
         LazyColumn(
             state = listState,
             reverseLayout = true,
@@ -754,7 +781,8 @@ fun ConversationScreen(
                         items.loadState.append.endOfPaginationReached
                     }
                 val newer = if (index > 0) items.peek(index - 1) else null
-                Column {
+                val rising = remember(item.id) { arrivals.take(item.id, SystemClock.uptimeMillis()) }
+                Column(if (rising) Modifier.riseIn() else Modifier) {
                     if (showSeparator) DateSeparator(item.timestamp)
                     val selectableText =
                         ConversationSelectionMode.hasSelectableText(item.body, item.message?.mmsStatus)
@@ -771,6 +799,7 @@ fun ConversationScreen(
                             selectionMode.longPressAction(item.id, selectableText) ==
                                 ConversationSelectionMode.LongPress.SELECT_TEXT,
                         showDetails = state.showTransactionDetails,
+                        card = !state.repliable && !item.outgoing,
                         lastInGroup = !BubbleGrouping.continues(item, newer),
                         expanded = expandedId == item.id,
                         activeSims = state.activeSims,
@@ -1218,6 +1247,7 @@ private fun ConversationSelectionBar(
                 maxLines = 1,
             )
         },
+        expandedHeight = TopBarHeight,
         navigationIcon = {
             // Text mode unwinds ONE level: back to the message selection the
             // user built, whole-message Copy still a tap away. Plain
@@ -1261,22 +1291,35 @@ private fun ConversationSelectionBar(
     )
 }
 
+/** A message's entrance: up from the text box, once. */
+@Composable
+private fun Modifier.riseIn(): Modifier {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(shown) { shown.animateTo(1f, Motion.move()) }
+    return graphicsLayer {
+        alpha = shown.value.coerceIn(0f, 1f)
+        translationY = (1f - shown.value) * 24.dp.toPx()
+    }
+}
+
 @Composable
 private fun DateSeparator(timestamp: Long) {
     Text(
         text = RelativeTime.dateLabel(timestamp, rememberRelativeTimeStrings()),
-        style = PillLabel,
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp).semantics { heading() },
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp).semantics { heading() },
     )
 }
 
 /**
- * One chat bubble. Alignment and colors come from the PERSISTED direction
- * ([ConversationItem.outgoing]): outgoing right / `primaryContainer`,
- * incoming left / a bordered card - stable across app restarts. A code or an
- * amount is attached below the text, inside the same outline.
+ * One message. Alignment and colors come from the PERSISTED direction
+ * ([ConversationItem.outgoing]): outgoing right / filled with the accent,
+ * incoming left / a card - stable across app restarts. A code or an amount
+ * sits in its own tile below the text, inside the bubble. From a sender who
+ * takes no replies ([card]) the bubble is as wide as the list and holds its
+ * own time and a tag with what the app read.
  *
  * Tapping (outside selection mode) toggles ONE expansion region below the
  * bubble holding the metadata line (exact timestamp; delivery status for
@@ -1291,7 +1334,8 @@ private fun MessageBubble(
     highlighted: Boolean,
     selected: Boolean,
     showDetails: Boolean,
-    /** Draws the tail corner and the time line; see [BubbleGrouping]. */
+    card: Boolean,
+    /** Draws the time line under a bubble; see [BubbleGrouping]. */
     lastInGroup: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -1312,17 +1356,17 @@ private fun MessageBubble(
     val bubbleColor =
         when {
             selected -> MaterialTheme.colorScheme.secondaryContainer
-            item.outgoing -> MaterialTheme.colorScheme.primaryContainer
+            item.outgoing -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.surfaceContainerLow
         }
     val textColor =
         when {
             selected -> MaterialTheme.colorScheme.onSecondaryContainer
-            item.outgoing -> MaterialTheme.colorScheme.onPrimaryContainer
+            item.outgoing -> MaterialTheme.colorScheme.onPrimary
             else -> MaterialTheme.colorScheme.onSurface
         }
-    // The time line sits on the page, not on the bubble.
-    val metaColor = MaterialTheme.colorScheme.onSurfaceVariant
+    // A bubble's time line sits on the page, a card's inside it.
+    val metaColor = if (card && selected) textColor else MaterialTheme.colorScheme.onSurfaceVariant
 
     // Background behind the opened message. The screen holds `highlighted`
     // true for HighlightTiming.HOLD_MS, then this fades to transparent. The tint is
@@ -1353,41 +1397,41 @@ private fun MessageBubble(
             Modifier
                 .fillMaxWidth()
                 .background(rowColor)
-                .padding(horizontal = 16.dp, vertical = 3.dp),
+                .padding(horizontal = 16.dp, vertical = if (card) 4.dp else 3.dp),
         contentAlignment = alignment,
     ) {
         // ALWAYS-visible in-app twin of the OTP notification's Copy action
         // (issue #4). ONLY for messages with an extracted OTP - same clipboard
         // rule; hidden during selection mode (see OtpCopyAffordance). It sits
-        // inside the bubble's outline but outside the text's
+        // inside the bubble but outside the text's
         // combinedClickable, so tapping it neither expands nor selects.
         val showOtpCopy = OtpCopyAffordance.visible(item.message?.extractedOtp, selectionActive)
-        // The amount card follows the "extracted details" setting.
-        val money = if (showDetails) remember(item.details) { MoneyCard.from(item.details) } else null
+        // The amount card follows the "extracted details" setting, as does a
+        // card's tag, which stands in for it.
+        val money = if (showDetails && !card) remember(item.details) { MoneyCard.from(item.details) } else null
         val attached = showOtpCopy || money != null
-        // A small corner on the "tail" side marks the last bubble of a group.
-        val tail = if (lastInGroup) 6.dp else 20.dp
         Column(
-            modifier = Modifier.widthIn(max = 320.dp),
+            modifier = if (card) Modifier.fillMaxWidth() else Modifier.widthIn(max = 320.dp),
             horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start,
         ) {
             Surface(
-                shape =
-                    RoundedCornerShape(
-                        topStart = 20.dp,
-                        topEnd = 20.dp,
-                        bottomStart = if (item.outgoing) 20.dp else tail,
-                        bottomEnd = if (item.outgoing) tail else 20.dp,
-                    ),
-                color = bubbleColor,
+                shape = if (item.outgoing) OutgoingShape else IncomingShape,
+                // The highlight tints the card too: a full-width one leaves
+                // almost none of the row to show it.
+                color = if (card) highlightColor.compositeOver(bubbleColor) else bubbleColor,
                 contentColor = textColor,
-                border = if (item.outgoing || selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
-                Column(if (attached) Modifier.width(IntrinsicSize.Max) else Modifier) {
+                Column(
+                    when {
+                        card -> Modifier.fillMaxWidth()
+                        attached -> Modifier.width(IntrinsicSize.Max)
+                        else -> Modifier
+                    },
+                ) {
                     Box(
                         modifier =
                             Modifier
-                                .then(if (attached) Modifier.fillMaxWidth() else Modifier)
+                                .then(if (card || attached) Modifier.fillMaxWidth() else Modifier)
                                 // Comfortable touch target for the tap-to-reveal gesture.
                                 .defaultMinSize(minHeight = 48.dp)
                                 // THE gesture separation for issue #103: a bubble
@@ -1504,18 +1548,38 @@ private fun MessageBubble(
                                     Unit
                                 }
                             }
+                            if (card) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    BubbleTimeLine(item, activeSims, metaColor)
+                                    if (showDetails) {
+                                        item.fact?.let { MessageFactTag(it, Modifier.weight(1f, fill = false).padding(start = 12.dp)) }
+                                    }
+                                }
+                            }
                         }
                     }
                     if (showOtpCopy) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        OtpCardContent(
-                            code = item.message?.extractedOtp.orEmpty(),
-                            onCopy = { item.message?.extractedOtp?.let(onCopyOtp) },
-                        )
+                        AttachedTile(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ) {
+                            OtpCardContent(
+                                code = item.message?.extractedOtp.orEmpty(),
+                                onCopy = { item.message?.extractedOtp?.let(onCopyOtp) },
+                            )
+                        }
                     }
                     if (money != null) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        MoneyCardContent(money)
+                        AttachedTile(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ) {
+                            MoneyCardContent(money)
+                        }
                     }
                 }
             }
@@ -1529,25 +1593,8 @@ private fun MessageBubble(
             // sending / scheduled rows get NO tick - their
             // explicit line beneath says what is happening, and a
             // failed message must never read as a tick state.
-            if (lastInGroup) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 6.dp),
-                ) {
-                    Text(
-                        text = item.timeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = metaColor,
-                    )
-                    BubbleSimIcon(
-                        sim = BubbleSimIndicators.forItem(item, activeSims),
-                        tint = metaColor,
-                    )
-                    DeliveryTickIcon(
-                        tick = DeliveryTicks.tickFor(item),
-                        tint = metaColor,
-                    )
-                }
+            if (lastInGroup && !card) {
+                BubbleTimeLine(item, activeSims, metaColor, Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 6.dp))
             }
             // In-flight, failed and scheduled sends stay visible on
             // the bubble's own line; resolved statuses live in the
@@ -1599,7 +1646,7 @@ private fun MessageBubble(
                     Unit
                 }
             }
-            AnimatedVisibility(visible = expanded) {
+            Unfold(expanded) {
                 Column(horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start) {
                     MessageMetadataLine(item)
                     // Only what the bubble does not already show.
@@ -1611,6 +1658,58 @@ private fun MessageBubble(
             }
         }
     }
+}
+
+/** The time, the SIM mark on a dual-SIM phone, and the delivery tick of a sent message. */
+@Composable
+private fun BubbleTimeLine(
+    item: ConversationItem,
+    activeSims: List<SimInfo>,
+    metaColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+        Text(
+            text = item.timeLabel,
+            style = MaterialTheme.typography.labelSmall,
+            color = metaColor,
+        )
+        BubbleSimIcon(
+            sim = BubbleSimIndicators.forItem(item, activeSims),
+            tint = metaColor,
+        )
+        DeliveryTickIcon(
+            tick = DeliveryTicks.tickFor(item),
+            tint = metaColor,
+        )
+    }
+}
+
+@Composable
+private fun MessageFactTag(
+    fact: MessageFact,
+    modifier: Modifier = Modifier,
+) {
+    when (fact) {
+        is MessageFact.Money -> FactTag(fact.text, AppSection.FINANCE, modifier)
+        is MessageFact.Due -> FactTag(stringResource(R.string.alerts_due_on, fact.date), AppSection.ALERTS, modifier)
+    }
+}
+
+/** A code or an amount under the text, on its own fill so it reads the same on every bubble colour. */
+@Composable
+private fun AttachedTile(
+    color: Color,
+    contentColor: Color,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = color,
+        contentColor = contentColor,
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+        content = content,
+    )
 }
 
 /**
@@ -1723,8 +1822,7 @@ internal fun deliveryStatusLabelRes(status: DeliveryStatus?): Int =
  * check for SENT, a double check for DELIVERED, nothing otherwise - see
  * [DeliveryTicks] for the full mapping. Sized from the time label's font
  * size in sp, so it grows with the user's font scale instead of shrinking
- * beside enlarged text; tinted with the same on-bubble colour as the time
- * label, so it stays legible on both themes' bubble colours. The content
+ * beside enlarged text; tinted with the same colour as the time label. The content
  * description says "Sent" / "Delivered" as part of the time line's
  * announcement, so a screen reader hears the state, not silence.
  */
@@ -1805,7 +1903,7 @@ internal fun BubbleSimIcon(
 @Composable
 private fun ParsedDetailCard(details: Map<String, String>) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.padding(top = 4.dp),
     ) {

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_inbox">收件箱</string>
-    <string name="nav_finance">财务</string>
-    <string name="nav_alerts">提醒</string>
+    <string name="nav_finance">资金</string>
+    <string name="nav_alerts">待办</string>
     <string name="action_back">返回</string>
     <string name="action_search">搜索</string>
     <string name="action_settings">设置</string>
@@ -37,7 +37,6 @@
     <string name="inbox_row_actions">消息操作</string>
     <string name="inbox_draft_preview">草稿：%1$s</string>
     <string name="inbox_pinned">已置顶</string>
-    <string name="inbox_section_recent">最近</string>
     <string name="inbox_tag_arriving_today">今天送达</string>
     <string name="inbox_tag_arriving_on">%1$s送达</string>
     <string name="conversation_card_account">账户</string>
@@ -136,10 +135,8 @@
     <string name="compose_message">消息</string>
 
     <string name="finance_empty_title">还没有交易</string>
-    <string name="finance_empty_subtitle">银行的支出和收入提醒会在这里汇总成你的财务概览。</string>
+    <string name="finance_empty_subtitle">银行的收支短信会显示在这里。</string>
     <string name="finance_month_spent">支出 %1$s</string>
-    <string name="finance_month_left_over">收入 %1$s，结余 %2$s</string>
-    <string name="finance_month_overspent">收入 %1$s，超支 %2$s</string>
     <string name="finance_month_desc">%1$s：支出 %2$s，收入 %3$s，净额 %4$s，%5$d 笔交易</string>
     <string name="finance_month_earlier">上个月</string>
     <string name="finance_month_later">下个月</string>
@@ -186,8 +183,8 @@
     <string name="account_balance_after">交易后余额：%1$s</string>
     <string name="account_reference">参考号：%1$s</string>
 
-    <string name="alerts_empty_title">没有即将到期的账单</string>
-    <string name="alerts_empty_subtitle">来自短信的账单提醒和还款日期会显示在这里。</string>
+    <string name="alerts_empty_title">暂无待办</string>
+    <string name="alerts_empty_subtitle">短信中的账单、包裹和行程会显示在这里。</string>
     <string name="inbox_filter_all">全部</string>
     <string name="alerts_filter_all">全部</string>
     <string name="alerts_filter_credit_cards">信用卡</string>
@@ -195,13 +192,9 @@
     <string name="alerts_filter_others">其他</string>
     <string name="alerts_past_reminders">历史提醒</string>
     <string name="alerts_due_on">到期 %1$s</string>
-    <string name="alerts_overdue">已逾期</string>
-    <string name="alerts_upcoming">即将到来</string>
-    <string name="alerts_due_today">今天到期</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="other">%1$d 天前到期</item>
     </plurals>
-    <string name="alerts_min_due">最低还款额</string>
     <string name="alerts_dismiss">忽略</string>
     <string name="alerts_type_credit_card">信用卡账单</string>
     <string name="alerts_type_emi">分期付款</string>
@@ -248,11 +241,11 @@
     <string name="finance_show_older">显示更早的（%1$d）</string>
     <string name="finance_hide_older">隐藏更早的</string>
 
-    <string name="rules_title">规则</string>
+    <string name="rules_title">归类规则</string>
     <string name="rules_empty_title">还没有规则</string>
     <string name="rules_empty_subtitle">规则决定消息如何归类。可从任意消息创建规则。</string>
-    <string name="rules_user_section">你的规则</string>
-    <string name="rules_builtin_section">内置规则</string>
+    <string name="rules_user_section">你的</string>
+    <string name="rules_builtin_section">内置</string>
     <string name="rules_new_rule">新建规则</string>
     <string name="rules_import">导入规则</string>
     <string name="rules_export">导出规则</string>
@@ -293,9 +286,85 @@
     <string name="onboarding_done">完成</string>
 
     <string name="settings_title">设置</string>
-    <string name="settings_group_general">通用</string>
+    <string name="alerts_type_flight">航班</string>
+    <string name="alerts_type_train">火车</string>
+    <string name="alerts_type_bus">巴士</string>
+    <string name="alerts_type_cab">出租车</string>
+    <string name="alerts_type_hotel">酒店</string>
+    <string name="alerts_type_booking">预订</string>
+    <string name="alerts_type_recharge">充值</string>
+    <string name="alerts_type_date">提醒</string>
+    <string name="alerts_step_ordered">已下单</string>
+    <string name="alerts_step_shipped">已发货</string>
+    <string name="alerts_step_out">派送中</string>
+    <string name="alerts_step_delivered">已送达</string>
+    <string name="alerts_leaves_at">%1$s 出发</string>
+    <string name="alerts_boarding_at">上车点：%1$s</string>
+    <string name="alerts_route">%1$s 到 %2$s</string>
+    <string name="alerts_coach">车厢</string>
+    <string name="alerts_seat">座位</string>
+    <string name="compose_recipient_hint">姓名或号码</string>
+    <string name="alerts_late">逾期</string>
+    <string name="alerts_no_date">无日期</string>
+    <string name="alerts_mark_paid">标为已付</string>
+    <string name="alerts_read_sms">查看短信</string>
+    <string name="alerts_minimum">最低 %1$s</string>
+    <string name="alerts_to_pay">待付</string>
+    <string name="alerts_to_pay_by">需在%1$s前付清</string>
+    <string name="alerts_to_pay_late">待付，已逾期</string>
+    <string name="inbox_pill_people">联系人</string>
+    <string name="inbox_pill_offers">优惠</string>
+    <string name="inbox_section_earlier">更早</string>
+    <string name="bin_kept">保留 30 天</string>
+    <string name="bin_gone_today">今天清除</string>
+    <string name="finance_spent_in">%1$s支出</string>
+    <string name="finance_left_of">收入 %2$s，还剩 %1$s</string>
+    <string name="finance_overspent">收入 %2$s，超支 %1$s</string>
+    <string name="finance_none_received">没有收入</string>
+    <string name="finance_accounts_cards">账户和卡</string>
+    <string name="finance_where_it_went">花在哪里</string>
+    <string name="finance_latest">最近</string>
+    <string name="finance_see_all">查看全部 %1$d 个</string>
+    <string name="finance_see_all_plain">查看全部</string>
+    <string name="finance_see_less">收起</string>
+    <string name="finance_due_on">%1$s到期</string>
+    <string name="finance_no_payee">短信中没有名称</string>
+    <string name="finance_your_note">你的备注：%1$s</string>
+    <string name="finance_filter_action">只看收入或支出</string>
+    <string name="account_balance">余额</string>
+    <string name="account_day_out">支出 %1$s</string>
+    <string name="account_day_in">收入 %1$s</string>
+    <string name="category_transfer">转账</string>
+    <string name="category_recharge">充值</string>
+    <string name="category_investment">投资</string>
+    <string name="cash_spent">花了</string>
+    <string name="cash_got">收到</string>
+    <string name="cash_balance">钱包里</string>
+    <string name="cash_wallet_subtitle">由你记录</string>
+    <string name="cash_wallet_currency_notice">现金以 %1$s 记录。你的货币是 %2$s。</string>
+    <string name="settings_group_app">应用</string>
+    <string name="settings_group_money_due">资金和待办</string>
+    <string name="settings_group_calls">通话和分享</string>
+    <string name="settings_section_appearance_hint">主题、字体和标志</string>
+    <string name="settings_section_notification_hint">声音和按钮</string>
+    <string name="settings_section_privacy_hint">应用锁和余额</string>
+    <string name="settings_section_inbox_hint">筛选和滑动</string>
+    <string name="settings_section_messages_hint">发送、签名和通话</string>
+    <string name="settings_section_otp_hint">复制和删除</string>
+    <string name="settings_section_cleanup_hint">屏蔽、静音、回收站</string>
+    <string name="settings_section_finance_hint">货币和现金</string>
+    <string name="settings_section_alerts_hint">显示内容</string>
+    <string name="settings_section_rules_hint">消息归到哪里</string>
+    <string name="settings_section_backup_hint">保存到你选择的文件夹</string>
+    <string name="settings_section_about_hint">版本、日志和支持</string>
+    <string name="settings_search_otp">验证码 OTP</string>
+    <string name="rules_order_note">你的规则优先于内置规则。</string>
+    <string name="rules_from_sender">来自 %1$s</string>
+    <string name="rules_says">包含“%1$s”</string>
+    <string name="rules_any_message">任何消息</string>
+    <string name="rules_any_sender">任何发送方</string>
+    <string name="rules_some_messages">部分消息</string>
     <string name="settings_group_messages">消息</string>
-    <string name="settings_group_tabs">标签页</string>
     <string name="settings_group_data">你的数据</string>
     <string name="settings_group_filters">筛选</string>
     <string name="settings_group_swipes">滑动</string>
@@ -329,7 +398,7 @@
     <string name="settings_conversation_shortcuts_on">桌面和分享菜单可能显示姓名和照片</string>
     <string name="settings_conversation_shortcuts_off">不会向桌面提供姓名或照片</string>
     <string name="settings_mute_refused_blocked">该发送方已被屏蔽 - 已屏蔽的发送方本就不会发出通知，无需静音。</string>
-    <string name="settings_section_backup">备份与恢复</string>
+    <string name="settings_section_backup">备份</string>
     <string name="settings_backup_now">备份</string>
     <string name="settings_backup_now_summary">将所有内容保存到文件</string>
     <string name="settings_restore">恢复</string>
@@ -371,16 +440,16 @@
     <string name="settings_inbox_visible_pills_summary_none">无</string>
     <string name="settings_inbox_visible_pills_hint">取消勾选即可隐藏筛选。</string>
     <string name="settings_finance_visible_pills_hint">取消勾选即可隐藏筛选。月度汇总始终保留。</string>
-    <string name="settings_alerts_visible_pills_hint">取消勾选即可隐藏筛选。全部隐藏时显示所有提醒。</string>
+    <string name="settings_alerts_visible_pills_hint">取消勾选即可隐藏筛选。全部隐藏时显示所有内容。</string>
     <string name="settings_inbox_unread_toggle">未读开关</string>
     <string name="settings_inbox_unread_toggle_on">位于收件箱顶部</string>
     <string name="settings_inbox_unread_toggle_off">已隐藏</string>
     <string name="settings_section_inbox">收件箱</string>
-    <string name="settings_section_finance">财务</string>
-    <string name="settings_section_alerts">提醒</string>
+    <string name="settings_section_finance">资金</string>
+    <string name="settings_section_alerts">待办</string>
     <string name="settings_show_inbox_tab">显示收件箱标签页</string>
-    <string name="settings_show_finance_tab">显示财务标签页</string>
-    <string name="settings_show_alerts_tab">显示提醒标签页</string>
+    <string name="settings_show_finance_tab">显示资金标签页</string>
+    <string name="settings_show_alerts_tab">显示待办标签页</string>
     <string name="settings_show_inbox_tab_off">消息仍会归类</string>
     <string name="settings_show_finance_tab_off">交易仍会保存</string>
     <string name="settings_show_alerts_tab_off">账单仍会跟踪</string>
@@ -394,17 +463,17 @@
     <string name="settings_theme">主题</string>
     <string name="settings_heading_font">标题字体</string>
     <string name="settings_dynamic_color">壁纸颜色</string>
-    <string name="settings_dynamic_color_summary">Android 12 及更高版本</string>
+    <string name="settings_dynamic_color_summary">替换标签页颜色。Android 12 及更高版本。</string>
     <string name="settings_show_rich_avatars">标志和照片</string>
-    <string name="settings_show_rich_avatars_on">显示在每个会话旁</string>
+    <string name="settings_show_rich_avatars_on">显示在每个发送方旁</string>
     <string name="settings_show_rich_avatars_off">改为显示首字母</string>
-    <string name="settings_message_text_size">消息文字大小</string>
+    <string name="settings_message_text_size">文字大小</string>
     <string name="message_text_size_small">小</string>
     <string name="message_text_size_default">默认</string>
     <string name="message_text_size_large">大</string>
     <string name="message_text_size_extra_large">特大</string>
     <string name="settings_time_format">时间格式</string>
-    <string name="time_format_system">跟随系统</string>
+    <string name="time_format_system">与手机一致</string>
     <string name="time_format_12_hour">12 小时制（下午 2:05）</string>
     <string name="time_format_24_hour">24 小时制（14:05）</string>
     <string name="settings_show_transaction_details">在银行消息下显示详情</string>
@@ -432,7 +501,7 @@
     <string name="delayed_send_cancel">取消</string>
 
     <string name="settings_show_balance">显示余额</string>
-    <string name="settings_show_balance_on">在财务中可见</string>
+    <string name="settings_show_balance_on">在资金中可见</string>
     <string name="settings_show_balance_off">解锁前隐藏</string>
     <string name="balance_hidden">余额已隐藏</string>
     <string name="balance_show_balances">显示余额</string>
@@ -492,7 +561,6 @@
     <string name="settings_swipe_dead_zone_height">高度</string>
     <string name="settings_swipe_dead_zone_percent">%1$d%%</string>
     <string name="settings_swipe_dead_zone_preview_description">三行收件箱的预览，每行都标出了滑动无效区</string>
-    <string name="settings_section_startup">启动</string>
     <string name="settings_default_screen">启动页面</string>
     <string name="notification_action_reply">回复</string>
     <string name="notification_action_call">通话</string>
@@ -502,7 +570,7 @@
     <string name="swipe_action_toggle_read">切换已读/未读</string>
     <string name="settings_sort_again">重新归类消息</string>
     <string name="settings_sort_again_summary">将规则也应用到旧消息</string>
-    <string name="settings_sort_confirm">所有消息将按当前规则重新归类，并更新财务和提醒。你的备注和信用卡额度会保留。</string>
+    <string name="settings_sort_confirm">所有消息将按当前规则重新归类，并更新资金和待办。你的备注和信用卡额度会保留。</string>
     <string name="settings_sort_go">归类</string>
     <string name="settings_sort_done">收件箱已归类</string>
     <string name="settings_sort_running">正在归类收件箱…</string>
@@ -528,7 +596,7 @@
     <string name="settings_clear_otp_done">已删除 %1$d 条验证码消息</string>
     <string name="settings_clear_otp_empty">没有可清除的验证码消息</string>
     <string name="action_continue">继续</string>
-    <string name="settings_section_rules">归类</string>
+    <string name="settings_section_rules">归类规则</string>
     <string name="rules_search_hint">搜索规则</string>
     <string name="rules_search_clear">清除规则搜索</string>
     <string name="rules_search_empty">没有规则匹配“%1$s”</string>
@@ -541,7 +609,7 @@
     <string name="settings_signature">签名</string>
     <string name="settings_signature_disabled">无</string>
     <string name="settings_signature_hint">附加在发出的消息后</string>
-    <string name="settings_section_about">关于</string>
+    <string name="settings_section_about">帮助与关于</string>
     <string name="settings_version">版本</string>
     <string name="settings_permissions">权限</string>
     <string name="settings_permissions_summary">各项权限的用途</string>
@@ -632,16 +700,16 @@
     <string name="source_message_deleted">原始消息已删除</string>
     <string name="account_open_message">打开消息</string>
 
-    <string name="alerts_past_reminders_count">较早的提醒（%1$d）</string>
-    <string name="alerts_expand_past">展开较早的提醒</string>
-    <string name="alerts_collapse_past">收起较早的提醒</string>
+    <string name="alerts_past_reminders_count">较早（%1$d）</string>
+    <string name="alerts_expand_past">显示较早的</string>
+    <string name="alerts_collapse_past">隐藏较早的</string>
     <string name="alerts_restore">恢复</string>
     <string name="alerts_delete_forever">删除</string>
     <string name="alerts_none_due">目前没有待处理的提醒。</string>
     <string name="alerts_show_more_older">显示更多（%1$d）</string>
     <string name="alerts_clear_older">清除较早的</string>
-    <string name="alerts_clear_older_title">清除较早的提醒？</string>
-    <string name="alerts_clear_older_message">全部 %1$d 条较早的提醒将被永久删除。来源消息仍保留在收件箱中。此操作无法撤销。</string>
+    <string name="alerts_clear_older_title">清除较早的？</string>
+    <string name="alerts_clear_older_message">全部 %1$d 条较早的项目将被永久删除。消息仍保留在收件箱中。此操作无法撤销。</string>
 
     <string name="rule_wizard_step_source">1. 来源消息</string>
     <string name="rule_wizard_step_source_hint">点按高亮的值，将其纳入规则。</string>
@@ -696,7 +764,7 @@
 
     <string name="sender_rule_title">始终归类为…</string>
     <string name="sender_rule_body">来自 %1$s 的所有消息 - 包括你已有的和以后收到的 - 都会归入你选择的分类。无需输入：应用会自动构建规则。</string>
-    <string name="sender_rule_hint">之后可在设置 → 归类中查找、编辑或删除此规则。</string>
+    <string name="sender_rule_hint">之后可在设置 → 归类规则中查找、编辑或删除此规则。</string>
     <string name="sender_rule_detailed">详细规则</string>
     <string name="sender_rule_saved">已将来自 %2$s 的 %1$d 条消息归类为%3$s。</string>
     <string name="sender_rule_saved_none">规则已保存：来自 %1$s 的新消息将归类为%2$s。</string>
@@ -706,7 +774,7 @@
 
     <string name="alerts_filter_delivery">快递</string>
     <string name="alerts_type_delivery">快递</string>
-    <string name="alerts_filter_travel">出行</string>
+    <string name="alerts_filter_travel">预订</string>
     <string name="alerts_type_travel">出行</string>
     <string name="alerts_expected_on">预计 %1$s</string>
     <string name="alerts_tracking_ref">单号：%1$s</string>
@@ -783,7 +851,7 @@
 
     <string name="conversation_short_code_may_not_reply">此类短号码可能不接受回复</string>
     <string name="conversation_reply_anyway">仍然回复</string>
-    <string name="conversation_reply_needs_number">回复只能发送到号码，不能发送到这样的发送方名称</string>
+    <string name="conversation_reply_needs_number">回复只能发送到号码</string>
     <string name="conversation_reply_no_address">此发送方没有可接收回复的地址</string>
 
     <string name="avatar_sender_logo">%1$s 标志</string>
@@ -804,9 +872,7 @@
     <string name="diagnostics_share_title">分享诊断日志</string>
     <string name="diagnostics_share_failed">无法准备报告文件。请重试。</string>
     <string name="category_important">重要</string>
-    <string name="category_promotional">推广</string>
-    <string name="category_personal">个人</string>
-    <string name="inbox_pill_transactional">交易</string>
+    <string name="inbox_pill_transactional">通知</string>
     <string name="category_unknown">未知</string>
     <string name="category_otp">验证码</string>
     <string name="category_spam">垃圾信息</string>
@@ -863,8 +929,11 @@
     <string name="finance_scope_change">更改计入的账户</string>
     <string name="account_group_title">账户分组</string>
     <string name="account_group_none">不分组</string>
-    <string name="account_group_help">将此账户加入分组，即可在财务页的本月数据中单独统计。账户及其短信不会改变。</string>
+    <string name="account_group_help">将此账户加入分组，即可在本月数据中单独统计。账户及其短信不会改变。</string>
     <string name="account_nickname_label">昵称（可选）</string>
     <string name="account_group_edit">更改分组或昵称</string>
     <string name="account_group_unavailable">分组需要已知的银行。在短信给出银行名称之前，此账户计入全部账户。</string>
+    <plurals name="bin_gone_in_days">
+        <item quantity="other">%1$d 天后清除</item>
+    </plurals>
 </resources>

@@ -1,13 +1,14 @@
 package app.clearsms.ui.finance
 
+import androidx.compose.ui.unit.dp
 import app.clearsms.ui.components.BalanceRevealButton
 import app.clearsms.ui.components.RevealButtonState
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 /**
- * The in-card reveal button's visibility state machine:
- * the "Show balances" button appears ONLY while balances are hidden
+ * The reveal eye's visibility state machine:
+ * "Show balances" appears ONLY while balances are hidden
  * (setting OFF and not unlocked); after a successful unlock it becomes the
  * "Hide balances" affordance (the only manual re-mask left on the screen);
  * with the setting ON nothing is masked so no control renders. The
@@ -22,7 +23,7 @@ class BalanceRevealButtonStateTest {
     }
 
     @Test
-    fun `hidden state shows the labelled Show balances button`() {
+    fun `hidden state offers Show balances`() {
         assertThat(BalanceRevealButton.state(gated = true, revealed = false)).isEqualTo(RevealButtonState.SHOW_REVEAL)
     }
 

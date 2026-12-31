@@ -8,6 +8,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
@@ -50,7 +51,7 @@ internal fun monthTitle(
     return if (month.year == current.year) title else "$title ${month.year}"
 }
 
-/** Pure aggregation of transactions into month buckets (chart + list headers). */
+/** Pure aggregation of transactions into month buckets. */
 object MonthlyAggregation {
     /**
      * Totals for the last [months] calendar months ending at [endMonth],
@@ -83,15 +84,19 @@ object MonthlyAggregation {
         }
     }
 
-    /** Transactions grouped by calendar month, newest month first, order inside preserved. */
-    fun groupByMonth(
-        transactions: List<TransactionEntity>,
-        zone: ZoneId = ZoneId.systemDefault(),
-    ): List<Pair<YearMonth, List<TransactionEntity>>> =
-        transactions
-            .groupBy { YearMonth.from(Instant.ofEpochMilli(it.timestamp).atZone(zone)) }
-            .toList()
-            .sortedByDescending { it.first }
+    /**
+     * The last of the [count] months drawn as bars while [shown] is picked.
+     * The window moves by whole pages, so the bars stay put while the user
+     * steps inside one.
+     */
+    fun barWindowEnd(
+        shown: YearMonth,
+        current: YearMonth,
+        count: Int,
+    ): YearMonth {
+        val back = ChronoUnit.MONTHS.between(shown, current).coerceAtLeast(0)
+        return current.minusMonths(back / count * count)
+    }
 
     /**
      * Net amount (credits − debits) across the [transactions] denominated in

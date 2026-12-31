@@ -78,7 +78,7 @@ class ScrollToTopTitleTest {
                 .contains("ScrollToTopTitle(")
             assertWithMessage("$path hands the shared title its own bar and list")
                 .that(text)
-                .containsMatch("ScrollToTopTitle\\(\\s*scrollBehavior = scrollBehavior,\\s*listState = listState,\\s*icon = ")
+                .containsMatch("ScrollToTopTitle\\(\\s*scrollBehavior = scrollBehavior,\\s*listState = listState,")
             assertWithMessage("$path scrolls the list the title targets")
                 .that(text)
                 .contains("state = listState")
@@ -92,7 +92,7 @@ class ScrollToTopTitleTest {
             assertWithMessage("$name should no longer exist").that(strings).doesNotContain("name=\"$name\"")
         }
         val title = source("ui/navigation/ScrollToTopTitle.kt")
-        assertThat(title).contains("titleWithDot(label)")
+        assertThat(title).contains("text = label,")
     }
 
     @Test

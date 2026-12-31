@@ -1,6 +1,8 @@
 package app.clearsms.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,23 +13,23 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,54 +58,77 @@ fun OtpBanner(
     displaySize: OtpDisplaySize = OtpDisplaySize.DEFAULT,
 ) {
     val clipboard = LocalClipboardManager.current
-    Card(
+    val copy = {
+        clipboard.setText(AnnotatedString(code))
+        onCopied()
+    }
+    // At a large text size the button moves below, so the code keeps the whole width.
+    val stacked = LocalDensity.current.fontScale > OtpCodeFit.STACKED_FONT_SCALE
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
-        Row(
+        Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .clickable(
                         onClickLabel = stringResource(R.string.otp_banner_open),
                         onClick = onOpenMessage,
-                    ).padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                    ).padding(start = 16.dp, bottom = 14.dp),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.otp_banner_from, senderName),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                OtpCode(code = code, ceilingSp = otpBannerFontSp(displaySize))
+                TooltipIconButton(
+                    label = stringResource(R.string.otp_banner_dismiss),
+                    onClick = onDismiss,
+                    icon = Icons.Outlined.Close,
+                )
             }
-            FilledIconButton(
-                onClick = {
-                    clipboard.setText(AnnotatedString(code))
-                    onCopied()
-                },
+            Row(
+                modifier = Modifier.padding(end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = stringResource(R.string.otp_banner_copy),
-                )
+                Box(Modifier.weight(1f)) {
+                    OtpCode(code = code, ceilingSp = otpBannerFontSp(displaySize))
+                }
+                if (!stacked) CopyButton(onClick = copy)
             }
-            IconButton(onClick = onDismiss) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.otp_banner_dismiss),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
+            if (stacked) CopyButton(onClick = copy, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
 
+/** Says "Copy", and "Copy code" to a screen reader. */
+@Composable
+private fun CopyButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spoken = stringResource(R.string.otp_banner_copy)
+    PillButton(
+        label = stringResource(R.string.action_copy),
+        icon = Icons.Outlined.ContentCopy,
+        onClick = onClick,
+        modifier = modifier.semantics { contentDescription = spoken },
+    )
+}
+
 /**
  * The code on ONE line, never wrapped, never truncated: shrinks from the
- * user's size setting ([ceilingSp]) only as far as the width the buttons
- * leave it requires, dropping the inter-digit spacing before it would go
+ * user's size setting ([ceilingSp]) only as far as the width the button
+ * leaves it requires, dropping the inter-digit spacing before it would go
  * under the readability floor. The decision is [OtpCodeFit.plan] over real
  * text measurement; the drawing is the same `BasicText` +
  * `TextAutoSize.StepBased` the conversation title uses (Material3 1.3's
@@ -129,11 +154,11 @@ private fun OtpCode(
     ceilingSp: Int,
 ) {
     // Exactly what Material3's Text(style = displaySmall, fontSize)
-    // built: the given style with the override merged in
+    // built: the given style with the overrides merged in
     // (M3 Text does not fold LocalTextStyle into an explicit style).
     val baseStyle =
         MaterialTheme.typography.displaySmall.merge(
-            TextStyle(fontSize = ceilingSp.sp),
+            TextStyle(fontSize = ceilingSp.sp, lineHeight = 1.15.em),
         )
     val color = MaterialTheme.colorScheme.onPrimaryContainer
     val measurer = rememberTextMeasurer()
@@ -186,7 +211,7 @@ private fun OtpBannerPreview() {
     ClearSmsTheme {
         OtpBanner(
             code = "482910",
-            senderName = "HDFC Bank",
+            senderName = "Quickcart",
             onCopied = {},
             onDismiss = {},
             onOpenMessage = {},

@@ -42,40 +42,34 @@ class SettingsCatalogTest {
             }
         assertThat(topLevel)
             .containsExactly(
-                "General" to "Appearance",
-                "General" to "Notifications",
-                "General" to "Privacy",
+                "App" to "Appearance",
+                "App" to "Notifications",
+                "App" to "Privacy",
+                "Messages" to "Inbox",
                 "Messages" to "Conversations",
-                "Messages" to "Sending",
-                "Messages" to "OTP",
+                "Messages" to "Codes",
                 "Messages" to "Blocked and deleted",
-                "Tabs" to "Inbox",
-                "Tabs" to "Finance",
-                "Tabs" to "Alerts",
-                "Tabs" to "Start screen",
-                "Your data" to "Sorting",
-                "Your data" to "Backup & restore",
-                "About" to "Support",
-                "About" to "About",
+                "Money and due" to "Money",
+                "Money and due" to "Due",
+                "Your data" to "Sorting rules",
+                "Your data" to "Backup",
+                "Your data" to "Help and about",
             ).inOrder()
     }
 
     @Test
-    fun `Start screen is the one direct row, every other entry opens a sub-screen`() {
-        val direct = settingsTopLevelEntries().filterIsInstance<SettingsTopLevelEntry.Direct>()
-        assertThat(direct.map { it.item }).containsExactly(SettingsItem.DEFAULT_SCREEN)
-        assertThat(SettingsItem.entries.filterNot { it.nested }).containsExactly(SettingsItem.DEFAULT_SCREEN)
+    fun `every page says in a few words what is inside`() {
+        for (section in SettingsSection.entries) {
+            val hint = context.getString(section.hintRes)
+            assertWithMessage("$section").that(hint).isNotEmpty()
+            assertWithMessage("$section").that(hint.length).isAtMost(30)
+        }
     }
 
     @Test
-    fun `a direct-entry section holds exactly one row - the thing rendered in place`() {
-        // Two rows behind a direct entry would leave one of them unreachable:
-        // there is no sub-screen to show it on.
-        for (section in SettingsSection.entries.filterNot { it.subScreen }) {
-            assertWithMessage("$section is a direct entry and must hold exactly one row")
-                .that(section.items)
-                .hasSize(1)
-        }
+    fun `every entry opens a sub-screen, no row sits on the main page`() {
+        assertThat(settingsTopLevelEntries().filterIsInstance<SettingsTopLevelEntry.Direct>()).isEmpty()
+        assertThat(SettingsItem.entries.filterNot { it.nested }).isEmpty()
     }
 
     @Test
@@ -118,11 +112,11 @@ class SettingsCatalogTest {
             .containsExactly(
                 "Theme",
                 "Heading font",
-                "Wallpaper colors",
+                "Text size",
+                "Time format",
                 "Logos and photos",
                 "Logo background",
-                "Message text size",
-                "Time format",
+                "Wallpaper colors",
             ).inOrder()
         assertThat(bySection["Notifications"])
             .containsExactly("Buttons", "Show amounts", "Sound and vibration")
@@ -131,39 +125,60 @@ class SettingsCatalogTest {
             .containsExactly("Lock app", "Lock again", "Hide text in notifications", "Show balances")
             .inOrder()
         assertThat(bySection["Conversations"])
-            .containsExactly("Details under bank messages", "Sort by", "Message actions", "Direct call", "Show in shortcuts and sharing")
-            .inOrder()
-        assertThat(bySection["Sending"])
-            .containsExactly("Signature", "Picture messages", "Plain letters", "Delivery reports", "Delay before sending", "Sending delay")
-            .inOrder()
-        assertThat(bySection["OTP"])
+            .containsExactly(
+                "Details under bank messages",
+                "Sort by",
+                "Message actions",
+                "Direct call",
+                "Show in shortcuts and sharing",
+                "Signature",
+                "Picture messages",
+                "Plain letters",
+                "Delivery reports",
+                "Delay before sending",
+                "Sending delay",
+            ).inOrder()
+        assertThat(bySection["Codes"])
             .containsExactly("Auto copy", "Auto delete", "Code size", "Delete old codes")
             .inOrder()
         assertThat(bySection["Blocked and deleted"])
             .containsExactly("Blocked", "Muted senders", "Archive", "Recycle bin")
             .inOrder()
         assertThat(bySection["Inbox"])
-            .containsExactly("Show Inbox tab", "Order", "Shown", "Unread switch", "Swipe right", "Swipe left", "No-swipe area")
+            .containsExactly(
+                "Show Inbox tab",
+                "Start screen",
+                "Order",
+                "Shown",
+                "Unread switch",
+                "Swipe right",
+                "Swipe left",
+                "No-swipe area",
+            ).inOrder()
+        assertThat(bySection["Money"])
+            .containsExactly("Show Money tab", "Opens on", "Order", "Shown", "Track cash", "Currency")
             .inOrder()
-        assertThat(bySection["Finance"])
-            .containsExactly("Show Finance tab", "Opens on", "Order", "Shown", "Track cash", "Currency")
+        assertThat(bySection["Due"])
+            .containsExactly("Show Due tab", "Order", "Shown")
             .inOrder()
-        assertThat(bySection["Alerts"])
-            .containsExactly("Show Alerts tab", "Order", "Shown")
-            .inOrder()
-        assertThat(bySection["Startup"]).containsExactly("Start screen")
-        assertThat(bySection["Sorting"])
+        assertThat(bySection["Sorting rules"])
             .containsExactly("Rules", "Sort messages again")
             .inOrder()
-        assertThat(bySection["Backup & restore"])
+        assertThat(bySection["Backup"])
             .containsExactly("Back up", "Restore", "Back up settings", "Restore settings", "How often", "Folder")
             .inOrder()
-        assertThat(bySection["Support"])
-            .containsExactly("UPI", "Paypal", "Star on GitHub")
-            .inOrder()
-        assertThat(bySection["About"])
-            .containsExactly("Version", "Source code", "Share diagnostic logs", "Permissions", "Privacy policy", "Open source licenses")
-            .inOrder()
+        assertThat(bySection["Help and about"])
+            .containsExactly(
+                "Version",
+                "Source code",
+                "Share diagnostic logs",
+                "UPI",
+                "Paypal",
+                "Star on GitHub",
+                "Permissions",
+                "Privacy policy",
+                "Open source licenses",
+            ).inOrder()
     }
 
     @Test
@@ -264,25 +279,21 @@ class SettingsCatalogTest {
         assertThat(search("star github")).containsExactly(SettingsItem.STAR_ON_GITHUB)
     }
 
-    // ---- Support section (renamed from Donate) ---------------------------
+    // ---- Support card, on Help and about -----------------------------------
 
     private fun supportRows(paypalEnabled: Boolean = PAYPAL_DONATION_ENABLED) =
-        visibleSettingsItems(everythingOn, paypalEnabled).filter { it.section == SettingsSection.DONATE }
+        visibleSettingsItems(everythingOn, paypalEnabled).filter { it.cardTitle == R.string.settings_section_support }
 
     @Test
-    fun `the section is labelled Support, keeps the DONATE route identity, and nothing still says Donate`() {
-        assertThat(sectionTitle(SettingsSection.DONATE)).isEqualTo("Support")
-        // The enum name is the sub-screen route segment and the highlight
-        // target; existing deep links must keep working after the rename.
-        assertThat(SettingsSection.DONATE.name).isEqualTo("DONATE")
-        assertThat(SettingsSection.DONATE.subScreen).isTrue()
+    fun `the card is labelled Support, and nothing still says Donate`() {
+        assertThat(context.getString(R.string.settings_section_support)).isEqualTo("Support")
+        assertThat(supportRows().map { it.section }.distinct()).containsExactly(SettingsSection.ABOUT)
         // No user-visible string anywhere still carries the old label.
         val strings = File(listOf("src/main/res/values", "app/src/main/res/values").first { File(it).isDirectory })
         val values = strings.listFiles { f -> f.extension == "xml" }!!.map { it.readText() }
         for (xml in values) {
             assertThat(xml).doesNotContain(">Donate<")
         }
-        assertThat(SettingsSection.entries.map(::sectionTitle)).doesNotContain("Donate")
     }
 
     @Test
@@ -292,7 +303,6 @@ class SettingsCatalogTest {
         assertThat(PAYPAL_DONATION_ENABLED).isFalse()
         assertThat(supportRows()).containsExactly(SettingsItem.UPI, SettingsItem.STAR_ON_GITHUB).inOrder()
         assertThat(supportRows(paypalEnabled = false)).doesNotContain(SettingsItem.PAYPAL)
-        // The section itself still has two rows, so its sub-screen is never empty.
         assertThat(supportRows()).hasSize(2)
     }
 
@@ -308,12 +318,11 @@ class SettingsCatalogTest {
     }
 
     @Test
-    fun `the PayPal flag touches nothing outside the Support section`() {
+    fun `the PayPal flag touches nothing but its own row`() {
         val off = visibleSettingsItems(everythingOn, paypalEnabled = false)
         val on = visibleSettingsItems(everythingOn, paypalEnabled = true)
         assertThat(on - off).containsExactly(SettingsItem.PAYPAL)
-        assertThat(off.filter { it.section != SettingsSection.DONATE })
-            .isEqualTo(on.filter { it.section != SettingsSection.DONATE })
+        assertThat(off).isEqualTo(on - SettingsItem.PAYPAL)
     }
 
     @Test
@@ -330,7 +339,7 @@ class SettingsCatalogTest {
 
     @Test
     fun `Star on GitHub opens the repository through the SAME url_source_code string as Source code`() {
-        assertThat(SettingsItem.STAR_ON_GITHUB.section).isEqualTo(SettingsSection.DONATE)
+        assertThat(SettingsItem.STAR_ON_GITHUB.section).isEqualTo(SettingsSection.ABOUT)
         assertThat(SettingsItem.STAR_ON_GITHUB.nested).isTrue()
         assertThat(title(SettingsItem.STAR_ON_GITHUB)).isEqualTo("Star on GitHub")
         // The summary says why starring helps rather than just repeating the title.
@@ -429,8 +438,9 @@ class SettingsCatalogTest {
                 everythingOn.copy(sections = EnabledSections(inbox = false, finance = false, alerts = true)),
                 paypalEnabled = true,
             )
+        // The start screen is about every tab, so it outlives the Inbox tab.
         assertThat(onlyAlerts.filter { it.section == SettingsSection.INBOX })
-            .containsExactly(SettingsItem.SHOW_INBOX_TAB)
+            .containsExactly(SettingsItem.SHOW_INBOX_TAB, SettingsItem.DEFAULT_SCREEN)
         assertThat(onlyAlerts.filter { it.section == SettingsSection.FINANCE })
             .containsExactly(SettingsItem.SHOW_FINANCE_TAB)
         assertThat(onlyAlerts.filter { it.section == SettingsSection.ALERTS })
@@ -483,14 +493,25 @@ class SettingsCatalogTest {
         assertThat(screen).contains("leadingIcon = { it.section.icon }")
         assertThat(Regex("leadingIcon = \\{ it\\.item\\?\\.icon \\}").findAll(screen).count()).isEqualTo(2)
 
-        // Decorative: the shared glyph composable passes a null content
-        // description, so TalkBack announces the row's label once.
-        val decorative = screen.substringAfter("private fun DecorativeRowIcon(").substringBefore("\n}\n")
-        assertThat(decorative).contains("contentDescription = null")
-        assertThat(decorative).contains("MaterialTheme.colorScheme.onSurfaceVariant")
-        // ...and every row-level leading slot goes through it, so no row can
+        // Decorative: every tile passes a null content description, so
+        // TalkBack announces the row's label once.
+        val tile = File(sourceRoot, "ui/components/Facts.kt").readText().substringAfter("fun IconTile(")
+        assertThat(tile).contains("contentDescription = null")
+        // ...and every row-level leading slot is a tile, so no row can
         // sneak in a described (double-announcing) icon.
-        assertThat(screen).doesNotContainMatch("leadingContent = \\{ Icon\\(")
+        val leading = Regex("leadingContent = (\\{ )?(\\w+)").findAll(screen).map { it.groupValues[2] }.toSet()
+        assertThat(leading).containsExactly("rowTile", "SectionTile")
+    }
+
+    @Test
+    fun `Money and Due wear their own tab's colours, taken from the theme`() {
+        val screen = File(sourceRoot, "ui/settings/SettingsScreen.kt").readText()
+        val tile = screen.substringAfter("private fun SectionTile(").substringBefore("private fun rowTile(")
+        assertThat(tile).contains("SettingsSection.FINANCE -> AppSection.FINANCE")
+        assertThat(tile).contains("SettingsSection.ALERTS -> AppSection.ALERTS")
+        // SectionTheme leaves wallpaper colours alone.
+        assertThat(tile).contains("SectionTheme(home)")
+        assertThat(screen).doesNotContain("Color(0x")
     }
 
     @Test
@@ -502,6 +523,10 @@ class SettingsCatalogTest {
         // The delay row is hidden while delayed sending is off; its neighbours stay apart.
         assertThat(SettingsItem.DELAYED_SEND_DELAY.card).isEqualTo(SettingsItem.DELAYED_SEND.card)
         assertThat(SettingsItem.OTP_AUTO_COPY.card).isEqualTo(SettingsItem.DELAYED_SEND.card)
+        // What used to be pages of their own are cards.
+        assertThat(SettingsItem.SIGNATURE.cardTitle).isEqualTo(R.string.settings_section_sending)
+        assertThat(SettingsItem.STAR_ON_GITHUB.cardTitle).isEqualTo(R.string.settings_section_support)
+        assertThat(SettingsItem.PERMISSIONS.cardTitle).isNull()
         assertThat(SettingsItem.OTP_AUTO_COPY.cardTitle).isNull()
         assertThat(SettingsItem.SWIPE_LEFT.cardTitle).isEqualTo(R.string.settings_group_swipes)
         assertThat(SettingsItem.SHOW_INBOX_TAB.cardTitle).isNull()

@@ -101,7 +101,8 @@ class SelectionActionOrderContractTest {
             .isEqualTo(messagesRows.indexOf(SettingsItem.MESSAGE_SORT_ORDER) + 1)
         // The Direct call toggle (what the Call button does) and the
         // shortcuts switch follow it.
-        assertThat(messagesRows.takeLast(3))
+        val at = messagesRows.indexOf(SettingsItem.SELECTION_ACTION_ORDER)
+        assertThat(messagesRows.subList(at, at + 3))
             .containsExactly(SettingsItem.SELECTION_ACTION_ORDER, SettingsItem.DIRECT_CALL, SettingsItem.CONVERSATION_SHORTCUTS)
             .inOrder()
         // Searchability (needs resources) is pinned in SettingsCatalogTest.

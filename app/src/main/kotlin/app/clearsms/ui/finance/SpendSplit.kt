@@ -6,24 +6,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.clearsms.R
@@ -32,17 +30,15 @@ import app.clearsms.domain.model.MerchantCategory
 import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.domain.model.TransactionType
 
-/** The parts of the month's spending bar. Colours are fixed, so a part keeps its colour every month. */
+/** The kinds of spending on the Money page. */
 enum class SpendGroup(
     @param:StringRes val label: Int,
-    internal val light: Color,
-    internal val dark: Color,
 ) {
-    BILLS(R.string.finance_spend_bills, Color(0xFF2F5BE0), Color(0xFF7EA2FF)),
-    FOOD(R.string.finance_spend_food, Color(0xFFE07A00), Color(0xFFFF9D3C)),
-    SHOPPING(R.string.finance_spend_shopping, Color(0xFFC02679), Color(0xFFF97FBF)),
-    TRAVEL(R.string.finance_spend_travel, Color(0xFF0A8F83), Color(0xFF2DD4BF)),
-    OTHER(R.string.finance_spend_other, Color(0xFF8A8A96), Color(0xFF7C7C88)),
+    BILLS(R.string.finance_spend_bills),
+    FOOD(R.string.finance_spend_food),
+    SHOPPING(R.string.finance_spend_shopping),
+    TRAVEL(R.string.finance_spend_travel),
+    OTHER(R.string.finance_spend_other),
     ;
 
     companion object {
@@ -83,71 +79,50 @@ object SpendSplit {
             .sortedWith(compareBy<SpendShare> { it.group == SpendGroup.OTHER }.thenByDescending { it.amount })
 }
 
-/** Smallest share a part is drawn at, so a small one can still be seen. */
-private const val MIN_DRAWN_SHARE = 0.02f
-
-/** The month's spending as one bar, with each part's name and amount below. */
+/** The month's spending by kind, one bar each. The largest fills its track. */
 @Composable
-internal fun SpendSplitChart(
+internal fun SpendBars(
     shares: List<SpendShare>,
     currency: String,
     modifier: Modifier = Modifier,
 ) {
-    val total = shares.sumOf { it.amount }
-    if (total <= 0) return
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val columns = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
-    Column(modifier) {
-        // The list below says the same thing in words.
-        Row(
-            Modifier.fillMaxWidth().height(14.dp).clip(CircleShape),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            shares.forEach { share ->
-                val part = (share.amount / total).toFloat().coerceAtLeast(MIN_DRAWN_SHARE)
-                Box(Modifier.weight(part).fillMaxHeight().background(share.group.color(dark)))
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            shares.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    row.forEach { SpendShareLabel(it, currency, dark, Modifier.weight(1f)) }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    val largest = shares.maxOfOrNull { it.amount }?.takeIf { it > 0 } ?: return
+    val stacked = FinanceRowLayout.amountBelowName()
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        shares.forEach { share ->
+            val part = (share.amount / largest).toFloat()
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(share.group.label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = if (stacked) Modifier.weight(1f) else Modifier.width(86.dp),
+                    )
+                    if (!stacked) SpendTrack(part, Modifier.weight(1f))
+                    Text(
+                        text = MoneyFormat.format(share.amount, currency),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        modifier = if (stacked) Modifier else Modifier.widthIn(min = 74.dp),
+                    )
                 }
+                if (stacked) SpendTrack(part, Modifier.fillMaxWidth().padding(top = 6.dp))
             }
         }
     }
 }
 
-private fun SpendGroup.color(isDark: Boolean): Color = if (isDark) dark else light
-
+/** The amount beside it says the same in words. */
 @Composable
-private fun SpendShareLabel(
-    share: SpendShare,
-    currency: String,
-    dark: Boolean,
+private fun SpendTrack(
+    part: Float,
     modifier: Modifier,
 ) {
-    Row(
-        modifier = modifier.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(Modifier.size(10.dp).background(share.group.color(dark), CircleShape))
-        Text(
-            text = stringResource(share.group.label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = MoneyFormat.format(share.amount, currency),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-        )
+    Box(modifier.height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)) {
+        Box(Modifier.fillMaxWidth(part).fillMaxHeight().background(MaterialTheme.colorScheme.primary, CircleShape))
     }
 }

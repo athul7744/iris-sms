@@ -1,5 +1,9 @@
 package app.clearsms.ui.finance
 
+import app.clearsms.data.db.AccountEntity
+import app.clearsms.data.db.ReminderEntity
+import app.clearsms.domain.model.ReminderType
+
 /**
  * Derived display figures for one credit card.
  *
@@ -39,6 +43,12 @@ sealed interface CardHeadline {
     /** Nothing usable yet: show a neutral "no limit data" state, never ₹0. */
     data object NoData : CardHeadline
 }
+
+/** A card's next bill, as its SMS gave it. Always rupees: the figure comes from a "Total due Rs" phrase. */
+data class CardDue(
+    val amount: Double,
+    val dueDate: Long,
+)
 
 /** Pure derivation of the credit-card figures so the selection rules are unit-testable. */
 object CreditCardFigures {
@@ -87,6 +97,27 @@ object CreditCardFigures {
             level = utilization?.let(Utilization::level) ?: UtilizationLevel.NORMAL,
         )
     }
+
+    /**
+     * The nearest bill of [account] still due on or after [todayStartMs]. The
+     * bank must match too: two cards can share the last four digits.
+     */
+    fun nextDue(
+        account: AccountEntity,
+        reminders: List<ReminderEntity>,
+        todayStartMs: Long,
+    ): CardDue? =
+        reminders
+            .filter {
+                it.type == ReminderType.CREDIT_CARD &&
+                    it.dismissedAt == null &&
+                    it.accountLast4 == account.accountNumber &&
+                    it.bankName.equals(account.bankName, ignoreCase = true)
+            }.mapNotNull { reminder ->
+                val amount = reminder.totalDue ?: return@mapNotNull null
+                val date = reminder.dueDate?.takeIf { it >= todayStartMs } ?: return@mapNotNull null
+                CardDue(amount, date)
+            }.minByOrNull { it.dueDate }
 
     /** Headline preference: available limit > legacy outstanding > neutral no-data. */
     fun headline(figures: CardFigures): CardHeadline =

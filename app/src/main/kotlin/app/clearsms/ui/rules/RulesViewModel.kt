@@ -41,10 +41,29 @@ data class RuleItem(
      * only useful thing to do with it is remove it.
      */
     val malformed: Boolean = false,
+    /** The rule's category as its JSON says it ("promotional"); null when it does not decode. */
+    val category: String? = null,
+    /** What the user's own rule looks for, for its plain sentence; null for a bundled or unreadable rule. */
+    val condition: RuleCondition? = null,
 ) {
     /** Whether tapping the row can show anything: enabled, in the table, and decodable. */
     val canOpen: Boolean get() = enabled && parkedEntry == null && !malformed
 }
+
+/**
+ * A rule's conditions in plain terms.
+ *
+ * @property sender the sender it is tied to, or null for any (or for one only a pattern can say).
+ * @property words words the message must have.
+ * @property simple whether [sender] and [words] are the whole rule.
+ * @property ownName the name the user typed; null for one the app made up.
+ */
+data class RuleCondition(
+    val sender: String?,
+    val words: List<String>,
+    val simple: Boolean,
+    val ownName: String?,
+)
 
 /**
  * Read-only view of a rule's full definition, shown when a BUNDLED rule is
@@ -253,8 +272,9 @@ class RulesViewModel
 
 /**
  * Case-insensitive rules search over name and id, so "hdfc" finds both
- * "HDFC Bank Debit Transaction" and `hdfc-debit-01`. A blank query keeps
- * everything (the pill is a filter, never a gate).
+ * "HDFC Bank Debit Transaction" and `hdfc-debit-01`, and over what the row
+ * says: the sender and the words. A blank query keeps everything (the pill
+ * is a filter, never a gate).
  */
 fun filterRules(
     rules: List<RuleItem>,
@@ -262,5 +282,8 @@ fun filterRules(
 ): List<RuleItem> {
     val q = query.trim()
     if (q.isEmpty()) return rules
-    return rules.filter { it.name.contains(q, ignoreCase = true) || it.id.contains(q, ignoreCase = true) }
+    return rules.filter { rule ->
+        val shown = listOfNotNull(rule.name, rule.id, rule.condition?.sender) + rule.condition?.words.orEmpty()
+        shown.any { it.contains(q, ignoreCase = true) }
+    }
 }

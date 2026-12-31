@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.data.repository.MessageRepository
+import app.clearsms.data.repository.UndoManager
 import app.clearsms.di.IoDispatcher
 import app.clearsms.domain.categorizer.SenderIdLookup
 import app.clearsms.domain.model.TimeFormat
@@ -29,13 +30,40 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 data class BinUiState(
     val items: List<InboxItem> = emptyList(),
+    /** [items] by the days they have left, the soonest to go first. */
+    val groups: List<BinGroup> = emptyList(),
     val richAvatars: Boolean = true,
     val loaded: Boolean = false,
 )
+
+/** Messages the bin removes within [daysLeft] days; 0 is overdue, gone at the next clean-up. */
+data class BinGroup(
+    val daysLeft: Int,
+    val items: List<InboxItem>,
+)
+
+private val DAY_MS = TimeUnit.DAYS.toMillis(1)
+
+/** Groups binned rows by the days left of their [UndoManager.BIN_RETENTION_MS], keeping each group's order. */
+internal fun binGroups(
+    items: List<InboxItem>,
+    nowMs: Long,
+): List<BinGroup> =
+    items
+        .groupBy { item ->
+            val leftMs = (item.message.deletedAt ?: nowMs) + UndoManager.BIN_RETENTION_MS - nowMs
+            // Rounded up: a message deleted a moment ago has 30 days.
+            TimeUnit.MILLISECONDS
+                .toDays(leftMs + DAY_MS - 1)
+                .toInt()
+                .coerceAtLeast(0)
+        }.toSortedMap()
+        .map { (daysLeft, rows) -> BinGroup(daysLeft, rows) }
 
 /** One-shot outcomes surfaced as snackbars on the bin screen. */
 sealed interface BinEvent {
@@ -81,8 +109,10 @@ class BinViewModel
                 // ...as does a 12/24-hour change (#158): the labels carry it.
                 settings.timeFormat,
             ) { messages, richAvatars, _, timeFormat ->
+                val items = messages.map { it.toInboxItem(timeFormat) }
                 BinUiState(
-                    items = messages.map { it.toInboxItem(timeFormat) },
+                    items = items,
+                    groups = binGroups(items, System.currentTimeMillis()),
                     richAvatars = richAvatars,
                     loaded = true,
                 )

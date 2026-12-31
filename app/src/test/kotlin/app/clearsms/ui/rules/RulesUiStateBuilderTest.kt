@@ -6,6 +6,7 @@ import app.clearsms.data.rules.RuleDefinition
 import app.clearsms.data.rules.RuleMatch
 import app.clearsms.data.rules.RuleSources
 import app.clearsms.data.rules.toEntity
+import app.clearsms.domain.rules.SenderRule
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.json.Json
 import org.junit.Test
@@ -149,6 +150,48 @@ class RulesUiStateBuilderTest {
         assertThat(item.enabled).isFalse()
         assertThat(item.parkedEntry).isNull()
         assertThat(item.canOpen).isFalse()
+    }
+
+    @Test
+    fun `a sender rule says its sender in plain text and drops the made-up name`() {
+        val definition = SenderRule.definition("VM-CTYBUS-S", "promotional", id = "bus")
+        val item = RulesUiStateBuilder.build(listOf(definition.toEntity(json, RuleSources.USER)), emptySet(), json).userRules.single()
+
+        assertThat(item.category).isEqualTo("promotional")
+        assertThat(item.condition).isEqualTo(RuleCondition(sender = "CTYBUS", words = emptyList(), simple = true, ownName = null))
+    }
+
+    @Test
+    fun `a rule that is more than a sender or words is not called simple, and keeps its own name`() {
+        val rows =
+            listOf(
+                row("body"),
+                row("words", name = "School", matchJson = """{"body_must_contain":["school fee"]}"""),
+                row("built-in", source = RuleSources.BUILTIN),
+            )
+        val state = RulesUiStateBuilder.build(rows, emptySet(), json)
+
+        assertThat(
+            state.userRules
+                .single { it.id == "body" }
+                .condition!!
+                .simple,
+        ).isFalse()
+        assertThat(state.userRules.single { it.id == "words" }.condition)
+            .isEqualTo(RuleCondition(sender = null, words = listOf("school fee"), simple = true, ownName = "School"))
+        // A bundled rule goes by its name; only its category is read.
+        assertThat(state.builtinRules.single().condition).isNull()
+        assertThat(state.builtinRules.single().category).isEqualTo("important")
+    }
+
+    @Test
+    fun `only a pattern that is plain text reads as a sender`() {
+        assertThat(RulesUiStateBuilder.literalOf("(?i)AB\\.CD\\+X")).isEqualTo("AB.CD+X")
+        assertThat(RulesUiStateBuilder.literalOf("(?i)NORTHBK|SOUTHBK")).isNull()
+        assertThat(RulesUiStateBuilder.literalOf("\\d{6}")).isNull()
+        assertThat(RulesUiStateBuilder.literalOf("(?i)")).isNull()
+        assertThat(RulesUiStateBuilder.literalOf("AB\\")).isNull()
+        assertThat(RulesUiStateBuilder.literalOf(null)).isNull()
     }
 
     @Test

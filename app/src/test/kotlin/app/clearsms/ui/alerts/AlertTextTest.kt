@@ -19,8 +19,13 @@ class AlertTextTest {
 
     @Test
     fun `a journey is titled by its train and the rest goes below`() {
-        assertThat(text(ReminderType.TRAVEL, "Travel", "Train 12345 \u00b7 DNR-BXR \u00b7 dep 11:58"))
+        assertThat(text(ReminderType.TRAVEL, "Train", "Train 12345 \u00b7 DNR-BXR \u00b7 dep 11:58"))
             .isEqualTo(AlertText("Train 12345", detail = "DNR-BXR, dep 11:58"))
+        // The kind is named in the app's language, whatever the stored label says.
+        assertThat(text(ReminderType.TRAVEL, "Zug", "Train 12345")).isEqualTo(AlertText("Zug 12345"))
+        assertThat(text(ReminderType.TRAVEL, "Termin", "Appointment \u00b7 Dr Verma \u00b7 10:30"))
+            .isEqualTo(AlertText("Termin", detail = "Dr Verma, 10:30"))
+        assertThat(text(ReminderType.TRAVEL, "Travel", "DEL-BOM")).isEqualTo(AlertText("Travel", detail = "DEL-BOM"))
         assertThat(text(ReminderType.TRAVEL, "Travel")).isEqualTo(AlertText("Travel"))
     }
 

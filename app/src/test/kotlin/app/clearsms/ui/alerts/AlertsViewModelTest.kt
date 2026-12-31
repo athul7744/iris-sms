@@ -8,7 +8,11 @@ import app.clearsms.data.db.ReminderEntity
 import app.clearsms.data.db.TransactionEntity
 import app.clearsms.data.repository.FinanceRepository
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.CurrencyCatalog
+import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.domain.model.ReminderType
+import app.clearsms.domain.parser.DeliveryStep
+import app.clearsms.domain.parser.DueKind
 import app.clearsms.testing.FakeSettingsRepository
 import app.clearsms.ui.finance.MessageLookup
 import app.clearsms.ui.finance.MessageRef
@@ -66,7 +70,7 @@ class AlertsViewModelTest {
         )
 
     @Test
-    fun `older alerts section is collapsed by default and toggles`() =
+    fun `older section is collapsed by default and toggles`() =
         runTest {
             val vm = viewModel()
 
@@ -207,7 +211,7 @@ class AlertsViewModelTest {
         }
 
     @Test
-    fun `opening alerts never clears history - clear older is explicit`() =
+    fun `opening the tab never clears history - clear older is explicit`() =
         runTest {
             val repository = FakeFinanceRepository()
 
@@ -266,7 +270,7 @@ class AlertsViewModelTest {
         }
 
     @Test
-    fun `lists split into overdue, today, later and older`() =
+    fun `lists split into late, dated, undated and older`() =
         runTest {
             fun due(
                 id: Long,
@@ -302,8 +306,11 @@ class AlertsViewModelTest {
             vm.uiState.test {
                 val state = loaded()
                 assertThat(state.overdue.map { it.id }).containsExactly(5L, 4L).inOrder()
-                assertThat(state.dueToday.map { it.id }).containsExactly(1L)
-                assertThat(state.dueLater.map { it.id }).containsExactly(2L, 3L).inOrder()
+                assertThat(state.timeline.map { it.reminder.id }).containsExactly(5L, 4L, 1L, 2L).inOrder()
+                assertThat(state.timeline.map { it.day.toEpochDay() - state.today.toEpochDay() })
+                    .containsExactly(-7L, -1L, 0L, 3L)
+                    .inOrder()
+                assertThat(state.undated.map { it.id }).containsExactly(3L)
                 assertThat(state.past.map { it.id }).containsExactly(6L, 7L, 8L, 9L).inOrder()
 
                 // "Clear older" ignores the pill, so its count does too.
@@ -312,6 +319,148 @@ class AlertsViewModelTest {
                 val filtered = expectMostRecentItem()
                 assertThat(filtered.past).hasSize(1)
                 assertThat(filtered.pastTotal).isEqualTo(4)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    private val today = LocalDate.of(2027, 1, 1)
+
+    private fun bill(
+        id: Long,
+        days: Long?,
+        total: Double?,
+        type: ReminderType = ReminderType.OTHER,
+    ) = reminder(id).copy(
+        type = type,
+        totalDue = total,
+        dueDate =
+            days?.let {
+                today
+                    .plusDays(it)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            },
+    )
+
+    private fun rupees(amount: Double) = MoneyFormat.format(amount, CurrencyCatalog.INR_CODE)
+
+    @Test
+    fun `a day is named once, on its first card`() {
+        val entries = dueTimeline(listOf(bill(1, -2, 10.0), bill(2, 4, 10.0), bill(3, 4, 10.0), bill(4, null, 10.0)))
+
+        assertThat(entries.map { it.reminder.id }).containsExactly(1L, 2L, 3L).inOrder()
+        assertThat(entries.map { it.opensDay }).containsExactly(true, true, false).inOrder()
+    }
+
+    @Test
+    fun `the amount to pay adds late and coming bills, never parcels or journeys`() {
+        val reminders =
+            listOf(
+                bill(1, -2, 1_450.0),
+                bill(2, 6, 2_150.0),
+                bill(3, null, 100.0),
+                bill(4, 9, null),
+                bill(5, 10, 999.0, ReminderType.DELIVERY),
+                bill(6, 11, 999.0, ReminderType.TRAVEL),
+            )
+
+        assertThat(amountToPay(reminders, today)).isEqualTo(ToPay(rupees(3_700.0), today.plusDays(6)))
+    }
+
+    @Test
+    fun `nothing owed shows no amount, and an unknown day names none`() {
+        assertThat(amountToPay(listOf(bill(1, 2, null), bill(2, 1, 5.0, ReminderType.DELIVERY)), today)).isNull()
+        assertThat(amountToPay(listOf(bill(1, null, 100.0)), today)).isEqualTo(ToPay(rupees(100.0), by = null))
+        // Late bills alone keep their day; beside an undated one the sum is not all late.
+        assertThat(amountToPay(listOf(bill(1, -2, 100.0)), today)).isEqualTo(ToPay(rupees(100.0), today.minusDays(2)))
+        assertThat(amountToPay(listOf(bill(1, -2, 100.0), bill(2, null, 50.0)), today))
+            .isEqualTo(ToPay(rupees(150.0), by = null))
+    }
+
+    private fun sms(
+        id: Long,
+        body: String,
+    ) = MessageEntity(
+        id = id,
+        threadId = 1,
+        sender = "VM-SAMPLE",
+        normalizedSender = "SAMPLE",
+        body = body,
+        timestamp = 1L,
+        category = Category.IMPORTANT,
+    )
+
+    @Test
+    fun `live cards read their message, older ones do not`() =
+        runTest {
+            val asked = mutableListOf<Long>()
+            val messages =
+                mapOf(
+                    10L to sms(10, "Your parcel AWB12345 is out for delivery today"),
+                    30L to sms(30, "Your parcel AWB99999 has been shipped"),
+                )
+            val vm =
+                AlertsViewModel(
+                    financeRepository =
+                        FakeFinanceRepository(
+                            upcoming = listOf(typed(1, ReminderType.DELIVERY), typed(2, ReminderType.CREDIT_CARD)),
+                            past = listOf(typed(3, ReminderType.DELIVERY)),
+                        ),
+                    settingsRepository = FakeSettingsRepository(),
+                    messageLookup =
+                        MessageLookup { id ->
+                            asked += id
+                            messages[id]
+                        },
+                    ioDispatcher = dispatcher,
+                )
+
+            vm.uiState.test {
+                val state = loaded()
+                assertThat(state.info.keys).containsExactly(1L, 2L)
+                assertThat(state.info[1L]?.details?.step).isEqualTo(DeliveryStep.OUT_FOR_DELIVERY)
+                assertThat(state.info[2L]?.kind).isEqualTo(DueKind.CARD_BILL)
+
+                // Another pill shows the same cards again: nothing is read twice.
+                vm.setFilter(AlertFilter.DELIVERY)
+                awaitItem()
+                assertThat(asked).containsExactly(10L)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the page says nothing is due only without a filter and with no live card`() {
+        assertThat(AlertsUiState(past = listOf(reminder(1))).nothingDue).isTrue()
+        assertThat(AlertsUiState(past = listOf(reminder(1)), filter = AlertFilter.EMI).nothingDue).isFalse()
+        assertThat(AlertsUiState(upcoming = listOf(reminder(1))).nothingDue).isFalse()
+        assertThat(AlertsUiState(overdue = listOf(reminder(1))).nothingDue).isFalse()
+    }
+
+    @Test
+    fun `filters are offered only when the page holds more than one kind`() =
+        runTest {
+            val vm =
+                viewModel(
+                    FakeFinanceRepository(
+                        upcoming = listOf(typed(1, ReminderType.EMI)),
+                        past = listOf(typed(2, ReminderType.DEPOSIT)),
+                    ),
+                )
+
+            vm.uiState.test {
+                assertThat(loaded().filterable).isFalse()
+
+                // Unfolding Older puts a second kind on the page.
+                vm.togglePastExpanded()
+                assertThat(awaitItem().filterable).isTrue()
+                vm.togglePastExpanded()
+                assertThat(awaitItem().filterable).isFalse()
+
+                // An active filter always keeps its pill, or nothing could clear it.
+                vm.setFilter(AlertFilter.EMI)
+                assertThat(awaitItem().filterable).isTrue()
                 cancelAndIgnoreRemainingEvents()
             }
         }

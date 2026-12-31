@@ -27,6 +27,20 @@ class ReminderParserTest {
     }
 
     @Test
+    fun `a card bill that will be deducted by autopay is a reminder for that day`() {
+        val result =
+            parser.parse(
+                "BP-HDFCBK",
+                "AutoPay Alert!\nYour HDFC Bank Credit Card 4400 bill\nTotal Amt: Rs.12500\n" +
+                    "will be deducted from your A/C 1234 on\n01/JAN/2027. Ignore if paid",
+            )
+        assertThat(result).isNotNull()
+        assertThat(result!!.type).isEqualTo(ReminderType.CREDIT_CARD)
+        assertThat(result.totalDue).isEqualTo(12500.0)
+        assertThat(result.dueDate).isEqualTo(LocalDate.of(2027, 1, 1))
+    }
+
+    @Test
     fun `emi reminder with four digit year`() {
         val result =
             parser.parse(
@@ -301,5 +315,14 @@ class ReminderParserTest {
         assertThat(parser.parseDate("12Nov'26", anchor)).isNull()
         // Not a month.
         assertThat(parser.parseDate("12Xyz", anchor)).isNull()
+    }
+
+    @Test
+    fun `the end of an offer is not a due date`() {
+        val offer = "Renew your plan at Rs 99 today. Offer valid till 12-01-2027. Your membership awaits."
+        assertThat(ReminderParser().parse("VM-SAMPLE", offer)).isNull()
+        // The membership's own end still is.
+        val own = "Your membership plan is up for renewal. Valid till 12-01-2027."
+        assertThat(ReminderParser().parse("VM-SAMPLE", own)?.dueDate).isEqualTo(LocalDate.of(2027, 1, 12))
     }
 }

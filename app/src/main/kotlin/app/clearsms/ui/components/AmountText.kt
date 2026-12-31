@@ -1,5 +1,6 @@
 package app.clearsms.ui.components
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,12 +15,12 @@ import app.clearsms.ui.theme.ClearSmsTheme
 import app.clearsms.ui.theme.LocalSemanticAmountColors
 
 /**
- * Amount rendered in its fixed semantic color - red for debits, green for
- * credits, blue for balance-only amounts - from
+ * Amount rendered in its fixed semantic color - green with a "+" for
+ * credits, plain ink and no sign for debits and balances - from
  * [app.clearsms.ui.theme.SemanticAmountColors], deliberately NOT the
  * Material `colorScheme` roles (which shift with the wallpaper on
- * Android 12+). Balances carry no +/− sign because no money moved. The
- * text comes from [MoneyFormat] driven by the row's stored [currency] -
+ * Android 12+). The text comes from [MoneyFormat] driven by the row's
+ * stored [currency] -
  * `₹1,23,456` for rupees, `$1.000` for Chilean pesos, `US$40.95` for a
  * foreign card spend - never a hardcoded rupee sign.
  */
@@ -31,6 +32,8 @@ fun AmountText(
     kind: AmountKind,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.titleMedium,
+    /** Shrinks a main figure to stay on one line; null lets the text wrap. */
+    autoSize: TextAutoSize? = null,
 ) {
     val colors = LocalSemanticAmountColors.current
     val color =
@@ -41,14 +44,15 @@ fun AmountText(
         }
     val text =
         when (kind) {
-            AmountKind.DEBIT -> MoneyFormat.signed(amount, positive = false, currencyCode = currency)
             AmountKind.CREDIT -> MoneyFormat.signed(amount, positive = true, currencyCode = currency)
-            AmountKind.BALANCE -> MoneyFormat.format(amount, currency)
+            AmountKind.DEBIT, AmountKind.BALANCE -> MoneyFormat.format(amount, currency)
         }
     Text(
         text = text,
         style = style,
-        fontWeight = FontWeight.SemiBold,
+        autoSize = autoSize,
+        maxLines = if (autoSize != null) 1 else Int.MAX_VALUE,
+        fontWeight = FontWeight.Bold,
         color = color,
         modifier = modifier,
     )

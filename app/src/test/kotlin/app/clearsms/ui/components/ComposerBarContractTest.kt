@@ -66,6 +66,18 @@ class ComposerBarContractTest {
     }
 
     @Test
+    fun `the dock keeps its place before the conversation knows which bar it gets`() {
+        assertThat(ComposerBarSpacing.DockHeight).isEqualTo(72.dp)
+        val screen = source("ui/conversation/ConversationScreen.kt")
+        val pending = screen.substringAfter("!state.loaded -> {").substringBefore("state.repliable -> {")
+        assertThat(pending).contains("ComposerDockPlaceholder()")
+        // Messages wait for the sender too, so none is drawn as a card and
+        // then redrawn as a bubble; the scroll to a target waits with them.
+        assertThat(screen).contains("if (!state.ready) return@Scaffold")
+        assertThat(screen).contains("LaunchedEffect(items.itemCount, state.ready)")
+    }
+
+    @Test
     fun `width reclaim never shrinks an interactive touch target`() {
         val bar = source("ui/components/MessageComposerBar.kt")
         // The attach affordance stays the stock TooltipIconButton, whose
@@ -80,8 +92,9 @@ class ComposerBarContractTest {
         // expansion around that box, which the padding must not undercut.
         val simBlock = bar.substringAfter("if (sim.visible)").substringBefore("// Send:")
         assertThat(simBlock).contains(".padding(6.dp)")
-        // Send is a full 48dp circle: a 24dp icon with a 12dp inset.
+        // Send is 48dp tall: a 24dp icon with a 12dp inset; and wider than that.
         assertThat(bar).contains("modifier = Modifier.padding(12.dp)")
+        assertThat(bar).contains("modifier = Modifier.defaultMinSize(minWidth = 64.dp)")
     }
 
     @Test

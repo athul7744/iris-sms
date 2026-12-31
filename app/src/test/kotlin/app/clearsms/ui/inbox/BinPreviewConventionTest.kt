@@ -42,6 +42,13 @@ class BinPreviewConventionTest {
     }
 
     @Test
+    fun `a screen reader can delete forever from the row itself`() {
+        assertWithMessage("the row's only button is Restore, so Delete forever must be an action on it")
+            .that(source)
+            .contains("CustomAccessibilityAction(deleteForeverLabel)")
+    }
+
+    @Test
     fun `deleting forever from the preview still goes through the confirmation`() {
         // The preview must not become a shortcut around the irreversible-action
         // confirmation: it hands off to the same confirm dialog the row does.

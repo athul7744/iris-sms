@@ -2,15 +2,10 @@ package app.clearsms.ui.inbox
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,8 +24,8 @@ import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.previewText
 
 /**
- * A row in Archived and the Recycle bin: an inbox row with two lines of text
- * and its category, whose [actions] sit below the text so they never squeeze it.
+ * A row in Archived and the Recycle bin: sender, message, then its category
+ * and time. [action] is one button at the end; two would squeeze the text.
  */
 @Composable
 internal fun StoredRow(
@@ -39,69 +34,62 @@ internal fun StoredRow(
     /** The row's own tap handling. */
     modifier: Modifier = Modifier,
     selected: Boolean = false,
-    actions: @Composable RowScope.() -> Unit,
+    action: @Composable () -> Unit,
 ) {
     val message = item.message
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier
-            .fillMaxWidth()
-            .background(if (selected) colors.secondaryContainer else colors.surface)
-            .padding(horizontal = 16.dp),
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(if (selected) colors.secondaryContainer else colors.surface)
+                .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (selected) {
-                SelectedCheckAvatar()
-            } else {
-                SenderAvatar(
-                    name = item.display.name,
-                    richAvatars = richAvatars,
-                    photoUri = item.display.photoUri,
-                    isKnownSender = item.display.isKnownSender,
-                    glyph = item.glyph,
-                )
-            }
-            Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = item.display.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).alignByBaseline(),
-                    )
-                    Text(
-                        text = item.timeLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                }
+        if (selected) {
+            SelectedCheckAvatar()
+        } else {
+            SenderAvatar(
+                name = item.display.name,
+                richAvatars = richAvatars,
+                photoUri = item.display.photoUri,
+                isKnownSender = item.display.isKnownSender,
+                glyph = item.glyph,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = item.display.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                // An MMS may have no text: MmsSnippet names photos and
+                // pending or failed downloads.
+                text =
+                    MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: remember(message.body) { previewText(message.body) },
+                // The snippet reads in its own direction (GitHub #139).
+                style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = colors.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CategoryBadge(category = message.category)
                 Text(
-                    // An MMS may have no text: MmsSnippet names photos and
-                    // pending or failed downloads.
-                    text =
-                        MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: remember(message.body) { previewText(message.body) },
-                    // The snippet reads in its own direction (GitHub #139).
-                    style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    text = item.timeLabel,
+                    style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
+                    maxLines = 1,
                 )
-                Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        CategoryBadge(category = message.category)
-                    }
-                    // Out by the button's own padding, so the icons end where the text does.
-                    Row(Modifier.offset(x = 12.dp)) {
-                        CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { actions() }
-                    }
-                }
             }
         }
-        HorizontalDivider(color = colors.outlineVariant)
+        CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { action() }
     }
 }

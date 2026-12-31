@@ -201,7 +201,7 @@ class MutedIndicatorContractTest {
         assertThat(gateStart).isGreaterThan(-1)
         assertThat(menu.indexOf("R.string.action_mute_sender")).isGreaterThan(gateStart)
         assertThat(menu.indexOf("R.string.action_change_category")).isGreaterThan(gateStart)
-        val gateEnd = Regex("HorizontalDivider\\(\\)\\s*\\}").find(menu)?.range?.last ?: -1
+        val gateEnd = Regex("changeCategoryOpen = true\\s*\\},\\s*\\)\\s*\\}").find(menu)?.range?.last ?: -1
         assertThat(gateEnd).isGreaterThan(menu.indexOf("R.string.action_change_category"))
         assertThat(menu.indexOf("R.string.action_delete_conversation")).isGreaterThan(gateEnd)
         // Wired: the entry opens the confirmation (and only it does), and the

@@ -97,7 +97,7 @@ class MessageTextDirectionContractTest {
         assertThat(conversation).contains("val alignment = if (item.outgoing) Alignment.CenterEnd else Alignment.CenterStart")
         assertThat(conversation).contains("horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start")
         // The time / SIM / tick row sits under the bubble, on the bubble's side.
-        assertThat(conversation).contains("if (lastInGroup) {")
+        assertThat(conversation).contains("if (lastInGroup && !card) {")
         // No forced text alignment anywhere in the conversation or composer:
         // Start is the only alignment, resolved per paragraph by the mechanism.
         for ((name, text) in listOf("ConversationScreen" to conversation, "MessageComposerBar" to composer)) {

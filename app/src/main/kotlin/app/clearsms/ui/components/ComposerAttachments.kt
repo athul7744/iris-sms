@@ -10,34 +10,29 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -121,7 +116,6 @@ fun rememberAttachmentLaunchers(
  * the "+" that opens it, no longer vanish with MMS: with MMS off the sheet
  * is just the Contact row.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AttachmentPickerSheet(
     onDismiss: () -> Unit,
@@ -129,7 +123,7 @@ fun AttachmentPickerSheet(
     mmsAvailable: Boolean,
     onInsertContact: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismiss) {
         if (mmsAvailable) {
             SheetOption(Icons.Outlined.Image, stringResource(R.string.compose_attach_photo)) {
                 onDismiss()
@@ -143,9 +137,9 @@ fun AttachmentPickerSheet(
                 onDismiss()
                 launchers.pickFile()
             }
-            // Attachments above, text below: the divider says these are not
+            // Attachments above, text below: the gap says these are not
             // the same kind of thing.
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            Spacer(Modifier.height(12.dp))
         }
         SheetOption(
             Icons.Outlined.Contacts,
@@ -155,6 +149,7 @@ fun AttachmentPickerSheet(
             onDismiss()
             onInsertContact()
         }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -165,12 +160,13 @@ private fun SheetOption(
     supporting: String? = null,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        // The sheet paints the surface; an opaque row would show as a band.
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+    CompactRow(
+        leadingContent = { IconTile(icon) },
         headlineContent = { Text(label) },
-        supportingContent = supporting?.let { { Text(it) } },
+        supportingContent =
+            supporting?.let {
+                { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            },
         modifier = Modifier.composeClickable(onClick = onClick),
     )
 }
@@ -187,7 +183,7 @@ fun AttachmentChipsRow(
     error: AttachmentError?,
     budgetBytes: Long,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(attachments, key = { it.id }) { attachment ->
                 AttachmentChip(attachment, onRemove)
@@ -241,11 +237,11 @@ private fun AttachmentChip(
                 model = attachment.file,
                 contentDescription = attachment.displayName,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)),
+                modifier = Modifier.size(72.dp).clip(MaterialTheme.shapes.small),
             )
         } else {
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Row(

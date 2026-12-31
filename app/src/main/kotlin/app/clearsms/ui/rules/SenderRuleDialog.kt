@@ -26,7 +26,6 @@ import app.clearsms.data.rules.RuleEngine
 import app.clearsms.domain.rules.SenderRule
 import app.clearsms.ui.components.AppSheet
 import app.clearsms.ui.components.DialogButton
-import app.clearsms.ui.components.FilterPill
 import app.clearsms.ui.components.displayName
 
 /**
@@ -69,7 +68,7 @@ fun SenderRuleDialog(
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SenderRule.CATEGORIES.forEach { option ->
-                        FilterPill(
+                        ChoicePill(
                             selected = category == option,
                             onClick = { category = option },
                             label = RuleEngine.categoryOf(option).displayName(),

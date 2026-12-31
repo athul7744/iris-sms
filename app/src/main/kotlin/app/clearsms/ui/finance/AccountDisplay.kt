@@ -1,8 +1,26 @@
 package app.clearsms.ui.finance
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 import app.clearsms.R
+
+/** A page's main figure shrinks to stay on one line. */
+@Composable
+internal fun mainFigureSize(): TextAutoSize =
+    TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = MaterialTheme.typography.displaySmall.fontSize)
+
+/** "1234"; null for an issuer-keyed card account (see [maskedAccountLabel]). */
+fun accountTail(accountNumber: String): String? = accountNumber.takeIf { number -> number.any { it.isDigit() } }
+
+/** "Northbank 1234", or the bank alone. */
+@Composable
+internal fun accountName(
+    bankName: String,
+    accountNumber: String,
+): String = listOfNotNull(bankName.ifBlank { stringResource(R.string.finance_unknown_bank) }, accountTail(accountNumber)).joinToString(" ")
 
 /**
  * "xx1234" for a real masked tail; null for an issuer-keyed card account.
@@ -16,8 +34,4 @@ import app.clearsms.R
  */
 @Composable
 fun maskedAccountLabel(accountNumber: String): String? =
-    if (accountNumber.any { it.isDigit() }) {
-        stringResource(R.string.finance_masked_account, accountNumber)
-    } else {
-        null
-    }
+    accountTail(accountNumber)?.let { stringResource(R.string.finance_masked_account, it) }

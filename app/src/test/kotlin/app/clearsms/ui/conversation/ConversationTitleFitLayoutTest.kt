@@ -42,7 +42,7 @@ class ConversationTitleFitLayoutTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val resolver = createFontFamilyResolver(context)
 
-    /** The app's titleLarge (SemiBold 22sp on a 28sp line) through the contract's style(). */
+    /** A 22sp title on a 28sp line, a step above the app's own, through the contract's style(). */
     private val barTitle =
         TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp)
 
@@ -128,21 +128,22 @@ class ConversationTitleFitLayoutTest {
             scale: Float,
         ) = layout(name, size, density(scale), widthDp = 260)
         assertThat(lines(22.sp, 1.0f).lineCount).isEqualTo(2)
-        // Scale 1.0: both lines fit at the full size (52.8dp of 64).
+        // Scale 1.0: both lines fit at the full size (52.8dp of 60).
         assertThat(pick(name, 1.0f, widthDp = 260)).isEqualTo(22.sp)
-        // Scale 1.5: 22sp's two lines (27dp each) overflow 64dp, so the
+        // Scale 1.5: 22sp's two lines (27dp each) overflow 60dp, so the
         // height-aware ellipsis keeps one line of it - which the sizer reads
-        // as "does not fit" - and 21sp (26.5dp) is the largest whose two
-        // lines fit: one step down, not a dropped line and not the floor.
-        // The model agrees exactly here (linesFit: 64.8dp fails, 63.6dp fits).
+        // as "does not fit" - and it steps down to the largest whose two
+        // lines fit: not a dropped line and not the floor. The model puts
+        // that at 18sp (57.6dp) with 19sp on the 60dp line itself.
         val at15 = lines(22.sp, 1.5f)
         assertThat(at15.lineCount).isEqualTo(1)
         assertThat(at15.isLineEllipsized(0)).isTrue()
         assertThat(ConversationTitleFit.fitsWithoutEllipsis(at15)).isFalse()
-        assertThat(pick(name, 1.5f, widthDp = 260)).isEqualTo(21.sp)
+        val pick15 = pick(name, 1.5f, widthDp = 260)
+        assertThat(pick15).isAnyOf(18.sp, 19.sp)
         assertThat(ConversationTitleFit.linesFit(22.sp, 2, density(1.5f))).isFalse()
-        assertThat(ConversationTitleFit.linesFit(21.sp, 2, density(1.5f))).isTrue()
-        val picked15 = lines(21.sp, 1.5f)
+        assertThat(ConversationTitleFit.linesFit(18.sp, 2, density(1.5f))).isTrue()
+        val picked15 = lines(pick15, 1.5f)
         assertThat(picked15.lineCount).isEqualTo(2)
         assertThat(picked15.isLineEllipsized(1)).isFalse()
         // Scale 2.0: even the floor's two lines (28dp each) overflow, so the
@@ -166,7 +167,7 @@ class ConversationTitleFitLayoutTest {
         assertThat(wide.lineCount).isEqualTo(2)
         assertThat(wide.isLineEllipsized(1)).isTrue()
         assertThat(ConversationTitleFit.fitsWithoutEllipsis(wide)).isFalse()
-        // Height overflow: two lines that do not fit 64dp collapse to one
+        // Height overflow: two lines that do not fit 60dp collapse to one
         // ellipsised line (height-aware ellipsis), read the same way.
         val tall = layout("Krishnamurthy Venkataraman", 22.sp, density(2.0f), widthDp = 260)
         assertThat(tall.lineCount).isEqualTo(1)

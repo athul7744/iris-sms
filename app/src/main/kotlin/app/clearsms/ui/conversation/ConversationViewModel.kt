@@ -27,6 +27,7 @@ import app.clearsms.diagnostics.DiagField.Companion.flag
 import app.clearsms.diagnostics.DiagField.Companion.id
 import app.clearsms.domain.categorizer.SenderIdLookup
 import app.clearsms.domain.model.MessageSortOrder
+import app.clearsms.domain.model.SubCategory
 import app.clearsms.domain.model.TimeFormat
 import app.clearsms.domain.model.sortTimestamp
 import app.clearsms.mms.DataSim
@@ -121,6 +122,8 @@ data class ConversationItem(
      * [app.clearsms.mms.DataSim.hintFor]).
      */
     val dataSimHint: DataSimHint? = null,
+    /** The tag on a card from a sender who takes no replies. Precomputed in the mapper. */
+    val fact: MessageFact? = null,
 )
 
 /**
@@ -140,13 +143,14 @@ internal fun MessageEntity.toConversationItem(
     dataSimHintFor: (MessageEntity) -> DataSimHint? = { null },
 ): ConversationItem {
     val shownAt = sortOrder.sortTimestamp(timestamp, dateSent)
+    val details = parseDetails(json, extractedDataJson)
     return ConversationItem(
         id = id,
         body = body,
         timestamp = shownAt,
         outgoing = isOutgoing,
         message = this,
-        details = parseDetails(json, extractedDataJson),
+        details = details,
         timeLabel =
             ClockFormat.clock(
                 Instant.ofEpochMilli(shownAt).atZone(ZoneId.systemDefault()),
@@ -156,6 +160,8 @@ internal fun MessageEntity.toConversationItem(
         deliveryStatus = if (isOutgoing) deliveryStatus else null,
         simLabel = simTagFor(subscriptionId),
         dataSimHint = if (isOutgoing && deliveryStatus == DeliveryStatus.FAILED) dataSimHintFor(this) else null,
+        // An amount in a scam is bait, not a fact.
+        fact = if (isOutgoing || subCategory == SubCategory.SCAM) null else MessageFact.from(details, timeStrings.locale),
     )
 }
 
@@ -236,6 +242,8 @@ data class ConversationUiState(
      */
     val activeSims: List<SimInfo> = emptyList(),
     val loaded: Boolean = false,
+    /** False only before the first read; true for an empty thread too, unlike [loaded]. */
+    val ready: Boolean = false,
 ) {
     /**
      * Whether the composer is shown: a subscriber number outright, a short
@@ -705,6 +713,7 @@ class ConversationViewModel
                     muted = first?.sender?.let { MutedSenderGate.matches(mutedSenders, it) } ?: false,
                     selectionActionOrder = actionOrder,
                     loaded = first != null,
+                    ready = true,
                 )
             }
                 // combine() maxes out at five flows; the bin setting rides a

@@ -1,12 +1,7 @@
 package app.clearsms.ui.finance
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,8 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -25,10 +21,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -44,14 +36,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,9 +55,8 @@ import app.clearsms.R
 import app.clearsms.data.db.TransactionEntity
 import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.ui.common.RelativeTime
-import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.common.rememberRelativeTimeStrings
-import app.clearsms.ui.components.AmountText
+import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.AppSheet
 import app.clearsms.ui.components.AppTextField
@@ -69,20 +64,23 @@ import app.clearsms.ui.components.BrandGlyph
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.FilterPill
+import app.clearsms.ui.components.GroupHeader
 import app.clearsms.ui.components.GroupedRow
+import app.clearsms.ui.components.MaskedAmountText
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
+import app.clearsms.ui.components.TurningArrow
+import app.clearsms.ui.components.Unfold
 import app.clearsms.ui.navigation.DetailTopBar
 import app.clearsms.ui.theme.LocalSemanticAmountColors
 import kotlinx.coroutines.launch
-import java.time.format.DateTimeFormatter
+import java.time.LocalDate
 
-// Pattern only - a user-facing month header, rendered in the display locale
-// per call (withLocale), so the month name follows the app language.
-private val MONTH_HEADER = DateTimeFormatter.ofPattern("MMMM yyyy")
-
-/** Account detail: chart, direction filter, monthly groups and expandable rows. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * An account's statement: its balance, then its payments day by day. The
+ * direction filter and the account group sit in the title bar, the month
+ * chart behind a quiet row.
+ */
 @Composable
 fun AccountDetailScreen(
     onBack: () -> Unit,
@@ -92,7 +90,8 @@ fun AccountDetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var noteDialogFor by remember { mutableStateOf<TransactionEntity?>(null) }
     var groupDialogOpen by rememberSaveable { mutableStateOf(false) }
-    // Single-expansion contract shared with the Finance tab's lists:
+    var chartOpen by rememberSaveable { mutableStateOf(false) }
+    // Single-expansion contract shared with the Money tab's lists:
     // at most one row shows its inline details at a time.
     var expandedTxId by rememberSaveable { mutableStateOf<Long?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -110,6 +109,7 @@ fun AccountDetailScreen(
         }
     }
 
+    val filterNames = TxFilter.entries.map { it.displayName() }
     Scaffold(
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
@@ -132,9 +132,17 @@ fun AccountDetailScreen(
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier.semantics { heading() },
                             )
-                            maskedAccountLabel(state.accountNumber)?.let { label ->
+                            val about =
+                                listOfNotNull(
+                                    maskedAccountLabel(state.accountNumber),
+                                    state.group?.let { it.groupName() },
+                                    state.nickname.takeIf { it.isNotBlank() },
+                                ).joinToString(", ")
+                            if (about.isNotEmpty()) {
                                 Text(
-                                    text = label,
+                                    text = about,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -143,23 +151,27 @@ fun AccountDetailScreen(
                     }
                 },
                 // No per-screen reveal eye here: the transaction list (individual
-                // amounts) is never masked, and the few gated figures follow the
-                // app-wide reveal set on the Finance dashboard (shared session
-                // state), so a toggle on this screen was redundant and confusing.
+                // amounts) is never masked, and the balance follows the
+                // app-wide reveal set on the Money tab (shared session state).
+                actions = {
+                    FilterMenu(
+                        options = filterNames,
+                        selectedIndex = state.filter.ordinal,
+                        onSelect = { viewModel.setFilter(TxFilter.entries[it]) },
+                    )
+                    MoreMenu(
+                        text = stringResource(R.string.account_group_title),
+                        description = stringResource(R.string.account_group_edit),
+                        onClick = { groupDialogOpen = true },
+                    )
+                },
             )
         },
     ) { padding ->
         if (state.loaded && state.groups.isEmpty() && state.filter == TxFilter.ALL) {
             Column(Modifier.fillMaxSize().padding(padding)) {
-                if (!state.canGroup) {
-                    AccountGroupUnavailable(Modifier.padding(16.dp))
-                } else {
-                    AccountGroupRow(
-                        group = state.group,
-                        nickname = state.nickname,
-                        onClick = { groupDialogOpen = true },
-                        modifier = Modifier.padding(16.dp),
-                    )
+                state.figure?.let {
+                    StatementFigure(it, state.balanceGated, state.balancesRevealed, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                 }
                 EmptyState(
                     icon = Icons.AutoMirrored.Outlined.ReceiptLong,
@@ -172,99 +184,41 @@ fun AccountDetailScreen(
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
         ) {
-            item(key = "group") {
-                if (state.canGroup) {
-                    AccountGroupRow(group = state.group, nickname = state.nickname, onClick = { groupDialogOpen = true })
-                } else {
-                    AccountGroupUnavailable()
-                }
+            // Always in the list, so data arriving later does not push the top out of view.
+            item(key = "figure") {
+                state.figure?.let { StatementFigure(it, state.balanceGated, state.balancesRevealed) }
             }
             item(key = "chart") {
-                GroupedRow(index = 0, count = 1, modifier = Modifier.padding(top = 12.dp)) {
-                    Column(Modifier.padding(vertical = 12.dp)) {
-                        Text(
-                            text = stringResource(R.string.account_monthly_chart),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).semantics { heading() },
-                        )
-                        MonthlyBarChart(data = state.chart)
-                    }
+                MonthChartRow(open = chartOpen, onToggle = { chartOpen = !chartOpen }, chart = state.chart)
+            }
+            if (state.filter != TxFilter.ALL) {
+                item(key = "filter") {
+                    // Says why rows are missing; a tap brings them back.
+                    FilterPill(
+                        label = filterNames[state.filter.ordinal],
+                        selected = true,
+                        onClick = { viewModel.setFilter(TxFilter.ALL) },
+                    )
                 }
             }
-            item(key = "filter") {
-                FlowRow(
-                    modifier = Modifier.padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TxFilter.entries.forEach { option ->
-                        FilterPill(
-                            selected = state.filter == option,
-                            onClick = { viewModel.setFilter(option) },
-                            label =
-                                when (option) {
-                                    TxFilter.ALL -> stringResource(R.string.account_filter_all)
-                                    TxFilter.DEBITED -> stringResource(R.string.account_filter_debited)
-                                    TxFilter.CREDITED -> stringResource(R.string.account_filter_credited)
-                                },
-                        )
-                    }
-                }
-            }
-            state.groups.forEach { group ->
-                item(key = "month_${group.month}") {
-                    // The totals drop below the month when they do not fit beside it.
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = MONTH_HEADER.withLocale(rememberDisplayLocale()).format(group.month.atDay(1)),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.semantics { heading() }.alignByBaseline(),
-                        )
-                        val amountColors = LocalSemanticAmountColors.current
-                        Row(Modifier.alignByBaseline(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
-                                text = MoneyFormat.signed(group.credits, positive = true, currencyCode = group.currency),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = amountColors.credit,
-                            )
-                            Text(
-                                text = MoneyFormat.signed(group.debits, positive = false, currencyCode = group.currency),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = amountColors.debit,
-                            )
-                        }
-                    }
-                    if (group.otherCurrencyCount > 0) {
-                        Text(
-                            text =
-                                pluralStringResource(
-                                    R.plurals.account_month_other_currency,
-                                    group.otherCurrencyCount,
-                                    group.otherCurrencyCount,
-                                ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp),
-                        )
-                    }
-                }
-                itemsIndexed(group.transactions, key = { _, it -> "tx_${it.id}" }) { index, tx ->
-                    GroupedRow(index, group.transactions.size) {
-                        TransactionRow(
-                            tx = tx,
-                            expanded = expandedTxId == tx.id,
-                            onToggleExpanded = { expandedTxId = TransactionExpansion.toggle(expandedTxId, tx.id) },
-                            loadSms = { viewModel.smsBodyFor(tx.rawSmsId) },
-                            balanceGated = state.balanceGated,
-                            balancesRevealed = state.balancesRevealed,
-                            onAddNote = { noteDialogFor = tx },
-                            onOpenMessage = { openTransaction(tx) },
-                        )
-                    }
+            val today = LocalDate.now()
+            state.groups.forEach { day ->
+                item(key = "day_${day.date}") { DayHeader(day, today) }
+                items(day.transactions, key = { "tx_${it.id}" }) { tx ->
+                    TransactionRow(
+                        tx = tx,
+                        withAccount = false,
+                        richAvatars = state.showRichAvatars,
+                        expanded = expandedTxId == tx.id,
+                        onToggleExpanded = { expandedTxId = TransactionExpansion.toggle(expandedTxId, tx.id) },
+                        loadSms = { viewModel.smsBodyFor(tx.rawSmsId) },
+                        balanceGated = state.balanceGated,
+                        balancesRevealed = state.balancesRevealed,
+                        onOpenMessage = { openTransaction(tx) },
+                        onAddNote = { noteDialogFor = tx },
+                    )
                 }
             }
             item(key = "tx_load_more") {
@@ -277,7 +231,17 @@ fun AccountDetailScreen(
         }
     }
 
-    if (groupDialogOpen && state.loaded) {
+    if (groupDialogOpen && state.loaded && !state.canGroup) {
+        // An "Unknown bank" account: say why it has no group.
+        AppAlertDialog(
+            onDismissRequest = { groupDialogOpen = false },
+            title = { Text(stringResource(R.string.account_group_title)) },
+            text = { Text(stringResource(R.string.account_group_unavailable)) },
+            confirmButton = {
+                TextButton(onClick = { groupDialogOpen = false }) { Text(stringResource(R.string.action_ok)) }
+            },
+        )
+    } else if (groupDialogOpen && state.loaded) {
         AccountGroupDialog(
             initialGroup = state.group,
             initialNickname = state.nickname,
@@ -302,65 +266,112 @@ fun AccountDetailScreen(
 }
 
 @Composable
-private fun TransactionRow(
-    tx: TransactionEntity,
-    expanded: Boolean,
-    onToggleExpanded: () -> Unit,
-    loadSms: suspend () -> String?,
-    balanceGated: Boolean,
-    balancesRevealed: Boolean,
-    onAddNote: () -> Unit,
-    onOpenMessage: () -> Unit,
+private fun TxFilter.displayName(): String =
+    stringResource(
+        when (this) {
+            TxFilter.ALL -> R.string.account_filter_all
+            TxFilter.DEBITED -> R.string.account_filter_debited
+            TxFilter.CREDITED -> R.string.account_filter_credited
+        },
+    )
+
+/** "Balance, 13:20" over the figure, masked with every other balance. */
+@Composable
+private fun StatementFigure(
+    figure: AccountFigure,
+    gated: Boolean,
+    revealed: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    val stacked = FinanceRowLayout.amountBelowName()
-    Box(
-        modifier =
-            Modifier.fillMaxWidth().clickable(
-                onClickLabel =
-                    if (expanded) {
-                        stringResource(R.string.finance_collapse_section)
-                    } else {
-                        stringResource(R.string.finance_expand_section)
+    val asOf = figure.asOf?.let { RelativeTime.format(it, rememberRelativeTimeStrings()) }
+    Column(modifier) {
+        Text(
+            text = listOfNotNull(stringResource(figure.label), asOf).joinToString(", "),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        MaskedAmountText(
+            amount = figure.amount,
+            currency = figure.currency,
+            kind = AmountKind.BALANCE,
+            gated = gated,
+            revealed = revealed,
+            style = MaterialTheme.typography.displaySmall,
+            autoSize = mainFigureSize(),
+        )
+    }
+}
+
+/** The six-month chart, folded away until asked for. */
+@Composable
+private fun MonthChartRow(
+    open: Boolean,
+    onToggle: () -> Unit,
+    chart: List<MonthlyTotals>,
+) {
+    Column {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable(
+                        onClickLabel =
+                            stringResource(if (open) R.string.finance_collapse_section else R.string.finance_expand_section),
+                        role = Role.Button,
+                        onClick = onToggle,
+                    ).heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.account_monthly_chart),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TurningArrow(open)
+        }
+        Unfold(open) {
+            GroupedRow(index = 0, count = 1) {
+                MonthlyBarChart(data = chart, modifier = Modifier.padding(vertical = 12.dp))
+            }
+        }
+    }
+}
+
+/** The day and what went out and came in on it, in the account's own currency. */
+@Composable
+private fun DayHeader(
+    day: DayGroup,
+    today: LocalDate,
+) {
+    val spent =
+        if (day.debits > 0) stringResource(R.string.account_day_out, MoneyFormat.format(day.debits, day.currency)) else null
+    val income =
+        if (day.credits > 0) stringResource(R.string.account_day_in, MoneyFormat.format(day.credits, day.currency)) else null
+    val credit = LocalSemanticAmountColors.current.credit
+    Column {
+        GroupHeader(title = dayTitle(day.date, today, rememberRelativeTimeStrings())) {
+            Text(
+                text =
+                    buildAnnotatedString {
+                        spent?.let { append(it) }
+                        if (spent != null && income != null) append(", ")
+                        income?.let { withStyle(SpanStyle(color = credit)) { append(it) } }
                     },
-                onClick = onToggleExpanded,
-            ),
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = tx.merchantName ?: tx.bankName.ifBlank { stringResource(R.string.finance_transaction) },
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = RelativeTime.format(tx.timestamp, rememberRelativeTimeStrings()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (stacked) AmountText(amount = tx.amount, currency = tx.currency, type = tx.type)
-                }
-                if (!stacked) AmountText(amount = tx.amount, currency = tx.currency, type = tx.type)
-            }
-            tx.note?.let { note ->
-                Text(
-                    text = note,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            AnimatedVisibility(visible = expanded) {
-                TransactionExpansionDetails(
-                    tx = tx,
-                    loadSms = loadSms,
-                    balanceGated = balanceGated,
-                    balancesRevealed = balancesRevealed,
-                    onOpenMessage = onOpenMessage,
-                    onAddNote = onAddNote,
-                )
-            }
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                // In large text it wraps and leaves room for the date.
+                modifier = Modifier.widthIn(max = 220.dp),
+            )
+        }
+        if (day.otherCurrencyCount > 0) {
+            Text(
+                text = pluralStringResource(R.plurals.account_month_other_currency, day.otherCurrencyCount, day.otherCurrencyCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -398,55 +409,6 @@ private fun FinanceAccountGroup?.groupName(): String =
     } else {
         FinanceAccountScope.entries.first { it.group == this }.displayName()
     }
-
-/** "Account group · Personal · Self": opens the group and nickname editor. */
-@Composable
-private fun AccountGroupRow(
-    group: FinanceAccountGroup?,
-    nickname: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    // A card like the chart below it, so the row lines up with the rest of
-    // the screen instead of sitting at the ListItem's own inset.
-    GroupedRow(index = 0, count = 1, modifier = modifier) {
-        AccountGroupListItem(group, nickname, onClick)
-    }
-}
-
-/** Shown instead of the group row for an "Unknown bank" account, so its absence is explained. */
-@Composable
-private fun AccountGroupUnavailable(modifier: Modifier = Modifier) {
-    GroupedRow(index = 0, count = 1, modifier = modifier) {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.account_group_title)) },
-            supportingContent = { Text(stringResource(R.string.account_group_unavailable)) },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
-    }
-}
-
-@Composable
-private fun AccountGroupListItem(
-    group: FinanceAccountGroup?,
-    nickname: String,
-    onClick: () -> Unit,
-) {
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.account_group_title)) },
-        supportingContent = { Text(listOf(group.groupName(), nickname).filter { it.isNotBlank() }.joinToString(" · ")) },
-        trailingContent = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(
-                    onClickLabel = stringResource(R.string.account_group_edit),
-                    role = Role.Button,
-                    onClick = onClick,
-                ),
-    )
-}
 
 /**
  * Choose this account's group and nickname. Both survive rotation; nothing

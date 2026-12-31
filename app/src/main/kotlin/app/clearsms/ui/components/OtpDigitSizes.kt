@@ -21,20 +21,20 @@ fun otpPreviewFontSp(size: OtpDisplaySize): Int =
 /**
  * Font size (sp) of the OTP digits in the in-app inbox banner. Larger than
  * the dialog preview (the banner is the primary reading surface) but the
- * same strictly increasing progression.
+ * same strictly increasing progression. The default is displaySmall's own size.
  */
 fun otpBannerFontSp(size: OtpDisplaySize): Int =
     when (size) {
-        OtpDisplaySize.OPTION_1 -> 26
-        OtpDisplaySize.OPTION_2 -> 32
-        OtpDisplaySize.OPTION_3 -> 38
-        OtpDisplaySize.OPTION_4 -> 44
-        OtpDisplaySize.OPTION_5 -> 50
+        OtpDisplaySize.OPTION_1 -> 34
+        OtpDisplaySize.OPTION_2 -> 44
+        OtpDisplaySize.OPTION_3 -> 50
+        OtpDisplaySize.OPTION_4 -> 56
+        OtpDisplaySize.OPTION_5 -> 62
     }
 
 /**
- * How the inbox banner's code fits the width the Copy and Dismiss buttons
- * leave it: on ONE line, every character drawn, shrinking from the user's
+ * How the inbox banner's code fits the width the Copy button
+ * leaves it: on ONE line, every character drawn, shrinking from the user's
  * size setting (the CEILING - a code that fits renders exactly as before)
  * no further than needed. A title may ellipsise; a code may not - a user
  * reading a truncated code enters the wrong one - so the degradation order
@@ -48,7 +48,7 @@ fun otpBannerFontSp(size: OtpDisplaySize): Int =
  *     the floor toward [LastResortMinFontSize];
  *  4. and if even that is too wide, the code is laid out at the last-resort
  *     size and PAINTED PAST its slot ([androidx.compose.ui.text.style.TextOverflow.Visible],
- *     `softWrap = false`, `maxLines = 1`) - over the buttons' margin, never
+ *     `softWrap = false`, `maxLines = 1`) - over the button's margin, never
  *     clipped by the text itself, never ellipsised, never wrapped.
  *
  * Step 4 is what makes the contract provable without arithmetic: a
@@ -57,9 +57,9 @@ fun otpBannerFontSp(size: OtpDisplaySize): Int =
  * 1-3 are what keep step 4 unreachable in practice: the extractor yields
  * 4-8 digits (`OtpParser`, `\d{4,8}`), and 8 unspaced digits at the
  * 12sp last resort are 8 x 0.6em x 12sp x 2.0 (the largest Android font
- * scale) = 115dp - narrower than the 172dp the slot keeps on a 320dp
- * screen (320 - 2x16 list padding - 20 - 8 card padding - 40 - 48
- * buttons), so on any phone the code fits on one line.
+ * scale) = 115dp - narrower than the 256dp the slot keeps on a 320dp
+ * screen (320 - 2x16 list padding - 2x16 card padding; at a large font the
+ * Copy button moves under the code), so on any phone the code fits on one line.
  *
  * Both floors are in sp ON PURPOSE (see `ConversationTitleFit`): they scale
  * with the user's font setting, so auto-shrinking can never undo a
@@ -74,6 +74,9 @@ object OtpCodeFit {
     /** A code is one line. Never two. */
     val MaxLines: Int = 1
 
+    /** Above this text size the banner's Copy button sits under the code, not beside it. */
+    const val STACKED_FONT_SCALE = 1.3f
+
     /** Between every character of the drawn code, until spacing is dropped. */
     val DigitSeparator: String = " "
 
@@ -83,7 +86,7 @@ object OtpCodeFit {
      * size the app already presents as a readable code, and 25% above the
      * 16sp body text the title's floor sits at - a code needs more than a
      * name does, each glyph must be told apart. Below the smallest banner
-     * option (26sp) so Option 1 has room to shrink too.
+     * option (34sp) so Option 1 has room to shrink too.
      */
     val MinFontSize: TextUnit = 20.sp
 
@@ -91,10 +94,8 @@ object OtpCodeFit {
      * Step 3's floor: Material3 labelSmall / bodySmall, the smallest text
      * the type scale defines and the smallest this app ever runs. Crossed
      * under only when the unspaced code is too wide at [MinFontSize]: of
-     * the extractor's 4-8 digit codes on a 320dp-or-wider screen, that is
-     * an 8-digit code on a 320dp screen at font scale above ~1.8 (8 x
-     * 0.6em x 20sp x 1.8 = 173dp vs the 172dp slot), which lands at 17sp -
-     * 34sp physical at scale 2.0. Never reached itself (see the object doc).
+     * the extractor's 4-8 digit codes on a 320dp-or-wider screen, none is.
+     * A split-screen window can be narrower.
      */
     val LastResortMinFontSize: TextUnit = 12.sp
 

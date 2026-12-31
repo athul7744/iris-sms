@@ -109,6 +109,7 @@ class ReminderParser(
             .firstNotNullOfOrNull { regex ->
                 regex
                     .find(body)
+                    ?.takeUnless { endsAnOffer(body, it) }
                     ?.groupValues
                     ?.get(1)
                     ?.let { parseDate(it, anchor) }
@@ -141,6 +142,14 @@ class ReminderParser(
         }
         return null
     }
+
+    /** "Offer valid till <date>", "OTP expires on <date>": the end of something nobody owes. */
+    private fun endsAnOffer(
+        body: String,
+        match: MatchResult,
+    ): Boolean =
+        ENDING_REGEX.matchesAt(body, match.range.first) &&
+            OFFER_LEAD_REGEX.containsMatchIn(body.substring(0, match.range.first).takeLast(OFFER_LEAD_LENGTH))
 
     /**
      * Parses the first recognizable DD-MM-YY(YY) or DD-MMM-YY(YY) date in
@@ -411,8 +420,16 @@ class ReminderParser(
                 // when it will. Bounded gap; a Tata Neu/CRED collect request
                 // ("will be debited from your account. To authorise, click
                 // ...") carries no date and never anchors.
-                "\\bwill\\s+be\\s+debited\\b[^\\n]{0,40}?\\bon\\s+($DATE)",
+                "\\bwill\\s+be\\s+(?:debited|deducted)\\b[^\\n]{0,40}?\\bon\\s+($DATE)",
             ).map { Regex("(?i)$it") }
+
+        val ENDING_REGEX = Regex("(?i)(?:valid|expir)")
+
+        /** What ends on the date, just before "valid till" or "expires on". */
+        val OFFER_LEAD_REGEX =
+            Regex("(?i)\\b(?:offers?|sale|deals?|discount|cashback|coupon|promo\\s?code|code|otp)\\b\\s*(?:is\\s+|are\\s+|will\\s+)?$")
+
+        const val OFFER_LEAD_LENGTH = 24
 
         /**
          * "Pay <up to 100 chars> by <date>" - gated on the body mentioning
@@ -504,7 +521,7 @@ class ReminderParser(
                 // Rs 59.00 on 03-Jul-26" and "INR 649.00 will be debited on
                 // 12/08/2026 from HDFC Bank Card".
                 "will\\s+be\\s+debited\\s+for\\s+$AMOUNT",
-                "$AMOUNT\\s+will\\s+be\\s+debited\\b",
+                "$AMOUNT\\s+will\\s+be\\s+(?:debited|deducted)\\b",
                 // "Bill amount Rs 890", "bill of Rs.2,340".
                 "bill\\s+(?:amount|of)\\s*:?\\s*$AMOUNT",
                 // "Your bill for JUL-26 on A/C xx1550 is INR 1178.82" - the

@@ -1,19 +1,24 @@
 package app.clearsms.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.clearsms.ui.theme.BarLabel
@@ -32,16 +37,24 @@ fun FilterPill(
     count: Int = 0,
 ) {
     val colors = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
+    val haptics = LocalHapticFeedback.current
+    val fill by animateColorAsState(if (selected) colors.primary else colors.surfaceContainerLow, Motion.change(), label = "pill_fill")
+    val ink by animateColorAsState(if (selected) colors.onPrimary else colors.onSurface, Motion.change(), label = "pill_ink")
     Surface(
         selected = selected,
-        onClick = onClick,
-        modifier = modifier,
-        shape = CircleShape,
-        color = if (selected) colors.primary else colors.surfaceVariant,
-        contentColor = if (selected) colors.onPrimary else colors.onSurface.copy(alpha = 0.85f),
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            onClick()
+        },
+        modifier = modifier.pressScale(source),
+        shape = MaterialTheme.shapes.small,
+        color = fill,
+        contentColor = ink,
+        interactionSource = source,
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 38.dp).padding(horizontal = 15.dp, vertical = 6.dp),
+            modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -58,12 +71,14 @@ fun PillButton(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    elevation: Dp = 6.dp,
+    elevation: Dp = 0.dp,
 ) {
+    val source = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier,
-        shape = CircleShape,
+        interactionSource = source,
+        modifier = modifier.pressScale(source),
+        shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         shadowElevation = elevation,

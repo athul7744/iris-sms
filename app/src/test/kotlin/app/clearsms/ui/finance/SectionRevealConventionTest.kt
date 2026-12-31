@@ -8,11 +8,11 @@ import java.io.File
  * Source-level invariants for the de-cramped Finance rows (in the spirit of
  * BalancePrivacyConventionTest):
  *
- * 1. The reveal control is SCREEN-level - the labelled button in the
- *    Finance summary card ([BalanceRevealCardButton]) and one top-bar eye
- *    on the account detail - never one per row. The reveal state machine
- *    machine itself is unchanged (see BalancePrivacyViewModelTest); this
- *    pins that every row reads the same shared (gated, revealed) pair.
+ * 1. The reveal control is SCREEN-level - one labelled eye floating at the
+ *    bottom ([app.clearsms.ui.components.BalanceRevealEye]) - never one per row,
+ *    and none on the account detail. The reveal state machine itself is
+ *    unchanged (see BalancePrivacyViewModelTest); this pins that every row
+ *    reads the same shared (gated, revealed) pair.
  * 2. No per-row open-in-new icon: the card itself navigates, and the source
  *    message moved to long-press with a proper accessibility label.
  * 3. Names get the room: two-line max with ellipsis via
@@ -26,43 +26,46 @@ class SectionRevealConventionTest {
     }
 
     @Test
-    fun `finance screen reveal moved into the summary card - no top-bar eye`() {
+    fun `the money and cash screens each have one reveal eye, never over the amounts`() {
+        for (path in listOf("ui/finance/FinanceScreen.kt", "ui/finance/CashScreen.kt")) {
+            val screen = source(path)
+            assertWithMessage("$path must host the reveal eye exactly once")
+                .that(Regex("BalanceRevealEye\\(").findAll(screen).count())
+                .isEqualTo(1)
+            assertWithMessage("$path must not float it over the list, where it would cover an amount")
+                .that(screen)
+                .doesNotContain("floatingActionButton")
+        }
         val text = source("ui/finance/FinanceScreen.kt")
-        assertWithMessage("FinanceScreen must not host the bare top-bar eye any more")
-            .that(text)
-            .doesNotContain("BalanceEyeButton(")
-        assertWithMessage("the labelled reveal button lives in the summary card, exactly once")
-            .that(Regex("BalanceRevealCardButton\\(").findAll(text).count())
-            .isEqualTo(1)
+        assertWithMessage("Money keeps it on the bottom card, within the thumb's reach")
+            .that(text.substringAfter("private fun FinanceDock(").substringBefore("internal fun FinanceTab.displayName"))
+            .contains("BalanceRevealEye(")
         assertWithMessage("rows must use the eye-free MaskedAmountText")
             .that(text)
             .contains("MaskedAmountText(")
     }
 
     @Test
-    fun `account detail has exactly one screen-level eye`() {
+    fun `account detail has no eye of its own`() {
         val text = source("ui/finance/AccountDetailScreen.kt")
         // Account detail deliberately has NO reveal eye: its main content is the
-        // transaction list (never masked), and the few gated figures follow the
-        // app-wide reveal set on the Finance dashboard (shared session state).
+        // transaction list (never masked), and the balance follows the
+        // app-wide reveal set on the Money tab (shared session state).
         assertWithMessage("AccountDetailScreen must not host its own reveal eye")
-            .that(Regex("BalanceEyeButton\\(").findAll(text).count())
+            .that(Regex("BalanceReveal(Eye|Fab|Action)\\(").findAll(text).count())
             .isEqualTo(0)
     }
 
     @Test
-    fun `reveal button lives inside the summary card without breaking the expand tap`() {
+    fun `the summary keeps its expand tap`() {
         val text = source("ui/finance/FinanceScreen.kt")
-        val card = text.substringAfter("private fun MonthSummaryCard")
-        assertWithMessage("the reveal button renders inside MonthSummaryCard")
-            .that(card)
-            .contains("BalanceRevealCardButton(")
-        assertWithMessage("the card's own expand tap (with its click label) must survive")
+        val card = text.substringAfter("private fun MonthSummarySection").substringBefore("private fun MonthBars")
+        assertWithMessage("the summary's own expand tap (with its click label) must survive")
             .that(card)
             .contains(".clickable(onClickLabel = clickLabel, onClick = onToggle)")
         assertWithMessage("the expand chevron must survive")
             .that(card)
-            .contains("if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore")
+            .contains("TurningArrow(expanded)")
     }
 
     @Test

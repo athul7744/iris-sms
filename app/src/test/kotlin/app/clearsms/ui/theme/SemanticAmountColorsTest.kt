@@ -16,16 +16,16 @@ import java.io.File
 class SemanticAmountColorsTest {
     @Test
     fun `light variant pins the exact fixed values`() {
-        assertThat(SemanticAmountColors.Light.debit).isEqualTo(Color(0xFFB3261E))
-        assertThat(SemanticAmountColors.Light.credit).isEqualTo(Color(0xFF1B5E20))
-        assertThat(SemanticAmountColors.Light.balance).isEqualTo(Color(0xFF0D47A1))
+        assertThat(SemanticAmountColors.Light.debit).isEqualTo(Color(0xFF16201D))
+        assertThat(SemanticAmountColors.Light.credit).isEqualTo(Color(0xFF1A6B3A))
+        assertThat(SemanticAmountColors.Light.balance).isEqualTo(Color(0xFF16201D))
     }
 
     @Test
     fun `dark variant pins the exact fixed values`() {
-        assertThat(SemanticAmountColors.Dark.debit).isEqualTo(Color(0xFFFFB4AB))
-        assertThat(SemanticAmountColors.Dark.credit).isEqualTo(Color(0xFFA5D6A7))
-        assertThat(SemanticAmountColors.Dark.balance).isEqualTo(Color(0xFF90CAF9))
+        assertThat(SemanticAmountColors.Dark.debit).isEqualTo(Color(0xFFF2F4F2))
+        assertThat(SemanticAmountColors.Dark.credit).isEqualTo(Color(0xFF7FD49A))
+        assertThat(SemanticAmountColors.Dark.balance).isEqualTo(Color(0xFFF2F4F2))
     }
 
     @Test

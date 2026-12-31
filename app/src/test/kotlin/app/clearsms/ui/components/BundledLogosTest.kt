@@ -104,6 +104,16 @@ class BundledLogosTest {
     }
 
     @Test
+    fun `peek answers only what is already decoded`() {
+        val cache = BundledLogoCache { key -> "bitmap:$key".takeIf { key != "ghost" } }
+        assertThat(cache.peek("hdfc")).isNull()
+        cache.get("hdfc")
+        cache.get("ghost")
+        assertThat(cache.peek("hdfc")).isEqualTo("bitmap:hdfc")
+        assertThat(cache.peek("ghost")).isNull()
+    }
+
+    @Test
     fun `a corrupt asset falls back to null instead of crashing`() {
         val cache = BundledLogoCache<String> { error("corrupt PNG") }
         assertThat(cache.get("bad")).isNull()

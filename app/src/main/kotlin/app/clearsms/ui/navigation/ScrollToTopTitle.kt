@@ -1,20 +1,12 @@
 package app.clearsms.ui.navigation
 
 import androidx.compose.animation.core.animate
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -23,23 +15,15 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearsms.R
 import kotlinx.coroutines.coroutineScope
@@ -63,22 +47,9 @@ object ScrollToTop {
     ): Boolean = firstVisibleItemIndex == TOP_INDEX && firstVisibleItemScrollOffset == 0
 }
 
-/** [text] followed by a full stop in the section's accent colour. */
-@Composable
-fun titleWithDot(text: String): AnnotatedString {
-    val accent = MaterialTheme.colorScheme.primary
-    return remember(text, accent) {
-        buildAnnotatedString {
-            append(text)
-            withStyle(SpanStyle(color = accent)) { append(".") }
-        }
-    }
-}
-
 /**
  * The ONE title shared by every top-level tab's app bar (Inbox, Finance,
- * Alerts), so the three cannot drift: icon tile, section name, tap-to-top
- * and the same accessibility action. Tapping the name animates [listState]
+ * Alerts), so the three cannot drift: section name, tap-to-top and the same accessibility action. Tapping the name animates [listState]
  * back to its first item AND re-expands the bar if it had collapsed. Only
  * the name is clickable, and the click carries an accessibility label so a
  * screen reader announces the gesture.
@@ -92,55 +63,39 @@ fun titleWithDot(text: String): AnnotatedString {
 fun ScrollToTopTitle(
     scrollBehavior: TopAppBarScrollBehavior,
     listState: LazyListState,
-    icon: ImageVector,
     label: String,
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val scope = rememberCoroutineScope()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(34.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(10.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
-        }
-        Text(
-            text = titleWithDot(label),
-            style = MaterialTheme.typography.headlineSmall,
-            // Long names and large text shrink before they are cut off.
-            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize),
-            modifier =
-                Modifier
-                    .minimumInteractiveComponentSize()
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
-                        onClickLabel = stringResource(R.string.action_scroll_to_top),
-                        role = Role.Button,
-                    ) {
-                        scope.launch { scrollToTop(listState, scrollBehavior.state) }
-                    }.then(
-                        if (accessibilityActions.isEmpty()) {
-                            Modifier
-                        } else {
-                            Modifier.semantics { customActions = accessibilityActions }
-                        },
-                    ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    Text(
+        text = label,
+        style = MaterialTheme.typography.headlineSmall,
+        // Long names and large text shrink before they are cut off.
+        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize),
+        modifier =
+            Modifier
+                .minimumInteractiveComponentSize()
+                .clickable(
+                    interactionSource = null,
+                    indication = null,
+                    onClickLabel = stringResource(R.string.action_scroll_to_top),
+                    role = Role.Button,
+                ) {
+                    scope.launch { scrollToTop(listState, scrollBehavior.state) }
+                }.then(
+                    if (accessibilityActions.isEmpty()) {
+                        Modifier
+                    } else {
+                        Modifier.semantics { customActions = accessibilityActions }
+                    },
+                ),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /**
- * The tabs' app bar: one compact row that stays put while the list scrolls,
- * with a hairline under it.
+ * The tabs' app bar: one compact row that stays put while the list scrolls.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,16 +104,13 @@ fun SectionTopBar(
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
-    Column {
-        TopAppBar(
-            title = title,
-            expandedHeight = TopBarHeight,
-            actions = actions,
-            scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface),
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
+    TopAppBar(
+        title = title,
+        expandedHeight = TopBarHeight,
+        actions = actions,
+        scrollBehavior = scrollBehavior,
+        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface),
+    )
 }
 
 /**

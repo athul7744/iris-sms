@@ -1,10 +1,8 @@
 package app.clearsms.ui.alerts
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,36 +11,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Flight
-import androidx.compose.material.icons.outlined.LocalShipping
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.Train
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,55 +38,65 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.data.db.ReminderEntity
-import app.clearsms.domain.model.CurrencyCatalog
-import app.clearsms.domain.model.MoneyFormat
-import app.clearsms.domain.model.ReminderType
+import app.clearsms.domain.parser.DueInfo
 import app.clearsms.ui.common.CrossScreenUndoEffect
 import app.clearsms.ui.common.rememberDisplayLocale
 import app.clearsms.ui.components.AppAlertDialog
-import app.clearsms.ui.components.AvatarDefaults
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.FilterPill
-import app.clearsms.ui.components.SenderAvatar
+import app.clearsms.ui.components.GroupHeader
+import app.clearsms.ui.components.Motion
+import app.clearsms.ui.components.StackedCard
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
-import app.clearsms.ui.components.TooltipIconButton
 import app.clearsms.ui.finance.FinanceRowLayout
-import app.clearsms.ui.finance.reminderGlyph
 import app.clearsms.ui.navigation.BottomBarSpace
 import app.clearsms.ui.navigation.PillConfig
 import app.clearsms.ui.navigation.ScrollToTopTitle
 import app.clearsms.ui.navigation.SearchSettingsActions
 import app.clearsms.ui.navigation.SectionTopBar
-import app.clearsms.ui.theme.LocalSemanticAmountColors
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 
-// Patterns only - rendered in the display locale per call (withLocale), so
-// the day and month names follow the app language.
-private val DAY_FORMAT = DateTimeFormatter.ofPattern("EEE d MMM")
-private val DAY_YEAR_FORMAT = DateTimeFormatter.ofPattern("d MMM yyyy")
+/** Beside the cards: wide enough for a day and a short month or "Today". */
+private val DayColumn = 56.dp
 
-/** Alerts: overdue, today's and upcoming reminders, then a collapsible section of older ones. */
+private const val OLDER_HEADER = "past_header"
+
+/** About 60 percent of what the bars leave free. A least height, so large text or a short screen just scrolls. */
+@Composable
+private fun nothingDueHeight(): Dp {
+    val window = LocalWindowInfo.current.containerSize.height
+    return with(LocalDensity.current) { window.toDp() } * 0.55f
+}
+
+/** Due: what is left to pay, a timeline of late and coming days, then a collapsible section of older cards. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlertsScreen(
@@ -125,6 +123,17 @@ fun AlertsScreen(
     // Bulk clear-older confirmation dialog.
     var confirmClearOlder by rememberSaveable { mutableStateOf(false) }
 
+    // Opening Older brings its header to the top, with the cards under it.
+    var olderTapped by remember { mutableStateOf(false) }
+    LaunchedEffect(state.pastExpanded) {
+        if (!state.pastExpanded || !olderTapped) return@LaunchedEffect
+        olderTapped = false
+        // One frame for the list to lay the new cards out: before that it has nowhere to scroll.
+        withFrameNanos {}
+        val header = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == OLDER_HEADER } ?: return@LaunchedEffect
+        listState.animateScrollBy(header.offset.toFloat(), Motion.move())
+    }
+
     val openReminder: (ReminderEntity) -> Unit = { reminder ->
         scope.launch {
             val ref = viewModel.sourceMessageFor(reminder.rawSmsId)
@@ -145,7 +154,6 @@ fun AlertsScreen(
                     ScrollToTopTitle(
                         scrollBehavior = scrollBehavior,
                         listState = listState,
-                        icon = Icons.Outlined.Notifications,
                         label = stringResource(R.string.nav_alerts),
                     )
                 },
@@ -161,39 +169,78 @@ fun AlertsScreen(
         // emission sets loaded. Those are not the user's values, so the body
         // stays blank (title bar only) until they are; same gate as the Inbox.
         if (!state.loaded) return@Scaffold
-        if (state.overdue.isEmpty() && state.upcoming.isEmpty() && state.past.isEmpty() && state.filter == AlertFilter.ALL) {
+        if (state.nothingDue && state.past.isEmpty()) {
             EmptyState(
-                icon = Icons.Outlined.NotificationsNone,
+                icon = Icons.Outlined.Event,
                 title = stringResource(R.string.alerts_empty_title),
                 subtitle = stringResource(R.string.alerts_empty_subtitle),
                 modifier = Modifier.padding(padding),
             )
             return@Scaffold
         }
-        val liveCard: @Composable (ReminderEntity) -> Unit = { reminder ->
-            ReminderCard(
-                reminder = reminder,
-                today = state.today,
-                richAvatars = state.showRichAvatars,
-                onOpen = { openReminder(reminder) },
-                onDismiss = { viewModel.dismiss(reminder.id) },
-            )
-        }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding()),
         ) {
+            state.toPay?.let { toPay ->
+                item(key = "to_pay") { ToPayLine(toPay, state.today) }
+            }
             // Every pill hidden = no pill row at all (shared PillConfig rule).
             if (state.pills.showsRow) {
-                item(key = "chips") {
-                    AlertsPillRow(state = state, onSelect = viewModel::setFilter)
+                if (state.filterable) {
+                    item(key = "chips") {
+                        AlertsPillRow(state = state, onSelect = viewModel::setFilter)
+                    }
                 }
             }
-            alertSection("overdue", R.string.alerts_overdue, state.overdue, urgent = true, card = liveCard)
-            alertSection("today", R.string.date_today, state.dueToday, card = liveCard)
-            alertSection("later", R.string.alerts_upcoming, state.dueLater, card = liveCard)
-            if (state.overdue.isEmpty() && state.upcoming.isEmpty()) {
+            items(state.timeline, key = { "up_${it.reminder.id}" }) { entry ->
+                TimelineRow(
+                    entry = entry,
+                    info = state.info[entry.reminder.id],
+                    movedIcons = viewModel.movedIcons,
+                    today = state.today,
+                    modifier = Modifier.animateItem(Motion.change(), Motion.move(), Motion.change()),
+                    onOpen = { openReminder(entry.reminder) },
+                    onDismiss = { viewModel.dismiss(entry.reminder.id) },
+                )
+            }
+            if (state.undated.isNotEmpty()) {
+                item(key = "title_undated") {
+                    GroupHeader(
+                        stringResource(R.string.alerts_no_date),
+                        Modifier.animateItem(Motion.change(), Motion.move(), Motion.change()).padding(horizontal = 16.dp),
+                    )
+                }
+                items(state.undated, key = { "up_${it.id}" }) { reminder ->
+                    ReminderCard(
+                        reminder = reminder,
+                        info = state.info[reminder.id],
+                        movedIcons = viewModel.movedIcons,
+                        today = state.today,
+                        onOpen = { openReminder(reminder) },
+                        modifier =
+                            Modifier
+                                .animateItem(Motion.change(), Motion.move(), Motion.change())
+                                .padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+                        onDismiss = { viewModel.dismiss(reminder.id) },
+                    )
+                }
+            }
+            if (state.nothingDue) {
+                // Fills most of the page, so Older sits low, near the thumb.
+                item(key = "nothing_due") {
+                    EmptyState(
+                        icon = Icons.Outlined.Event,
+                        title = stringResource(R.string.alerts_empty_title),
+                        subtitle = stringResource(R.string.alerts_empty_subtitle),
+                        modifier =
+                            Modifier
+                                .animateItem(Motion.change(), Motion.move(), Motion.change())
+                                .heightIn(min = nothingDueHeight()),
+                    )
+                }
+            } else if (state.overdue.isEmpty() && state.upcoming.isEmpty()) {
                 item(key = "none_due") {
                     Text(
                         text = stringResource(R.string.alerts_none_due),
@@ -204,11 +251,15 @@ fun AlertsScreen(
                 }
             }
             if (state.past.isNotEmpty()) {
-                item(key = "past_header") {
+                item(key = OLDER_HEADER) {
                     PastRemindersHeader(
                         count = state.past.size,
                         expanded = state.pastExpanded,
-                        onToggle = viewModel::togglePastExpanded,
+                        onToggle = {
+                            olderTapped = !state.pastExpanded
+                            viewModel.togglePastExpanded()
+                        },
+                        modifier = Modifier.animateItem(Motion.change(), Motion.move(), Motion.change()),
                     )
                 }
                 if (state.pastExpanded) {
@@ -220,15 +271,23 @@ fun AlertsScreen(
                         ReminderCard(
                             reminder = reminder,
                             today = state.today,
-                            richAvatars = state.showRichAvatars,
                             onOpen = { openReminder(reminder) },
+                            modifier =
+                                Modifier
+                                    .animateItem(Motion.change(), Motion.move(), Motion.change())
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
                             onRestore = { viewModel.restore(reminder.id) },
                             onDelete = { viewModel.deleteForever(reminder.id) },
                         )
                     }
                     val remaining = OlderPaging.remaining(total = state.past.size, requested = olderVisible)
                     item(key = "past_footer") {
-                        Row(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .animateItem(Motion.change(), Motion.move(), Motion.change())
+                                    .padding(horizontal = 16.dp),
+                        ) {
                             if (remaining > 0) {
                                 TextButton(onClick = { olderVisible = OlderPaging.grow(olderVisible) }) {
                                     Text(stringResource(R.string.alerts_show_more_older, remaining))
@@ -270,7 +329,7 @@ fun AlertsScreen(
 }
 
 /**
- * The Alerts filter chips: only the VISIBLE pills, in the user's order,
+ * The filter chips: only the VISIBLE pills, in the user's order,
  * keyed and selected by identity (see [PillConfig]).
  */
 @Composable
@@ -298,271 +357,189 @@ private fun AlertsPillRow(
     }
 }
 
-/** Collapsible section header: count in the title and a rotation-animated chevron. */
+/** The amount in the page's one large figure, and the day it is due by in quiet words after it. */
+@Composable
+private fun ToPayLine(
+    toPay: ToPay,
+    today: LocalDate,
+) {
+    val typography = MaterialTheme.typography
+    val colors = MaterialTheme.colorScheme
+    val words =
+        when {
+            toPay.by == null -> stringResource(R.string.alerts_to_pay)
+            toPay.by < today -> stringResource(R.string.alerts_to_pay_late)
+            else -> stringResource(R.string.alerts_to_pay_by, toPay.by.dateText(today))
+        }
+    // Large text already makes the smaller heading as big as the figure.
+    val figure = if (FinanceRowLayout.amountBelowName()) typography.headlineSmall else typography.displaySmall
+    Text(
+        text =
+            buildAnnotatedString {
+                withStyle(figure.toSpanStyle().copy(color = colors.onSurface)) { append(toPay.amount) }
+                append(" ")
+                append(words)
+            },
+        // Two sizes share the line, so it takes its height from them.
+        style = typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified),
+        color = colors.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+    )
+}
+
+/** The Older section's header: a folded stack with its count and a chevron that turns. */
 @Composable
 private fun PastRemindersHeader(
     count: Int,
     expanded: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val rotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f, label = "past_chevron")
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(
-                    onClickLabel =
-                        if (expanded) {
-                            stringResource(R.string.alerts_collapse_past)
-                        } else {
-                            stringResource(R.string.alerts_expand_past)
-                        },
-                    onClick = onToggle,
-                ).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.alerts_past_reminders_count, count),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        Icon(
-            imageVector = Icons.Outlined.ExpandMore,
-            contentDescription =
-                if (expanded) {
-                    stringResource(R.string.alerts_collapse_past)
-                } else {
-                    stringResource(R.string.alerts_expand_past)
-                },
-            modifier = Modifier.rotate(rotation),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** A titled run of cards; nothing at all when [reminders] is empty. */
-private fun LazyListScope.alertSection(
-    name: String,
-    @StringRes title: Int,
-    reminders: List<ReminderEntity>,
-    urgent: Boolean = false,
-    card: @Composable (ReminderEntity) -> Unit,
-) {
-    if (reminders.isEmpty()) return
-    item(key = "title_$name") {
-        val colors = MaterialTheme.colorScheme
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, Motion.move(), label = "past_chevron")
+    val action = stringResource(if (expanded) R.string.alerts_collapse_past else R.string.alerts_expand_past)
+    StackedCard(modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 6.dp)) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp)
-                    .semantics(mergeDescendants = true) { heading() },
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .clickable(onClickLabel = action, onClick = onToggle)
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(title),
+                text = stringResource(R.string.alerts_past_reminders_count, count),
                 style = MaterialTheme.typography.titleLarge,
-                color = if (urgent) colors.error else colors.onSurface,
-                modifier = Modifier.alignByBaseline(),
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
-            Text(
-                text = reminders.size.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.alignByBaseline(),
+            Icon(
+                imageVector = Icons.Outlined.ExpandMore,
+                contentDescription = action,
+                modifier = Modifier.rotate(rotation),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-    items(reminders, key = { "up_${it.id}" }) { card(it) }
 }
 
 /**
- * One alert: what it is, who it is from, the amount and when. A live alert
- * passes [onDismiss]; one in the Older section passes [onDelete], plus
- * [onRestore] to bring a dismissed one back.
+ * One card with its day on the left, shown once per day. In large text the
+ * day goes above the card, which needs the whole width.
  */
 @Composable
-private fun ReminderCard(
-    reminder: ReminderEntity,
+private fun TimelineRow(
+    entry: DueEntry,
+    info: DueInfo?,
+    movedIcons: MutableSet<Long>,
     today: LocalDate,
-    richAvatars: Boolean,
     onOpen: () -> Unit,
-    onDismiss: (() -> Unit)? = null,
-    onRestore: (() -> Unit)? = null,
-    onDelete: (() -> Unit)? = null,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val typeName = reminder.type.displayName()
-    val text = alertText(reminder, typeName)
-    val details =
-        listOfNotNull(
-            text.type,
-            text.detail,
-            text.reference?.let { stringResource(R.string.alerts_tracking_ref, it) },
-            text.last4?.let { stringResource(R.string.finance_masked_account, it) },
-        ).joinToString(", ")
-    val stacked = FinanceRowLayout.amountBelowName()
-    // Bill figures come from the rupee-anchored reminder grammar
-    // ("Total due Rs ..."), so they render as rupees.
-    val amount: @Composable (Modifier) -> Unit = { modifier ->
-        reminder.totalDue?.let {
-            Text(
-                text = MoneyFormat.format(it, CurrencyCatalog.INR_CODE),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = modifier,
-            )
+    val late = entry.day < today
+    val row = modifier.padding(start = 16.dp, end = 16.dp, top = if (entry.opensDay) 12.dp else 0.dp, bottom = 6.dp)
+    val card: @Composable (Modifier) -> Unit = { cardModifier ->
+        ReminderCard(
+            reminder = entry.reminder,
+            info = info,
+            movedIcons = movedIcons,
+            today = today,
+            onOpen = onOpen,
+            modifier = cardModifier,
+            onMarkPaid = onDismiss.takeIf { late },
+            onDismiss = onDismiss.takeUnless { late },
+        )
+    }
+    if (FinanceRowLayout.amountBelowName()) {
+        Column(row) {
+            if (entry.opensDay) DayLine(entry.day, today)
+            card(Modifier)
+        }
+    } else {
+        Row(row, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.width(DayColumn)) {
+                if (entry.opensDay) DayMark(entry.day, today)
+            }
+            card(Modifier.weight(1f))
         }
     }
-    Surface(
+}
+
+/** The day number over its month, or over "Late" or "Today"; a screen reader hears the whole date. */
+@Composable
+private fun DayMark(
+    day: LocalDate,
+    today: LocalDate,
+) {
+    val colors = MaterialTheme.colorScheme
+    val state = dayState(day, today)
+    val locale = rememberDisplayLocale()
+    val month =
+        remember(day, today, locale) {
+            day.format(DateTimeFormatter.ofPattern(if (day.isNear(today)) "MMM" else "MMM yyyy", locale))
+        }
+    val spoken = listOfNotNull(day.dateText(today), state).joinToString(", ")
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.5.dp),
-        shape = RoundedCornerShape(18.dp),
-        color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+                .padding(top = 6.dp)
+                .clearAndSetSemantics {
+                    contentDescription = spoken
+                    heading()
+                },
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            Modifier
-                .clickable(onClickLabel = stringResource(R.string.finance_open_source_sms), onClick = onOpen)
-                .padding(start = 14.dp, end = if (onDismiss != null) 0.dp else 14.dp),
-        ) {
-            AlertAvatar(reminder, richAvatars, Modifier.padding(top = 13.dp))
-            Column(Modifier.weight(1f).padding(start = 12.dp, top = 13.dp, bottom = if (onDelete != null) 4.dp else 13.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = text.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).alignByBaseline(),
-                    )
-                    if (!stacked) amount(Modifier.alignByBaseline())
-                }
-                if (details.isNotEmpty()) {
-                    Text(
-                        text = details,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                if (stacked) amount(Modifier)
-                reminder.minDue?.let {
-                    Text(
-                        text = stringResource(R.string.alerts_min_due) + " " + MoneyFormat.format(it, CurrencyCatalog.INR_CODE),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                AlertDateTag(reminder, today, old = onDismiss == null)
-                if (onDelete != null) {
-                    // Older section: a dismissed card can come back; either
-                    // kind can be deleted for good.
-                    Row(Modifier.offset(x = (-12).dp)) {
-                        if (reminder.dismissedAt != null && onRestore != null) {
-                            TextButton(onClick = onRestore) { Text(stringResource(R.string.alerts_restore)) }
-                        }
-                        TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = colors.error)) {
-                            Text(stringResource(R.string.alerts_delete_forever))
-                        }
-                    }
-                }
-            }
-            if (onDismiss != null) {
-                TooltipIconButton(
-                    label = stringResource(R.string.alerts_dismiss) + ", " + text.title,
-                    onClick = onDismiss,
-                    icon = Icons.Outlined.Close,
-                    tint = colors.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-/** The sender's avatar, or a plain icon for a journey or bill that names no sender. */
-@Composable
-private fun AlertAvatar(
-    reminder: ReminderEntity,
-    richAvatars: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val sender = reminder.bankName?.takeIf { it.isNotBlank() }
-    if (sender != null) {
-        SenderAvatar(
-            name = sender,
-            richAvatars = richAvatars,
-            isKnownSender = true,
-            glyph = reminderGlyph(reminder.type),
-            modifier = modifier,
+        Text(
+            text = day.dayOfMonth.toString(),
+            style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 26.sp),
+            color = dayColor(day, today) ?: colors.onSurface,
+            maxLines = 1,
         )
-        return
-    }
-    val icon =
-        when (reminder.type) {
-            // The app writes this label itself, always in English.
-            ReminderType.TRAVEL -> if (reminder.label?.startsWith("Train ") == true) Icons.Outlined.Train else Icons.Outlined.Flight
-
-            ReminderType.DELIVERY -> Icons.Outlined.LocalShipping
-
-            ReminderType.CREDIT_CARD -> Icons.Outlined.CreditCard
-
-            else -> Icons.AutoMirrored.Outlined.ReceiptLong
-        }
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier.size(AvatarDefaults.size).background(colors.primaryContainer, AvatarDefaults.shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+        Text(
+            text = state ?: month,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
+            color = dayColor(day, today) ?: colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
     }
 }
 
-/** When the alert is due, coloured by how pressing it is. No date, no tag. */
+/** [DayMark] on one line, for large text. */
 @Composable
-private fun AlertDateTag(
-    reminder: ReminderEntity,
+private fun DayLine(
+    day: LocalDate,
     today: LocalDate,
-    old: Boolean,
 ) {
-    val day = reminder.dueDay() ?: return
-    val colors = MaterialTheme.colorScheme
-    val late = ChronoUnit.DAYS.between(day, today).toInt()
-    val delivery = reminder.type == ReminderType.DELIVERY
-    val travel = reminder.type == ReminderType.TRAVEL
-    // The year only where it could be mistaken: 3 January, seen on 30 December, needs none.
-    val near = abs(late) < 180
-    val date = day.format((if (near) DAY_FORMAT else DAY_YEAR_FORMAT).withLocale(rememberDisplayLocale()))
-    val text =
-        when {
-            !old && late > 0 -> pluralStringResource(R.plurals.alerts_due_days_ago, late, late)
-            !old && late == 0 && delivery -> stringResource(R.string.inbox_tag_arriving_today)
-            !old && late == 0 && !travel -> stringResource(R.string.alerts_due_today)
-            travel -> date
-            delivery -> stringResource(R.string.alerts_expected_on, date)
-            else -> stringResource(R.string.alerts_due_on, date)
-        }
-    val (background, content) =
-        when {
-            old -> colors.surfaceVariant to colors.onSurfaceVariant
-            late > 0 -> colors.errorContainer to colors.onErrorContainer
-            late == 0 && delivery -> colors.surfaceVariant to LocalSemanticAmountColors.current.credit
-            else -> colors.primaryContainer to colors.onPrimaryContainer
-        }
     Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = content,
-        modifier =
-            Modifier
-                .padding(top = 7.dp)
-                .background(background, RoundedCornerShape(8.dp))
-                .padding(horizontal = 9.dp, vertical = 3.dp),
+        text = listOfNotNull(day.dateText(today), dayState(day, today)).joinToString(", "),
+        style = MaterialTheme.typography.titleLarge,
+        color = dayColor(day, today) ?: MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(bottom = 6.dp).semantics { heading() },
     )
 }
+
+@Composable
+private fun dayState(
+    day: LocalDate,
+    today: LocalDate,
+): String? =
+    when {
+        day < today -> stringResource(R.string.alerts_late)
+        day == today -> stringResource(R.string.date_today)
+        else -> null
+    }
+
+@Composable
+private fun dayColor(
+    day: LocalDate,
+    today: LocalDate,
+): Color? =
+    when {
+        day < today -> MaterialTheme.colorScheme.error
+        day == today -> MaterialTheme.colorScheme.primary
+        else -> null
+    }
 
 @Composable
 internal fun AlertFilter.displayName(): String =
@@ -576,17 +553,4 @@ internal fun AlertFilter.displayName(): String =
         AlertFilter.DEPOSIT -> stringResource(R.string.alerts_filter_deposit)
         AlertFilter.DELIVERY -> stringResource(R.string.alerts_filter_delivery)
         AlertFilter.TRAVEL -> stringResource(R.string.alerts_filter_travel)
-    }
-
-@Composable
-private fun ReminderType.displayName(): String =
-    when (this) {
-        ReminderType.CREDIT_CARD -> stringResource(R.string.alerts_type_credit_card)
-        ReminderType.EMI -> stringResource(R.string.alerts_type_emi)
-        ReminderType.DEPOSIT -> stringResource(R.string.alerts_type_deposit)
-        ReminderType.INSURANCE -> stringResource(R.string.alerts_type_insurance)
-        ReminderType.SUBSCRIPTION -> stringResource(R.string.alerts_type_subscription)
-        ReminderType.DELIVERY -> stringResource(R.string.alerts_type_delivery)
-        ReminderType.TRAVEL -> stringResource(R.string.alerts_type_travel)
-        ReminderType.OTHER -> stringResource(R.string.alerts_type_other)
     }

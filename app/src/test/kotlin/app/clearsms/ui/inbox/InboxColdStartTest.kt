@@ -323,12 +323,16 @@ class InboxColdStartTest {
 
     @Test
     fun `finance and alerts pill rows share the hazard and the gate`() {
-        listOf("ui/finance/FinanceScreen.kt", "ui/alerts/AlertsScreen.kt").forEach { path ->
+        listOf(
+            // Finance's filters sit in the bottom bar's slot, outside the body's gate.
+            Triple("ui/finance/FinanceScreen.kt", "if (state.loaded && !nothingYet) {", "if (state.pills.showsRow || eye"),
+            Triple("ui/alerts/AlertsScreen.kt", "if (!state.loaded) return@Scaffold", "if (state.pills.showsRow) {"),
+        ).forEach { (path, gated, row) ->
             val screen = source(path)
-            val gate = screen.indexOf("if (!state.loaded) return@Scaffold")
-            val pills = screen.indexOf("if (state.pills.showsRow) {")
+            assertThat(screen).contains("if (!state.loaded) return@Scaffold")
+            val gate = screen.indexOf(gated)
             assertThat(gate).isGreaterThan(-1)
-            assertThat(pills).isGreaterThan(gate)
+            assertThat(screen.indexOf(row)).isGreaterThan(gate)
         }
         // Both states seed on the built-in pill set - the same flash shape.
         assertThat(

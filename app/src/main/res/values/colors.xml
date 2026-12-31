@@ -12,9 +12,9 @@
          green and balance blue regardless of wallpaper. Dark variants live
          in values-night/colors.xml; the Compose copies are in
          ui/theme/SemanticAmountColors.kt (kept identical by a unit test). -->
-    <color name="amount_debit">#FFB3261E</color>
-    <color name="amount_credit">#FF1B5E20</color>
-    <color name="amount_balance">#FF0D47A1</color>
+    <color name="amount_debit">#FF16201D</color>
+    <color name="amount_credit">#FF1A6B3A</color>
+    <color name="amount_balance">#FF16201D</color>
 
     <!-- Notification amount colors: a SINGLE mid-tone per kind, identical in
          light and dark, chosen to stay legible on both the light and dark

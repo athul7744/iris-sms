@@ -39,23 +39,20 @@ class SettingsHighlightRouteTest {
     fun `the rule wizard points at the sort row, through the one path resolver rather than a literal`() {
         val app = source("ui/navigation/ClearSmsApp.kt")
 
-        // "Sort messages again" lives on the Messages SUB-SCREEN (it moved
-        // there from Inbox: it re-reads messages, not the Inbox list), so the
+        // "Sort messages again" lives on the Sorting rules SUB-SCREEN, so the
         // link must resolve through Routes.settingsPath (root, then sub-screen
         // with the highlight) - a literal root route would land on Settings
-        // with nothing to flash, and a literal section route would have kept
-        // pointing at Inbox after the move. Going through the resolver is
-        // what re-pointed the wizard's "tap Sort messages again" hint at
-        // Messages without the wizard changing.
+        // with nothing to flash, and a literal section route would keep
+        // pointing at the old page whenever the row moves.
         assertWithMessage("the wizard's hint must navigate to the highlighted setting via the resolver")
             .that(app)
             .contains("Routes.settingsPath(SettingsItem.SORT_AGAIN).forEach(navController::navigate)")
         assertWithMessage("the wizard must never name the section itself - the catalog decides where the row lives")
             .that(app)
             .doesNotContain("settingsSection(SettingsSection.INBOX, SettingsItem.SORT_AGAIN")
-        assertThat(SettingsItem.SORT_AGAIN.section).isEqualTo(SettingsSection.MESSAGES)
+        assertThat(SettingsItem.SORT_AGAIN.section).isEqualTo(SettingsSection.RULES)
         assertThat(Routes.settingsPath(SettingsItem.SORT_AGAIN))
-            .containsExactly("settings?highlight=", "settings/section/MESSAGES?highlight=SORT_AGAIN")
+            .containsExactly("settings?highlight=", "settings/section/RULES?highlight=SORT_AGAIN")
             .inOrder()
         assertWithMessage("the wizard must be popped so Back does not return to it")
             .that(app.substringAfter("onOpenSortSetting = {").substringBefore("},"))

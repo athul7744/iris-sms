@@ -1,5 +1,6 @@
 package app.clearsms.ui.components
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,7 @@ object BalanceMask {
 /**
  * A monetary amount behind the "Show balance" privacy gate - display only,
  * with NO inline eye. Revealing is a screen-level action
- * ([BalanceRevealCardButton] in the Finance summary card) because the gate is
+ * ([BalanceRevealEye]) because the gate is
  * global: revealing one balance reveals them all, so a per-row control was
  * pure noise stealing row width.
  *
@@ -53,17 +54,25 @@ fun MaskedAmountText(
     revealed: Boolean,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.titleMedium,
+    autoSize: TextAutoSize? = null,
 ) {
-    if (!gated || revealed) {
-        AmountText(amount = amount, currency = currency, kind = kind, modifier = modifier, style = style)
+    if (!gated) {
+        AmountText(amount = amount, currency = currency, kind = kind, modifier = modifier, style = style, autoSize = autoSize)
+        return
+    }
+    val fading = modifier.fadeInOn(revealed)
+    if (revealed) {
+        AmountText(amount = amount, currency = currency, kind = kind, modifier = fading, style = style, autoSize = autoSize)
         return
     }
     val hiddenDescription = stringResource(R.string.balance_hidden)
     Text(
         text = BalanceMask.mask(currency),
         style = style,
-        fontWeight = FontWeight.SemiBold,
+        autoSize = autoSize,
+        maxLines = if (autoSize != null) 1 else Int.MAX_VALUE,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.clearAndSetSemantics { contentDescription = hiddenDescription },
+        modifier = fading.clearAndSetSemantics { contentDescription = hiddenDescription },
     )
 }

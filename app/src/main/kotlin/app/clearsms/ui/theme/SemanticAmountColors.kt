@@ -5,13 +5,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * Fixed semantic colors for money amounts: debit is always red, credit is
- * always green and a balance-only figure is always blue.
+ * Fixed semantic colors for money amounts: money out and a
+ * balance are plain ink, money in is always green. Red is for trouble only:
+ * late, a scam, a deletion.
  *
  * These deliberately bypass [androidx.compose.material3.MaterialTheme]'s
  * `colorScheme`: Material You derives every scheme role from the user's
  * wallpaper, so `error`/`tertiary`/`primary` can land on hues that no longer
- * read as red/green/blue. Financial direction must not shift meaning with
+ * read as intended. Financial direction must not shift meaning with
  * the wallpaper, so these values are constants - only a light/dark variant
  * exists, chosen for WCAG AA (≥ 4.5:1) contrast against the app's light and
  * dark surfaces and the system notification shade.
@@ -30,17 +31,17 @@ data class SemanticAmountColors(
         /** Variant for light surfaces (white-ish shade and app background). */
         val Light =
             SemanticAmountColors(
-                debit = Color(0xFFB3261E),
-                credit = Color(0xFF1B5E20),
-                balance = Color(0xFF0D47A1),
+                debit = Color(0xFF16201D),
+                credit = Color(0xFF1A6B3A),
+                balance = Color(0xFF16201D),
             )
 
         /** Variant for dark surfaces (dark shade and app background). */
         val Dark =
             SemanticAmountColors(
-                debit = Color(0xFFFFB4AB),
-                credit = Color(0xFFA5D6A7),
-                balance = Color(0xFF90CAF9),
+                debit = Color(0xFFF2F4F2),
+                credit = Color(0xFF7FD49A),
+                balance = Color(0xFFF2F4F2),
             )
     }
 }

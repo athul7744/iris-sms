@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -54,7 +53,9 @@ import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.awaitingFirstPage
 import app.clearsms.ui.components.displayName
+import app.clearsms.ui.components.movingItem
 import app.clearsms.ui.components.previewText
+import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
 
 /** Full-text search with category and date filters and highlighted matches. */
@@ -76,18 +77,16 @@ fun SearchScreen(
 
     Scaffold(
         topBar = {
-            DetailTopBar(
-                title = {
-                    SearchField(
-                        query = query,
-                        onQueryChange = viewModel::onQueryChange,
-                        hint = stringResource(R.string.search_hint),
-                        clearLabel = stringResource(R.string.search_clear),
-                        modifier = Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focusRequester),
-                    )
-                },
-                onBack = onBack,
-            )
+            Column {
+                DetailTopBar(title = { DetailTitle(stringResource(R.string.action_search)) }, onBack = onBack)
+                SearchField(
+                    query = query,
+                    onQueryChange = viewModel::onQueryChange,
+                    hint = stringResource(R.string.search_hint),
+                    clearLabel = stringResource(R.string.search_clear),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focusRequester),
+                )
+            }
         },
     ) { padding ->
         if (listState.awaitingFirstPage(results)) return@Scaffold
@@ -98,7 +97,6 @@ fun SearchScreen(
         ) {
             item(key = "category_filters") {
                 LazyRow(
-                    modifier = Modifier.padding(top = 8.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -148,7 +146,7 @@ fun SearchScreen(
                         icon = Icons.Outlined.SearchOff,
                         title = stringResource(R.string.search_no_results_title),
                         subtitle = stringResource(R.string.search_no_results_subtitle),
-                        modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
+                        modifier = movingItem().fillMaxWidth().padding(top = 48.dp),
                     )
                 }
             }
@@ -168,14 +166,21 @@ fun SearchScreen(
                     query = query,
                     richAvatars = state.richAvatars,
                     onClick = { onOpenThread(item.message.threadId, item.message.id) },
+                    modifier = if (index < SMOOTH_ROWS) movingItem() else Modifier,
                 )
             }
         }
     }
 }
 
+/**
+ * The rows that fade and move as the results change. Further down, a row
+ * also takes a placeholder's place while the list scrolls; those must not.
+ */
+private const val SMOOTH_ROWS = 20
+
 /** The height a row keeps before its page loads: a [SearchRow] with a two-line snippet. */
-private val SearchRowPlaceholderHeight = 112.dp
+private val SearchRowPlaceholderHeight = 111.dp
 
 @Composable
 private fun DateFilter.displayName(): String =
@@ -193,71 +198,70 @@ private fun SearchRow(
     query: String,
     richAvatars: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val message = item.message
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp)) {
-        Row(
-            modifier = Modifier.padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SenderAvatar(
-                name = item.display.name,
-                richAvatars = richAvatars,
-                photoUri = item.display.photoUri,
-                isKnownSender = item.display.isKnownSender,
-                glyph = item.glyph,
+    val mark = SpanStyle(fontWeight = FontWeight.Bold, color = colors.primary, background = colors.primaryContainer)
+    Row(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SenderAvatar(
+            name = item.display.name,
+            richAvatars = richAvatars,
+            photoUri = item.display.photoUri,
+            isKnownSender = item.display.isKnownSender,
+            glyph = item.glyph,
+        )
+        Column(Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = remember(item.display.name, query, mark) { highlight(item.display.name, query, mark) },
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).alignByBaseline(),
+                )
+                Text(
+                    text = RelativeTime.format(message.timestamp, rememberRelativeTimeStrings()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
+            Text(
+                // An MMS may have no text: MmsSnippet names photos and
+                // pending or failed downloads.
+                text =
+                    MmsSnippet.overrideRes(message)?.let { AnnotatedString(stringResource(it)) }
+                        ?: remember(message.body, query, mark) { highlight(previewText(snippetAround(message.body, query)), query, mark) },
+                // The snippet reads in its own direction (GitHub #139).
+                style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = colors.onSurfaceVariant,
             )
-            Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CategoryBadge(category = message.category)
+                if (item.matchedOnSenderOnly) {
+                    // The body says nothing about the query - say out
+                    // loud that the sender matched, so the row never
+                    // looks like a false positive.
                     Text(
-                        text = highlight(item.display.name, query),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).alignByBaseline(),
-                    )
-                    Text(
-                        text = RelativeTime.format(message.timestamp, rememberRelativeTimeStrings()),
+                        text = stringResource(R.string.search_sender_match, message.sender),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.alignByBaseline(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                }
-                Text(
-                    // An MMS may have no text: MmsSnippet names photos and
-                    // pending or failed downloads.
-                    text =
-                        MmsSnippet.overrideRes(message)?.let { AnnotatedString(stringResource(it)) }
-                            ?: highlight(previewText(snippetAround(message.body, query)), query),
-                    // The snippet reads in its own direction (GitHub #139).
-                    style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = colors.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.padding(top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CategoryBadge(category = message.category)
-                    if (item.matchedOnSenderOnly) {
-                        // The body says nothing about the query - say out
-                        // loud that the sender matched, so the row never
-                        // looks like a false positive.
-                        Text(
-                            text = stringResource(R.string.search_sender_match, message.sender),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
             }
         }
-        HorizontalDivider(color = colors.outlineVariant)
     }
 }
 
@@ -283,18 +287,16 @@ internal fun snippetAround(
 }
 
 /**
- * Bolds and tints all case-insensitive occurrences of each query token
+ * Marks with [mark] all case-insensitive occurrences of each query token
  * within [text] - token-based to mirror the FTS prefix matching.
  */
-@Composable
 private fun highlight(
     text: String,
     query: String,
+    mark: SpanStyle,
 ): AnnotatedString {
     val tokens = SearchQueryFormat.tokens(query)
     if (tokens.isEmpty()) return AnnotatedString(text)
-    val highlightStyle =
-        SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     // Collect non-overlapping match ranges across all tokens, then emit.
     val marks = BooleanArray(text.length)
     for (token in tokens) {
@@ -313,7 +315,7 @@ private fun highlight(
             var end = i
             while (end < text.length && marks[end] == marked) end++
             if (marked) {
-                pushStyle(highlightStyle)
+                pushStyle(mark)
                 append(text.substring(i, end))
                 pop()
             } else {

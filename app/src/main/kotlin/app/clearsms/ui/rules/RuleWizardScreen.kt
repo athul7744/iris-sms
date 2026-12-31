@@ -1,6 +1,7 @@
 package app.clearsms.ui.rules
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,23 +11,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.HighlightOff
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -65,12 +62,16 @@ import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.AppSwitch
 import app.clearsms.ui.components.AppTextField
 import app.clearsms.ui.components.DialogButton
-import app.clearsms.ui.components.FilterPill
-import app.clearsms.ui.components.PillButton
+import app.clearsms.ui.components.IconTile
+import app.clearsms.ui.components.Motion
+import app.clearsms.ui.components.TurningArrow
+import app.clearsms.ui.components.Unfold
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.extractKeyLabel
+import app.clearsms.ui.components.pressScale
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
+import app.clearsms.ui.theme.PillLabel
 
 /*
  * The rule-JSON ids a wizard chip SELECTS (what `action.category` /
@@ -159,9 +160,10 @@ fun RuleWizardScreen(
         },
         floatingActionButton = {
             if (state.analyzed) {
-                PillButton(label = stringResource(R.string.action_save), icon = Icons.Outlined.CheckCircle, onClick = viewModel::save)
+                WideButton(label = stringResource(R.string.action_save), icon = Icons.Outlined.CheckCircle, onClick = viewModel::save)
             }
         },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { padding ->
         Column(
             modifier =
@@ -170,7 +172,7 @@ fun RuleWizardScreen(
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (state.saveBlocked) {
                 state.validationError?.let { error ->
@@ -191,7 +193,7 @@ fun RuleWizardScreen(
                 TestStep(state, viewModel)
                 SaveStep(state, viewModel)
                 // Room to scroll the last step clear of the Save button.
-                Spacer(Modifier.height(64.dp))
+                Spacer(Modifier.height(72.dp))
             }
         }
     }
@@ -306,7 +308,7 @@ private fun CategoryStep(
         Text(stringResource(R.string.rule_wizard_category), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CATEGORY_OPTIONS.forEach { option ->
-                FilterPill(
+                ChoicePill(
                     selected = state.category == option,
                     onClick = { viewModel.onCategoryChange(option) },
                     label = RuleEngine.categoryOf(option).displayName(),
@@ -316,7 +318,7 @@ private fun CategoryStep(
         Text(stringResource(R.string.rule_wizard_sub_category), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SUB_CATEGORY_OPTIONS.forEach { option ->
-                FilterPill(
+                ChoicePill(
                     selected = state.subCategory == option,
                     onClick = {
                         viewModel.onSubCategoryChange(if (state.subCategory == option) null else option)
@@ -358,8 +360,7 @@ private fun ExtractionStep(
                 )
             }
         }
-        rows.forEachIndexed { position, (index, token) ->
-            if (position > 0) HorizontalDivider()
+        rows.forEach { (index, token) ->
             TokenRow(
                 token = token,
                 field = state.tokenFields[index] ?: FIELD_IGNORE,
@@ -403,12 +404,29 @@ private fun FieldSelector(
     onFieldChange: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    AssistChip(
-        shape = CircleShape,
+    Surface(
         onClick = { expanded = true },
-        label = { Text(if (field == FIELD_IGNORE) stringResource(R.string.rule_wizard_field_ignore) else extractKeyLabel(field)) },
-        trailingIcon = { Icon(Icons.Outlined.ExpandMore, contentDescription = null) },
-    )
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 40.dp).padding(start = 14.dp, end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                if (field ==
+                    FIELD_IGNORE
+                ) {
+                    stringResource(R.string.rule_wizard_field_ignore)
+                } else {
+                    extractKeyLabel(field)
+                },
+                style = PillLabel,
+            )
+            Icon(Icons.Outlined.ExpandMore, contentDescription = null)
+        }
+    }
     AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         (listOf(FIELD_IGNORE) + RuleSuggester.Fields.ALL).forEach { option ->
             DropdownMenuItem(
@@ -436,7 +454,7 @@ private fun ConditionsStep(
             Text(stringResource(R.string.rule_wizard_keywords_hint), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.keywordOptions.forEach { word ->
-                    FilterPill(
+                    ChoicePill(
                         selected = word in state.mustContain,
                         onClick = { viewModel.toggleKeyword(word) },
                         label = word,
@@ -492,17 +510,14 @@ private fun TestStep(
     }
     StepCard(title = stringResource(R.string.rule_wizard_step_test)) {
         TextButton(onClick = { patternVisible = !patternVisible }) {
-            Icon(
-                if (patternVisible) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                contentDescription = null,
-            )
+            TurningArrow(patternVisible)
             Text(
                 stringResource(
                     if (patternVisible) R.string.rule_wizard_hide_pattern else R.string.rule_wizard_show_pattern,
                 ),
             )
         }
-        if (patternVisible) {
+        Unfold(patternVisible) {
             SelectionContainer {
                 Text(
                     text = state.effectiveBodyPattern,
@@ -519,8 +534,11 @@ private fun TestStep(
             ExtractedValues(state.sourceResult)
         }
 
-        HorizontalDivider()
-        Text(stringResource(R.string.rule_wizard_try_another), style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = stringResource(R.string.rule_wizard_try_another),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(top = 12.dp),
+        )
         AppTextField(
             value = state.testSender,
             onValueChange = viewModel::onTestSenderChange,
@@ -556,19 +574,21 @@ private fun TestStep(
         TextButton(onClick = { advancedOpen = !advancedOpen }) {
             Text(stringResource(R.string.rule_wizard_advanced))
         }
-        if (advancedOpen) {
-            AppTextField(
-                value = state.effectiveBodyPattern,
-                onValueChange = viewModel::onPatternOverrideChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.rule_wizard_body_pattern)) },
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                isError = patternError,
-                minLines = 2,
-            )
-            if (state.patternOverride != null) {
-                TextButton(onClick = viewModel::resetPatternOverride) {
-                    Text(stringResource(R.string.rule_wizard_advanced_reset))
+        Unfold(advancedOpen) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppTextField(
+                    value = state.effectiveBodyPattern,
+                    onValueChange = viewModel::onPatternOverrideChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.rule_wizard_body_pattern)) },
+                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    isError = patternError,
+                    minLines = 2,
+                )
+                if (state.patternOverride != null) {
+                    TextButton(onClick = viewModel::resetPatternOverride) {
+                        Text(stringResource(R.string.rule_wizard_advanced_reset))
+                    }
                 }
             }
         }
@@ -659,34 +679,67 @@ private fun QuickSenderRuleCard(
     sender: String,
     onClick: () -> Unit,
 ) {
-    Card(
+    Surface(
+        onClick = onClick,
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.rule_wizard_quick_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
+            IconTile(
+                icon = Icons.AutoMirrored.Outlined.Label,
+                container = MaterialTheme.colorScheme.primary,
+                content = MaterialTheme.colorScheme.onPrimary,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.rule_wizard_quick_title), style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = stringResource(R.string.rule_wizard_quick_body, SenderRule.senderCore(sender)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = stringResource(R.string.rule_wizard_quick_action),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            TextButton(
-                onClick = onClick,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
-            ) { Text(stringResource(R.string.rule_wizard_quick_action)) }
         }
+    }
+}
+
+/** One of several choices on a card, where a [app.clearsms.ui.components.FilterPill] would blend in. */
+@Composable
+internal fun ChoicePill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
+    val fill by animateColorAsState(if (selected) colors.primary else colors.surfaceVariant, Motion.change(), label = "choice")
+    val ink by animateColorAsState(if (selected) colors.onPrimary else colors.onSurface, Motion.change(), label = "choice name")
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        modifier = Modifier.pressScale(source),
+        shape = MaterialTheme.shapes.small,
+        color = fill,
+        contentColor = ink,
+        interactionSource = source,
+    ) {
+        Text(
+            text = label,
+            style = PillLabel,
+            maxLines = 1,
+            modifier = Modifier.heightIn(min = 40.dp).wrapContentHeight().padding(horizontal = 14.dp, vertical = 6.dp),
+        )
     }
 }
 
@@ -699,10 +752,9 @@ private fun StepCard(
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             if (subtitle != null) {
                 Text(

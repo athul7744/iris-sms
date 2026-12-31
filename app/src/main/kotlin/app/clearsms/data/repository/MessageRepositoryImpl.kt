@@ -45,6 +45,7 @@ import app.clearsms.domain.model.merchant
 import app.clearsms.domain.model.sentTimestampOrNull
 import app.clearsms.domain.model.transactionType
 import app.clearsms.domain.parser.BalanceStatement
+import app.clearsms.domain.parser.BookingParser
 import app.clearsms.domain.parser.DeliveryParser
 import app.clearsms.domain.parser.OtpParser
 import app.clearsms.domain.parser.ReminderParser
@@ -79,6 +80,7 @@ class MessageRepositoryImpl(
     private val otpParser: OtpParser = OtpParser(),
     private val transactionParser: TransactionParser = TransactionParser(),
     private val reminderParser: ReminderParser = ReminderParser(),
+    private val bookingParser: BookingParser = BookingParser(),
     private val deliveryParser: DeliveryParser = DeliveryParser(),
     /** Platform hook syncing deletions to the system SMS provider (null in tests). */
     private val systemSmsDeleter: SystemSmsDeleter? = null,
@@ -1519,6 +1521,15 @@ class MessageRepositoryImpl(
             }
 
         val parsedReminder = if (delivery == null) reminderParser.parse(sender, evalBody, messageDate) else null
+
+        // Tickets and appointments no rule knows. Never from an offer, a
+        // code or spam, and never beside a payment or a parcel.
+        fun booking() =
+            if (delivery == null && transaction == null && result.category !in NEVER_BOOKINGS) {
+                bookingParser.parse(sender, evalBody, messageDate)
+            } else {
+                null
+            }
         val reminder =
             when {
                 parsedReminder != null -> mergeReminder(parsedReminder, result.typed, extracts)
@@ -1526,11 +1537,11 @@ class MessageRepositoryImpl(
                 // A dated journey (train or flight): the rule extracts the
                 // journey date; the entry expires past it. One shared path
                 // for both travel modes - never a train-only mechanism.
-                result.subCategory == SubCategory.TRAVEL -> travelFromExtracts(extracts, result.typed)
+                result.subCategory == SubCategory.TRAVEL -> travelFromExtracts(extracts, result.typed) ?: booking()
 
                 result.subCategory == SubCategory.BILL -> reminderFromExtracts(sender, evalBody, extracts, result.typed)
 
-                else -> null
+                else -> booking()
                 // A reminder without a due date is not actionable; this also
                 // keeps transaction confirmations (SubCategory.TRANSACTION)
                 // from doubling as reminders unless they genuinely carry a
@@ -2432,6 +2443,8 @@ class MessageRepositoryImpl(
 
         /** Room table name the rules observer watches (see ensureRulesObserver). */
         private const val RULES_TABLE = "rules"
+
+        private val NEVER_BOOKINGS = setOf(Category.PROMOTIONAL, Category.SPAM, Category.OTP)
 
         /**
          * Sub-categories whose rule extracts may derive a transaction on

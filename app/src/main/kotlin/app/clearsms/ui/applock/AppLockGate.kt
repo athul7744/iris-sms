@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +14,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
@@ -55,6 +56,8 @@ import androidx.fragment.app.FragmentActivity
 import app.clearsms.R
 import app.clearsms.applock.AppLockStatus
 import app.clearsms.ui.components.AppAlertDialog
+import app.clearsms.ui.components.PageIcon
+import app.clearsms.ui.components.pressScale
 import app.clearsms.ui.finance.BalanceUnlock
 import app.clearsms.ui.finance.UnlockDecision
 
@@ -212,17 +215,7 @@ private fun AppLockScreen(model: AppLockGateModel) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                modifier = Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(44.dp),
-                )
-            }
+            PageIcon(Icons.Outlined.Lock)
             Spacer(Modifier.height(24.dp))
             Text(
                 text = screenTitle,
@@ -250,7 +243,13 @@ private fun AppLockScreen(model: AppLockGateModel) {
                 )
             }
             Spacer(Modifier.height(24.dp))
-            Button(onClick = requestUnlock, modifier = Modifier.focusRequester(unlockFocus)) {
+            val unlockPress = remember { MutableInteractionSource() }
+            Button(
+                onClick = requestUnlock,
+                interactionSource = unlockPress,
+                modifier = Modifier.pressScale(unlockPress).heightIn(min = 52.dp).focusRequester(unlockFocus),
+                shape = MaterialTheme.shapes.small,
+            ) {
                 Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.app_lock_unlock))

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +25,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +39,7 @@ import app.clearsms.ui.components.AppAlertDialog
 import app.clearsms.ui.components.CategoryBadge
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.GroupHeader
 import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
@@ -101,14 +105,43 @@ fun BinScreen(
             return@Scaffold
         }
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            items(state.items, key = { it.message.id }) { item ->
-                BinRow(
-                    item = item,
-                    richAvatars = state.richAvatars,
-                    onRestore = { viewModel.restore(item.message.id) },
-                    onDeleteForever = { confirmDeleteForever = item.message.id },
-                    onPreview = { previewItem = item },
-                )
+            if (state.groups.isNotEmpty()) {
+                item(key = "kept", contentType = "kept") {
+                    Text(
+                        text = stringResource(R.string.bin_kept),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
+            state.groups.forEach { group ->
+                item(key = "days_${group.daysLeft}", contentType = "header") {
+                    GroupHeader(
+                        title =
+                            if (group.daysLeft == 0) {
+                                stringResource(R.string.bin_gone_today)
+                            } else {
+                                pluralStringResource(R.plurals.bin_gone_in_days, group.daysLeft, group.daysLeft)
+                            },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    ) {
+                        Text(
+                            text = group.items.size.toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                items(group.items, key = { it.message.id }, contentType = { "row" }) { item ->
+                    BinRow(
+                        item = item,
+                        richAvatars = state.richAvatars,
+                        onRestore = { viewModel.restore(item.message.id) },
+                        onDeleteForever = { confirmDeleteForever = item.message.id },
+                        onPreview = { previewItem = item },
+                    )
+                }
             }
         }
     }
@@ -213,23 +246,28 @@ private fun BinRow(
     onDeleteForever: () -> Unit,
     onPreview: () -> Unit,
 ) {
+    val deleteForeverLabel = stringResource(R.string.bin_delete_forever)
     StoredRow(
         item = item,
         richAvatars = richAvatars,
         // Rows in the bin are truncated to two lines, which is rarely enough
         // to decide between restoring and deleting forever - tapping opens the
-        // whole message.
-        modifier = Modifier.clickable(onClick = onPreview),
+        // whole message, with Delete forever beside Restore.
+        modifier =
+            Modifier.clickable(onClick = onPreview).semantics {
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(deleteForeverLabel) {
+                            onDeleteForever()
+                            true
+                        },
+                    )
+            },
     ) {
         TooltipIconButton(
             label = stringResource(R.string.bin_restore),
             onClick = onRestore,
             icon = Icons.Outlined.RestoreFromTrash,
-        )
-        TooltipIconButton(
-            label = stringResource(R.string.bin_delete_forever),
-            onClick = onDeleteForever,
-            icon = Icons.Outlined.DeleteForever,
         )
     }
 }

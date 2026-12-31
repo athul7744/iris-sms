@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingDataEvent
+import androidx.paging.PagingDataPresenter
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import androidx.paging.map
@@ -30,10 +32,12 @@ import app.clearsms.domain.model.TimeFormat
 import app.clearsms.domain.model.sortTimestamp
 import app.clearsms.notification.MutedSenderGate
 import app.clearsms.sms.ContactsSource
+import app.clearsms.ui.common.ClockFormat
 import app.clearsms.ui.common.RelativeTime
 import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.ui.common.displayLocaleChanges
 import app.clearsms.ui.components.BrandGlyph
+import app.clearsms.ui.components.BundledLogos
 import app.clearsms.ui.components.SelectionState
 import app.clearsms.ui.components.SenderDisplay
 import app.clearsms.ui.components.brandGlyphFor
@@ -52,6 +56,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -69,6 +74,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
@@ -125,8 +132,12 @@ data class InboxItem(
     val draftText: String? = null,
     /** Whether the thread is pinned (sorted above everything, pin glyph). */
     val pinned: Boolean = false,
-    /** The fact shown under the preview (a bill, an amount, a parcel), or null. */
+    /** The fact shown beside the preview (a bill, an amount, a parcel), or null. */
     val tag: InboxTag? = null,
+    /** The group whose title the row sits under. */
+    val section: InboxSection = InboxSection.EARLIER,
+    /** What a screen reader says for [timeLabel] when the label leaves the day to the title above. */
+    val timeSpoken: String? = null,
 )
 
 /** Each pill's unread conversations; the groups add up several categories. */
@@ -162,7 +173,7 @@ data class InboxUiState(
     val unreadCounts: Map<InboxPill, Int> = emptyMap(),
     /** Pill order, hidden set and labels the user configured in Settings. */
     val pills: InboxPillConfig = InboxPillConfig(),
-    /** Whether the "Unread" switch above the pills is rendered at all. */
+    /** Whether the "Unread" switch at the top of the list is rendered at all. */
     val showUnreadToggle: Boolean = true,
     val totalUnread: Int = 0,
     val latestOtp: LatestOtp? = null,
@@ -381,6 +392,21 @@ class InboxViewModel
                         .map { data -> data.map { it.toInboxItem(key.sortOrder) } }
                 }.flowOn(ioDispatcher)
                 .cachedIn(viewModelScope)
+
+        /**
+         * Reads each new generation of [pagedItems] while the screen is away.
+         * Without a reader a write made meanwhile (opening a conversation marks
+         * it read) leaves the new generation unloaded, and the inbox comes back
+         * empty for a moment.
+         */
+        private val warmRows =
+            object : PagingDataPresenter<InboxItem>() {
+                override suspend fun presentPagingDataEvent(event: PagingDataEvent<InboxItem>) = Unit
+            }
+
+        init {
+            viewModelScope.launch { pagedItems.collectLatest(warmRows::collectFrom) }
+        }
 
         private val latestOtp =
             combine(
@@ -688,15 +714,27 @@ class InboxViewModel
         /** The row's time label shows the instant the list is sorted by. */
         private fun InboxThreadRow.toInboxItem(sortOrder: MessageSortOrder): InboxItem {
             val display = resolveDisplay(message.sender)
+            BundledLogos.prepare(context, display.name)
             val strings = timeStrings()
+            val sortedAt = sortOrder.sortTimestamp(message.timestamp, message.dateSent)
+            val section = InboxSection.of(pinned, sortedAt)
+            // Under the "Yesterday" title the word would only repeat it.
+            val clock =
+                if (section == InboxSection.YESTERDAY) {
+                    ClockFormat.clock(Instant.ofEpochMilli(sortedAt).atZone(ZoneId.systemDefault()), strings.is24Hour, strings.locale)
+                } else {
+                    null
+                }
             return InboxItem(
                 message = message,
                 display = display,
                 glyph = brandGlyphFor(message.subCategory, display.name),
-                timeLabel = RelativeTime.format(sortOrder.sortTimestamp(message.timestamp, message.dateSent), strings),
+                timeLabel = clock ?: RelativeTime.format(sortedAt, strings),
                 draftText = draftText?.takeIf { it.isNotBlank() },
                 pinned = pinned,
                 tag = inboxTagFor(message, parseDetails(Json, message.extractedDataJson), strings.locale),
+                section = section,
+                timeSpoken = clock?.let { "${strings.yesterday}, $it" },
             )
         }
 

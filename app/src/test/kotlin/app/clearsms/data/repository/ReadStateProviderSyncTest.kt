@@ -121,6 +121,25 @@ class ReadStateProviderSyncTest {
         }
 
     @Test
+    fun `reading an already read conversation changes nothing in the database`() =
+        runBlocking<Unit> {
+            db.messageDao().insert(message(id = 1, threadId = 7, systemSmsId = 100))
+            repo.setReadForThreads(listOf(7), read = true)
+            val changes = {
+                db.openHelper.writableDatabase.query("SELECT total_changes()").use {
+                    it.moveToFirst()
+                    it.getLong(0)
+                }
+            }
+            val before = changes()
+
+            repo.setReadForThreads(listOf(7), read = true)
+            repo.markRead(messageId = 1, read = true)
+
+            assertThat(changes()).isEqualTo(before)
+        }
+
+    @Test
     fun `messages without a provider id do not call the writer`() =
         runBlocking<Unit> {
             db.messageDao().insert(message(id = 1, threadId = 1, systemSmsId = null))

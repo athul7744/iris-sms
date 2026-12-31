@@ -8,9 +8,11 @@ import androidx.annotation.StringRes
 import androidx.biometric.BiometricManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,27 +25,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -51,7 +45,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -117,14 +110,19 @@ import app.clearsms.ui.components.CompactRow
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.GroupedRow
+import app.clearsms.ui.components.IconTile
 import app.clearsms.ui.components.MessageTextKeyboardOptions
+import app.clearsms.ui.components.Motion
 import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
+import app.clearsms.ui.components.WIDE_PRESS
 import app.clearsms.ui.components.defaultLabel
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.otpPreviewFontSp
+import app.clearsms.ui.components.pressScale
+import app.clearsms.ui.components.rememberToggleTick
 import app.clearsms.ui.composemsg.ContactSuggestion
 import app.clearsms.ui.conversation.ConversationSelectionBarLayout
 import app.clearsms.ui.conversation.MessageSelectionAction
@@ -134,8 +132,9 @@ import app.clearsms.ui.finance.displayName
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
 import app.clearsms.ui.navigation.PillConfig
-import app.clearsms.ui.navigation.titleWithDot
-import app.clearsms.ui.theme.PillLabel
+import app.clearsms.ui.theme.AppSection
+import app.clearsms.ui.theme.BarLabel
+import app.clearsms.ui.theme.SectionTheme
 import app.clearsms.ui.theme.family
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -183,9 +182,7 @@ private enum class SettingsDialog {
  * top-level screen's "open this sub-screen" entries.
  *
  * [content] receives the decorative leading icon the SURFACE wants shown
- * (see [SettingsRowList]): the top-level screen passes the section's
- * catalog icon, a sub-screen and the search results pass null. The same
- * row therefore renders with or without its icon through one code path.
+ * (see [SettingsRowList]), read off the catalog.
  */
 internal class SettingsRowEntry(
     val section: SettingsSection,
@@ -280,27 +277,25 @@ fun SettingsScreen(
         ) { padding ->
             val effectiveQuery = if (searchActive) query else ""
             if (effectiveQuery.isBlank()) {
-                // The section list: names only, in titled groups.
-                // Every entry leads with its section's catalog icon (see
-                // SettingsSection.icon) - a direct row reuses the very control
-                // the search renders, only decorated here.
+                // The pages, in titled groups: a name and a few words about
+                // what is inside. A direct row reuses the very control the
+                // search renders.
                 val entries =
-                    settingsTopLevelEntries().map { entry ->
+                    settingsTopLevelEntries().mapNotNull { entry ->
                         when (entry) {
                             is SettingsTopLevelEntry.Direct -> {
-                                rows.first { it.item == entry.item }
+                                rows.firstOrNull { it.item == entry.item }
                             }
 
                             is SettingsTopLevelEntry.SubScreen -> {
                                 val sectionTitle = stringResource(entry.section.titleRes)
-                                val heldRows = rows.filter { it.section == entry.section }.joinToString { it.title }
-                                SettingsRowEntry(entry.section, sectionTitle, heldRows) { leadingIcon ->
-                                    SettingRow(
-                                        title = sectionTitle,
-                                        subtitle = "",
-                                        opensScreen = true,
-                                        onClick = { onOpenSection(entry.section, null) },
-                                        leadingIcon = leadingIcon,
+                                val hint = stringResource(entry.section.hintRes)
+                                SettingsRowEntry(entry.section, sectionTitle, hint) {
+                                    CompactRow(
+                                        modifier = Modifier.clickable { onOpenSection(entry.section, null) },
+                                        leadingContent = { SectionTile(entry.section) },
+                                        headlineContent = { Text(sectionTitle) },
+                                        supportingContent = rowHint(hint),
                                     )
                                 }
                             }
@@ -394,6 +389,7 @@ fun SettingsSectionScreen(
                 headerOf = { it.item?.cardTitle },
                 leadingIcon = { it.item?.icon },
                 cardOf = { it.item?.card ?: 0 },
+                onPage = { it.item?.onPage == true },
                 isHighlightTarget = { row -> highlight != null && row.item == highlight },
                 highlightKey = highlight,
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -404,16 +400,23 @@ fun SettingsSectionScreen(
 
 /**
  * Search over the row catalog: a keyword may match the row's title, its
- * summary, or the name of the section it lives in, so "about" lists every
- * About row and a nested hit is found by what its section is called too.
+ * summary, or the names of the page and card it lives in (see
+ * [searchRes]), so "about" lists every row of Help and about.
  */
 @Composable
 internal fun searchSettingsRows(
     rows: List<SettingsRowEntry>,
     query: String,
 ): List<SettingsRowEntry> {
-    val sectionTitles = SettingsSection.entries.associateWith { stringResource(it.titleRes) }
-    return filterSettingsRows(rows, query, { it.title }) { "${sectionTitles.getValue(it.section)} ${it.summary}" }
+    val places =
+        rows.associateWith { row ->
+            row.item
+                ?.searchRes
+                .orEmpty()
+                .map { stringResource(it) }
+                .joinToString(" ")
+        }
+    return filterSettingsRows(rows, query, { it.title }) { "${places.getValue(it)} ${it.summary}" }
 }
 
 /**
@@ -729,7 +732,8 @@ private fun SettingsRowsHost(
             onAppLock = setAppLock,
         )
 
-    content(rows, state.busy, snackbarHostState)
+    // The defaults are not the user's values: drawn first, switches would slide to the stored ones.
+    content(if (state.loaded) rows else emptyList(), state.busy, snackbarHostState)
 
     when (dialog) {
         SettingsDialog.APP_RELOCK_DELAY -> {
@@ -1218,6 +1222,8 @@ private fun SettingsRowList(
     isHighlightTarget: (SettingsRowEntry) -> Boolean,
     highlightKey: Any?,
     modifier: Modifier = Modifier,
+    /** Rows that need no card round them. */
+    onPage: (SettingsRowEntry) -> Boolean = { false },
 ) {
     val scrollState = rememberScrollState()
     // The flash fades once, then never returns for this visit - a wash that
@@ -1241,24 +1247,21 @@ private fun SettingsRowList(
             if (header != null) {
                 SectionHeader(stringResource(header))
             } else {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
             }
             card.forEachIndexed { index, row ->
                 val target = isHighlightTarget(row)
-                GroupedRow(
-                    index = index,
-                    count = card.size,
-                    modifier =
-                        Modifier.padding(horizontal = 16.dp).then(
-                            if (target) {
-                                Modifier.onGloballyPositioned {
-                                    if (highlightOffset == null) highlightOffset = it.positionInParent().y.toInt()
-                                }
-                            } else {
-                                Modifier
-                            },
-                        ),
-                ) {
+                val slot =
+                    Modifier.padding(horizontal = 16.dp).then(
+                        if (target) {
+                            Modifier.onGloballyPositioned {
+                                if (highlightOffset == null) highlightOffset = it.positionInParent().y.toInt()
+                            }
+                        } else {
+                            Modifier
+                        },
+                    )
+                val content: @Composable () -> Unit = {
                     val icon = leadingIcon(row)
                     if (target) {
                         HighlightedRow(active = highlighted) { row.content(icon) }
@@ -1266,6 +1269,7 @@ private fun SettingsRowList(
                         row.content(icon)
                     }
                 }
+                if (onPage(row)) Box(slot) { content() } else GroupedRow(index, card.size, slot, content)
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -1495,8 +1499,8 @@ private fun settingsRowEntries(
                         if (sort != null) {
                             // Running: determinate inline progress with "x of y", re-trigger
                             // disabled (row is not clickable), and a cancel affordance.
-                            ListItem(
-                                colors = settingsRowColors(),
+                            CompactRow(
+                                leadingContent = rowTile(leadingIcon),
                                 headlineContent = { Text(stringResource(R.string.settings_sort_running)) },
                                 supportingContent = {
                                     Column {
@@ -1535,13 +1539,13 @@ private fun settingsRowEntries(
 
                 SettingsItem.THEME -> {
                     SettingsRowEntry(section, title, themeLabel(state.theme)) {
-                        ThemeRow(title = title, selected = state.theme, onSelect = viewModel::setTheme)
+                        ThemeRow(selected = state.theme, onSelect = viewModel::setTheme)
                     }
                 }
 
                 SettingsItem.HEADING_FONT -> {
                     SettingsRowEntry(section, title, state.headingFont.label) {
-                        HeadingFontRow(title = title, selected = state.headingFont, onSelect = viewModel::setHeadingFont)
+                        HeadingFontRow(selected = state.headingFont, onSelect = viewModel::setHeadingFont)
                     }
                 }
 
@@ -1947,14 +1951,14 @@ private fun settingsRowEntries(
                                     text = stringResource(R.string.settings_backup_dir_error),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                                 )
                             }
                             Text(
                                 text = autoBackupNote,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                             )
                         }
                     }
@@ -2042,7 +2046,7 @@ private fun SectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp).semantics { heading() },
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 10.dp).semantics { heading() },
     )
 }
 
@@ -2058,7 +2062,7 @@ private fun ActionRow(
 ) {
     CompactRow(
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = icon?.let { { DecorativeRowIcon(it) } },
+        leadingContent = rowTile(icon),
         headlineContent = { Text(title) },
         supportingContent = rowHint(subtitle),
     )
@@ -2131,9 +2135,8 @@ private fun clearOtpRangeLabel(range: ClearOtpRange): String =
 /**
  * A plain navigation/picker row. [leadingIcon], when given, is DECORATIVE:
  * it sits beside the label that already names the row, so it is rendered
- * with a null content description and TalkBack reads the row once. A row
- * with an icon is as tall as one without, and text wraps freely at large
- * font scales.
+ * with a null content description and TalkBack reads the row once. Text
+ * wraps freely at large font scales.
  */
 @Composable
 private fun SettingRow(
@@ -2146,7 +2149,7 @@ private fun SettingRow(
 ) {
     CompactRow(
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = leadingIcon?.let { { DecorativeRowIcon(it) } },
+        leadingContent = rowTile(leadingIcon),
         headlineContent = { Text(title) },
         supportingContent = rowHint(subtitle),
         trailingContent =
@@ -2170,102 +2173,100 @@ private fun rowHint(text: String): (@Composable () -> Unit)? =
         {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 
-/** See-through: the card behind the row paints the surface. */
-@Composable
-private fun settingsRowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
-
 /** The theme, chosen on the page: one button each for light, dark and the system's. */
 @Composable
 private fun ThemeRow(
-    title: String,
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        Row(Modifier.height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM).forEach { mode ->
-                val chosen = mode == selected
-                val colors = MaterialTheme.colorScheme
-                val ink = if (chosen) colors.surface else colors.onSurface
-                Row(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .heightIn(min = 48.dp)
-                            .clip(CircleShape)
-                            .background(if (chosen) colors.onSurface else colors.surfaceVariant)
-                            .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelect(mode) })
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // In large text the word needs the icon's room.
-                    if (LocalDensity.current.fontScale <= 1.3f) {
-                        Icon(themeIcon(mode), contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
-                    }
-                    Text(
-                        text = themeLabel(mode),
-                        style = PillLabel,
-                        color = ink,
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = PillLabel.fontSize),
-                    )
-                }
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM).forEach { mode ->
+            val chosen = mode == selected
+            val source = remember { MutableInteractionSource() }
+            val fill by animateColorAsState(if (chosen) colors.primary else colors.surfaceVariant, Motion.change(), label = "theme")
+            val ink by animateColorAsState(if (chosen) colors.onPrimary else colors.onSurface, Motion.change(), label = "theme name")
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 52.dp)
+                        .pressScale(source)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(fill)
+                        .selectable(
+                            selected = chosen,
+                            interactionSource = source,
+                            indication = LocalIndication.current,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(mode) },
+                        ).padding(horizontal = 8.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = themeLabel(mode),
+                    style = BarLabel,
+                    color = ink,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = BarLabel.fontSize),
+                )
             }
         }
     }
 }
 
-private fun themeIcon(mode: ThemeMode): ImageVector =
-    when (mode) {
-        ThemeMode.LIGHT -> Icons.Outlined.LightMode
-        ThemeMode.DARK -> Icons.Outlined.DarkMode
-        ThemeMode.SYSTEM -> Icons.Outlined.PhoneAndroid
-    }
-
 /** The heading typefaces, two to a row, each showing the app's name in itself. */
 @Composable
 private fun HeadingFontRow(
-    title: String,
     selected: HeadingFont,
     onSelect: (HeadingFont) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.padding(horizontal = 16.dp, vertical = 12.dp).selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HeadingFont.entries.chunked(2).forEach { pair ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { font ->
                     val chosen = font == selected
+                    val shape = MaterialTheme.shapes.large
+                    val source = remember { MutableInteractionSource() }
+                    val ring by animateColorAsState(
+                        if (chosen) colors.primary else colors.primary.copy(alpha = 0f),
+                        Motion.change(),
+                        label = "font",
+                    )
                     Column(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .clip(MaterialTheme.shapes.medium)
-                            .border(2.dp, if (chosen) colors.primary else colors.outlineVariant, MaterialTheme.shapes.medium)
-                            .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelect(font) })
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .pressScale(source, WIDE_PRESS)
+                            .clip(shape)
+                            .background(colors.surfaceContainerLow)
+                            // Only the chosen one has a ring: it is the tick, not an outline.
+                            .border(2.dp, ring, shape)
+                            .selectable(
+                                selected = chosen,
+                                interactionSource = source,
+                                indication = LocalIndication.current,
+                                role = Role.RadioButton,
+                                onClick = { onSelect(font) },
+                            ).padding(horizontal = 18.dp, vertical = 16.dp),
                     ) {
                         // A sample of the typeface; the name below is what a screen reader says.
                         Text(
-                            text = titleWithDot(stringResource(R.string.app_name)),
-                            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = font.family),
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineMedium.copy(fontFamily = font.family),
                             maxLines = 1,
                             autoSize =
                                 TextAutoSize.StepBased(
                                     minFontSize = 12.sp,
-                                    maxFontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                                    maxFontSize = MaterialTheme.typography.headlineMedium.fontSize,
                                 ),
                             // Shrink, never wrap; a set height keeps the four samples level.
                             softWrap = false,
@@ -2273,7 +2274,7 @@ private fun HeadingFontRow(
                         )
                         Text(
                             text = font.label,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -2285,15 +2286,41 @@ private fun HeadingFontRow(
     }
 }
 
-/**
- * The one way a settings row draws a leading glyph: no content description
- * (the row's headline is the accessible name; announcing the icon too would
- * read the row twice), small and grey so the words lead.
- */
+/** Rows drawn straight on the page: their choices are cards themselves. */
+private val SettingsItem.onPage: Boolean
+    get() = this == SettingsItem.THEME || this == SettingsItem.HEADING_FONT
+
+/** A page's icon on the main screen; Money and Due wear their own tab's colours. */
 @Composable
-private fun DecorativeRowIcon(icon: ImageVector) {
-    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+private fun SectionTile(section: SettingsSection) {
+    val home =
+        when (section) {
+            SettingsSection.FINANCE -> AppSection.FINANCE
+            SettingsSection.ALERTS -> AppSection.ALERTS
+            else -> null
+        }
+    if (home == null) {
+        IconTile(section.icon)
+    } else {
+        SectionTheme(home) {
+            IconTile(
+                icon = section.icon,
+                container = MaterialTheme.colorScheme.primaryContainer,
+                content = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
 }
+
+/** A row's icon, or nothing beside a switch in large text, where the words need its room. */
+@Composable
+private fun rowTile(
+    icon: ImageVector?,
+    besideSwitch: Boolean = false,
+): (@Composable () -> Unit)? =
+    icon
+        ?.takeUnless { besideSwitch && LocalDensity.current.fontScale > 1.3f }
+        ?.let { { IconTile(it) } }
 
 @Composable
 private fun ToggleRow(
@@ -2303,9 +2330,10 @@ private fun ToggleRow(
     onToggle: (Boolean) -> Unit,
     leadingIcon: ImageVector? = null,
 ) {
+    val toggle = rememberToggleTick(onToggle)
     CompactRow(
-        modifier = Modifier.clickable { onToggle(!checked) },
-        leadingContent = leadingIcon?.let { { DecorativeRowIcon(it) } },
+        modifier = Modifier.clickable { toggle(!checked) },
+        leadingContent = rowTile(leadingIcon, besideSwitch = true),
         headlineContent = { Text(title) },
         supportingContent = rowHint(subtitle),
         trailingContent = { AppSwitch(checked = checked, onCheckedChange = onToggle) },
@@ -2329,8 +2357,7 @@ private fun NavigableToggleRow(
 ) {
     CompactRow(
         modifier = Modifier.clickable(onClick = onClick),
-        // In large text the words need the icon's room.
-        leadingContent = icon?.takeIf { LocalDensity.current.fontScale <= 1.3f }?.let { { DecorativeRowIcon(it) } },
+        leadingContent = rowTile(icon, besideSwitch = true),
         headlineContent = { Text(title) },
         supportingContent = rowHint(subtitle),
         // The switch is its own focusable node (the row's tap navigates), so
@@ -2338,8 +2365,13 @@ private fun NavigableToggleRow(
         // on" instead of an unnamed "switch, on".
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // The line marks two separate tap targets.
-                VerticalDivider(Modifier.height(32.dp).padding(end = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                // The arrow says the row opens a screen; the switch beside it is a tap target of its own.
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
                 AppSwitch(
                     checked = checked,
                     onCheckedChange = onToggle,
@@ -2404,7 +2436,7 @@ private fun NotificationActionsDialog(
      * The Direct call preference, surfaced under the Call entry as a NESTED
      * control (not a second catalog row - SettingsCatalogTest pins that
      * every row lives on one screen). It writes the same preference as the
-     * Messages row and commits immediately, independent of Save/Cancel,
+     * Conversations row and commits immediately, independent of Save/Cancel,
      * because switching it on may need the CALL_PHONE request.
      */
     directCall: Boolean,
@@ -2465,7 +2497,7 @@ private const val MAX_NOTIFICATION_ACTIONS = 3
 /**
  * The Direct call switch as it appears INSIDE the notification-action
  * picker, indented under a checked Call entry: the same preference as
- * Settings → Messages → Direct call (one stored value, one catalog row),
+ * Settings → Conversations → Direct call (one stored value, one catalog row),
  * with the short summary that names the consequence - the call is placed
  * at once, no confirmation.
  */
@@ -2480,7 +2512,7 @@ private fun DirectCallNestedSwitch(
                 .fillMaxWidth()
                 .padding(start = 36.dp)
                 .heightIn(min = 48.dp)
-                .toggleable(value = checked, onValueChange = onToggle, role = Role.Switch)
+                .toggleable(value = checked, onValueChange = rememberToggleTick(onToggle), role = Role.Switch)
                 .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2535,7 +2567,6 @@ private fun OtpSizeDialog(
                             )
                         }
                     }
-                    HorizontalDivider()
                 }
             }
         },
@@ -2640,29 +2671,10 @@ private fun BlockListDialog(
                 // normalized sender, and a display name is not blockable - while
                 // the explicit Block press stays the confirmation.
                 senderSuggestions.forEach { suggestion ->
-                    ListItem(
-                        colors = settingsRowColors(),
-                        modifier =
-                            Modifier.clickable {
-                                newSender = suggestion.number
-                                onClearSenderSuggestions()
-                            },
-                        leadingContent = {
-                            SenderAvatar(
-                                name = suggestion.name,
-                                richAvatars = true,
-                                photoUri = suggestion.photoUri,
-                            )
-                        },
-                        headlineContent = { Text(suggestion.name) },
-                        supportingContent = {
-                            Text(
-                                text = suggestion.number,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                    )
+                    SuggestionRow(suggestion) {
+                        newSender = suggestion.number
+                        onClearSenderSuggestions()
+                    }
                 }
                 blocked.forEach { sender ->
                     Row(
@@ -2750,6 +2762,35 @@ private fun BlockListDialog(
     )
 }
 
+/** A contact the typed name or number matches. */
+@Composable
+private fun SuggestionRow(
+    suggestion: ContactSuggestion,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClick = onClick)
+                .heightIn(min = 60.dp)
+                .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SenderAvatar(name = suggestion.name, richAvatars = true, photoUri = suggestion.photoUri)
+        Column(Modifier.weight(1f)) {
+            Text(suggestion.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = suggestion.number,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /**
  * The muted-senders manager: the blocked-senders section of [BlockListDialog]
  * with "mute" in place of "block" - same field, same contact autocomplete,
@@ -2802,29 +2843,10 @@ private fun MutedSendersDialog(
                 // Same contact autocomplete as the block dialog; picking fills
                 // the NUMBER (muting keys on the normalized sender).
                 senderSuggestions.forEach { suggestion ->
-                    ListItem(
-                        colors = settingsRowColors(),
-                        modifier =
-                            Modifier.clickable {
-                                newSender = suggestion.number
-                                onClearSenderSuggestions()
-                            },
-                        leadingContent = {
-                            SenderAvatar(
-                                name = suggestion.name,
-                                richAvatars = true,
-                                photoUri = suggestion.photoUri,
-                            )
-                        },
-                        headlineContent = { Text(suggestion.name) },
-                        supportingContent = {
-                            Text(
-                                text = suggestion.number,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                    )
+                    SuggestionRow(suggestion) {
+                        newSender = suggestion.number
+                        onClearSenderSuggestions()
+                    }
                 }
                 if (muted.isEmpty()) {
                     Text(

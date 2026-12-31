@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,6 +86,9 @@ fun SenderBrandMark(
     }
 }
 
+/** Off in the inbox, where a second picture in every row makes the list hard to scan. */
+val LocalAvatarBadges = staticCompositionLocalOf { true }
+
 /**
  * The small category badge drawn over an avatar's bottom-end corner. Shared
  * by every avatar variant so the glyph is always present - including on
@@ -96,6 +100,7 @@ fun BoxScope.GlyphBadge(
     glyph: BrandGlyph,
     avatarSize: Dp,
 ) {
+    if (!LocalAvatarBadges.current) return
     glyphIconFor(glyph)?.let { icon ->
         Box(
             modifier =

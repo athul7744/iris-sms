@@ -3,10 +3,13 @@ package app.clearsms.ui.navigation
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -19,7 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -227,7 +230,7 @@ private fun MainScaffold(
                 R.string.nav_finance,
                 AppSection.FINANCE,
             ),
-            BottomDestination(StartDestination.ALERTS, Routes.ALERTS, Icons.Outlined.Notifications, R.string.nav_alerts, AppSection.ALERTS),
+            BottomDestination(StartDestination.ALERTS, Routes.ALERTS, Icons.Outlined.Event, R.string.nav_alerts, AppSection.ALERTS),
         ).filter { sections.isEnabled(it.tab) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -390,11 +393,14 @@ private fun MainScaffold(
                     },
                 exit = fadeOut(snap()),
             ) {
-                FloatingBottomBar(
-                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-                ) {
-                    destinations.forEach { destination ->
-                        SectionTheme(destination.section) {
+                // The bar and its button take the open tab's colours.
+                val section = destinations.firstOrNull { it.route == currentRoute }?.section ?: AppSection.INBOX
+                SectionTheme(section) {
+                    FloatingBottomBar(
+                        onCompose = { navController.navigate(Routes.compose()) },
+                        modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    ) {
+                        destinations.forEach { destination ->
                             FloatingBarItem(
                                 selected = currentRoute == destination.route,
                                 onClick = {
@@ -465,6 +471,7 @@ private fun MainScaffold(
         ) {
             composable(Routes.INBOX) {
                 InboxScreen(
+                    filterMotion = rollsWithTab(),
                     onOpenThread = { threadId -> navController.navigate(Routes.conversation(threadId)) },
                     onOpenMessage = { threadId, messageId ->
                         navController.navigate(Routes.conversation(threadId, messageId))
@@ -488,6 +495,7 @@ private fun MainScaffold(
             composable(Routes.FINANCE) {
                 SectionTheme(AppSection.FINANCE) {
                     FinanceScreen(
+                        filterMotion = rollsWithTab(),
                         onOpenAccount = { number, bank -> navController.navigate(Routes.accountDetail(number, bank)) },
                         onOpenCash = { navController.navigate(Routes.CASH) },
                         onOpenMessage = { threadId, messageId ->
@@ -767,3 +775,10 @@ private fun NavHostController.navigateDeepLink(
         navigate(resolved.route)
     }
 }
+
+/** A tab's filters roll up from behind the bottom bar as the tab opens, and back down as it leaves. */
+private fun AnimatedVisibilityScope.rollsWithTab(): Modifier =
+    Modifier.animateEnterExit(
+        enter = slideInVertically(BottomBarVisibility.contentTransitionSpec()) { it / 2 },
+        exit = slideOutVertically(BottomBarVisibility.contentTransitionSpec()) { it / 2 },
+    )

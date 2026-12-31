@@ -15,18 +15,16 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** The one fact an inbox row shows under its preview, or null when the message holds none. */
+/** The one fact an inbox row shows beside its preview, or null when the message holds none. */
 sealed interface InboxTag {
-    /** A bill still to be paid. */
+    /** A bill still to be paid; the preview states its amount. */
     data class Bill(
-        val amount: String?,
         val dueDate: String,
     ) : InboxTag
 
-    /** Money that moved. A balance is never a tag. */
+    /** Money that moved, with "+" when it came in. A balance is never a tag. */
     data class Money(
         val amount: String,
-        val kind: AmountKind,
     ) : InboxTag
 
     /** A parcel due today ([date] null) or on a later day. */
@@ -54,19 +52,19 @@ internal fun inboxTagFor(
     if (message.subCategory == SubCategory.SCAM) return InboxTag.Scam
 
     fun day(date: LocalDate) = date.format(DateTimeFormatter.ofPattern("d MMM", locale))
-    val currency = details["currency"] ?: CurrencyCatalog.INR_CODE
 
     if (isBillDetails(details)) {
         val due = details["due_date"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         if (due == null || due.isBefore(today)) return null
-        val amount = (details["total_due"] ?: details["amount"])?.let { parsedAmount(it, currency) }
-        return InboxTag.Bill(amount?.let { MoneyFormat.format(it, currency) }, day(due))
+        return InboxTag.Bill(day(due))
     }
+    val currency = details["currency"] ?: CurrencyCatalog.INR_CODE
     val amount = details["amount"]?.let { parsedAmount(it, currency) }
     val kind = amountKindOf(details)
-    if (amount != null && (kind == AmountKind.DEBIT || kind == AmountKind.CREDIT)) {
-        return InboxTag.Money(MoneyFormat.signed(amount, positive = kind == AmountKind.CREDIT, currencyCode = currency), kind)
+    if (amount != null && kind == AmountKind.CREDIT) {
+        return InboxTag.Money(MoneyFormat.signed(amount, positive = true, currencyCode = currency))
     }
+    if (amount != null && kind == AmountKind.DEBIT) return InboxTag.Money(MoneyFormat.format(amount, currency))
     if (message.subCategory == SubCategory.DELIVERY) {
         val sent = Instant.ofEpochMilli(message.timestamp).atZone(zone).toLocalDate()
         val expected = deliveryParser.parse(message.sender, message.body)?.expectedDate(sent)

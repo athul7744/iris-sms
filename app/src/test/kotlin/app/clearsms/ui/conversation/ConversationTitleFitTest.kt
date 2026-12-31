@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.clearsms.ui.navigation.TopBarHeight
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Assert.assertThrows
@@ -77,9 +78,8 @@ class ConversationTitleFitTest {
     }
 
     @Test
-    fun `the ceiling is the bar's own title style, never below the floor`() {
-        // The style TopAppBar provides (titleLarge, 22sp): a short name is
-        // exactly the Text it was before.
+    fun `the ceiling is the title's own style, never below the floor`() {
+        // A short name renders at the style's own size.
         assertThat(ConversationTitleFit.maxFontSize(22.sp)).isEqualTo(22.sp)
         assertThat(ConversationTitleFit.maxFontSize(28.sp)).isEqualTo(28.sp)
         // Unspecified / non-sp styles fall back to titleLarge rather than
@@ -148,9 +148,9 @@ class ConversationTitleFitTest {
         assertThat(styled.copy(lineHeight = bar.lineHeight, lineHeightStyle = bar.lineHeightStyle)).isEqualTo(bar)
         // Unspecified font sizes stay unspecified: style() never invents a size.
         assertThat(ConversationTitleFit.style(TextStyle()).fontSize).isEqualTo(TextUnit.Unspecified)
-        // And the screen draws with THAT style, built from the bar's own.
+        // And the screen draws with THAT style, built from the detail title's.
         val slot = titleSlot()
-        assertThat(slot).contains("val titleStyle = ConversationTitleFit.style(LocalTextStyle.current)")
+        assertThat(slot).contains("val titleStyle = ConversationTitleFit.style(DetailTitleStyle)")
         assertThat(nameText()).contains("style = titleStyle,")
         assertThat(nameText()).doesNotContainMatch("lineHeight\\s*=")
     }
@@ -171,14 +171,15 @@ class ConversationTitleFitTest {
 
     @Test
     fun `two lines fit the fixed bar at font scale 1, larger scales shrink first and keep to the lines that fit`() {
-        // TopAppBar's container is 64dp and does not grow; the name's layout
+        // The bar is 60dp and does not grow; the name's layout
         // is capped there so Compose's height-aware ellipsis drops lines
         // rather than the bar clipping them.
-        assertThat(ConversationTitleFit.MaxHeight).isEqualTo(64.dp)
+        assertThat(ConversationTitleFit.MaxHeight).isEqualTo(TopBarHeight)
+        assertThat(titleSlot()).contains("expandedHeight = TopBarHeight,")
         assertThat(nameText()).contains(".heightIn(max = ConversationTitleFit.maxHeight(showAddress))")
-        assertThat(ConversationTitleFit.maxHeight(withAddress = false)).isEqualTo(64.dp)
+        assertThat(ConversationTitleFit.maxHeight(withAddress = false)).isEqualTo(60.dp)
         // With the 16dp address line below it, the name still clears the bar.
-        assertThat(ConversationTitleFit.maxHeight(withAddress = true)).isAtMost(48.dp)
+        assertThat(ConversationTitleFit.maxHeight(withAddress = true)).isAtMost(44.dp)
         // The line height is 1.2 x the auto-sized font (see the test above),
         // so the height question is 1.2 x the font's dp size x lines. Two
         // lines are AT MOST 2 x line height: with Trim.Both they are one
@@ -201,8 +202,7 @@ class ConversationTitleFitTest {
         ) = ConversationTitleFit.linesFit(size, lines, density(scale))
 
         // Scale 1.0 is linear: the ceiling's line is 26.4dp and its two
-        // lines take 52.8dp of 64dp (11.2dp to spare; the old fixed 28sp
-        // line left only 4dp).
+        // lines take 52.8dp of 60dp.
         assertThat(ConversationTitleFit.lineHeight(ceiling, density(1.0f)).value).isWithin(0.01f).of(26.4f)
         assertThat(fits(ceiling, 2, 1.0f)).isTrue()
         // The non-linear curve, pinned where the arithmetic depends on it.
@@ -211,30 +211,28 @@ class ConversationTitleFitTest {
         assertThat(spToDp(16f, 2.0f)).isWithin(0.01f).of(28f)
         assertThat(spToDp(22f, 2.0f)).isWithin(0.01f).of(35f)
         // A ONE-line name fits at the full title size at EVERY scale: even
-        // at Android's 2.0 maximum its line is 42dp of 64. This is the
+        // at Android's 2.0 maximum its line is 42dp of 60. This is the
         // promise the defect broke - see the next test for how.
         for (scale in listOf(1.0f, 1.15f, 1.3f, 1.5f, 1.8f, 2.0f)) {
             assertWithMessage("one line at the ceiling, scale $scale").that(fits(ceiling, 1, scale)).isTrue()
         }
         assertThat(ConversationTitleFit.lineHeight(ceiling, density(2.0f)).value).isWithin(0.01f).of(42f)
-        // Two lines keep fitting at the full title size through 1.3 (22sp is
-        // 25dp there: 60dp of 64) - with linear scaling they would already
-        // have overflowed at 1.3 (68.6dp), so large-font users keep the full
-        // size longer than the old arithmetic claimed.
+        // Two lines keep fitting at 21sp, the size the screen asks for,
+        // through 1.3 (24.3dp there: 58.3dp of 60).
         assertThat(fits(ceiling, 2, 1.15f)).isTrue()
-        assertThat(fits(ceiling, 2, 1.3f)).isTrue()
+        assertThat(fits(21.sp, 2, 1.3f)).isTrue()
         assertThat(spToDp(22f, 1.3f)).isWithin(0.01f).of(25f)
         // At 1.5 the ceiling's two lines overflow (64.8dp), so the
-        // auto-sizer shrinks - ONE step: two lines of 21sp (26.5dp) are
-        // 63.6dp - well above the floor, instead of dropping a line at once.
+        // auto-sizer shrinks: two lines of 18sp (24dp) are 57.6dp - above
+        // the floor, instead of dropping a line at once.
         assertThat(fits(ceiling, 2, 1.5f)).isFalse()
-        assertThat(fits(21.sp, 2, 1.5f)).isTrue()
-        assertThat(21f).isAtLeast(floor.value)
-        // Two lines keep fitting, at the floor, through 1.8 (16sp is 26dp
-        // there: 62.4dp); at Android's 2.0 maximum even the floor's two
+        assertThat(fits(18.sp, 2, 1.5f)).isTrue()
+        assertThat(18f).isAtLeast(floor.value)
+        // At the floor they still fit there (16sp is 23dp: 55.2dp); at
+        // Android's 2.0 maximum even the floor's two
         // lines overflow (16sp is 28dp: 67.2dp), so ellipsis keeps the name
         // to one line rather than shrinking below the floor.
-        assertThat(fits(floor, 2, 1.8f)).isTrue()
+        assertThat(fits(floor, 2, 1.5f)).isTrue()
         assertThat(fits(floor, 2, 2.0f)).isFalse()
         // Even at 2.0 one line of the FULL title size fits (42dp), so the
         // name is never dropped entirely.
@@ -246,7 +244,7 @@ class ConversationTitleFitTest {
         assertThat(spToDp(floor.value, 1.3f)).isWithin(0.01f).of(20.2f)
         assertThat(spToDp(floor.value, 2.0f)).isWithin(0.01f).of(28f)
         // The available height is a parameter so the bound is one function
-        // of (scale, size, lines, height), not a 64dp special case.
+        // of (scale, size, lines, height), not a special case.
         assertThat(ConversationTitleFit.linesFit(ceiling, 2, density(1.5f), available = 65.dp)).isTrue()
         assertThat(ConversationTitleFit.linesFit(ceiling, 2, density(1.5f), available = 64.dp)).isFalse()
     }
@@ -274,11 +272,12 @@ class ConversationTitleFitTest {
         assertThat(pick(lines = 1, scale = 1.0f)).isEqualTo(22.sp)
         assertThat(pick(lines = 1, scale = 1.5f)).isEqualTo(22.sp)
         assertThat(pick(lines = 1, scale = 2.0f)).isEqualTo(22.sp)
-        // Two-line name: full size at 1.0, one step down at 1.5, and at 2.0
+        // Two-line name: full size at 1.0, a few steps down at 1.5 (19sp's
+        // two lines are 60dp to the last decimal, so either side is right), and at 2.0
         // nothing fits two lines so the floor is returned - the sizer never
         // goes under it; ellipsis takes over there.
         assertThat(pick(lines = 2, scale = 1.0f)).isEqualTo(22.sp)
-        assertThat(pick(lines = 2, scale = 1.5f)).isEqualTo(21.sp)
+        assertThat(pick(lines = 2, scale = 1.5f)).isAnyOf(18.sp, 19.sp)
         assertThat(pick(lines = 2, scale = 2.0f)).isEqualTo(floor)
         // Every candidate the search hands out is sp - the floor's unit.
         val seen = mutableListOf<TextUnit>()
@@ -367,11 +366,10 @@ class ConversationTitleFitTest {
         assertThat(slot.indexOf("Modifier.clickable(")).isLessThan(slot.indexOf("SenderAvatar("))
         assertThat(nameText()).doesNotContain("clickable")
         assertThat(slot).contains("onClickLabel = stringResource(R.string.conversation_sender_details)")
-        // Style and colour come from the bar's title slot (the style with
-        // only its line metrics swapped, see ConversationTitleFit.style), so
-        // BasicText is indistinguishable from the Material Text it replaced.
+        // The style is every detail screen's title (with only its line
+        // metrics swapped, see ConversationTitleFit.style), the colour the bar's.
         val text = nameText()
-        assertThat(slot).contains("val titleStyle = ConversationTitleFit.style(LocalTextStyle.current)")
+        assertThat(slot).contains("val titleStyle = ConversationTitleFit.style(DetailTitleStyle)")
         assertThat(slot).contains("val titleColor = LocalContentColor.current")
         assertThat(text).contains("style = titleStyle,")
         assertThat(text).contains("color = { titleColor },")

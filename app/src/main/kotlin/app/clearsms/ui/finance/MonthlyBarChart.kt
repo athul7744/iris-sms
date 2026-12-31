@@ -65,7 +65,7 @@ fun MonthlyBarChart(
     data: List<MonthlyTotals>,
     modifier: Modifier = Modifier,
 ) {
-    // Fixed semantic colors (not colorScheme): debit bars must stay red and
+    // Fixed semantic colors (not colorScheme): debit bars stay plain ink and
     // credit bars green whatever the wallpaper-derived palette looks like.
     val debitColor = LocalSemanticAmountColors.current.debit
     val creditColor = LocalSemanticAmountColors.current.credit

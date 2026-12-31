@@ -201,14 +201,14 @@ class ComposerExpansionConventionTest {
 
     @Test
     fun `the field keeps the OutlinedTextField look it replaced`() {
-        // Same pill, same 56dp floor, same placeholder: the swap to the
+        // Same 56dp floor, same placeholder: the swap to the
         // state-based field must be invisible to the eye.
         val bar = source("ui/components/MessageComposerBar.kt")
         val fieldBox = bar.substringAfter("// ONE BasicTextField call").substringBefore("barState.simIndicatorVisible")
         assertThat(fieldBox).contains("OutlinedTextFieldDefaults.DecorationBox(")
         assertThat(fieldBox).contains("OutlinedTextFieldDefaults.Container(")
         assertThat(fieldBox).contains("shape = ComposerShape")
-        assertThat(bar).contains("private val ComposerShape = RoundedCornerShape(28.dp)")
+        assertThat(bar).contains("private val ComposerShape = RoundedCornerShape(16.dp)")
         assertThat(fieldBox).contains("minHeight = OutlinedTextFieldDefaults.MinHeight")
         assertThat(fieldBox).contains("R.string.conversation_reply_hint")
     }

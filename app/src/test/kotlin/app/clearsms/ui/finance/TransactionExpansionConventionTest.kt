@@ -19,17 +19,24 @@ class TransactionExpansionConventionTest {
     }
 
     @Test
-    fun `both finance lists route through the shared expansion component`() {
-        assertWithMessage("the per-account list must use the shared expansion")
-            .that(source("ui/finance/AccountDetailScreen.kt"))
+    fun `every finance list renders the one shared row, and the row the shared expansion`() {
+        assertWithMessage("the shared row must use the shared expansion")
+            .that(source("ui/finance/TransactionRow.kt"))
             .contains("TransactionExpansionDetails(")
+        val row = Regex("""(?<!fun )TransactionRow\(\s*tx = tx,""")
+        assertWithMessage("the per-account list must use the shared row")
+            .that(row.containsMatchIn(source("ui/finance/AccountDetailScreen.kt")))
+            .isTrue()
         val finance = source("ui/finance/FinanceScreen.kt")
-        assertWithMessage("the Transactions/Recharges pill rows must use the shared expansion")
-            .that(finance)
-            .contains("TransactionExpansionDetails(")
-        assertWithMessage("both pill sections must render the expandable row")
-            .that(Regex("TransactionRow\\(\\s*\\n\\s*tx = tx,").findAll(finance).count())
-            .isAtLeast(2)
+        assertWithMessage("the Money tab must use the shared row, in one place")
+            .that(row.findAll(finance).count())
+            .isEqualTo(1)
+        assertWithMessage("latest, transactions and recharges all go through it")
+            .that(Regex("""(?<!fun LazyListScope\.)transactionRows\(state\.""").findAll(finance).count())
+            .isEqualTo(3)
+        for (path in listOf("ui/finance/AccountDetailScreen.kt", "ui/finance/FinanceScreen.kt")) {
+            assertWithMessage("$path must not open a row its own way").that(source(path)).doesNotContain("TransactionExpansionDetails(")
+        }
     }
 
     @Test
@@ -57,7 +64,7 @@ class TransactionExpansionConventionTest {
         assertWithMessage("account detail must use the shared one-row-at-a-time toggle")
             .that(source("ui/finance/AccountDetailScreen.kt"))
             .contains("TransactionExpansion.toggle(")
-        assertWithMessage("the Finance tab must use the shared one-row-at-a-time toggle")
+        assertWithMessage("the Money tab must use the shared one-row-at-a-time toggle")
             .that(source("ui/finance/FinanceScreen.kt"))
             .contains("TransactionExpansion.toggle(")
     }

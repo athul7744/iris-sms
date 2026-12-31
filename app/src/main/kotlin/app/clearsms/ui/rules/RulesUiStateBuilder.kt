@@ -41,6 +41,7 @@ object RulesUiStateBuilder {
     ): RulesUiState {
         val items = LinkedHashMap<String, RuleItem>()
         for (rule in rules) {
+            val decoded = decode(rule, json)
             // Primary keys make table ids unique, but never trust a single
             // source: the map is what guarantees the LazyColumn key set.
             items.putIfAbsent(
@@ -50,7 +51,9 @@ object RulesUiStateBuilder {
                     name = rule.name,
                     isUserDefined = rule.isUserDefined,
                     enabled = rule.enabled,
-                    malformed = !isDecodable(rule, json),
+                    malformed = decoded == null,
+                    category = decoded?.second?.category,
+                    condition = decoded?.takeIf { rule.isUserDefined }?.let { (match, action) -> condition(rule.name, match, action) },
                 ),
             )
         }
@@ -78,14 +81,57 @@ object RulesUiStateBuilder {
     fun isDecodable(
         rule: RuleEntity,
         json: Json,
-    ): Boolean =
+    ): Boolean = decode(rule, json) != null
+
+    private fun decode(
+        rule: RuleEntity,
+        json: Json,
+    ): Pair<RuleMatch, RuleAction>? =
         try {
-            json.decodeFromString(RuleMatch.serializer(), rule.matchJson)
-            json.decodeFromString(RuleAction.serializer(), rule.actionJson)
-            true
+            json.decodeFromString(RuleMatch.serializer(), rule.matchJson) to
+                json.decodeFromString(RuleAction.serializer(), rule.actionJson)
         } catch (_: Exception) {
-            false
+            null
         }
+
+    private fun condition(
+        name: String,
+        match: RuleMatch,
+        action: RuleAction,
+    ): RuleCondition {
+        val sender = literalOf(match.senderPattern)
+        return RuleCondition(
+            sender = sender,
+            words = match.bodyMustContain,
+            simple =
+                (match.senderPattern == null || sender != null) &&
+                    match.bodyPattern == null &&
+                    match.bodyMustNotContain.isEmpty() &&
+                    match.guardsNone.isEmpty(),
+            // The names SenderRule and the wizard give a rule nobody named.
+            ownName = name.takeUnless { it.isBlank() || it == "My rule" || it.startsWith("Always ${action.category}: ") },
+        )
+    }
+
+    /** The plain text a sender pattern built by the app stands for; null for a pattern that is more than text. */
+    fun literalOf(pattern: String?): String? {
+        val source = pattern?.removePrefix("(?i)")
+        if (source.isNullOrBlank()) return null
+        val text = StringBuilder()
+        var i = 0
+        while (i < source.length) {
+            if (source[i] == '\\') {
+                i++
+                // A backslash before a letter or digit is a class such as \d, not an escaped sign.
+                if (i == source.length || source[i].isLetterOrDigit()) return null
+            } else if (source[i] in "[](){}.*+?^$|") {
+                return null
+            }
+            text.append(source[i])
+            i++
+        }
+        return text.toString()
+    }
 
     /** Decodes a legacy `source|definitionJson` parked entry; null when unreadable. */
     fun parkedDefinition(
@@ -114,6 +160,11 @@ object RulesUiStateBuilder {
             isUserDefined = source == RuleSources.USER,
             enabled = false,
             parkedEntry = entry,
+            category = definition.action.category,
+            condition =
+                definition
+                    .takeIf { source == RuleSources.USER }
+                    ?.let { condition(it.name ?: it.id, it.match, it.action) },
         )
     }
 }

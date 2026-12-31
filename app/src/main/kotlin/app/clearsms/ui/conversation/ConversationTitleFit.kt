@@ -17,14 +17,14 @@ import androidx.compose.ui.unit.sp
 
 /**
  * How the sender name fits the conversation top bar: it may wrap to
- * [MaxLines] lines and shrink from the bar's title size down to - never
+ * [MaxLines] lines and shrink from the title's size down to - never
  * below - [MinFontSize]; whatever still does not fit ellipsises.
  *
  * The bar is a fixed-height Material3 `TopAppBar` ([MaxHeight]); the name
  * must fit INSIDE it, so the avatar and the Call/overflow buttons never
  * move and the bar never grows. Two lines are at most 2 x [LineHeight]
- * tall: at font scale 1.0 and the 22sp title size that is 2 x 26.4 =
- * 52.8dp of the 64dp bar, 11.2dp to spare; at the 16sp floor, 38.4dp. At
+ * tall: at font scale 1.0 and the 21sp title size that is 2 x 25.2 =
+ * 50.4dp of the 60dp bar, 9.6dp to spare; at the 16sp floor, 38.4dp. At
  * larger font scales the auto-sizer first shrinks the name (never past the
  * floor) until two lines fit, and only when even the floor's two lines
  * would not fit does Compose's height-aware ellipsis keep the name to the
@@ -66,12 +66,12 @@ object ConversationTitleFit {
     val StepSize: TextUnit = 1.sp
 
     /**
-     * The `TopAppBar` container height (Material3 `TopAppBarSmallTokens
-     * .ContainerHeight`). The name's layout is capped here so, with
+     * The bar's height (`TopBarHeight`, shared with every other detail
+     * screen). The name's layout is capped here so, with
      * ellipsis on, lines that would not fit the bar are dropped rather
      * than drawn over its edges.
      */
-    val MaxHeight: Dp = 64.dp
+    val MaxHeight: Dp = 60.dp
 
     /** The same cap when the sender id is shown under the name; it takes the rest of the bar. */
     val MaxHeightWithAddress: Dp = 40.dp

@@ -5,6 +5,7 @@ import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.OtpCodeFit
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
+import java.util.Locale
 
 class MessageCardsTest {
     @Test
@@ -51,6 +52,23 @@ class MessageCardsTest {
         assertThat(MoneyCard.from(mapOf("balance" to "10"))).isNull()
         assertThat(MoneyCard.from(mapOf("amount" to "10"))).isNull()
         assertThat(MoneyCard.from(mapOf("amount" to "ten", "type" to "debit"))).isNull()
+    }
+
+    private fun fact(vararg details: Pair<String, String>) = MessageFact.from(mapOf(*details), Locale.ENGLISH)
+
+    @Test
+    fun `the tag names the amount and the payee, with a plus only for money in`() {
+        assertThat(fact("amount" to "1840", "type" to "debit", "merchant" to "Green Grocer"))
+            .isEqualTo(MessageFact.Money("₹1,840, Green Grocer"))
+        assertThat(fact("amount" to "84000", "type" to "credit")).isEqualTo(MessageFact.Money("+₹84,000"))
+        assertThat(fact("balance" to "10")).isNull()
+        assertThat(fact()).isNull()
+    }
+
+    @Test
+    fun `a due date wins over the amount, an unreadable one does not`() {
+        assertThat(fact("total_due" to "8420", "due_date" to "2027-01-05")).isEqualTo(MessageFact.Due("5 Jan"))
+        assertThat(fact("total_due" to "8420", "due_date" to "soon")).isEqualTo(MessageFact.Money("₹8,420"))
     }
 
     private fun item(

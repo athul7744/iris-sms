@@ -76,20 +76,12 @@ class MonthlyAggregationTest {
     }
 
     @Test
-    fun `groupByMonth sorts newest month first`() {
-        val transactions =
-            listOf(
-                tx(2026, 5, 2, 1.0, TransactionType.DEBIT),
-                tx(2026, 7, 2, 2.0, TransactionType.DEBIT),
-                tx(2026, 6, 2, 3.0, TransactionType.DEBIT),
-            )
-        val groups = MonthlyAggregation.groupByMonth(transactions, zone)
-        assertThat(groups.map { it.first })
-            .containsExactly(
-                YearMonth.of(2026, 7),
-                YearMonth.of(2026, 6),
-                YearMonth.of(2026, 5),
-            ).inOrder()
+    fun `the bars move by whole pages and always hold the shown month`() {
+        val now = YearMonth.of(2026, 6)
+        assertThat(MonthlyAggregation.barWindowEnd(now, now, 6)).isEqualTo(now)
+        assertThat(MonthlyAggregation.barWindowEnd(now.minusMonths(5), now, 6)).isEqualTo(now)
+        assertThat(MonthlyAggregation.barWindowEnd(now.minusMonths(6), now, 6)).isEqualTo(now.minusMonths(6))
+        assertThat(MonthlyAggregation.barWindowEnd(now.minusMonths(11), now, 6)).isEqualTo(now.minusMonths(6))
     }
 
     @Test

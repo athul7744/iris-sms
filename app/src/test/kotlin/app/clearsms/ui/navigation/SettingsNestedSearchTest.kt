@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.clearsms.ui.settings.SettingsItem
 import app.clearsms.ui.settings.SettingsSection
 import app.clearsms.ui.settings.filterSettingsRows
+import app.clearsms.ui.settings.searchRes
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
@@ -34,8 +35,9 @@ class SettingsNestedSearchTest {
 
     private fun sectionTitle(section: SettingsSection) = context.getString(section.titleRes)
 
-    /** The root screen's search: title, plus section name and summary as the haystack. */
-    private fun search(query: String) = filterSettingsRows(SettingsItem.entries, query, ::title) { sectionTitle(it.section) }
+    /** The root screen's search, less the summaries: title, page and card. */
+    private fun search(query: String) =
+        filterSettingsRows(SettingsItem.entries, query, ::title) { item -> item.searchRes.joinToString(" ") { context.getString(it) } }
 
     /** The `{section}` / `{highlight}` a NavHost parses out of a concrete sub-screen route. */
     private fun parseSectionRoute(route: String): Pair<String, String> {
@@ -61,13 +63,12 @@ class SettingsNestedSearchTest {
     @Test
     fun `a term matching a nested row finds it, with the section it belongs to`() {
         // "Sort messages again" (ex "Sort inbox again") moved from the long
-        // root list onto a sub-screen - first Inbox, now Messages, since it
-        // re-reads every message rather than the Inbox list. The search must
+        // root list onto a sub-screen, now Sorting rules. The search must
         // still surface it under its new title, and say where it is.
         val hits = search("sort messages again")
         assertThat(hits).containsExactly(SettingsItem.SORT_AGAIN)
-        assertThat(hits.single().section).isEqualTo(SettingsSection.MESSAGES)
-        assertThat(sectionTitle(hits.single().section)).isEqualTo("Messages")
+        assertThat(hits.single().section).isEqualTo(SettingsSection.RULES)
+        assertThat(sectionTitle(hits.single().section)).isEqualTo("Sorting rules")
         assertThat(hits.single().nested).isTrue()
         // The old title no longer matches anything: no ghost "inbox" hit.
         assertThat(search("sort inbox")).isEmpty()
@@ -102,20 +103,19 @@ class SettingsNestedSearchTest {
     }
 
     @Test
-    fun `Star on GitHub is found inside the Support sub-screen and routes there with the row flashed`() {
-        // The new row lives on the Support (ex-Donate) sub-screen, so it is a
-        // NESTED hit: search must find it by title and by its section name,
-        // attribute it to Support, and land on that sub-screen flashing it.
+    fun `Star on GitHub is found by its card's name and routes to Help and about with the row flashed`() {
+        // Support is a card on Help and about: search must find the row by
+        // title and by the card's name, and land on that page flashing it.
         val hits = search("star on github")
         assertThat(hits).containsExactly(SettingsItem.STAR_ON_GITHUB)
-        assertThat(hits.single().section).isEqualTo(SettingsSection.DONATE)
-        assertThat(sectionTitle(hits.single().section)).isEqualTo("Support")
+        assertThat(hits.single().section).isEqualTo(SettingsSection.ABOUT)
+        assertThat(sectionTitle(hits.single().section)).isEqualTo("Help and about")
         assertThat(hits.single().nested).isTrue()
-        assertThat(search("support")).containsAtLeast(SettingsItem.UPI, SettingsItem.STAR_ON_GITHUB)
+        assertThat(search("support")).containsExactly(SettingsItem.UPI, SettingsItem.PAYPAL, SettingsItem.STAR_ON_GITHUB)
 
         val target = Routes.settingsPath(SettingsItem.STAR_ON_GITHUB).last()
         val (section, highlight) = parseSectionRoute(target)
-        assertThat(section).isEqualTo("DONATE")
+        assertThat(section).isEqualTo("ABOUT")
         assertThat(highlight).isEqualTo("STAR_ON_GITHUB")
     }
 
@@ -124,7 +124,10 @@ class SettingsNestedSearchTest {
         // The section name is part of the haystack, so a user who only knows
         // "it's somewhere under About" gets the whole About screen.
         assertThat(search("about")).containsExactlyElementsIn(SettingsSection.ABOUT.items)
-        assertThat(search("otp")).containsAtLeastElementsIn(SettingsSection.OTP.items)
+        // The page says Codes; people still type OTP.
+        assertThat(search("otp")).containsExactlyElementsIn(SettingsSection.OTP.items)
+        assertThat(search("codes")).containsAtLeastElementsIn(SettingsSection.OTP.items)
+        assertThat(search("sending")).containsAtLeast(SettingsItem.SIGNATURE, SettingsItem.DELIVERY_REPORTS)
     }
 
     @Test
@@ -132,11 +135,11 @@ class SettingsNestedSearchTest {
         val target = Routes.settingsPath(SettingsItem.SORT_AGAIN).last()
         val (section, highlight) = parseSectionRoute(target)
         // The sub-screen, not the root: the root has no such row to flash.
-        // Messages, because that is where the catalog now puts the row - the
-        // resolver reads item.section, so the move re-pointed this link too.
-        assertThat(section).isEqualTo(SettingsSection.MESSAGES.name)
+        // Sorting rules, because that is where the catalog puts the row - the
+        // resolver reads item.section, so a move re-points this link too.
+        assertThat(section).isEqualTo(SettingsSection.RULES.name)
         assertThat(highlight).isEqualTo(SettingsItem.SORT_AGAIN.name)
-        assertThat(target).isEqualTo(Routes.settingsSection(SettingsSection.MESSAGES, SettingsItem.SORT_AGAIN.name))
+        assertThat(target).isEqualTo(Routes.settingsSection(SettingsSection.RULES, SettingsItem.SORT_AGAIN.name))
         assertThat(target).isNotEqualTo(Routes.settings(SettingsItem.SORT_AGAIN.name))
     }
 
@@ -165,7 +168,10 @@ class SettingsNestedSearchTest {
         for (item in SettingsItem.entries.filterNot { it.nested }) {
             assertThat(Routes.settingsPath(item)).containsExactly(Routes.settings(item.name))
         }
-        assertThat(Routes.settingsPath(SettingsItem.SIGNATURE)).containsExactly("settings?highlight=SIGNATURE")
+        // Moved off the main page, so a link to it opens the Inbox page.
+        assertThat(Routes.settingsPath(SettingsItem.DEFAULT_SCREEN))
+            .containsExactly("settings?highlight=", "settings/section/INBOX?highlight=DEFAULT_SCREEN")
+            .inOrder()
     }
 
     @Test

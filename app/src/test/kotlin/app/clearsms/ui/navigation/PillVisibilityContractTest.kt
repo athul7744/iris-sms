@@ -56,8 +56,7 @@ class PillVisibilityContractTest {
         assertThat(inbox).contains("items(pills.visible, key = { it.name })")
 
         val finance = source("ui/finance/FinanceScreen.kt")
-        assertThat(finance.indexOf("if (state.pills.showsRow) {")).isGreaterThan(-1)
-        assertThat(finance.indexOf("item(key = \"pills\")")).isGreaterThan(finance.indexOf("if (state.pills.showsRow) {"))
+        assertThat(finance.indexOf("if (state.pills.showsRow || eye != RevealButtonState.NONE) {")).isGreaterThan(-1)
         assertThat(finance).contains("items(pills.visible, key = { it.name }) { tab ->")
         // No section at all once every tab is hidden - the summary stands alone.
         assertThat(finance).containsMatch("""null ->\s*\{?\s*Unit""")

@@ -1,19 +1,18 @@
 package app.clearsms.ui.composemsg
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -27,11 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +44,7 @@ import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
+import app.clearsms.ui.components.movingItem
 import app.clearsms.ui.components.rememberAttachmentLaunchers
 import app.clearsms.ui.components.rememberComposerInsertions
 import app.clearsms.ui.components.rememberContactInsertLauncher
@@ -194,13 +195,12 @@ internal fun RecipientPicker(
     onClearPicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.padding(horizontal = 16.dp)) {
+    Column(modifier) {
         val picked = state.picked
         if (picked != null) {
-            Spacer(Modifier.height(14.dp))
             // The picked contact renders as NAME + chosen number; the value
             // sent stays the raw number held in state.recipient.
-            GroupedRow(index = 0, count = 1) {
+            GroupedRow(index = 0, count = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 ContactRow(picked) {
                     TooltipIconButton(
                         label = stringResource(R.string.compose_change_recipient),
@@ -217,22 +217,20 @@ internal fun RecipientPicker(
             SearchField(
                 query = state.recipient,
                 onQueryChange = onRecipientChange,
-                hint = "",
+                hint = stringResource(R.string.compose_recipient_hint),
                 clearLabel = stringResource(R.string.compose_change_recipient),
                 label = stringResource(R.string.compose_recipient),
-                modifier = Modifier.fillMaxWidth().padding(top = 14.dp).focusRequester(recipientFocus),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(recipientFocus),
             )
             LaunchedEffect(Unit) { recipientFocus.requestFocus() }
             if (suggestions.isNotEmpty()) {
-                LazyColumn(contentPadding = PaddingValues(vertical = 14.dp)) {
+                LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
                     // Keyed on listKey (name NUL number), never on a bare
                     // concatenation: a duplicate key here is an
                     // IllegalArgumentException from the lazy list, i.e. a
                     // crash on the keystroke that surfaces the contact (#48).
                     items(suggestions, key = { it.listKey }) { suggestion ->
-                        GroupedRow(index = suggestions.indexOf(suggestion), count = suggestions.size) {
-                            ContactRow(suggestion, Modifier.clickable { onPick(suggestion) })
-                        }
+                        ContactRow(suggestion, movingItem().clickable { onPick(suggestion) })
                     }
                 }
             }
@@ -246,18 +244,22 @@ private fun ContactRow(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    ListItem(
-        modifier = modifier,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = { SenderAvatar(name = contact.name, richAvatars = true, photoUri = contact.photoUri) },
-        headlineContent = { Text(contact.name, style = MaterialTheme.typography.titleMedium) },
-        supportingContent = {
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SenderAvatar(name = contact.name, richAvatars = true, photoUri = contact.photoUri)
+        Column(Modifier.weight(1f)) {
+            Text(contact.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 contact.number,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-        },
-        trailingContent = trailing,
-    )
+        }
+        trailing?.invoke()
+    }
 }

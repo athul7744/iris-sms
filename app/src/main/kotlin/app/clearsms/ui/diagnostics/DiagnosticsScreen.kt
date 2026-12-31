@@ -2,8 +2,8 @@ package app.clearsms.ui.diagnostics
 
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -20,11 +21,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.diagnostics.ReportWindow
 import app.clearsms.ui.components.FilterPill
+import app.clearsms.ui.components.QuietButton
+import app.clearsms.ui.components.WIDE_PRESS
+import app.clearsms.ui.components.pressScale
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
 import kotlinx.coroutines.launch
@@ -75,11 +79,13 @@ fun DiagnosticsScreen(
                         .padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f)) {
+                QuietButton(onClick = onBack, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.action_cancel))
                 }
+                val source = remember { MutableInteractionSource() }
                 Button(
                     enabled = !state.loading,
+                    interactionSource = source,
                     onClick = {
                         scope.launch {
                             val intent = viewModel.buildShareIntent() ?: return@launch
@@ -90,7 +96,8 @@ fun DiagnosticsScreen(
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).pressScale(source, WIDE_PRESS).heightIn(min = 52.dp),
+                    shape = MaterialTheme.shapes.small,
                 ) {
                     Text(stringResource(R.string.diagnostics_share_button))
                 }
@@ -131,15 +138,17 @@ fun DiagnosticsScreen(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.large)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
                             .toggleable(
                                 value = state.maskSenders,
                                 onValueChange = viewModel::setMaskSenders,
                                 role = Role.Checkbox,
-                            ),
+                            ).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(checked = state.maskSenders, onCheckedChange = null)
-                    Column(modifier = Modifier.padding(start = 4.dp)) {
+                    Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(stringResource(R.string.diagnostics_mask_senders), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             text =
@@ -180,7 +189,6 @@ fun DiagnosticsScreen(
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
                             .verticalScroll(rememberScrollState())
                             .horizontalScroll(rememberScrollState())
                             .padding(14.dp),

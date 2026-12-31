@@ -1,39 +1,47 @@
 package app.clearsms.ui.components
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.clearsms.R
+import app.clearsms.ui.theme.bubbleShape
 
-/** What the summary card's reveal affordance shows for a (gated, revealed) pair. */
+/** What a screen's reveal eye shows for a (gated, revealed) pair. */
 enum class RevealButtonState {
-    /** Balances are hidden: show the labelled "Show balances" button. */
+    /** Balances are hidden: the eye offers "Show balances". */
     SHOW_REVEAL,
 
-    /** Unlocked this session: show a quiet "Hide balances" affordance. */
+    /** Unlocked this session: the eye offers "Hide balances". */
     SHOW_HIDE,
 
     /** Setting is ON - nothing is masked, so no control at all. */
     NONE,
 }
 
-/** Pure visibility rule for the in-card reveal button, kept separate for JVM tests. */
+/** Pure visibility rule for the reveal eye, kept separate for JVM tests. */
 object BalanceRevealButton {
     fun state(
         gated: Boolean,
@@ -44,65 +52,59 @@ object BalanceRevealButton {
             revealed -> RevealButtonState.SHOW_HIDE
             else -> RevealButtonState.SHOW_REVEAL
         }
+
+    internal val Size = 48.dp
 }
 
 /**
- * The labelled reveal control that lives INSIDE the month-summary card,
- * right next to the masked figures (the old bare top-bar eye floated in
- * empty app-bar space and was too easy to miss).
- *
- * - Hidden state: a filled "Show balances" button. Colors deliberately swap
- *   the container pair - onPrimaryContainer fill with primaryContainer
- *   content - because Material guarantees that pair legible contrast on the
- *   card's primaryContainer surface in BOTH light and dark themes.
- * - Revealed state: a quiet "Hide balances" text button. It stays (rather
- *   than disappearing) because with the top-bar eye gone this is the only
- *   manual re-mask on the screen, and a reveal otherwise lasts the whole
- *   foreground session.
- * - Tapping is handled entirely by the button (it consumes its own clicks),
- *   so the surrounding card's expand tap is never swallowed.
- * - [Modifier.heightIn] pins the 48dp touch target; the label doubles as a
- *   contentDescription for real button semantics.
+ * The one reveal control of a screen, floating at the bottom end where the
+ * thumb reaches it. It stays after a reveal, as the only way to hide the
+ * figures again by hand: a reveal otherwise lasts until the app leaves the
+ * foreground.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BalanceRevealCardButton(
+fun BalanceRevealEye(
     state: RevealButtonState,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    when (state) {
-        RevealButtonState.SHOW_REVEAL -> {
-            val label = stringResource(R.string.balance_show_balances)
-            Button(
-                onClick = onToggle,
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
-            ) {
-                Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(label)
-            }
+    if (state == RevealButtonState.NONE) return
+    val label =
+        if (state == RevealButtonState.SHOW_REVEAL) {
+            stringResource(R.string.balance_show_balances)
+        } else {
+            stringResource(R.string.balance_hide_balances)
         }
-
-        RevealButtonState.SHOW_HIDE -> {
-            val label = stringResource(R.string.balance_hide_balances)
-            TextButton(
-                onClick = onToggle,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-                modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
-            ) {
-                Icon(Icons.Outlined.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(label)
+    val source = remember { MutableInteractionSource() }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+    ) {
+        Surface(
+            onClick = onToggle,
+            // Named here, not on the icons: two of them are there while they change over.
+            modifier =
+                Modifier
+                    .pressScale(source)
+                    .size(BalanceRevealButton.Size)
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = label
+                    },
+            shape = bubbleShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.primary,
+            interactionSource = source,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Crossfade(targetState = state, animationSpec = Motion.change(), label = "reveal eye") { shown ->
+                    Icon(
+                        if (shown == RevealButtonState.SHOW_HIDE) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = null,
+                    )
+                }
             }
-        }
-
-        RevealButtonState.NONE -> {
-            Unit
         }
     }
 }

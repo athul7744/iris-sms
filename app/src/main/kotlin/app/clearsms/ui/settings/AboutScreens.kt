@@ -1,5 +1,6 @@
 package app.clearsms.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.clearsms.R
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.navigation.DetailTitle
@@ -34,12 +36,12 @@ private fun StaticTextScreen(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
             paragraphs.forEachIndexed { index, (heading, body) ->
                 GroupedRow(index, paragraphs.size) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
-                        Text(text = heading, style = MaterialTheme.typography.titleMedium)
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = heading, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp))
                         Text(
                             text = body,
                             style = MaterialTheme.typography.bodyMedium,

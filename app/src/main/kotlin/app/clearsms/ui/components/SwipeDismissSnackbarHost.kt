@@ -68,6 +68,7 @@ fun SwipeDismissSnackbarHost(
                 backgroundContent = { Box(modifier = Modifier) },
                 content = {
                     Snackbar(
+                        shape = MaterialTheme.shapes.medium,
                         containerColor =
                             MaterialTheme.colorScheme.inverseSurface
                                 .copy(alpha = SNACKBAR_CONTAINER_ALPHA),

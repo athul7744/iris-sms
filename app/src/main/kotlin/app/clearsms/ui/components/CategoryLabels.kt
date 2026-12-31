@@ -29,8 +29,8 @@ import app.clearsms.domain.model.SubCategory
 fun Category.labelRes(): Int =
     when (this) {
         Category.IMPORTANT -> R.string.category_important
-        Category.PROMOTIONAL -> R.string.category_promotional
-        Category.PERSONAL -> R.string.category_personal
+        Category.PROMOTIONAL -> R.string.inbox_pill_offers
+        Category.PERSONAL -> R.string.inbox_pill_people
         Category.UNKNOWN -> R.string.category_unknown
         Category.OTP -> R.string.category_otp
         Category.SPAM -> R.string.category_spam
@@ -69,12 +69,21 @@ fun SubCategory.labelRes(): Int =
 fun SubCategory.displayName(): String = stringResource(labelRes())
 
 /**
- * Built-in label of an Inbox pill - what it shows until the user renames it
- * in Settings. A pill named after a category reuses its label, so a
- * category tag and its pill agree by construction.
+ * Built-in label of an Inbox pill. The three groups have names of their own;
+ * any other pill reuses its category's label, so the two agree by
+ * construction.
  */
 @StringRes
-fun InboxPill.labelRes(): Int = category?.labelRes() ?: R.string.inbox_pill_transactional
+fun InboxPill.labelRes(): Int =
+    when (this) {
+        InboxPill.PERSONAL -> R.string.inbox_pill_people
+        InboxPill.TRANSACTIONAL -> R.string.inbox_pill_transactional
+        InboxPill.PROMOTIONAL -> R.string.inbox_pill_offers
+        InboxPill.SPAM -> Category.SPAM.labelRes()
+        InboxPill.IMPORTANT -> Category.IMPORTANT.labelRes()
+        InboxPill.OTP -> Category.OTP.labelRes()
+        InboxPill.UNKNOWN -> Category.UNKNOWN.labelRes()
+    }
 
 /** [labelRes] resolved in the app's language. */
 @Composable

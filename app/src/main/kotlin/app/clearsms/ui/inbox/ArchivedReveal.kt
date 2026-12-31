@@ -5,18 +5,12 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,8 +25,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -59,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.clearsms.R
 import app.clearsms.ui.common.rememberDisplayLocale
-import app.clearsms.ui.components.AvatarDefaults
+import app.clearsms.ui.components.IconTile
 import java.text.NumberFormat
 import kotlin.math.roundToInt
 
@@ -512,8 +506,8 @@ fun ArchivedInboxRow(
     val description = archivedRowDescription(summary)
     val locale = rememberDisplayLocale()
     val countFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) }
-    val surface = MaterialTheme.colorScheme.surface
-    val container = if (tinted) lerp(surface, MaterialTheme.colorScheme.primaryContainer, TINT_FRACTION) else surface
+    val card = MaterialTheme.colorScheme.surfaceContainerLow
+    val container = if (tinted) lerp(card, MaterialTheme.colorScheme.primaryContainer, TINT_FRACTION) else card
     Column(
         modifier =
             modifier
@@ -527,6 +521,8 @@ fun ArchivedInboxRow(
         ListItem(
             modifier =
                 Modifier
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(MaterialTheme.shapes.large)
                     .focusRequester(focusRequester)
                     // The click's own focus target, made focusable in touch
                     // mode too (a clickable is not, by default), so "Show
@@ -536,18 +532,7 @@ fun ArchivedInboxRow(
                     // One node, read as "Archived, 12 conversations, button".
                     .clearAndSetSemantics { contentDescription = description },
             colors = ListItemDefaults.colors(containerColor = container),
-            leadingContent = {
-                Surface(
-                    modifier = Modifier.size(AvatarDefaults.size),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Icon(Icons.Outlined.Archive, contentDescription = null)
-                    }
-                }
-            },
+            leadingContent = { IconTile(Icons.Outlined.Archive) },
             headlineContent = {
                 Text(
                     text = stringResource(R.string.archived_title),
@@ -588,7 +573,6 @@ fun ArchivedInboxRow(
                     }
                 },
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
     }
 }
 
@@ -624,5 +608,5 @@ fun ArchivedPullHint(
     }
 }
 
-/** How much of the primary container colours the revealed row over the surface. */
+/** How much of the primary container colours the revealed row over its card. */
 private const val TINT_FRACTION = 0.45f

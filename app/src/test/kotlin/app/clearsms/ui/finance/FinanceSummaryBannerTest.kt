@@ -45,7 +45,7 @@ import org.junit.Test
 import java.time.ZonedDateTime
 
 /**
- * The finance summary banner's click behaviour: tapping toggles the inline
+ * The month summary's click behaviour: tapping toggles the inline
  * breakdown, and - because expansion is a disclosure, not a navigation - the
  * pill selection (and the stored default filter) is never disturbed.
  */
@@ -209,6 +209,49 @@ class FinanceSummaryBannerTest {
             vm.showLaterMonth()
             assertThat(vm.uiState.value.month).isEqualTo(current)
             assertThat(vm.uiState.value.monthDebits).isEqualTo(500.0)
+            job.cancel()
+        }
+
+    @Test
+    fun `the bars follow the summary's rules and a tapped bar shows its month`() =
+        runTest(dispatcher) {
+            val now = ZonedDateTime.now().withDayOfMonth(1)
+            val lastMonth = now.minusMonths(1).toInstant().toEpochMilli()
+            finance.transactions.value =
+                listOf(
+                    tx(1, 500.0, TransactionType.DEBIT, now.toInstant().toEpochMilli()),
+                    tx(2, 80.0, TransactionType.DEBIT, lastMonth),
+                    // Left out of the figure, so left out of its bar.
+                    tx(3, 900.0, TransactionType.DEBIT, lastMonth, category = MerchantCategory.TRANSFER),
+                )
+            val vm = viewModel()
+            val job = launch { vm.uiState.collect {} }
+            val current = vm.uiState.value.month
+            assertThat(
+                vm.uiState.value.monthBars
+                    .map { it.month },
+            ).isEqualTo((5L downTo 0L).map(current::minusMonths))
+            assertThat(
+                vm.uiState.value.monthBars
+                    .map { it.debits },
+            ).containsExactly(0.0, 0.0, 0.0, 0.0, 80.0, 500.0)
+                .inOrder()
+
+            vm.showMonth(current.minusMonths(1))
+            assertThat(vm.uiState.value.month).isEqualTo(current.minusMonths(1))
+            assertThat(vm.uiState.value.monthDebits).isEqualTo(80.0)
+            assertThat(
+                vm.uiState.value.monthBars
+                    .last()
+                    .month,
+            ).isEqualTo(current)
+
+            // Before the first transaction there is nothing to show.
+            vm.showMonth(current.minusMonths(2))
+            assertThat(vm.uiState.value.month).isEqualTo(current.minusMonths(1))
+
+            vm.showMonth(current)
+            assertThat(vm.uiState.value.month).isEqualTo(current)
             job.cancel()
         }
 

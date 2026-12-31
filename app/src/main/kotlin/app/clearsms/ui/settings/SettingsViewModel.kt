@@ -69,6 +69,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class SettingsUiState(
+    /** False on the defaults below, until the stored settings arrive; nothing is drawn from them. */
+    val loaded: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     /** Parsed card under a tapped bank/OTP bubble; default OFF (mirrors the repository). */
@@ -506,6 +508,7 @@ class SettingsViewModel
                 (sortState, isBusy),
                 ->
                 SettingsUiState(
+                    loaded = true,
                     theme = appearanceState.theme,
                     dynamicColor = appearanceState.dynamicColor,
                     showTransactionDetails = appearanceState.showTransactionDetails,

@@ -2,8 +2,8 @@
 <resources>
     <!-- Navigation -->
     <string name="nav_inbox">Inbox</string>
-    <string name="nav_finance">Finance</string>
-    <string name="nav_alerts">Alerts</string>
+    <string name="nav_finance">Money</string>
+    <string name="nav_alerts">Due</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
@@ -46,7 +46,6 @@
     <string name="inbox_row_actions">Message actions</string>
     <string name="inbox_draft_preview">Draft: %1$s</string>
     <string name="inbox_pinned">Pinned</string>
-    <string name="inbox_section_recent">Recent</string>
     <string name="inbox_tag_arriving_today">Arriving today</string>
     <string name="inbox_tag_arriving_on">Arriving %1$s</string>
     <string name="conversation_card_account">Account</string>
@@ -162,10 +161,8 @@
 
     <!-- Finance -->
     <string name="finance_empty_title">No transactions yet</string>
-    <string name="finance_empty_subtitle">Debit and credit alerts from your bank will build your dashboard here.</string>
+    <string name="finance_empty_subtitle">Bank messages about money in and out will show up here.</string>
     <string name="finance_month_spent">%1$s spent</string>
-    <string name="finance_month_left_over">%1$s in, %2$s left over</string>
-    <string name="finance_month_overspent">%1$s in, %2$s more went out</string>
     <string name="finance_month_desc">%1$s: %2$s spent, %3$s received, net %4$s, %5$d transactions</string>
     <string name="finance_month_earlier">Earlier month</string>
     <string name="finance_month_later">Later month</string>
@@ -179,7 +176,7 @@
     <string name="finance_latest_transactions">Transactions</string>
     <string name="finance_recharges">Recharges</string>
     <string name="finance_masked_account">xx%1$s</string>
-    <string name="finance_updated">updated %1$s</string>
+    <string name="finance_updated">Updated %1$s</string>
     <string name="finance_unknown_bank">Unknown bank</string>
     <string name="finance_outstanding">Outstanding</string>
     <string name="finance_available_limit">Available limit</string>
@@ -216,8 +213,8 @@
     <string name="account_reference">Ref: %1$s</string>
 
     <!-- Alerts -->
-    <string name="alerts_empty_title">No upcoming bills</string>
-    <string name="alerts_empty_subtitle">Bill reminders and payment due dates from your SMS will show up here.</string>
+    <string name="alerts_empty_title">Nothing due</string>
+    <string name="alerts_empty_subtitle">Bills, parcels and trips from your SMS show up here.</string>
     <string name="inbox_filter_all">All</string>
     <string name="alerts_filter_all">All</string>
     <string name="alerts_filter_credit_cards">Credit cards</string>
@@ -225,14 +222,10 @@
     <string name="alerts_filter_others">Others</string>
     <string name="alerts_past_reminders">Past reminders</string>
     <string name="alerts_due_on">Due %1$s</string>
-    <string name="alerts_overdue">Overdue</string>
-    <string name="alerts_upcoming">Upcoming</string>
-    <string name="alerts_due_today">Due today</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="one">Due %1$d day ago</item>
         <item quantity="other">Due %1$d days ago</item>
     </plurals>
-    <string name="alerts_min_due">Minimum due</string>
     <string name="alerts_dismiss">Dismiss</string>
     <string name="alerts_type_credit_card">Credit card bill</string>
     <string name="alerts_type_emi">EMI</string>
@@ -285,11 +278,11 @@
     <string name="finance_hide_older">Hide older</string>
 
     <!-- Rules -->
-    <string name="rules_title">Rules</string>
+    <string name="rules_title">Sorting rules</string>
     <string name="rules_empty_title">No rules yet</string>
     <string name="rules_empty_subtitle">Rules decide how messages are categorized. Create one from any message.</string>
-    <string name="rules_user_section">Your rules</string>
-    <string name="rules_builtin_section">Bundled rules</string>
+    <string name="rules_user_section">Yours</string>
+    <string name="rules_builtin_section">Built in</string>
     <string name="rules_new_rule">New rule</string>
     <string name="rules_import">Import rules</string>
     <string name="rules_export">Export rules</string>
@@ -333,9 +326,82 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_group_general">General</string>
+    <string name="alerts_type_flight">Flight</string>
+    <string name="alerts_type_train">Train</string>
+    <string name="alerts_type_bus">Bus</string>
+    <string name="alerts_type_cab">Cab</string>
+    <string name="alerts_type_hotel">Hotel</string>
+    <string name="alerts_type_booking">Booking</string>
+    <string name="alerts_type_recharge">Recharge</string>
+    <string name="alerts_type_date">Reminder</string>
+    <string name="alerts_step_ordered">Ordered</string>
+    <string name="alerts_step_shipped">Shipped</string>
+    <string name="alerts_step_out">Out for delivery</string>
+    <string name="alerts_step_delivered">Delivered</string>
+    <string name="alerts_leaves_at">Leaves %1$s</string>
+    <string name="alerts_boarding_at">board at %1$s</string>
+    <string name="alerts_route">%1$s to %2$s</string>
+    <string name="alerts_coach">Coach</string>
+    <string name="alerts_seat">Seat</string>
+    <string name="compose_recipient_hint">Name or number</string>
+    <string name="alerts_late">Late</string>
+    <string name="alerts_no_date">No date</string>
+    <string name="alerts_mark_paid">Mark paid</string>
+    <string name="alerts_read_sms">Read SMS</string>
+    <string name="alerts_minimum">minimum %1$s</string>
+    <string name="alerts_to_pay">to pay</string>
+    <string name="alerts_to_pay_by">to pay by %1$s</string>
+    <string name="alerts_to_pay_late">to pay, already late</string>
+    <string name="inbox_pill_people">People</string>
+    <string name="inbox_pill_offers">Offers</string>
+    <string name="inbox_section_earlier">Earlier</string>
+    <string name="bin_kept">Kept for 30 days</string>
+    <string name="bin_gone_today">Gone today</string>
+    <string name="finance_spent_in">Spent in %1$s</string>
+    <string name="finance_left_of">%1$s left of %2$s received</string>
+    <string name="finance_overspent">%1$s more than the %2$s received</string>
+    <string name="finance_none_received">Nothing received</string>
+    <string name="finance_accounts_cards">Accounts and cards</string>
+    <string name="finance_where_it_went">Where it went</string>
+    <string name="finance_latest">Latest</string>
+    <string name="finance_see_all">See all %1$d</string>
+    <string name="finance_see_all_plain">See all</string>
+    <string name="finance_see_less">Show fewer</string>
+    <string name="finance_due_on">due %1$s</string>
+    <string name="finance_no_payee">No name in the SMS</string>
+    <string name="finance_your_note">Your note: %1$s</string>
+    <string name="finance_filter_action">Show money in or out</string>
+    <string name="account_balance">Balance</string>
+    <string name="account_day_out">%1$s out</string>
+    <string name="account_day_in">%1$s in</string>
+    <string name="category_transfer">Transfer</string>
+    <string name="category_recharge">Recharge</string>
+    <string name="category_investment">Investment</string>
+    <string name="cash_spent">Spent</string>
+    <string name="cash_got">Got cash</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_group_money_due">Money and due</string>
+    <string name="settings_group_calls">Calls and sharing</string>
+    <string name="settings_section_appearance_hint">Theme, font and logos</string>
+    <string name="settings_section_notification_hint">Sound and buttons</string>
+    <string name="settings_section_privacy_hint">App lock and balances</string>
+    <string name="settings_section_inbox_hint">Filters and swipes</string>
+    <string name="settings_section_messages_hint">Sending, signature and calls</string>
+    <string name="settings_section_otp_hint">Copy and delete</string>
+    <string name="settings_section_cleanup_hint">Blocked, muted, bin</string>
+    <string name="settings_section_finance_hint">Currency and cash</string>
+    <string name="settings_section_alerts_hint">What to show</string>
+    <string name="settings_section_rules_hint">What goes where</string>
+    <string name="settings_section_backup_hint">To a folder you choose</string>
+    <string name="settings_section_about_hint">Version, logs and support</string>
+    <string name="settings_search_otp">OTP</string>
+    <string name="rules_order_note">Your rules win over the built-in ones.</string>
+    <string name="rules_from_sender">From %1$s</string>
+    <string name="rules_says">Says “%1$s”</string>
+    <string name="rules_any_message">Any message</string>
+    <string name="rules_any_sender">From any sender</string>
+    <string name="rules_some_messages">Some messages</string>
     <string name="settings_group_messages">Messages</string>
-    <string name="settings_group_tabs">Tabs</string>
     <string name="settings_group_data">Your data</string>
     <string name="settings_group_filters">Filters</string>
     <string name="settings_group_swipes">Swipes</string>
@@ -369,7 +435,7 @@
     <string name="settings_conversation_shortcuts_on">Your launcher and share sheet can show names and photos</string>
     <string name="settings_conversation_shortcuts_off">No names or photos are shared with the launcher</string>
     <string name="settings_mute_refused_blocked">That sender is blocked - blocked senders are already silent, so there is nothing to mute.</string>
-    <string name="settings_section_backup">Backup &amp; restore</string>
+    <string name="settings_section_backup">Backup</string>
     <string name="settings_backup_now">Back up</string>
     <string name="settings_backup_now_summary">Save everything to a file</string>
     <string name="settings_restore">Restore</string>
@@ -416,16 +482,16 @@
     <string name="settings_inbox_visible_pills_hint">Untick a filter to hide it.</string>
     <!-- Finance / Alerts pill visibility: the same mechanism, per screen -->
     <string name="settings_finance_visible_pills_hint">Untick a filter to hide it. The month summary always stays.</string>
-    <string name="settings_alerts_visible_pills_hint">Untick a filter to hide it. With none, every alert shows.</string>
+    <string name="settings_alerts_visible_pills_hint">Untick a filter to hide it. With none, everything shows.</string>
     <string name="settings_inbox_unread_toggle">Unread switch</string>
     <string name="settings_inbox_unread_toggle_on">At the top of the inbox</string>
     <string name="settings_inbox_unread_toggle_off">Hidden</string>
     <string name="settings_section_inbox">Inbox</string>
-    <string name="settings_section_finance">Finance</string>
-    <string name="settings_section_alerts">Alerts</string>
+    <string name="settings_section_finance">Money</string>
+    <string name="settings_section_alerts">Due</string>
     <string name="settings_show_inbox_tab">Show Inbox tab</string>
-    <string name="settings_show_finance_tab">Show Finance tab</string>
-    <string name="settings_show_alerts_tab">Show Alerts tab</string>
+    <string name="settings_show_finance_tab">Show Money tab</string>
+    <string name="settings_show_alerts_tab">Show Due tab</string>
     <string name="settings_show_inbox_tab_off">Messages are still sorted</string>
     <string name="settings_show_finance_tab_off">Transactions are still saved</string>
     <string name="settings_show_alerts_tab_off">Bills are still tracked</string>
@@ -439,17 +505,17 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_heading_font">Heading font</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
-    <string name="settings_dynamic_color_summary">Android 12 and later</string>
+    <string name="settings_dynamic_color_summary">Replaces the tab colors. Android 12 and later.</string>
     <string name="settings_show_rich_avatars">Logos and photos</string>
-    <string name="settings_show_rich_avatars_on">Shown beside each conversation</string>
+    <string name="settings_show_rich_avatars_on">Beside each sender</string>
     <string name="settings_show_rich_avatars_off">Initials instead</string>
-    <string name="settings_message_text_size">Message text size</string>
+    <string name="settings_message_text_size">Text size</string>
     <string name="message_text_size_small">Small</string>
     <string name="message_text_size_default">Default</string>
     <string name="message_text_size_large">Large</string>
     <string name="message_text_size_extra_large">Extra large</string>
     <string name="settings_time_format">Time format</string>
-    <string name="time_format_system">Follow system</string>
+    <string name="time_format_system">Same as the phone</string>
     <string name="time_format_12_hour">12-hour (2:05 pm)</string>
     <string name="time_format_24_hour">24-hour (14:05)</string>
     <string name="settings_show_transaction_details">Details under bank messages</string>
@@ -478,7 +544,7 @@
 
     <!-- Privacy: Show balance gate -->
     <string name="settings_show_balance">Show balances</string>
-    <string name="settings_show_balance_on">Visible in Finance</string>
+    <string name="settings_show_balance_on">Visible in Money</string>
     <string name="settings_show_balance_off">Hidden until you unlock them</string>
     <string name="balance_hidden">Balance hidden</string>
     <string name="balance_show_balances">Show balances</string>
@@ -540,7 +606,6 @@
     <string name="settings_swipe_dead_zone_height">Height</string>
     <string name="settings_swipe_dead_zone_percent">%1$d%%</string>
     <string name="settings_swipe_dead_zone_preview_description">Preview of three inbox rows with the swipe dead zone shaded on each</string>
-    <string name="settings_section_startup">Startup</string>
     <string name="settings_default_screen">Start screen</string>
     <string name="notification_action_reply">Reply</string>
     <string name="notification_action_call">Call</string>
@@ -550,14 +615,14 @@
     <string name="swipe_action_toggle_read">Toggle read</string>
     <string name="settings_sort_again">Sort messages again</string>
     <string name="settings_sort_again_summary">Applies your rules to old messages too</string>
-    <string name="settings_sort_confirm">Every message is sorted again with your current rules, and Finance and Alerts are updated. Your notes and card limits stay.</string>
+    <string name="settings_sort_confirm">Every message is sorted again with your current rules, and Money and Due are updated. Your notes and card limits stay.</string>
     <string name="settings_sort_go">Sort</string>
     <string name="settings_sort_done">Inbox sorted</string>
     <string name="settings_sort_running">Sorting inbox…</string>
     <string name="settings_sort_progress">%1$d of %2$d messages</string>
     <string name="settings_sort_done_count">Inbox sorted - %1$d messages re-categorized</string>
     <string name="compose_change_recipient">Change recipient</string>
-    <string name="settings_section_otp">OTP</string>
+    <string name="settings_section_otp">Codes</string>
     <string name="settings_otp_auto_copy">Auto copy</string>
     <string name="settings_otp_auto_copy_summary">Codes are ready to paste as they arrive</string>
     <string name="settings_otp_auto_delete">Auto delete</string>
@@ -576,7 +641,7 @@
     <string name="settings_clear_otp_done">%1$d OTP message(s) deleted</string>
     <string name="settings_clear_otp_empty">No OTP messages to clear</string>
     <string name="action_continue">Continue</string>
-    <string name="settings_section_rules">Sorting</string>
+    <string name="settings_section_rules">Sorting rules</string>
     <string name="rules_search_hint">Search rules</string>
     <string name="rules_search_clear">Clear rules search</string>
     <string name="rules_search_empty">No rules match \"%1$s\"</string>
@@ -590,7 +655,7 @@
     <string name="settings_signature">Signature</string>
     <string name="settings_signature_disabled">None</string>
     <string name="settings_signature_hint">Appended to outgoing messages</string>
-    <string name="settings_section_about">About</string>
+    <string name="settings_section_about">Help and about</string>
     <string name="settings_version">Version</string>
     <string name="settings_permissions">Permissions</string>
     <string name="settings_permissions_summary">Why each one is needed</string>
@@ -688,16 +753,16 @@
     <string name="account_open_message">Open message</string>
 
     <!-- Alerts: older (dismissed + expired) section -->
-    <string name="alerts_past_reminders_count">Older alerts (%1$d)</string>
-    <string name="alerts_expand_past">Expand older alerts</string>
-    <string name="alerts_collapse_past">Collapse older alerts</string>
+    <string name="alerts_past_reminders_count">Older (%1$d)</string>
+    <string name="alerts_expand_past">Show older</string>
+    <string name="alerts_collapse_past">Hide older</string>
     <string name="alerts_restore">Restore</string>
     <string name="alerts_delete_forever">Delete</string>
     <string name="alerts_none_due">Nothing due right now.</string>
     <string name="alerts_show_more_older">Show more (%1$d)</string>
     <string name="alerts_clear_older">Clear older</string>
-    <string name="alerts_clear_older_title">Clear older alerts?</string>
-    <string name="alerts_clear_older_message">All %1$d older alerts will be permanently deleted. The source messages stay in your inbox. This can\'t be undone.</string>
+    <string name="alerts_clear_older_title">Clear older?</string>
+    <string name="alerts_clear_older_message">This deletes all %1$d older items for good. The messages stay in your inbox. You can\'t undo this.</string>
     <!-- Guided rule wizard (token suggestions) -->
     <string name="rule_wizard_step_source">1. Source message</string>
     <string name="rule_wizard_step_source_hint">Tap a highlighted value to include it in the rule.</string>
@@ -752,7 +817,7 @@
     <!-- One-step sender rule ("always sort this sender as ...") -->
     <string name="sender_rule_title">Always sort as…</string>
     <string name="sender_rule_body">Every message from %1$s - the ones you already have and the ones still to come - will be sorted as the category you pick. Nothing to type: the app builds the rule.</string>
-    <string name="sender_rule_hint">You can find, edit or delete this rule later under Settings → Sorting.</string>
+    <string name="sender_rule_hint">You can find, edit or delete this rule later under Settings → Sorting rules.</string>
     <string name="sender_rule_detailed">Detailed rule</string>
     <string name="sender_rule_saved">%1$d messages from %2$s sorted as %3$s.</string>
     <string name="sender_rule_saved_none">Rule saved: new messages from %1$s will be sorted as %2$s.</string>
@@ -762,7 +827,7 @@
     <!-- Alerts: delivery reminders -->
     <string name="alerts_filter_delivery">Delivery</string>
     <string name="alerts_type_delivery">Delivery</string>
-    <string name="alerts_filter_travel">Travel</string>
+    <string name="alerts_filter_travel">Bookings</string>
     <string name="alerts_type_travel">Travel</string>
     <string name="alerts_expected_on">Expected %1$s</string>
     <string name="alerts_tracking_ref">Ref: %1$s</string>
@@ -870,7 +935,7 @@
          destination. Never "this sender doesn't accept replies". -->
     <string name="conversation_short_code_may_not_reply">Short codes like this one may not accept replies</string>
     <string name="conversation_reply_anyway">Reply anyway</string>
-    <string name="conversation_reply_needs_number">Replies can only be sent to a number, not to a sender name like this</string>
+    <string name="conversation_reply_needs_number">Replies can only be sent to a number</string>
     <string name="conversation_reply_no_address">This sender has no address a reply could be sent to</string>
 
     <!-- ============================================================
@@ -900,9 +965,7 @@
     <!-- Category and sub-category labels: the ONE place a category's user-visible name lives
          (CategoryLabels.kt). The stored/serialized values are the enum NAMES, never these. -->
     <string name="category_important">Important</string>
-    <string name="category_promotional">Promotional</string>
-    <string name="category_personal">Personal</string>
-    <string name="inbox_pill_transactional">Transactional</string>
+    <string name="inbox_pill_transactional">Updates</string>
     <string name="category_unknown">Unknown</string>
     <string name="category_otp">OTP</string>
     <string name="category_spam">Spam</string>
@@ -957,11 +1020,10 @@
     <!-- Track cash (Settings > Finance, PR #191) -->
     <string name="settings_track_cash">Track cash</string>
     <string name="settings_track_cash_summary">A balance you enter yourself</string>
-    <string name="cash_on_hand">Cash on hand</string>
     <string name="cash_wallet_name">Cash</string>
-    <string name="cash_wallet_subtitle">Entered by you</string>
+    <string name="cash_wallet_subtitle">Counted by you</string>
     <string name="cash_open_screen">Open cash</string>
-    <string name="cash_balance">Cash balance</string>
+    <string name="cash_balance">In your wallet</string>
     <string name="cash_in">In</string>
     <string name="cash_out">Out</string>
     <string name="cash_adjustment">Adjustment</string>
@@ -999,7 +1061,7 @@
     <string name="cash_amount_error_large">That amount is too large.</string>
     <string name="cash_edit_adjustment">Edit adjustment</string>
     <!-- %1$s: the currency cash is recorded in, %2$s: the Finance currency. -->
-    <string name="cash_wallet_currency_notice">Cash is recorded in %1$s. Your Finance currency is %2$s.</string>
+    <string name="cash_wallet_currency_notice">Cash is recorded in %1$s. Your currency is %2$s.</string>
     <string name="cash_category">Category</string>
     <string name="cash_note_optional">Note (optional)</string>
     <string name="cash_date_time">Date and time: %1$s</string>
@@ -1025,8 +1087,12 @@
     <string name="finance_scope_change">Change which accounts are counted</string>
     <string name="account_group_title">Account group</string>
     <string name="account_group_none">No group</string>
-    <string name="account_group_help">Put this account in a group to count it on its own in the Finance tab\'s This month figures. The account and its messages do not change.</string>
+    <string name="account_group_help">Put this account in a group to count it on its own in the month\'s figures. The account and its messages do not change.</string>
     <string name="account_nickname_label">Nickname (optional)</string>
     <string name="account_group_unavailable">Groups need a known bank. This account counts in All accounts until a message names its bank.</string>
     <string name="account_group_edit">Change group or nickname</string>
+    <plurals name="bin_gone_in_days">
+        <item quantity="one">Gone in %1$d day</item>
+        <item quantity="other">Gone in %1$d days</item>
+    </plurals>
 </resources>

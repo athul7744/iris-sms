@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Curated brand identity table (see `rules/brands/brands.json`).
@@ -68,11 +69,24 @@ class BrandIndex(
             }
         }
 
+    /** Answers so far, misses included: a miss costs two searches per alias, too much for every row drawn. */
+    private val resolved = ConcurrentHashMap<String, Resolution>()
+
+    private class Resolution(
+        val brand: Brand?,
+    )
+
     /**
      * Resolves [senderOrName] - a raw sender address like `VM-HDFCBK` or an
      * already-resolved display name like `HDFC Bank` - to a curated brand.
      */
     fun resolve(senderOrName: String): Brand? {
+        val known = resolved[senderOrName]
+        if (known != null) return known.brand
+        return find(senderOrName).also { resolved[senderOrName] = Resolution(it) }
+    }
+
+    private fun find(senderOrName: String): Brand? {
         val normalized = normalizeSenderId(senderOrName)
         bySender[normalized]?.let { return it }
         val upper = senderOrName.uppercase()

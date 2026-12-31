@@ -13,8 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
-/** A settings or rules row: Material's list item, at least 56dp high instead of 72. */
+/** A settings or rules row: a name, a few words, and room around them. */
 @Composable
 fun CompactRow(
     headlineContent: @Composable () -> Unit,
@@ -24,13 +25,13 @@ fun CompactRow(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 9.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 11.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.invoke()
         Column(Modifier.weight(1f)) {
-            ProvideTextStyle(LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge), headlineContent)
+            ProvideTextStyle(LocalTextStyle.current.merge(MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp)), headlineContent)
             supportingContent?.invoke()
         }
         trailingContent?.invoke()

@@ -4,7 +4,7 @@ import app.clearsms.data.db.ReminderEntity
 import app.clearsms.domain.model.ReminderType
 
 /**
- * Reminder filter pills shown on the Alerts tab, in display order.
+ * Reminder filter pills shown on the Due tab, in display order.
  *
  * Every [ReminderType] maps to exactly one pill. [BILL] covers
  * [ReminderType.OTHER]: the parser only ever emits OTHER through bill gates
@@ -13,6 +13,9 @@ import app.clearsms.domain.model.ReminderType
  * bills by construction - the card badge already labels them "Bill". A
  * residual "Others" pill would therefore always be empty and is omitted
  * rather than split by an arbitrary label heuristic.
+ *
+ * [TRAVEL] is shown as "Bookings": flights, trains, buses, cabs, hotels,
+ * films and appointments are all stored as [ReminderType.TRAVEL].
  */
 enum class AlertFilter {
     ALL,

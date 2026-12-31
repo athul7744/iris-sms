@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -22,7 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * A one-line box: a filled pill, with an X once there is text. [label] stays in
+ * A one-line box: a filled box, with an X once there is text. [label] stays in
  * front of the text ("To"); [hint] shows only while it is empty.
  */
 @Composable
@@ -45,7 +44,13 @@ fun SearchField(
         cursorBrush = SolidColor(colors.primary),
         decorationBox = { field ->
             Row(
-                modifier = Modifier.background(colors.surfaceVariant, CircleShape).heightIn(min = 48.dp).padding(start = 18.dp),
+                modifier =
+                    Modifier
+                        .background(
+                            colors.surfaceContainerLow,
+                            MaterialTheme.shapes.medium,
+                        ).heightIn(min = 50.dp)
+                        .padding(start = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (label != null) {

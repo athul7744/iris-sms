@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,9 +14,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Lock
@@ -23,21 +27,25 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -45,6 +53,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
 import app.clearsms.domain.model.ThemeMode
 import app.clearsms.sms.DefaultSmsAppHelper
+import app.clearsms.ui.components.PageIcon
+import app.clearsms.ui.components.WIDE_PRESS
+import app.clearsms.ui.components.pressScale
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 
@@ -95,19 +106,25 @@ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
 
 @Composable
 private fun StepScaffold(
-    icon: @Composable () -> Unit,
+    icon: ImageVector,
     title: String,
     body: String,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        // Scrolls when large text makes a step taller than the screen.
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        icon()
+        PageIcon(icon)
         Spacer(Modifier.height(24.dp))
-        Text(text = title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
         Spacer(Modifier.height(12.dp))
         Text(
             text = body,
@@ -120,23 +137,31 @@ private fun StepScaffold(
     }
 }
 
+/** The one main action of a step. */
+@Composable
+private fun StepButton(
+    label: String,
+    onClick: () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    Button(
+        onClick = onClick,
+        interactionSource = source,
+        modifier = Modifier.fillMaxWidth().pressScale(source, WIDE_PRESS).heightIn(min = 52.dp),
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(label)
+    }
+}
+
 @Composable
 private fun WelcomeStep(onNext: () -> Unit) {
     StepScaffold(
-        icon = {
-            Icon(
-                Icons.Outlined.Lock,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        },
+        icon = Icons.Outlined.Lock,
         title = stringResource(R.string.onboarding_welcome_title),
         body = stringResource(R.string.onboarding_welcome_body),
     ) {
-        Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.onboarding_get_started))
-        }
+        StepButton(stringResource(R.string.onboarding_get_started), onNext)
     }
 }
 
@@ -161,23 +186,14 @@ private fun PermissionsStep(onNext: () -> Unit) {
     }
 
     StepScaffold(
-        icon = {
-            Icon(
-                Icons.Outlined.ChatBubbleOutline,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        },
+        icon = Icons.Outlined.ChatBubbleOutline,
         title = stringResource(R.string.onboarding_permissions_title),
         body = stringResource(R.string.onboarding_permissions_body),
     ) {
-        Button(
+        StepButton(
+            label = stringResource(R.string.onboarding_grant_permissions),
             onClick = { permissionsState.launchMultiplePermissionRequest() },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.onboarding_grant_permissions))
-        }
+        )
         TextButton(onClick = onNext) {
             Text(stringResource(R.string.onboarding_skip))
         }
@@ -197,23 +213,14 @@ private fun DefaultSmsStep(onNext: () -> Unit) {
     }
 
     StepScaffold(
-        icon = {
-            Icon(
-                Icons.Outlined.ChatBubbleOutline,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        },
+        icon = Icons.Outlined.ChatBubbleOutline,
         title = stringResource(R.string.onboarding_default_sms_title),
         body = stringResource(R.string.onboarding_default_sms_body),
     ) {
-        Button(
+        StepButton(
+            label = stringResource(R.string.onboarding_set_default),
             onClick = { launcher.launch(DefaultSmsAppHelper.createRequestIntent(context)) },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.onboarding_set_default))
-        }
+        )
         TextButton(onClick = onNext) {
             Text(stringResource(R.string.onboarding_skip))
         }
@@ -231,14 +238,7 @@ private fun SyncStep(
     // onboarding advances automatically when the work finishes. Leaving the
     // screen (or the app) never interrupts the import.
     StepScaffold(
-        icon = {
-            Icon(
-                Icons.Outlined.Sync,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        },
+        icon = Icons.Outlined.Sync,
         title = stringResource(R.string.onboarding_sync_title),
         body = stringResource(R.string.onboarding_sync_body),
     ) {
@@ -270,44 +270,44 @@ private fun ThemeStep(
     onFinish: () -> Unit,
 ) {
     StepScaffold(
-        icon = {
-            Icon(
-                Icons.Outlined.Palette,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        },
+        icon = Icons.Outlined.Palette,
         title = stringResource(R.string.onboarding_theme_title),
         body = stringResource(R.string.onboarding_theme_body),
     ) {
-        ThemeMode.entries.forEach { mode ->
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = selected == mode,
-                            onClick = { onPick(mode) },
-                            role = Role.RadioButton,
-                        ).padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = selected == mode, onClick = null)
-                Spacer(Modifier.padding(horizontal = 6.dp))
-                Text(
-                    text =
-                        when (mode) {
-                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
-                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-                            ThemeMode.DARK -> stringResource(R.string.theme_dark)
-                        },
-                )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column {
+                ThemeMode.entries.forEach { mode ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = selected == mode,
+                                    onClick = { onPick(mode) },
+                                    role = Role.RadioButton,
+                                ).padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected == mode, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text =
+                                when (mode) {
+                                    ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                                    ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                                    ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                                },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.onboarding_done))
-        }
+        StepButton(stringResource(R.string.onboarding_done), onFinish)
     }
 }

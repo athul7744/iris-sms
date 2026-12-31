@@ -13,32 +13,20 @@ import androidx.compose.ui.unit.dp
 import app.clearsms.domain.model.Category
 import app.clearsms.ui.theme.ClearSmsTheme
 
-/** Subtle tonal badge showing a message's category under the sender name. */
+/** A quiet tag naming a message's category. */
 @Composable
 fun CategoryBadge(
     category: Category,
     modifier: Modifier = Modifier,
 ) {
-    val container =
-        when (category) {
-            Category.IMPORTANT -> MaterialTheme.colorScheme.primaryContainer
-            Category.OTP -> MaterialTheme.colorScheme.tertiaryContainer
-            else -> MaterialTheme.colorScheme.secondaryContainer
-        }
-    val content =
-        when (category) {
-            Category.IMPORTANT -> MaterialTheme.colorScheme.onPrimaryContainer
-            Category.OTP -> MaterialTheme.colorScheme.onTertiaryContainer
-            else -> MaterialTheme.colorScheme.onSecondaryContainer
-        }
     Text(
         text = category.displayName(),
         style = MaterialTheme.typography.labelSmall,
-        color = content,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
             modifier
                 .clip(RoundedCornerShape(8.dp))
-                .background(container)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
