@@ -9,6 +9,12 @@
 updates and offers stay apart, bank messages become a money page, and bills, parcels and
 trips land on a timeline. It all happens on your phone: the app has no internet access.
 
+<p align="center">
+  <img src="docs/screenshots/inbox.webp" width="30%" alt="The inbox: one row per sender, with amounts and dates beside them, and filters at the bottom">
+  <img src="docs/screenshots/money.webp" width="30%" alt="Money: what December cost, each account and card, and where the money went">
+  <img src="docs/screenshots/due.webp" width="30%" alt="Due: a parcel, bills, an appointment and a train on one timeline">
+</p>
+
 It is named after Iris, the Greek messenger goddess of the rainbow, and each tab has its own colour.
 
 > Iris SMS is built on [Clear SMS](https://github.com/itsluminous/ClearSMS) by its contributors,
@@ -19,6 +25,20 @@ It is named after Iris, the Greek messenger goddess of the rainbow, and each tab
 
 Get the APK from the [latest release](https://github.com/athul7744/iris-sms/releases/latest) on
 your phone and open it. It needs Android 6 or later.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/conversation.webp" width="30%" alt="A conversation about a trip to Svalbard">
+  <img src="docs/screenshots/account.webp" width="30%" alt="A bank account's balance and its payments, day by day">
+  <img src="docs/screenshots/due-trips.webp" width="30%" alt="A train and a flight, each on its own ticket card">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/light-inbox.webp" width="30%" alt="The inbox in light mode">
+  <img src="docs/screenshots/light-money.webp" width="30%" alt="Money in light mode">
+  <img src="docs/screenshots/light-due.webp" width="30%" alt="Due in light mode">
+</p>
 
 ## Features
 
