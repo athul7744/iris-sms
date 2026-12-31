@@ -92,8 +92,13 @@ class InboxPagerContractTest {
         // restored index to it.
         val helper = source("ui/components/PagedListRestore.kt")
         assertThat(helper).contains("scrolled && items.itemCount == 0 && items.loadState.refresh is LoadState.Loading")
-        assertThat(source("ui/inbox/InboxScreen.kt"))
-            .contains("} else if (!awaitingFirstPage) {\n                LazyColumn(state = listState")
+        val inbox = source("ui/inbox/InboxScreen.kt")
+        val wait = " else if (!awaitingFirstPage) {"
+        val list = "LazyColumn(state = listState"
+        assertThat(inbox).contains("}$wait")
+        // The only list on this state sits in the waiting branch: one level in.
+        assertThat(inbox.split(list)).hasSize(2)
+        assertThat(inbox.substringBefore(list).substringAfterLast("\n            }")).startsWith(wait)
         assertThat(source("ui/search/SearchScreen.kt"))
             .contains("if (listState.awaitingFirstPage(results)) return@Scaffold\n        LazyColumn(\n            state = listState")
     }
