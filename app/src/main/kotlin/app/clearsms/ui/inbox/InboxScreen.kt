@@ -1238,10 +1238,8 @@ private fun ContactsPermissionBanner(
 }
 
 /**
- * Compact progress banner for the AUTOMATIC post-update re-sort - it
- * explains a sort the user did not ask for. Mirrors the Settings row's
- * progress (same worker progress data); indeterminate until the total is
- * known. Manual sorts never show it (see [SortingBannerPolicy]).
+ * Compact progress banner for a re-sort. Mirrors the Settings row's progress
+ * (same worker progress data); indeterminate until the total is known.
  */
 @Composable
 private fun SortingProgressBanner(
@@ -1255,7 +1253,7 @@ private fun SortingProgressBanner(
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
-                text = stringResource(R.string.inbox_sorting_banner),
+                text = stringResource(if (banner.auto) R.string.inbox_sorting_banner else R.string.settings_sort_running),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )

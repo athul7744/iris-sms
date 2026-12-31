@@ -186,7 +186,7 @@ data class InboxUiState(
     val swipeEnd: SwipeAction = SwipeAction.DELETE,
     /** Per-row band where a swipe never starts; off by default. */
     val swipeDeadZone: SwipeDeadZone = SwipeDeadZone.DEFAULT,
-    /** Automatic post-update re-sort in flight; null hides the banner. */
+    /** Re-sort in flight; null hides the banner. */
     val sortingBanner: SortingBanner? = null,
     /** A large import in flight: it stands in for the conversations. */
     val importing: ImportProgress? = null,
@@ -444,9 +444,8 @@ class InboxViewModel
             }.flowOn(ioDispatcher)
 
         /**
-         * The AUTO-triggered re-sort's progress, observed straight from
-         * WorkManager (the VM never owns the run). Manual sorts map to null
-         * here by design - see [SortingBannerPolicy].
+         * The re-sort's progress, observed straight from WorkManager (the VM
+         * never owns the run) - see [SortingBannerPolicy].
          */
         private val sortingBanner: Flow<SortingBanner?> =
             workManager

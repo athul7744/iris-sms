@@ -19,6 +19,6 @@ object ReleaseNotes {
                     .open("changelogs/$code.txt")
                     .bufferedReader()
                     .use { it.readText() }
-            name to text.trim().replace(Regex("(?m)^- "), "\u2022 ")
+            name to text.replace("\r", "").trim().replace(Regex("(?m)^- "), "\u2022 ")
         }
 }

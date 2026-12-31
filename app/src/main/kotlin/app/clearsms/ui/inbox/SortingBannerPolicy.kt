@@ -3,29 +3,27 @@ package app.clearsms.ui.inbox
 import androidx.work.WorkInfo
 import app.clearsms.work.RecategorizeWorker
 
-/** Progress of the automatic post-update re-sort shown in the inbox banner. */
+/** Progress of a re-sort, shown in the inbox banner. */
 data class SortingBanner(
     val processed: Int,
     val total: Int,
+    /** The app started it after an update, so the banner says why. */
+    val auto: Boolean = true,
 )
 
 /**
- * Maps the re-sort's WorkManager state to the inbox "Sorting your messages
- * again after the update…" banner.
- *
- * The banner exists to explain a sort the user did NOT ask for, so it shows
- * ONLY for runs tagged [RecategorizeWorker.TAG_AUTO] (the automatic
- * post-update trigger). A manually triggered sort keeps today's behaviour -
- * progress on the Settings row, no inbox banner. The banner disappears the
- * moment the run finishes (any terminal state).
+ * Maps the re-sort's WorkManager state to the inbox banner. The banner shows
+ * for a sort the user started and for the automatic one after an update
+ * ([RecategorizeWorker.TAG_AUTO]), and disappears the moment the run finishes
+ * (any terminal state).
  */
 object SortingBannerPolicy {
     fun select(infos: List<WorkInfo>): SortingBanner? {
         val active = infos.firstOrNull { !it.state.isFinished } ?: return null
-        if (RecategorizeWorker.TAG_AUTO !in active.tags) return null
         return SortingBanner(
             processed = active.progress.getInt(RecategorizeWorker.PROGRESS_PROCESSED, 0),
             total = active.progress.getInt(RecategorizeWorker.PROGRESS_TOTAL, 0),
+            auto = RecategorizeWorker.TAG_AUTO in active.tags,
         )
     }
 }

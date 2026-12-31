@@ -10,10 +10,8 @@ import org.robolectric.RobolectricTestRunner
 import java.util.UUID
 
 /**
- * Banner mapping for the post-update re-sort: only an AUTO-tagged run shows
- * the inbox banner (the banner explains a sort the user did NOT ask for;
- * manual sorts keep the settings-row progress alone), it mirrors the
- * worker's progress, and it disappears on completion. Also pins the inbox
+ * Banner mapping for a re-sort: every run shows the inbox banner, which
+ * mirrors the worker's progress and disappears on completion. Also pins the inbox
  * top-banner precedence: OTP > default-SMS > contacts > sorting.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -52,9 +50,9 @@ class SortingBannerPolicyTest {
     }
 
     @Test
-    fun `a MANUALLY triggered sort never shows the banner`() {
-        val banner = SortingBannerPolicy.select(listOf(info(WorkInfo.State.RUNNING, tags = emptySet())))
-        assertThat(banner).isNull()
+    fun `a sort the user started shows the banner without the update wording`() {
+        val banner = SortingBannerPolicy.select(listOf(info(WorkInfo.State.RUNNING, processed = 40, total = 100)))
+        assertThat(banner).isEqualTo(SortingBanner(processed = 40, total = 100, auto = false))
     }
 
     @Test
