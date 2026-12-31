@@ -1,6 +1,6 @@
 # Design
 
-`index.html` shows how Clear SMS looks and why: the principles, colours, type,
+`index.html` shows how Iris SMS looks and why: the principles, colours, type,
 shapes, shared parts, motion, and a drawing of every main screen.
 
 Open it from disk in any browser. It needs no build, no JavaScript and no

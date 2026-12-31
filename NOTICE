@@ -1,7 +1,19 @@
-Clear SMS
-Copyright the Clear SMS contributors
+Iris SMS
+Copyright 2026 the Iris SMS contributors
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Iris SMS is a modified version of Clear SMS
+(https://github.com/itsluminous/ClearSMS), up to its commit e719626a
+of December 2026. Files were changed by the Iris SMS contributors; the
+git history shows which files, when and how. The original notice:
+
+    Clear SMS
+    Copyright the Clear SMS contributors
+
+    Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Iris SMS is not made or endorsed by the Clear SMS project.
 
 --------------------------------------------------------------------------
 

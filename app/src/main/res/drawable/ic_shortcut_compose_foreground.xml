@@ -4,7 +4,7 @@
      the 108x108 adaptive canvas, fully inside the 66dp safe zone (the arms
      span 36..72). Flat colours only (no gradients: VectorDrawable gradients
      need API 24 and would trigger the non-reproducible PNG rasterisation
-     docs/publishing-fdroid.md describes). -->
+     ic_launcher_foreground.xml describes). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

@@ -27,11 +27,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.clearsms"
+        applicationId = "com.athul.iris"
         minSdk = 23
         targetSdk = 35
-        versionCode = 77
-        versionName = "0.27.0"
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -55,7 +55,7 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             // Reproducible builds (F-Droid verifies our APK byte-for-byte against
-            // its own rebuild from source - see docs/publishing-fdroid.md):
+            // its own rebuild from source):
             //
             // 1. AGP otherwise embeds META-INF/version-control-info.textproto
             //    containing the git revision and the checkout path. F-Droid
@@ -116,7 +116,7 @@ android {
     }
 
     androidResources {
-        // Android 13+ per-app language picker (Settings → Apps → Clear SMS →
+        // Android 13+ per-app language picker (Settings → Apps → Iris SMS →
         // Language). AGP generates res/xml/_generated_res_locale_config.xml
         // from the values-<locale>/ folders that exist plus the default locale
         // named in res/resources.properties, and wires android:localeConfig
@@ -194,9 +194,9 @@ kotlin {
     }
 }
 
-// Publish human-friendly artifact names: ClearSMS.apk for release builds
+// Publish human-friendly artifact names: IrisSMS.apk for release builds
 // (what ends up attached to a GitHub release, and what the F-Droid build
-// metadata's Binaries URL points at) and ClearSMS-debug.apk for debug builds,
+// metadata's Binaries URL points at) and IrisSMS-debug.apk for debug builds,
 // instead of Gradle's default app-<buildType>.apk.
 androidComponents {
     onVariants { variant ->
@@ -204,7 +204,7 @@ androidComponents {
         variant.outputs.forEach { output ->
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)
                 ?.outputFileName
-                ?.set("ClearSMS$suffix.apk")
+                ?.set("IrisSMS$suffix.apk")
         }
     }
 }

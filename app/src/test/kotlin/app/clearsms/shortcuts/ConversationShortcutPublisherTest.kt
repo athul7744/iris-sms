@@ -135,7 +135,7 @@ class ConversationShortcutPublisherTest {
         assertThat(dynamicIds()).containsExactly("thread:2", "thread:6", "thread:5", "thread:4").inOrder()
         val top = shortcutManager.dynamicShortcuts.single { it.id == "thread:2" }
         assertThat(top.shortLabel).isEqualTo("contact-2")
-        assertThat(top.intent?.dataString).isEqualTo("clearsms://conversation/2")
+        assertThat(top.intent?.dataString).isEqualTo("irissms://conversation/2")
         assertThat(top.rank).isEqualTo(0)
     }
 

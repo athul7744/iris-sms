@@ -126,14 +126,13 @@ fun RulesScreen(
                 is RulesEvent.ExportReady -> {
                     pendingExport = event.json
                     lockHandoff.beforePicker()
-                    exportLauncher.launch("clearsms-rules.json")
+                    exportLauncher.launch("iris-sms-rules.json")
                 }
 
                 is RulesEvent.ShareReady -> {
                     val intent =
                         Intent(Intent.ACTION_SEND).apply {
-                            type = "message/rfc822"
-                            putExtra(Intent.EXTRA_EMAIL, arrayOf("rules@clearsms.app"))
+                            type = "text/plain"
                             putExtra(Intent.EXTRA_SUBJECT, shareSubject)
                             putExtra(Intent.EXTRA_TEXT, event.json)
                         }

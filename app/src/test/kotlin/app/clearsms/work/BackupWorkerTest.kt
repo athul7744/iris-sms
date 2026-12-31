@@ -186,8 +186,8 @@ class BackupWorkerTest {
             uiPrefs.setBackupFrequency(BackupFrequency.DAILY)
             // Pre-existing older backups, oldest first; unrelated files survive.
             for (stamp in listOf("202601010101", "202602020202", "202603030303")) {
-                fakeStore.documents["clearsms-backup-messages-$stamp.json"] = ByteArrayOutputStream()
-                fakeStore.documents["clearsms-backup-settings-$stamp.json"] = ByteArrayOutputStream()
+                fakeStore.documents["iris-sms-backup-messages-$stamp.json"] = ByteArrayOutputStream()
+                fakeStore.documents["iris-sms-backup-settings-$stamp.json"] = ByteArrayOutputStream()
             }
             fakeStore.documents["unrelated.json"] = ByteArrayOutputStream()
 
@@ -202,26 +202,26 @@ class BackupWorkerTest {
             assertThat(messages).hasSize(BackupWorker.KEEP_PER_KIND)
             assertThat(settings).hasSize(BackupWorker.KEEP_PER_KIND)
             // The oldest of each kind is what got pruned; the new run's file remains.
-            assertThat(fakeStore.documents.keys).doesNotContain("clearsms-backup-messages-202601010101.json")
-            assertThat(fakeStore.documents.keys).doesNotContain("clearsms-backup-settings-202601010101.json")
+            assertThat(fakeStore.documents.keys).doesNotContain("iris-sms-backup-messages-202601010101.json")
+            assertThat(fakeStore.documents.keys).doesNotContain("iris-sms-backup-settings-202601010101.json")
             assertThat(fakeStore.documents.keys).contains("unrelated.json")
         }
 
     @Test
     fun `timestamped name format and prefix matching are exact`() {
         val name = BackupFileNames.manualSettings(0L)
-        assertThat(name).startsWith("clearsms-settings-")
+        assertThat(name).startsWith("iris-sms-settings-")
         assertThat(name).endsWith(".json")
-        assertThat(BackupFileNames.matches("clearsms-settings", name)).isTrue()
+        assertThat(BackupFileNames.matches("iris-sms-settings", name)).isTrue()
         // A manual messages backup never matches the auto-messages prefix and
         // vice versa: the remainder must be exactly the 12-digit stamp.
         assertThat(
-            BackupFileNames.matches("clearsms-backup", "clearsms-backup-messages-202608091011.json"),
+            BackupFileNames.matches("iris-sms-backup", "iris-sms-backup-messages-202608091011.json"),
         ).isFalse()
         assertThat(
-            BackupFileNames.matches("clearsms-backup-messages", "clearsms-backup-202608091011.json"),
+            BackupFileNames.matches("iris-sms-backup-messages", "iris-sms-backup-202608091011.json"),
         ).isFalse()
-        assertThat(BackupFileNames.matches("clearsms-backup", "clearsms-backup-2026.json")).isFalse()
+        assertThat(BackupFileNames.matches("iris-sms-backup", "iris-sms-backup-2026.json")).isFalse()
     }
 
     @Test

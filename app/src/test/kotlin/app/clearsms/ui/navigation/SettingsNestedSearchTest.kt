@@ -111,7 +111,7 @@ class SettingsNestedSearchTest {
         assertThat(hits.single().section).isEqualTo(SettingsSection.ABOUT)
         assertThat(sectionTitle(hits.single().section)).isEqualTo("Help and about")
         assertThat(hits.single().nested).isTrue()
-        assertThat(search("support")).containsExactly(SettingsItem.UPI, SettingsItem.PAYPAL, SettingsItem.STAR_ON_GITHUB)
+        assertThat(search("support")).containsExactly(SettingsItem.STAR_ON_GITHUB)
 
         val target = Routes.settingsPath(SettingsItem.STAR_ON_GITHUB).last()
         val (section, highlight) = parseSectionRoute(target)

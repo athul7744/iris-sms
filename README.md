@@ -1,49 +1,27 @@
-# Clear SMS
+# Iris SMS
 
-[![Android CI](https://github.com/itsluminous/ClearSMS/actions/workflows/android.yml/badge.svg)](https://github.com/itsluminous/ClearSMS/actions/workflows/android.yml)
-[![Latest release](https://img.shields.io/github/v/release/itsluminous/ClearSMS?sort=semver)](https://github.com/itsluminous/ClearSMS/releases/latest)
-[![F-Droid](https://img.shields.io/f-droid/v/app.clearsms?logo=f-droid&color=1976d2)](https://f-droid.org/packages/app.clearsms/)
-[![Downloads](https://img.shields.io/github/downloads/itsluminous/ClearSMS/total?logo=github&label=downloads&color=success)](https://github.com/itsluminous/ClearSMS/releases)
-[![Rules](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fitsluminous%2FClearSMS%2Fmain%2Fapp%2Fsrc%2Fmain%2Fassets%2Fdefault_rules.json&query=%24.rules.length&label=rules&color=teal)](rules/)
-[![Stars](https://img.shields.io/github/stars/itsluminous/ClearSMS?style=flat&color=gold)](https://github.com/itsluminous/ClearSMS/stargazers)
-[![Forks](https://img.shields.io/github/forks/itsluminous/ClearSMS?style=flat&color=blue)](https://github.com/itsluminous/ClearSMS/forks)
+[![Android CI](https://github.com/athul7744/iris-sms/actions/workflows/android.yml/badge.svg)](https://github.com/athul7744/iris-sms/actions/workflows/android.yml)
+[![Latest release](https://img.shields.io/github/v/release/athul7744/iris-sms?sort=semver)](https://github.com/athul7744/iris-sms/releases/latest)
 
-**Clear SMS** is an open-source, privacy-first SMS app for Android that automatically
-organizes your inbox. It categorizes messages (Important / Promotional / Personal / OTP / Spam),
-extracts transactions into a personal finance dashboard, surfaces bill reminders, and
-handles OTPs intelligently - all completely offline, on your device.
+**Iris SMS** is an open-source SMS app for Android that sorts your inbox for you. People,
+updates and offers stay apart, bank messages become a money page, and bills, parcels and
+trips land on a timeline. It all happens on your phone: the app has no internet access.
 
-<a href="https://github.com/itsluminous/ClearSMS/releases/latest">
-  <img alt="Get it on GitHub" height="80"
-       src="docs/badges/get-it-on-github.png" />
-</a>
-<a href="https://f-droid.org/packages/app.clearsms/">
-  <img alt="Get it on F-Droid" height="80"
-       src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" />
-</a>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.clearsms%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fitsluminous%2FClearSMS%22%2C%22author%22%3A%22itsluminous%22%2C%22name%22%3A%22Clear%20SMS%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D">
-  <img alt="Get it on Obtainium" height="80"
-       src="docs/badges/get-it-on-obtainium.png" />
-</a>
+It is named after Iris, the Greek messenger goddess of the rainbow, and each tab has its own colour.
 
-## Screenshots
+> Iris SMS is built on [Clear SMS](https://github.com/itsluminous/ClearSMS) by its contributors,
+> used under the Apache License 2.0. It is a separate app with its own design and releases, and is
+> not made or endorsed by the Clear SMS project.
 
-| Smart inbox | Finance | Alerts |
-| :---: | :---: | :---: |
-| ![Inbox](docs/screenshots/inbox.png) | ![Finance dashboard](docs/screenshots/finance.png) | ![Alerts](docs/screenshots/alerts.png) |
+## Download
 
-| Account detail | Settings | Search |
-| :---: | :---: | :---: |
-| ![Account detail](docs/screenshots/account-detail.png) | ![Settings](docs/screenshots/settings.png) | ![Search](docs/screenshots/search.png) |
-
-| Parsed notifications | OTP notification | Balance lock | Dark theme |
-| :---: | :---: | :---: | :---: |
-| ![Parsed transaction notifications](docs/screenshots/notifications.png) | ![OTP notification](docs/screenshots/otp-notification.png) | ![Biometric balance lock](docs/screenshots/balance-lock.png) | ![Dark theme](docs/screenshots/dark-inbox.png) |
+Get the APK from the [latest release](https://github.com/athul7744/iris-sms/releases/latest) on
+your phone and open it. It needs Android 6 or later.
 
 ## Features
 
-- **Smart inbox** - messages are automatically sorted into Important, Promotional,
-  Personal, Unknown, OTP, and Spam using a transparent, regex-based rules engine (no ML black box).
+- **Sorted inbox** - one row per sender, sorted into People, Updates, Offers and Spam by
+  plain rules you can read and change (no ML black box).
 - **MMS receive & send** - picture messages download automatically and send from the
   photo picker, camera or any file, compressed on-device to the carrier's size limit.
 - **Dual SIM** - remembers the SIM for each recipient, shows which SIM will send, and
@@ -56,10 +34,10 @@ handles OTPs intelligently - all completely offline, on your device.
   keywords, and recover deleted messages from a 30-day recycle bin.
 - **Search** - full-text search over messages, contacts and sender names, with category
   and time filters. A result opens the conversation at that message.
-- **Finance dashboard** - debit/credit transactions from bank SMS become accounts, cards
-  and spend charts in each message's own currency, with an optional cash wallet and account groups.
-- **Bills & reminders** - bills, card due dates, train and flight journeys, and
-  deliveries in one Alerts view.
+- **Money** - bank SMS become accounts, cards, a month's spending and a day-by-day statement
+  in each message's own currency, with an optional cash wallet and account groups.
+- **Due** - a timeline of bills, card due dates, trains, flights, buses, deliveries and
+  appointments, each with its own card.
 - **OTP handling** - big, copyable OTP notifications, optional auto-copy, and
   configurable auto-delete (24h / 3d / 7d / never).
 - **Scam awareness** - heuristic flagging of likely scam/fraud messages.
@@ -74,10 +52,6 @@ handles OTPs intelligently - all completely offline, on your device.
 - **Community rules** - categorization rules are plain JSON, bundled with the app and
   maintained by the community in this repository.
 
-## Planned features
-
-Group-MMS conversations, MMS delivery reports, video compression for MMS, attachments in drafts and scheduled messages, blocked keywords for MMS, bubbles, a conversation details screen, per-conversation notifications, contact names in the blocked-senders list, alphabet fast-scroll in contacts, and encrypted backups.
-
 ## Privacy Principles
 
 - **Offline by design.** The app requests no INTERNET permission and makes no
@@ -88,7 +62,7 @@ Group-MMS conversations, MMS delivery reports, video compression for MMS, attach
   leaves the carrier network, and involves no third party.
 - **Minimal permissions, and no permission used behind your back.** The
   manifest asks for what a default SMS app needs, plus one opt-in: the
-  phone-call permission behind *Settings → Messages → Direct call*. Android
+  phone-call permission behind *Settings → Conversations → Direct call*. Android
   offers no way to declare a permission conditionally, so it appears in the
   app's permission list for everyone - but it is requested only at the moment
   you switch Direct call on, and while the toggle is off (the default) every
@@ -102,7 +76,7 @@ Group-MMS conversations, MMS delivery reports, video compression for MMS, attach
 ## Building
 
 Requirements, the CI check commands, and notes on the release APK (R8-shrunk,
-not obfuscated, reproducible for F-Droid) are in [docs/building.md](docs/building.md).
+not obfuscated) are in [docs/building.md](docs/building.md).
 
 ## Release signing (CI)
 
@@ -114,8 +88,7 @@ How CI signs release APKs, which repository secrets to configure, and how a
 
 Categorization rules are plain JSON under [`rules/`](rules/), bundled into the
 APK at build time. [docs/contributing-rules.md](docs/contributing-rules.md)
-covers the two ways to contribute (pull request, or *Settings → Rules → Share
-rules with developer* from the app), auditing your own inbox for missing rules
+covers how to contribute them, auditing your own inbox for missing rules
 with `scripts/audit_rule_coverage.py`, the sender ID database, the brand
 identity table, and the bundled sender logos. The JSON schema itself is in
 [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -133,17 +106,22 @@ by `scripts/translation_status.py` and checked by a unit test.
 <!-- Generated by scripts/translation_status.py - do not edit by hand. -->
 | Language | Code | Translated | Coverage |
 | --- | --- | ---: | ---: |
-| Hinglish | `b+hi+Latn` | 952 / 997 | 95% |
-| German | `de` | 954 / 997 | 95% |
-| Spanish | `es` | 954 / 997 | 95% |
-| Hindi | `hi` | 952 / 997 | 95% |
-| Polish | `pl` | 954 / 997 | 95% |
-| Russian | `ru` | 954 / 997 | 95% |
-| Chinese (Simplified) | `zh-rCN` | 952 / 997 | 95% |
+| Hinglish | `b+hi+Latn` | 949 / 994 | 95% |
+| German | `de` | 951 / 994 | 95% |
+| Spanish | `es` | 951 / 994 | 95% |
+| Hindi | `hi` | 949 / 994 | 95% |
+| Polish | `pl` | 951 / 994 | 95% |
+| Russian | `ru` | 951 / 994 | 95% |
+| Chinese (Simplified) | `zh-rCN` | 949 / 994 | 95% |
 
-Coverage counts strings the translation defines, out of 997 translatable items in English (each plural counted once); it measures presence, not quality. Regenerate with `python3 scripts/translation_status.py`.
+Coverage counts strings the translation defines, out of 994 translatable items in English (each plural counted once); it measures presence, not quality. Regenerate with `python3 scripts/translation_status.py`.
 <!-- translation-status:end -->
+
+## Design
+
+The design system and every screen are in [docs/design](docs/design/index.html).
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). [NOTICE](NOTICE) lists the original project and the bundled
+artwork and fonts.

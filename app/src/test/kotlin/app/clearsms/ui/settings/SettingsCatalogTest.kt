@@ -172,8 +172,6 @@ class SettingsCatalogTest {
                 "Version",
                 "Source code",
                 "Share diagnostic logs",
-                "UPI",
-                "Paypal",
                 "Star on GitHub",
                 "Permissions",
                 "Privacy policy",
@@ -274,15 +272,12 @@ class SettingsCatalogTest {
 
     @Test
     fun `search over the catalog finds every Support row`() {
-        assertThat(search("paypal")).containsExactly(SettingsItem.PAYPAL)
-        assertThat(search("upi")).contains(SettingsItem.UPI)
         assertThat(search("star github")).containsExactly(SettingsItem.STAR_ON_GITHUB)
     }
 
     // ---- Support card, on Help and about -----------------------------------
 
-    private fun supportRows(paypalEnabled: Boolean = PAYPAL_DONATION_ENABLED) =
-        visibleSettingsItems(everythingOn, paypalEnabled).filter { it.cardTitle == R.string.settings_section_support }
+    private fun supportRows() = visibleSettingsItems(everythingOn).filter { it.cardTitle == R.string.settings_section_support }
 
     @Test
     fun `the card is labelled Support, and nothing still says Donate`() {
@@ -297,44 +292,8 @@ class SettingsCatalogTest {
     }
 
     @Test
-    fun `Support shows UPI and Star on GitHub and NOT PayPal while the flag is off`() {
-        // The shipped state: the constant is off, so the default argument
-        // hides PayPal without any user-visible explanation.
-        assertThat(PAYPAL_DONATION_ENABLED).isFalse()
-        assertThat(supportRows()).containsExactly(SettingsItem.UPI, SettingsItem.STAR_ON_GITHUB).inOrder()
-        assertThat(supportRows(paypalEnabled = false)).doesNotContain(SettingsItem.PAYPAL)
-        assertThat(supportRows()).hasSize(2)
-    }
-
-    @Test
-    fun `flipping the PayPal flag back restores the row between UPI and Star on GitHub`() {
-        // Re-enabling is a one-line change of PAYPAL_DONATION_ENABLED; this
-        // pins that the disabled path has not rotted (row, string, URL intact).
-        assertThat(supportRows(paypalEnabled = true))
-            .containsExactly(SettingsItem.UPI, SettingsItem.PAYPAL, SettingsItem.STAR_ON_GITHUB)
-            .inOrder()
-        assertThat(title(SettingsItem.PAYPAL)).isEqualTo("Paypal")
-        assertThat(context.getString(R.string.url_donate_paypal)).startsWith("https://paypal.me/")
-    }
-
-    @Test
-    fun `the PayPal flag touches nothing but its own row`() {
-        val off = visibleSettingsItems(everythingOn, paypalEnabled = false)
-        val on = visibleSettingsItems(everythingOn, paypalEnabled = true)
-        assertThat(on - off).containsExactly(SettingsItem.PAYPAL)
-        assertThat(off).isEqualTo(on - SettingsItem.PAYPAL)
-    }
-
-    @Test
-    fun `a hidden PayPal row is also absent from search over the rendered rows`() {
-        // The screen searches the rows it renders (visibleSettingsItems), so
-        // a hidden row cannot be surfaced by typing its name either.
-        val rendered = visibleSettingsItems(everythingOn)
-        assertThat(filterSettingsRows(rendered, "paypal", ::title) { "" }).isEmpty()
-        assertThat(filterSettingsRows(rendered, "star on github", ::title) { "" })
-            .containsExactly(SettingsItem.STAR_ON_GITHUB)
-        assertThat(filterSettingsRows(visibleSettingsItems(everythingOn, paypalEnabled = true), "paypal", ::title) { "" })
-            .containsExactly(SettingsItem.PAYPAL)
+    fun `Support asks for no money - its only row is Star on GitHub`() {
+        assertThat(supportRows()).containsExactly(SettingsItem.STAR_ON_GITHUB)
     }
 
     @Test
@@ -360,7 +319,7 @@ class SettingsCatalogTest {
         assertThat(sourceBranch).contains("R.string.url_source_code")
         // The resource is the repository, and it resolves through ExternalLinks
         // like every other link row (snackbar, not crash, when nothing handles it).
-        assertThat(context.getString(R.string.url_source_code)).isEqualTo("https://github.com/itsluminous/ClearSMS")
+        assertThat(context.getString(R.string.url_source_code)).isEqualTo("https://github.com/athul7744/iris-sms")
         assertThat(context.resources.getIdentifier("url_star_on_github", "string", context.packageName)).isEqualTo(0)
     }
 
@@ -391,21 +350,20 @@ class SettingsCatalogTest {
 
     @Test
     fun `all sections enabled and delayed sending on shows every row - bar the flagged-off PayPal`() {
-        assertThat(visibleSettingsItems(everythingOn, paypalEnabled = true)).isEqualTo(SettingsItem.entries.toList())
-        assertThat(visibleSettingsItems(everythingOn)).isEqualTo(SettingsItem.entries - SettingsItem.PAYPAL)
+        assertThat(visibleSettingsItems(everythingOn)).isEqualTo(SettingsItem.entries.toList())
     }
 
     @Test
     fun `the sending-delay row is hidden while delayed sending is off, present when on`() {
         // Meaningless while the toggle is off - same rule as a disabled
         // section's child rows. The toggle itself always stays.
-        val off = visibleSettingsItems(everythingOn.copy(delayedSendEnabled = false), paypalEnabled = true)
+        val off = visibleSettingsItems(everythingOn.copy(delayedSendEnabled = false))
         assertThat(off).doesNotContain(SettingsItem.DELAYED_SEND_DELAY)
         assertThat(off).contains(SettingsItem.DELAYED_SEND)
         // Nothing else is affected by the toggle.
         assertThat(off).isEqualTo(SettingsItem.entries - SettingsItem.DELAYED_SEND_DELAY)
 
-        val on = visibleSettingsItems(everythingOn.copy(delayedSendEnabled = true), paypalEnabled = true)
+        val on = visibleSettingsItems(everythingOn.copy(delayedSendEnabled = true))
         assertThat(on).contains(SettingsItem.DELAYED_SEND_DELAY)
         assertThat(on.indexOf(SettingsItem.DELAYED_SEND_DELAY)).isEqualTo(on.indexOf(SettingsItem.DELAYED_SEND) + 1)
     }
@@ -415,7 +373,6 @@ class SettingsCatalogTest {
         val visible =
             visibleSettingsItems(
                 everythingOn.copy(sections = EnabledSections(inbox = true, finance = false, alerts = true)),
-                paypalEnabled = true,
             )
         // Finance collapses to the one row that can bring it back - so its
         // sub-screen stays listed and reachable, showing just that toggle.
@@ -436,7 +393,6 @@ class SettingsCatalogTest {
         val onlyAlerts =
             visibleSettingsItems(
                 everythingOn.copy(sections = EnabledSections(inbox = false, finance = false, alerts = true)),
-                paypalEnabled = true,
             )
         // The start screen is about every tab, so it outlives the Inbox tab.
         assertThat(onlyAlerts.filter { it.section == SettingsSection.INBOX })

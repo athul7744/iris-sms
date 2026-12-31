@@ -249,8 +249,8 @@
     <string name="rules_new_rule">新建规则</string>
     <string name="rules_import">导入规则</string>
     <string name="rules_export">导出规则</string>
-    <string name="rules_share">将规则分享给开发者</string>
-    <string name="rules_share_subject">向 Clear SMS 投稿规则</string>
+    <string name="rules_share">分享规则</string>
+    <string name="rules_share_subject">Iris SMS 规则</string>
     <string name="rules_import_success">规则已导入</string>
     <string name="rules_import_failed">该文件不是有效的规则文档</string>
 
@@ -269,14 +269,14 @@
     <string name="rule_wizard_test_no_match">不匹配</string>
     <string name="rule_wizard_test_invalid">无效模式：%1$s</string>
 
-    <string name="onboarding_welcome_title">欢迎使用 Clear SMS</string>
+    <string name="onboarding_welcome_title">欢迎使用 Iris SMS</string>
     <string name="onboarding_welcome_body">你的收件箱，井然有序。消息自动归类，交易自动记录，验证码自动呈现 - 全部在这台设备上完成。没有服务器，没有广告，没有追踪。</string>
     <string name="onboarding_get_started">开始使用</string>
     <string name="onboarding_permissions_title">权限</string>
-    <string name="onboarding_permissions_body">Clear SMS 需要短信权限来归类你的消息，需要联系人权限来识别你认识的人。任何内容都不会离开你的手机。</string>
+    <string name="onboarding_permissions_body">Iris SMS 需要短信权限来归类你的消息，需要联系人权限来识别你认识的人。任何内容都不会离开你的手机。</string>
     <string name="onboarding_grant_permissions">授予权限</string>
-    <string name="onboarding_default_sms_title">将 Clear SMS 设为短信应用</string>
-    <string name="onboarding_default_sms_body">要接收和发送消息，Clear SMS 必须成为你的默认短信应用。你可以随时改回。</string>
+    <string name="onboarding_default_sms_title">将 Iris SMS 设为短信应用</string>
+    <string name="onboarding_default_sms_body">要接收和发送消息，Iris SMS 必须成为你的默认短信应用。你可以随时改回。</string>
     <string name="onboarding_set_default">设为默认</string>
     <string name="onboarding_sync_title">正在归类你的收件箱</string>
     <string name="onboarding_sync_body">正在导入并归类现有消息。这会在后台继续进行。</string>
@@ -286,6 +286,7 @@
     <string name="onboarding_done">完成</string>
 
     <string name="settings_title">设置</string>
+    <string name="licenses_origin">Iris SMS 基于 Clear SMS 开发，版权归 Clear SMS 贡献者所有。Apache License 2.0。</string>
     <string name="alerts_type_flight">航班</string>
     <string name="alerts_type_train">火车</string>
     <string name="alerts_type_bus">巴士</string>
@@ -525,12 +526,12 @@
     <string name="settings_hide_notification_text">在通知中隐藏内容</string>
     <string name="settings_hide_notification_text_summary">只显示发送方，验证码仍会显示。需开启应用锁。</string>
     <string name="app_lock_no_lock_text">锁定应用需要设备锁屏（PIN、图案或密码）。请先在系统设置中设置。</string>
-    <string name="app_lock_unavailable_text">设备身份验证暂时不可用。Clear SMS 将保持锁定 - 请稍后再试。</string>
-    <string name="app_lock_title">Clear SMS 已锁定</string>
+    <string name="app_lock_unavailable_text">设备身份验证暂时不可用。Iris SMS 将保持锁定 - 请稍后再试。</string>
+    <string name="app_lock_title">Iris SMS 已锁定</string>
     <string name="app_lock_body">使用你的锁屏方式解锁，即可阅读消息。</string>
     <string name="app_lock_share_pending">解锁以完成分享</string>
     <string name="app_lock_unlock">解锁</string>
-    <string name="app_lock_prompt_title">解锁 Clear SMS</string>
+    <string name="app_lock_prompt_title">解锁 Iris SMS</string>
     <string name="app_lock_paused_banner">“锁定应用”已暂停，因为这部手机未设置锁屏。</string>
     <string name="notification_text_hidden">新消息</string>
     <string name="action_ok">确定</string>
@@ -623,10 +624,6 @@
     <string name="settings_source_code">源代码</string>
     <string name="settings_source_code_summary">在 GitHub 上</string>
     <string name="settings_section_support">支持</string>
-    <string name="settings_donate_paypal">PayPal</string>
-    <string name="settings_donate_paypal_summary">如果这个应用对你有帮助，你可以通过 PayPal 支持它</string>
-    <string name="settings_donate_upi">UPI</string>
-    <string name="settings_donate_upi_summary">支持应用开发</string>
     <string name="settings_star_on_github">在 GitHub 上加星</string>
     <string name="settings_star_on_github_summary">免费，还能帮助他人发现本应用</string>
     <string name="settings_link_no_handler">找不到可打开此链接的应用</string>
@@ -664,7 +661,7 @@
     <string name="settings_search_empty">没有设置匹配“%1$s”</string>
 
     <string name="privacy_ondevice_title">所有处理都在你的设备上完成</string>
-    <string name="privacy_ondevice_body">归类、验证码提取和交易解析完全在这部手机上运行。Clear SMS 没有服务器，运行时也不会发起任何网络请求。你的消息永远不会被上传、分享或在其他地方分析。</string>
+    <string name="privacy_ondevice_body">归类、验证码提取和交易解析完全在这部手机上运行。Iris SMS 没有服务器，运行时也不会发起任何网络请求。你的消息永远不会被上传、分享或在其他地方分析。</string>
     <string name="privacy_no_network_title">无数据分析、无追踪、无广告</string>
     <string name="privacy_no_network_body">此应用不包含任何分析 SDK、会上传数据的崩溃报告器、广告框架或专有服务。</string>
     <string name="privacy_backups_title">备份属于你</string>
@@ -789,7 +786,7 @@
         <item quantity="other">%1$s，%2$d 个提醒</item>
     </plurals>
 
-    <string name="inbox_default_sms_banner">Clear SMS 不是你的默认短信应用 - 新消息不会到达这里</string>
+    <string name="inbox_default_sms_banner">Iris SMS 不是你的默认短信应用 - 新消息不会到达这里</string>
     <string name="inbox_default_sms_dismiss">忽略</string>
 
     <string name="rule_wizard_title_edit">编辑规则</string>
@@ -824,7 +821,7 @@
     <string name="bin_delete_forever">永久删除</string>
     <string name="bin_empty_bin">清空回收站</string>
     <string name="bin_restored">消息已恢复</string>
-    <string name="bin_restored_app_only">仅在 Clear SMS 中恢复 - 无法写回系统短信存储</string>
+    <string name="bin_restored_app_only">仅在 Iris SMS 中恢复 - 无法写回系统短信存储</string>
     <string name="bin_delete_forever_title">永久删除？</string>
     <string name="bin_delete_forever_message">此消息将被永久移除。此操作无法撤销。</string>
     <string name="bin_empty_confirm_title">清空回收站？</string>

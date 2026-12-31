@@ -1089,7 +1089,7 @@ private fun NoticeCard(
 }
 
 /**
- * Persistent warning shown while Clear SMS is not the default SMS app:
+ * Persistent warning shown while Iris SMS is not the default SMS app:
  * without the role, new incoming messages never reach the app. Inline (not
  * a snackbar), dismissible for the session only.
  */

@@ -78,7 +78,8 @@ fun LicensesScreen(onBack: () -> Unit) {
         onBack = onBack,
         paragraphs =
             listOf(
-                "Clear SMS" to stringResource(R.string.licenses_app),
+                stringResource(R.string.app_name) to stringResource(R.string.licenses_app),
+                "Clear SMS" to stringResource(R.string.licenses_origin),
                 "AndroidX / Jetpack Compose" to stringResource(R.string.licenses_apache2),
                 "Kotlin & kotlinx libraries" to stringResource(R.string.licenses_apache2),
                 "Material Components for Android" to stringResource(R.string.licenses_apache2),

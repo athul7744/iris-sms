@@ -11,7 +11,7 @@ import app.clearsms.domain.model.Category
  *
  * [threadId] is the app's thread identity - anchored on the platform's
  * `thread_id` since issue #42 ([app.clearsms.data.repository.ThreadIdentity])
- * and the same value every `clearsms://conversation/<threadId>` deep link
+ * and the same value every `irissms://conversation/<threadId>` deep link
  * carries. Never a provider row id (`systemSmsId`), which the telephony
  * store recycles.
  */

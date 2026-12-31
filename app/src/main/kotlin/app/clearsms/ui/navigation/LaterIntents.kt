@@ -16,7 +16,7 @@ import app.clearsms.domain.model.StartDestination
  * into explicit navigation by [LaterIntentTriage.classify].
  */
 internal sealed interface LaterIntentAction {
-    /** A valid `clearsms://` deep link: navigate straight to [route]. */
+    /** A valid `irissms://` deep link: navigate straight to [route]. */
     data class Navigate(
         val route: String,
         /**
@@ -132,14 +132,14 @@ internal object LaterIntentTriage {
     private val tabForRoute = routeForTab.entries.associate { (tab, route) -> route to tab }
 
     /**
-     * The graph route for a valid `clearsms://` VIEW intent, or null. Mirrors
-     * the `navDeepLink` patterns declared on the graph: `clearsms://alerts`
-     * and `clearsms://conversation/{threadId}[?messageId={id}]`.
+     * The graph route for a valid `irissms://` VIEW intent, or null. Mirrors
+     * the `navDeepLink` patterns declared on the graph: `irissms://alerts`
+     * and `irissms://conversation/{threadId}[?messageId={id}]`.
      */
     fun deepLinkRoute(intent: Intent): String? {
         if (intent.action != Intent.ACTION_VIEW) return null
         val uri = intent.data ?: return null
-        if (!uri.scheme.equals("clearsms", ignoreCase = true)) return null
+        if (!uri.scheme.equals("irissms", ignoreCase = true)) return null
         if (!IntentTriage.isValidDeepLink(uri)) return null
         return when (uri.host?.lowercase()) {
             "alerts" -> {

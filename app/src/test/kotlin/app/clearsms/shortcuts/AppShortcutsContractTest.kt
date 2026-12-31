@@ -365,7 +365,7 @@ class AppShortcutsContractTest {
         val shortcut = factory.build(row, NotificationSender(name = "Priya", monogram = "P"), rank = 0)
         val intent = shortcut.intent
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
-        assertThat(intent.dataString).isEqualTo("clearsms://conversation/42")
+        assertThat(intent.dataString).isEqualTo("irissms://conversation/42")
         assertThat(intent.component).isEqualTo(ComponentName(context, MainActivity::class.java))
         assertThat(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK).isNotEqualTo(0)
         assertThat(intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP).isNotEqualTo(0)
@@ -479,7 +479,7 @@ class AppShortcutsContractTest {
                     trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")
                 }
             assertWithMessage("${file.name} must not hand-roll the conversation uri")
-                .that(codeLines.filter { it.contains("\"clearsms://conversation/") })
+                .that(codeLines.filter { it.contains("\"irissms://conversation/") })
                 .isEmpty()
             assertWithMessage("${file.name} must use the shared deep link")
                 .that(source)

@@ -9,7 +9,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Intent triage matrix: SEND/SENDTO and sms-family VIEW intents open the
- * compose screen; `clearsms://` deep links (notification taps) must NEVER be
+ * compose screen; `irissms://` deep links (notification taps) must NEVER be
  * treated as compose intents; hostile deep links are stripped before they
  * reach the navigation controller.
  */
@@ -161,14 +161,14 @@ class IntentTriageTest {
 
     @Test
     fun `clearsms conversation deep link is not a compose intent`() {
-        val send = IntentTriage.extractSendIntent(view("clearsms://conversation/5?messageId=9"))
+        val send = IntentTriage.extractSendIntent(view("irissms://conversation/5?messageId=9"))
         assertThat(send.recipient).isNull()
         assertThat(send.body).isNull()
     }
 
     @Test
     fun `clearsms alerts deep link is not a compose intent`() {
-        val send = IntentTriage.extractSendIntent(view("clearsms://alerts"))
+        val send = IntentTriage.extractSendIntent(view("irissms://alerts"))
         assertThat(send.recipient).isNull()
         assertThat(send.body).isNull()
     }
@@ -196,9 +196,9 @@ class IntentTriageTest {
     @Test
     fun `valid deep links pass sanitization unchanged`() {
         for (uri in listOf(
-            "clearsms://alerts",
-            "clearsms://conversation/5",
-            "clearsms://conversation/5?messageId=42",
+            "irissms://alerts",
+            "irissms://conversation/5",
+            "irissms://conversation/5?messageId=42",
         )) {
             val intent = view(uri)
             assertThat(IntentTriage.sanitizeDeepLink(intent)).isSameInstanceAs(intent)
@@ -207,7 +207,7 @@ class IntentTriageTest {
 
     @Test
     fun `non numeric thread id is stripped`() {
-        val out = IntentTriage.sanitizeDeepLink(view("clearsms://conversation/notanumber"))
+        val out = IntentTriage.sanitizeDeepLink(view("irissms://conversation/notanumber"))
         assertThat(out!!.data).isNull()
         assertThat(out.action).isEqualTo(Intent.ACTION_MAIN)
     }
@@ -215,9 +215,9 @@ class IntentTriageTest {
     @Test
     fun `overflowing and negative ids are stripped`() {
         for (uri in listOf(
-            "clearsms://conversation/99999999999999999999999999",
-            "clearsms://conversation/-1",
-            "clearsms://conversation/5?messageId=notanumber",
+            "irissms://conversation/99999999999999999999999999",
+            "irissms://conversation/-1",
+            "irissms://conversation/5?messageId=notanumber",
         )) {
             assertThat(IntentTriage.sanitizeDeepLink(view(uri))!!.data).isNull()
         }
@@ -226,10 +226,10 @@ class IntentTriageTest {
     @Test
     fun `unknown hosts and traversal shapes are stripped`() {
         for (uri in listOf(
-            "clearsms://evil",
-            "clearsms://conversation",
-            "clearsms://conversation/5/extra",
-            "clearsms://alerts/extra",
+            "irissms://evil",
+            "irissms://conversation",
+            "irissms://conversation/5/extra",
+            "irissms://alerts/extra",
         )) {
             assertThat(IntentTriage.sanitizeDeepLink(view(uri))!!.data).isNull()
         }

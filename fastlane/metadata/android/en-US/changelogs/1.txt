@@ -1,0 +1,8 @@
+The first release of Iris SMS, built on Clear SMS.
+
+- A new look, with its own colours for Inbox, Money and Due
+- Inbox: one roomy row per sender, with People, Updates and Offers in thumb's reach
+- Money: the month at a glance, and a day-by-day statement for each account
+- Due: cards for bills, parcels, trains, flights, buses and appointments
+- Smoother scrolling and small animations
+- Everything stays on your phone: the app has no internet access

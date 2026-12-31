@@ -278,12 +278,6 @@ enum class SettingsItem(
     // In-app diagnostic log report (preview + share); an action row that
     // opens its own screen, nothing stored, nothing to back up.
     SHARE_LOGS(SettingsSection.ABOUT, R.string.settings_share_logs, Icons.Outlined.BugReport),
-    UPI(SettingsSection.ABOUT, R.string.settings_donate_upi, Icons.Outlined.Payments),
-
-    // Rendered only while PAYPAL_DONATION_ENABLED is true (see
-    // visibleSettingsItems); the row, its strings and its URL stay so that
-    // bringing it back is a one-line flip.
-    PAYPAL(SettingsSection.ABOUT, R.string.settings_donate_paypal, Icons.Outlined.Payments),
 
     // The no-cost way to help: opens the repository (the same URL as About's
     // Source code row) so the user can star it.
@@ -323,7 +317,7 @@ private val CARDS: Map<SettingsItem, Int?> =
         SettingsItem.BACKUP_NOW to R.string.settings_group_messages,
         SettingsItem.BACKUP_SETTINGS to R.string.settings_title,
         SettingsItem.BACKUP_FREQUENCY to R.string.settings_group_automatic,
-        SettingsItem.UPI to R.string.settings_section_support,
+        SettingsItem.STAR_ON_GITHUB to R.string.settings_section_support,
         SettingsItem.PERMISSIONS to null,
     )
 
@@ -363,14 +357,6 @@ data class SettingsVisibility(
 )
 
 /**
- * Whether the PayPal row of the Support card is offered. Temporarily
- * OFF: flip this one constant to `true` to bring the row back - nothing
- * else (row, strings, URL, tests) was removed. No reason is shown to users
- * by design; the row simply does not appear while this is false.
- */
-internal const val PAYPAL_DONATION_ENABLED = false
-
-/**
  * The rows the settings screens render given the current toggles.
  *
  * A disabled Inbox/Money/Due section keeps ONLY its "Show … tab"
@@ -382,14 +368,9 @@ internal const val PAYPAL_DONATION_ENABLED = false
  * would strand a user who disabled the section from inside it.
  *
  * "Sending delay" is meaningless while "Delay before sending" is off, so it
- * is hidden the same way. The PayPal row follows [paypalEnabled]
- * (production passes [PAYPAL_DONATION_ENABLED]; tests pass both values so
- * neither path can rot). Every other row is untouched.
+ * is hidden the same way. Every other row is untouched.
  */
-fun visibleSettingsItems(
-    visibility: SettingsVisibility,
-    paypalEnabled: Boolean = PAYPAL_DONATION_ENABLED,
-): List<SettingsItem> =
+fun visibleSettingsItems(visibility: SettingsVisibility): List<SettingsItem> =
     SettingsItem.entries.filter { item ->
         when (item.section) {
             SettingsSection.INBOX -> visibility.sections.inbox || item in setOf(SettingsItem.SHOW_INBOX_TAB, SettingsItem.DEFAULT_SCREEN)
@@ -397,8 +378,6 @@ fun visibleSettingsItems(
             SettingsSection.FINANCE -> visibility.sections.finance || item == SettingsItem.SHOW_FINANCE_TAB
 
             SettingsSection.ALERTS -> visibility.sections.alerts || item == SettingsItem.SHOW_ALERTS_TAB
-
-            SettingsSection.ABOUT -> item != SettingsItem.PAYPAL || paypalEnabled
 
             // Show balance is about the Money tab's balances: it moved to
             // Privacy (#192) but still goes with that tab.

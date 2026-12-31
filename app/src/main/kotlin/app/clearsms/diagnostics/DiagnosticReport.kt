@@ -22,7 +22,7 @@ object DiagnosticReport {
 
     /**
      * Shared stem of the zip and the text inside it, e.g.
-     * `clearsms-diagnostics-2026-09-28-024351Z`. Timestamped so two
+     * `iris-sms-diagnostics-2026-09-28-024351Z`. Timestamped so two
      * reports never overwrite each other in a mail client or download
      * folder and can be told apart at a glance; to the second so two in one
      * minute differ too. UTC with a literal `Z`, matching the log lines in
@@ -31,7 +31,7 @@ object DiagnosticReport {
      * zone. Only `[a-z0-9-]` and `Z`: no colons, spaces or `+`, so it is
      * safe on every filesystem and in every mail client.
      */
-    fun fileStem(nowMs: Long): String = "clearsms-diagnostics-" + STEM_TIME.format(Instant.ofEpochMilli(nowMs))
+    fun fileStem(nowMs: Long): String = "iris-sms-diagnostics-" + STEM_TIME.format(Instant.ofEpochMilli(nowMs))
 
     /** Name of the text entry inside the zip. */
     fun textName(nowMs: Long): String = fileStem(nowMs) + ".txt"
@@ -51,7 +51,7 @@ object DiagnosticReport {
         val masked = if (maskSenders) SenderMasker().mask(selected.map { it.text }) else selected.map { it.text }
         val head =
             buildString {
-                appendLine("Clear SMS diagnostic report")
+                appendLine("Iris SMS diagnostic report")
                 appendLine("window: ${window.label}")
                 appendLine("senderIds: ${if (maskSenders) "masked" else "as recorded"}")
                 appendLine("entries: ${masked.size}")

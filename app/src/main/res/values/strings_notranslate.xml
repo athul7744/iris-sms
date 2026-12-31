@@ -6,13 +6,11 @@
      (NoTranslateStringsConventionTest) fails the build if a string here
      lacks the flag, or if a url_* string lands in any other file. -->
 <resources>
-    <!-- "Clear SMS" is the product name; it is the same in every language. -->
-    <string name="app_name" translatable="false">Clear SMS</string>
+    <!-- "Iris SMS" is the product name; it is the same in every language. -->
+    <string name="app_name" translatable="false">Iris SMS</string>
 
     <!-- Links opened from Settings → About / Support. -->
-    <string name="url_source_code" translatable="false">https://github.com/itsluminous/ClearSMS</string>
-    <string name="url_release_notes" translatable="false">https://github.com/itsluminous/ClearSMS/releases/tag/v%1$s</string>
-    <string name="url_donate_paypal" translatable="false">https://paypal.me/prakashait</string>
-    <string name="url_donate_upi" translatable="false">upi://pay?pa=electricprakash@axisb&amp;cn=ClearSMS</string>
+    <string name="url_source_code" translatable="false">https://github.com/athul7744/iris-sms</string>
+    <string name="url_release_notes" translatable="false">https://github.com/athul7744/iris-sms/releases/tag/v%1$s</string>
     <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
 </resources>

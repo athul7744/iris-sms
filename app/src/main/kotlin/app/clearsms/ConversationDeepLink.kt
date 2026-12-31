@@ -10,7 +10,7 @@ import androidx.core.net.toUri
  * composition - a notification tap, a launcher shortcut - so every such
  * entry point rides the same mechanism and none can grow its own.
  *
- * The intent is an explicit `ACTION_VIEW clearsms://conversation/<threadId>`
+ * The intent is an explicit `ACTION_VIEW irissms://conversation/<threadId>`
  * (optionally `?messageId=<id>` to scroll to and highlight one message)
  * aimed at [MainActivity] by class name - never implicit, so another app
  * claiming the `clearsms` scheme can never intercept it. [MainActivity]
@@ -28,7 +28,7 @@ import androidx.core.net.toUri
  */
 object ConversationDeepLink {
     /** Scheme + host every conversation link starts with; validated by [IntentTriage.isValidDeepLink]. */
-    const val PREFIX = "clearsms://conversation/"
+    const val PREFIX = "irissms://conversation/"
 
     /** The deep-link uri for [threadId], highlighting [messageId] when given. */
     fun uri(

@@ -1,4 +1,4 @@
-Clear SMS is an open-source, privacy-first SMS app that automatically organizes your inbox - completely offline, on your device.
+Iris SMS is an open-source, privacy-first SMS app that automatically organizes your inbox - completely offline, on your device.
 
 <b>Smart inbox</b><ul>
 <li>Messages are automatically sorted into Important, Promotional, Personal, OTP and Unknown using a transparent, regex-based rules engine - no ML black box, every rule is human-readable JSON you can inspect and edit.</li>
@@ -6,14 +6,14 @@ Clear SMS is an open-source, privacy-first SMS app that automatically organizes 
 <li>Full-text search with category and time filters, heuristic scam-awareness flagging.</li>
 </ul>
 
-<b>Finance dashboard</b><ul>
+<b>Money</b><ul>
 <li>Debit/credit transactions are extracted from bank SMS into accounts, credit cards and spend summaries with hand-rolled charts.</li>
 <li>Balance tracking with an optional biometric balance lock.</li>
 </ul>
 
-<b>Bills and alerts</b><ul>
-<li>Upcoming bills, autopay, insurance and credit-card due dates in one Alerts view.</li>
-<li>Train and flight journeys, package deliveries with courier and tracking id.</li>
+<b>Due</b><ul>
+<li>Upcoming bills, autopay, insurance and credit-card due dates on one timeline.</li>
+<li>Trains, flights, buses, appointments and deliveries.</li>
 </ul>
 
 <b>Messaging</b><ul>

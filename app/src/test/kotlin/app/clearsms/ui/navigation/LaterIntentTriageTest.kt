@@ -21,26 +21,26 @@ class LaterIntentTriageTest {
 
     @Test
     fun `conversation deep link navigates to the conversation route`() {
-        val action = LaterIntentTriage.classify(view("clearsms://conversation/42"))
+        val action = LaterIntentTriage.classify(view("irissms://conversation/42"))
         assertThat(action).isEqualTo(LaterIntentAction.Navigate(Routes.conversation(42L), selectTab = false))
     }
 
     @Test
     fun `conversation deep link with messageId carries it into the route`() {
-        val action = LaterIntentTriage.classify(view("clearsms://conversation/42?messageId=7"))
+        val action = LaterIntentTriage.classify(view("irissms://conversation/42?messageId=7"))
         assertThat(action).isEqualTo(LaterIntentAction.Navigate(Routes.conversation(42L, 7L), selectTab = false))
     }
 
     @Test
     fun `alerts deep link navigates to alerts`() {
-        val action = LaterIntentTriage.classify(view("clearsms://alerts"))
+        val action = LaterIntentTriage.classify(view("irissms://alerts"))
         assertThat(action).isEqualTo(LaterIntentAction.Navigate(Routes.ALERTS, selectTab = true))
     }
 
     // --- tab-targeted deep links must SELECT the tab, never plain-push ----
 
     /**
-     * Regression: a bill-due notification deep-links to `clearsms://alerts`,
+     * Regression: a bill-due notification deep-links to `irissms://alerts`,
      * a bottom-bar destination. If that route is plain-pushed onto the
      * currently selected tab's stack, the next bottom-bar tap pops it with
      * `saveState = true` - keying it as the START destination's saved
@@ -49,7 +49,7 @@ class LaterIntentTriageTest {
      */
     @Test
     fun `deep link to a top-level tab demands tab-selecting navigation`() {
-        for (uri in listOf("clearsms://alerts", "clearsms://ALERTS")) {
+        for (uri in listOf("irissms://alerts", "irissms://ALERTS")) {
             val action = LaterIntentTriage.classify(view(uri))
             assertThat(action).isInstanceOf(LaterIntentAction.Navigate::class.java)
             assertThat((action as LaterIntentAction.Navigate).selectTab).isTrue()
@@ -58,7 +58,7 @@ class LaterIntentTriageTest {
 
     @Test
     fun `deep link to a conversation stays a plain push`() {
-        val action = LaterIntentTriage.classify(view("clearsms://conversation/42?messageId=7"))
+        val action = LaterIntentTriage.classify(view("irissms://conversation/42?messageId=7"))
         assertThat((action as LaterIntentAction.Navigate).selectTab).isFalse()
     }
 
@@ -67,11 +67,11 @@ class LaterIntentTriageTest {
     @Test
     fun `malformed and hostile deep links are ignored`() {
         for (uri in listOf(
-            "clearsms://conversation/notanumber",
-            "clearsms://conversation/-1",
-            "clearsms://conversation/1/extra",
-            "clearsms://settings",
-            "clearsms://conversation/1?messageId=abc",
+            "irissms://conversation/notanumber",
+            "irissms://conversation/-1",
+            "irissms://conversation/1/extra",
+            "irissms://settings",
+            "irissms://conversation/1?messageId=abc",
         )) {
             assertThat(LaterIntentTriage.classify(view(uri))).isEqualTo(LaterIntentAction.None)
         }
@@ -79,7 +79,7 @@ class LaterIntentTriageTest {
 
     @Test
     fun `deep link without VIEW action is ignored`() {
-        val intent = Intent(Intent.ACTION_MAIN).setData(Uri.parse("clearsms://conversation/1"))
+        val intent = Intent(Intent.ACTION_MAIN).setData(Uri.parse("irissms://conversation/1"))
         assertThat(LaterIntentTriage.classify(intent)).isEqualTo(LaterIntentAction.None)
     }
 

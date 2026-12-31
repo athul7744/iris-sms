@@ -254,8 +254,8 @@
     <string name="rules_new_rule">Naya rule</string>
     <string name="rules_import">Rules import karein</string>
     <string name="rules_export">Rules export karein</string>
-    <string name="rules_share">Developer ke saath rules share karein</string>
-    <string name="rules_share_subject">Clear SMS rules contribution</string>
+    <string name="rules_share">Rules share karo</string>
+    <string name="rules_share_subject">Iris SMS rules</string>
     <string name="rules_import_success">Rules import ho gaye</string>
     <string name="rules_import_failed">Yeh file valid rules document nahi hai</string>
     <string name="rule_wizard_title">Rule banayein</string>
@@ -272,14 +272,14 @@
     <string name="rule_wizard_test_match">Match hua → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">Koi match nahi</string>
     <string name="rule_wizard_test_invalid">Invalid pattern: %1$s</string>
-    <string name="onboarding_welcome_title">Clear SMS me aapka swagat hai</string>
+    <string name="onboarding_welcome_title">Iris SMS me aapka swagat hai</string>
     <string name="onboarding_welcome_body">Aapka inbox, organized. Messages categorize hote hain, transactions track hote hain aur OTP saamne aate hain - sab kuch sirf is device par. Koi server nahi, koi ads nahi, koi tracking nahi.</string>
     <string name="onboarding_get_started">Shuru karein</string>
     <string name="onboarding_permissions_title">Permissions</string>
-    <string name="onboarding_permissions_body">Aapke messages organize karne ke liye Clear SMS ko SMS access chahiye, aur jaane-pehchaane logon ko recognize karne ke liye contacts access. Kuch bhi aapke phone se bahar nahi jaata.</string>
+    <string name="onboarding_permissions_body">Aapke messages organize karne ke liye Iris SMS ko SMS access chahiye, aur jaane-pehchaane logon ko recognize karne ke liye contacts access. Kuch bhi aapke phone se bahar nahi jaata.</string>
     <string name="onboarding_grant_permissions">Permissions dein</string>
-    <string name="onboarding_default_sms_title">Clear SMS ko apna SMS app banayein</string>
-    <string name="onboarding_default_sms_body">Messages receive aur send karne ke liye Clear SMS aapka default SMS app hona chahiye. Aap kabhi bhi wapas switch kar sakte hain.</string>
+    <string name="onboarding_default_sms_title">Iris SMS ko apna SMS app banayein</string>
+    <string name="onboarding_default_sms_body">Messages receive aur send karne ke liye Iris SMS aapka default SMS app hona chahiye. Aap kabhi bhi wapas switch kar sakte hain.</string>
     <string name="onboarding_set_default">Default set karein</string>
     <string name="onboarding_sync_title">Aapka inbox organize ho raha hai</string>
     <string name="onboarding_sync_body">Aapke existing messages import aur categorize ho rahe hain. Yeh background me chalta rahega.</string>
@@ -288,6 +288,7 @@
     <string name="onboarding_skip">Abhi skip karein</string>
     <string name="onboarding_done">Ho gaya</string>
     <string name="settings_title">Settings</string>
+    <string name="licenses_origin">Iris SMS, Clear SMS par bana hai. Copyright: Clear SMS ke contributors. Apache License 2.0.</string>
     <string name="alerts_type_flight">Flight</string>
     <string name="alerts_type_train">Train</string>
     <string name="alerts_type_bus">Bus</string>
@@ -529,12 +530,12 @@
     <string name="settings_hide_notification_text">Notification me text chhupayein</string>
     <string name="settings_hide_notification_text_summary">Sirf bhejne wale ka naam dikhega. OTP phir bhi dikhega. Lock app zaroori hai.</string>
     <string name="app_lock_no_lock_text">App lock karne ke liye device screen lock (PIN, pattern ya password) chahiye. Pehle system settings me ek set karein.</string>
-    <string name="app_lock_unavailable_text">Device authentication abhi available nahi hai. Clear SMS locked rahega - thodi der me phir se try karein.</string>
-    <string name="app_lock_title">Clear SMS locked hai</string>
+    <string name="app_lock_unavailable_text">Device authentication abhi available nahi hai. Iris SMS locked rahega - thodi der me phir se try karein.</string>
+    <string name="app_lock_title">Iris SMS locked hai</string>
     <string name="app_lock_body">Apne messages padhne ke liye apne screen lock se unlock karein.</string>
     <string name="app_lock_share_pending">Share poora karne ke liye unlock karein</string>
     <string name="app_lock_unlock">Unlock karein</string>
-    <string name="app_lock_prompt_title">Clear SMS unlock karein</string>
+    <string name="app_lock_prompt_title">Iris SMS unlock karein</string>
     <string name="app_lock_paused_banner">App lock ruka hua hai kyunki is phone me koi screen lock nahi hai.</string>
     <string name="notification_text_hidden">Naya message</string>
     <string name="action_ok">OK</string>
@@ -628,10 +629,6 @@
     <string name="settings_source_code">Source code</string>
     <string name="settings_source_code_summary">GitHub par</string>
     <string name="settings_section_support">Support</string>
-    <string name="settings_donate_paypal">Paypal</string>
-    <string name="settings_donate_paypal_summary">Agar app aapke kaam aata hai, to aap PayPal se support kar sakte hain</string>
-    <string name="settings_donate_upi">UPI</string>
-    <string name="settings_donate_upi_summary">App ke development me madad karein</string>
     <string name="settings_star_on_github">GitHub par star karein</string>
     <string name="settings_star_on_github_summary">Free hai, aur doosron ko app dhoondhne me help karta hai</string>
     <string name="settings_link_no_handler">Yeh link kholne ke liye koi app nahi mila</string>
@@ -667,7 +664,7 @@
     <string name="settings_search_close">Search close karein</string>
     <string name="settings_search_empty">\u201C%1$s\u201D se koi setting match nahi hui</string>
     <string name="privacy_ondevice_title">Sab processing aapke device par hi hoti hai</string>
-    <string name="privacy_ondevice_body">Categorization, OTP extraction aur transaction parsing poori tarah isi phone par chalti hai. Clear SMS ke koi server nahi hain aur yeh chalte waqt koi network call nahi karta. Aapke message kabhi upload, share ya kahin aur analyze nahi kiye jaate.</string>
+    <string name="privacy_ondevice_body">Categorization, OTP extraction aur transaction parsing poori tarah isi phone par chalti hai. Iris SMS ke koi server nahi hain aur yeh chalte waqt koi network call nahi karta. Aapke message kabhi upload, share ya kahin aur analyze nahi kiye jaate.</string>
     <string name="privacy_no_network_title">Na analytics, na tracking, na ads</string>
     <string name="privacy_no_network_body">App me koi analytics SDK, data bhejne wala crash reporter, advertising framework ya proprietary service nahi hai.</string>
     <string name="privacy_backups_title">Backup aapke hain</string>
@@ -781,7 +778,7 @@
         <item quantity="one">%1$s, %2$d reminder</item>
         <item quantity="other">%1$s, %2$d reminders</item>
     </plurals>
-    <string name="inbox_default_sms_banner">Clear SMS aapka default SMS app nahi hai - naye message yahan nahi aayenge</string>
+    <string name="inbox_default_sms_banner">Iris SMS aapka default SMS app nahi hai - naye message yahan nahi aayenge</string>
     <string name="inbox_default_sms_dismiss">Hatayein</string>
     <string name="rule_wizard_title_edit">Rule edit karein</string>
     <string name="rule_detail_id">Rule ID</string>
@@ -814,7 +811,7 @@
     <string name="bin_delete_forever">Hamesha ke liye delete karein</string>
     <string name="bin_empty_bin">Bin khali karein</string>
     <string name="bin_restored">Message restore ho gaya</string>
-    <string name="bin_restored_app_only">Sirf Clear SMS me restore hua - system SMS store me wapas nahi likha ja saka</string>
+    <string name="bin_restored_app_only">Sirf Iris SMS me restore hua - system SMS store me wapas nahi likha ja saka</string>
     <string name="bin_delete_forever_title">Hamesha ke liye delete karein?</string>
     <string name="bin_delete_forever_message">Yeh message permanently hat jaayega. Yeh undo nahi ho sakta.</string>
     <string name="bin_empty_confirm_title">Recycle bin khali karein?</string>

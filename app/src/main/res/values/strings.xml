@@ -286,8 +286,8 @@
     <string name="rules_new_rule">New rule</string>
     <string name="rules_import">Import rules</string>
     <string name="rules_export">Export rules</string>
-    <string name="rules_share">Share rules with developer</string>
-    <string name="rules_share_subject">Clear SMS rules contribution</string>
+    <string name="rules_share">Share rules</string>
+    <string name="rules_share_subject">Iris SMS rules</string>
     <string name="rules_import_success">Rules imported</string>
     <string name="rules_import_failed">That file is not a valid rules document</string>
 
@@ -308,14 +308,14 @@
     <string name="rule_wizard_test_invalid">Invalid pattern: %1$s</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to Clear SMS</string>
+    <string name="onboarding_welcome_title">Welcome to Iris SMS</string>
     <string name="onboarding_welcome_body">Your inbox, organized. Messages are categorized, transactions tracked and OTPs surfaced - entirely on this device. No servers, no ads, no tracking.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_permissions_title">Permissions</string>
-    <string name="onboarding_permissions_body">Clear SMS needs SMS access to organize your messages, and contacts access to recognize people you know. Nothing ever leaves your phone.</string>
+    <string name="onboarding_permissions_body">Iris SMS needs SMS access to organize your messages, and contacts access to recognize people you know. Nothing ever leaves your phone.</string>
     <string name="onboarding_grant_permissions">Grant permissions</string>
-    <string name="onboarding_default_sms_title">Make Clear SMS your SMS app</string>
-    <string name="onboarding_default_sms_body">To receive and send messages, Clear SMS must be your default SMS app. You can switch back at any time.</string>
+    <string name="onboarding_default_sms_title">Make Iris SMS your SMS app</string>
+    <string name="onboarding_default_sms_body">To receive and send messages, Iris SMS must be your default SMS app. You can switch back at any time.</string>
     <string name="onboarding_set_default">Set as default</string>
     <string name="onboarding_sync_title">Organizing your inbox</string>
     <string name="onboarding_sync_body">Importing and categorizing your existing messages. This continues in the background.</string>
@@ -326,6 +326,7 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+    <string name="licenses_origin">Iris SMS is built on Clear SMS, copyright the Clear SMS contributors. Apache License 2.0.</string>
     <string name="alerts_type_flight">Flight</string>
     <string name="alerts_type_train">Train</string>
     <string name="alerts_type_bus">Bus</string>
@@ -570,12 +571,12 @@
     <string name="settings_hide_notification_text">Hide text in notifications</string>
     <string name="settings_hide_notification_text_summary">Shows only who wrote. Codes still show. Needs Lock app.</string>
     <string name="app_lock_no_lock_text">Locking the app needs a device screen lock (PIN, pattern or password). Set one up in system settings first.</string>
-    <string name="app_lock_unavailable_text">Device authentication is temporarily unavailable. Clear SMS stays locked - try again in a moment.</string>
-    <string name="app_lock_title">Clear SMS is locked</string>
+    <string name="app_lock_unavailable_text">Device authentication is temporarily unavailable. Iris SMS stays locked - try again in a moment.</string>
+    <string name="app_lock_title">Iris SMS is locked</string>
     <string name="app_lock_body">Unlock with your screen lock to read your messages.</string>
     <string name="app_lock_share_pending">Unlock to finish sharing</string>
     <string name="app_lock_unlock">Unlock</string>
-    <string name="app_lock_prompt_title">Unlock Clear SMS</string>
+    <string name="app_lock_prompt_title">Unlock Iris SMS</string>
     <string name="app_lock_paused_banner">App lock is paused because this phone has no screen lock.</string>
     <string name="notification_text_hidden">New message</string>
     <string name="action_ok">OK</string>
@@ -669,10 +670,6 @@
     <string name="settings_source_code">Source code</string>
     <string name="settings_source_code_summary">On GitHub</string>
     <string name="settings_section_support">Support</string>
-    <string name="settings_donate_paypal">Paypal</string>
-    <string name="settings_donate_paypal_summary">If the app is useful to you, you can support it via PayPal</string>
-    <string name="settings_donate_upi">UPI</string>
-    <string name="settings_donate_upi_summary">Support the app\'s development</string>
     <string name="settings_star_on_github">Star on GitHub</string>
     <string name="settings_star_on_github_summary">Free, and helps others find the app</string>
     <string name="settings_link_no_handler">No app found to open this link</string>
@@ -712,7 +709,7 @@
 
     <!-- Privacy policy content -->
     <string name="privacy_ondevice_title">All processing happens on your device</string>
-    <string name="privacy_ondevice_body">Categorization, OTP extraction and transaction parsing run entirely on this phone. Clear SMS has no servers and makes no network calls at runtime. Your messages are never uploaded, shared or analyzed anywhere else.</string>
+    <string name="privacy_ondevice_body">Categorization, OTP extraction and transaction parsing run entirely on this phone. Iris SMS has no servers and makes no network calls at runtime. Your messages are never uploaded, shared or analyzed anywhere else.</string>
     <string name="privacy_no_network_title">No analytics, no tracking, no ads</string>
     <string name="privacy_no_network_body">The app contains no analytics SDKs, crash reporters that transmit data, advertising frameworks or proprietary services.</string>
     <string name="privacy_backups_title">Backups are yours</string>
@@ -848,7 +845,7 @@
     </plurals>
 
     <!-- Default-SMS-role banner -->
-    <string name="inbox_default_sms_banner">Clear SMS is not your default SMS app - new messages won\'t arrive here</string>
+    <string name="inbox_default_sms_banner">Iris SMS is not your default SMS app - new messages won\'t arrive here</string>
     <string name="inbox_default_sms_dismiss">Dismiss</string>
 
     <!-- Rule editing -->
@@ -890,7 +887,7 @@
     <string name="bin_delete_forever">Delete forever</string>
     <string name="bin_empty_bin">Empty bin</string>
     <string name="bin_restored">Message restored</string>
-    <string name="bin_restored_app_only">Restored in Clear SMS only - could not write it back to the system SMS store</string>
+    <string name="bin_restored_app_only">Restored in Iris SMS only - could not write it back to the system SMS store</string>
     <string name="bin_delete_forever_title">Delete forever?</string>
     <string name="bin_delete_forever_message">This message will be permanently removed. This cannot be undone.</string>
     <string name="bin_empty_confirm_title">Empty recycle bin?</string>

@@ -1,4 +1,4 @@
-# Building Clear SMS
+# Building Iris SMS
 
 Requirements: JDK 17+ and the Android SDK (compileSdk 35). The Android Gradle
 plugin (9.x, with its built-in Kotlin support) also needs SDK build-tools
@@ -6,8 +6,8 @@ plugin (9.x, with its built-in Kotlin support) also needs SDK build-tools
 accepted, which is also how the F-Droid build server gets it.
 
 ```bash
-git clone https://github.com/itsluminous/ClearSMS.git
-cd ClearSMS
+git clone https://github.com/athul7744/iris-sms.git
+cd iris-sms
 # point to your SDK if ANDROID_HOME is not set:
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 ./gradlew assembleDebug
@@ -20,7 +20,7 @@ Run checks the same way CI does:
 ```
 
 `./gradlew assembleRelease` produces a single universal APK under
-`app/build/outputs/apk/release/` (Clear SMS has no native code of its own -
+`app/build/outputs/apk/release/` (Iris SMS has no native code of its own -
 the only `.so` files come from AndroidX's DataStore and graphics-path
 helpers - so per-ABI splits would save about 45 KB and cost an extra
 artifact to verify). Without signing environment variables (see

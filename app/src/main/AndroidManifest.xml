@@ -118,7 +118,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="clearsms" />
+                <data android:scheme="irissms" />
             </intent-filter>
             <!-- Inbound share target: text OR a single image shared from
                  ANY app lands in the new-conversation screen - text

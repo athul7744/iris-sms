@@ -127,7 +127,7 @@ object SenderNameResolver {
 
     private fun warnUnusable(reason: String) {
         Logger
-            .getLogger("ClearSMS")
+            .getLogger("IrisSMS")
             .warning("Bundled brands.json unusable ($reason); institution resolution degrades to sender ids")
     }
 

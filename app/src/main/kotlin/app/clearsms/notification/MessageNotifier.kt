@@ -23,7 +23,7 @@ import javax.inject.Singleton
  *
  * One [NotificationCompat.MessagingStyle] notification per thread; tapping it
  * deep-links into the conversation via a
- * `clearsms://conversation/<threadId>?messageId=<messageId>` uri handled by
+ * `irissms://conversation/<threadId>?messageId=<messageId>` uri handled by
  * the main activity's navigation graph, which scrolls to and briefly
  * highlights the message the notification was about (the same wash a search
  * result gets).

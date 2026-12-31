@@ -19,7 +19,7 @@ import org.robolectric.Shadows.shadowOf
 
 /**
  * A notification about a SPECIFIC message must deep-link with that message's
- * id (`clearsms://conversation/{threadId}?messageId={id}`) so the tap
+ * id (`irissms://conversation/{threadId}?messageId={id}`) so the tap
  * scrolls to and highlights it - the plain message, scam, OTP and
  * transaction notifications alike.
  *
@@ -75,13 +75,13 @@ class NotificationDeepLinkTest {
     @Test
     fun `plain message notification deep-links to its message`() {
         val tap = messageNotifier.build(message).contentIntent
-        assertThat(uriOf(tap)).isEqualTo("clearsms://conversation/3?messageId=7")
+        assertThat(uriOf(tap)).isEqualTo("irissms://conversation/3?messageId=7")
     }
 
     @Test
     fun `scam warning deep-links to its message`() {
         val tap = messageNotifier.buildScam(message).contentIntent
-        assertThat(uriOf(tap)).isEqualTo("clearsms://conversation/3?messageId=7")
+        assertThat(uriOf(tap)).isEqualTo("irissms://conversation/3?messageId=7")
     }
 
     @Test
@@ -90,7 +90,7 @@ class NotificationDeepLinkTest {
             otpNotifier
                 .build(message, "123456", OtpDisplaySize.DEFAULT, MessageNotifier.DEFAULT_SELECTED)
                 .contentIntent
-        assertThat(uriOf(tap)).isEqualTo("clearsms://conversation/3?messageId=7")
+        assertThat(uriOf(tap)).isEqualTo("irissms://conversation/3?messageId=7")
     }
 
     @Test
@@ -99,7 +99,7 @@ class NotificationDeepLinkTest {
             transactionNotifier
                 .buildNotification(message, MessageNotifier.DEFAULT_SELECTED)!!
                 .contentIntent
-        assertThat(uriOf(tap)).isEqualTo("clearsms://conversation/3?messageId=7")
+        assertThat(uriOf(tap)).isEqualTo("irissms://conversation/3?messageId=7")
     }
 
     @Test

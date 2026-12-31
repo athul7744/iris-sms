@@ -31,7 +31,7 @@ output is safe to share.
 - Python 3.8 or newer (`python3 --version`)
 - `adb`, from the [Android SDK platform-tools](https://developer.android.com/tools/releases/platform-tools)
   (macOS: `brew install android-platform-tools`)
-- This repository: `git clone https://github.com/itsluminous/ClearSMS.git && cd ClearSMS`
+- This repository: `git clone https://github.com/athul7744/iris-sms.git && cd iris-sms`
 
 **2. Enable USB debugging on the phone**
 

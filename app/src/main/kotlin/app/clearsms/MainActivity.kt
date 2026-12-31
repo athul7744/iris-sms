@@ -39,7 +39,7 @@ import javax.inject.Inject
  *   URIs (default SMS app requirement; VIEW is what browsers fire for a
  *   tapped sms: link, issue #32) open the compose screen with recipient/body
  *   prefilled - never auto-sent.
- * - ACTION_VIEW `clearsms://` deep links (notification taps) are translated
+ * - ACTION_VIEW `irissms://` deep links (notification taps) are translated
  *   into explicit navigation by the composition (LaterIntentTriage) - never
  *   by the NavController's own deep-link handling, which would plain-push a
  *   top-level tab onto the current tab's back stack, and never the compose
@@ -61,7 +61,7 @@ class MainActivity : FragmentActivity() {
      *
      * Only the creation intent reaches the composition by itself (the
      * `initialIntent` handed to ClearSmsApp in onCreate). Without this relay
-     * a later `clearsms://conversation/...` was accepted, stored by
+     * a later `irissms://conversation/...` was accepted, stored by
      * setIntent, and then read by nobody: the app came to the foreground on
      * whatever screen it was last on, which is exactly the reported "can't
      * open on notification".
@@ -90,7 +90,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Defensive: any app can fire clearsms:// VIEW intents at this
+        // Defensive: any app can fire irissms:// VIEW intents at this
         // exported activity. Strip malformed deep links (non-numeric or
         // out-of-range ids, unknown hosts) so they can never crash the
         // navigation graph or navigate anywhere unexpected.
@@ -269,7 +269,7 @@ internal object IntentTriage {
     /**
      * Pulls recipient and prefilled body out of a SEND/SENDTO intent, if any.
      *
-     * ACTION_VIEW is honored only for the sms-family schemes: `clearsms://`
+     * ACTION_VIEW is honored only for the sms-family schemes: `irissms://`
      * notification deep links (and any other scheme) must be routed by the
      * navigation graph, not the compose screen.
      *
@@ -407,7 +407,7 @@ internal object IntentTriage {
             ?.takeIf { it.isNotBlank() }
 
     /**
-     * Returns the intent unchanged unless it is a malformed `clearsms://`
+     * Returns the intent unchanged unless it is a malformed `irissms://`
      * deep link, in which case the data (and VIEW action) are dropped so the
      * activity opens on its start destination instead of crashing or
      * mis-navigating.
@@ -415,15 +415,15 @@ internal object IntentTriage {
     fun sanitizeDeepLink(intent: Intent?): Intent? {
         if (intent == null) return null
         val uri = intent.data ?: return intent
-        if (!uri.scheme.equals("clearsms", ignoreCase = true)) return intent
+        if (!uri.scheme.equals("irissms", ignoreCase = true)) return intent
         if (intent.action == Intent.ACTION_VIEW && isValidDeepLink(uri)) return intent
         return Intent(intent).setAction(Intent.ACTION_MAIN).setData(null)
     }
 
     /**
      * Validates the two internal deep-link shapes the app fires from its own
-     * notifications: `clearsms://alerts` and
-     * `clearsms://conversation/{threadId}[?messageId={id}]` with numeric,
+     * notifications: `irissms://alerts` and
+     * `irissms://conversation/{threadId}[?messageId={id}]` with numeric,
      * non-negative ids. Everything else is rejected.
      */
     fun isValidDeepLink(uri: Uri): Boolean =

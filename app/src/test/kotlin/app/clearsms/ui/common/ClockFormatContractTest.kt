@@ -101,7 +101,7 @@ class ClockFormatContractTest {
         val ms = LocalDateTime.of(2026, 7, 26, 16, 59, 7, 123_000_000).toInstant(ZoneOffset.UTC).toEpochMilli()
         assertThat(DiagLine.render(ms, DiagLevel.INFO, "Test", "event", emptyList(), null).text)
             .startsWith("2026-07-26 16:59:07.123Z I Test event")
-        assertThat(DiagnosticReport.fileStem(ms)).isEqualTo("clearsms-diagnostics-2026-07-26-165907Z")
+        assertThat(DiagnosticReport.fileStem(ms)).isEqualTo("iris-sms-diagnostics-2026-07-26-165907Z")
         val defaultZone = TimeZone.getDefault()
         try {
             TimeZone.setDefault(TimeZone.getTimeZone("UTC"))

@@ -53,7 +53,7 @@ import javax.inject.Singleton
  * colored there too. Either way the text is never shipped uncolored.
  *
  * Tapping deep-links to the conversation at THAT message:
- * `clearsms://conversation/{threadId}?messageId={messageId}` - the query
+ * `irissms://conversation/{threadId}?messageId={messageId}` - the query
  * parameter is named `messageId` and is also present as the "message_id"
  * intent extra ([MessageActionReceiver.EXTRA_MESSAGE_ID]) for the UI to
  * highlight the target message.

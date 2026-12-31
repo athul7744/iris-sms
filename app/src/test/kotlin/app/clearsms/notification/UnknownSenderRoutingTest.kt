@@ -161,6 +161,6 @@ class UnknownSenderRoutingTest {
             // deep-links with ?messageId= so the tap highlights the message.
             val tap = shadowOf(shade().getNotification(id).contentIntent)
             assertThat(tap.requestCode).isEqualTo(id)
-            assertThat(tap.savedIntent.data.toString()).isEqualTo("clearsms://conversation/8?messageId=8")
+            assertThat(tap.savedIntent.data.toString()).isEqualTo("irissms://conversation/8?messageId=8")
         }
 }

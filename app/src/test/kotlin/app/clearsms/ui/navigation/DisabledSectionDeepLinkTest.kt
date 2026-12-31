@@ -94,7 +94,7 @@ class DisabledSectionDeepLinkTest {
         // End to end: the EXACT uri ReminderNotifier puts in its content
         // intent, classified and then resolved with Alerts off - the
         // "notification posted before the disable" path.
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("clearsms://alerts"))
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("irissms://alerts"))
         val classified = LaterIntentTriage.classify(intent) as LaterIntentAction.Navigate
         val sections = EnabledSections(inbox = true, finance = true, alerts = false)
         val resolved = LaterIntentTriage.resolve(classified, sections)

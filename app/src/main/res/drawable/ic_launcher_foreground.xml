@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Clear SMS's mark: a message with another stacked behind it, drawn on a
+<!-- Iris SMS's mark: a message with another stacked behind it, drawn on a
      24 grid with a 2.3 line, like Dash's icon. It stays inside the adaptive
      icon's 66dp safe circle.
 
      No gradients, here or in mipmap-anydpi/ic_launcher.xml: with minSdk 23
      AGP turns a gradient into PNGs whose bytes vary by machine, which breaks
-     F-Droid's reproducible build (see docs/publishing-fdroid.md). -->
+     reproducible builds. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

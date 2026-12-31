@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * The single source of backup file names, all carrying a `yyyyMMddHHmm`
- * timestamp suffix (e.g. `clearsms-settings-202608091011.json`) so
+ * timestamp suffix (e.g. `iris-sms-settings-202608091011.json`) so
  * successive backups never overwrite each other and sort chronologically
  * by plain name ordering.
  *
@@ -16,16 +16,16 @@ import java.util.Locale
  */
 object BackupFileNames {
     /** Manual Settings → "Back up messages" export. */
-    const val MANUAL_MESSAGES_PREFIX = "clearsms-backup"
+    const val MANUAL_MESSAGES_PREFIX = "iris-sms-backup"
 
     /** Manual Settings → "Back up settings" export. */
-    const val MANUAL_SETTINGS_PREFIX = "clearsms-settings"
+    const val MANUAL_SETTINGS_PREFIX = "iris-sms-settings"
 
     /** Automatic worker: full database export. */
-    const val AUTO_MESSAGES_PREFIX = "clearsms-backup-messages"
+    const val AUTO_MESSAGES_PREFIX = "iris-sms-backup-messages"
 
     /** Automatic worker: settings export. */
-    const val AUTO_SETTINGS_PREFIX = "clearsms-backup-settings"
+    const val AUTO_SETTINGS_PREFIX = "iris-sms-backup-settings"
 
     private const val PATTERN = "yyyyMMddHHmm"
 
@@ -49,8 +49,8 @@ object BackupFileNames {
 
     /**
      * True when [fileName] is a timestamped backup of the given [prefix].
-     * Exact-prefix match: `clearsms-backup-202608091011.json` matches
-     * `clearsms-backup` but NOT `clearsms-backup-messages`, because the
+     * Exact-prefix match: `iris-sms-backup-202608091011.json` matches
+     * `iris-sms-backup` but NOT `iris-sms-backup-messages`, because the
      * remainder must be exactly 12 digits + `.json`.
      */
     fun matches(

@@ -299,7 +299,7 @@ object GuardLibrary {
         LOG.warning("Guard library problem: $reason")
     }
 
-    private val LOG = Logger.getLogger("ClearSMS")
+    private val LOG = Logger.getLogger("IrisSMS")
 
     private const val RESOURCE_NAME = "guards.json"
 

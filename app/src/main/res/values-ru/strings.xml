@@ -258,8 +258,8 @@
     <string name="rules_new_rule">Новое правило</string>
     <string name="rules_import">Импортировать правила</string>
     <string name="rules_export">Экспортировать правила</string>
-    <string name="rules_share">Поделиться правилами с разработчиком</string>
-    <string name="rules_share_subject">Правила для Clear SMS</string>
+    <string name="rules_share">Поделиться правилами</string>
+    <string name="rules_share_subject">Правила Iris SMS</string>
     <string name="rules_import_success">Правила импортированы</string>
     <string name="rules_import_failed">Этот файл не является корректным файлом правил</string>
     <string name="rule_wizard_title">Создать правило</string>
@@ -276,14 +276,14 @@
     <string name="rule_wizard_test_match">Совпадает → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">Нет совпадения</string>
     <string name="rule_wizard_test_invalid">Неверный шаблон: %1$s</string>
-    <string name="onboarding_welcome_title">Добро пожаловать в Clear SMS</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в Iris SMS</string>
     <string name="onboarding_welcome_body">Ваши входящие в порядке. Сообщения распределяются по категориям, транзакции отслеживаются, OTP выводятся на видное место - всё только на этом устройстве. Без серверов, рекламы и слежки.</string>
     <string name="onboarding_get_started">Начать</string>
     <string name="onboarding_permissions_title">Разрешения</string>
-    <string name="onboarding_permissions_body">Clear SMS нужен доступ к SMS, чтобы упорядочить сообщения, и доступ к контактам, чтобы узнавать знакомых вам людей. Ничто никогда не покидает ваш телефон.</string>
+    <string name="onboarding_permissions_body">Iris SMS нужен доступ к SMS, чтобы упорядочить сообщения, и доступ к контактам, чтобы узнавать знакомых вам людей. Ничто никогда не покидает ваш телефон.</string>
     <string name="onboarding_grant_permissions">Дать разрешения</string>
-    <string name="onboarding_default_sms_title">Сделать Clear SMS вашим SMS-приложением</string>
-    <string name="onboarding_default_sms_body">Чтобы получать и отправлять сообщения, Clear SMS должно быть SMS-приложением по умолчанию. Вы можете вернуться к умолчаниям в любой момент.</string>
+    <string name="onboarding_default_sms_title">Сделать Iris SMS вашим SMS-приложением</string>
+    <string name="onboarding_default_sms_body">Чтобы получать и отправлять сообщения, Iris SMS должно быть SMS-приложением по умолчанию. Вы можете вернуться к умолчаниям в любой момент.</string>
     <string name="onboarding_set_default">Назначить по умолчанию</string>
     <string name="onboarding_sync_title">Упорядочиваем входящие</string>
     <string name="onboarding_sync_body">Импортируем и сортируем ваши сообщения. Это продолжится в фоне.</string>
@@ -292,6 +292,7 @@
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_done">Готово</string>
     <string name="settings_title">Настройки</string>
+    <string name="licenses_origin">Iris SMS создан на основе Clear SMS, авторские права принадлежат участникам Clear SMS. Apache License 2.0.</string>
     <string name="alerts_type_flight">Рейс</string>
     <string name="alerts_type_train">Поезд</string>
     <string name="alerts_type_bus">Автобус</string>
@@ -537,12 +538,12 @@
     <string name="settings_hide_notification_text">Скрывать текст в уведомлениях</string>
     <string name="settings_hide_notification_text_summary">Виден только отправитель. Коды видны. Нужна блокировка приложения.</string>
     <string name="app_lock_no_lock_text">Для блокировки приложения нужна блокировка экрана (PIN, графический ключ или пароль). Сначала настройте её в системных настройках.</string>
-    <string name="app_lock_unavailable_text">Аутентификация на устройстве временно недоступна. Clear SMS остаётся заблокированным - попробуйте чуть позже.</string>
-    <string name="app_lock_title">Clear SMS заблокирован</string>
+    <string name="app_lock_unavailable_text">Аутентификация на устройстве временно недоступна. Iris SMS остаётся заблокированным - попробуйте чуть позже.</string>
+    <string name="app_lock_title">Iris SMS заблокирован</string>
     <string name="app_lock_body">Разблокируйте блокировкой экрана, чтобы читать сообщения.</string>
     <string name="app_lock_share_pending">Разблокируйте, чтобы поделиться</string>
     <string name="app_lock_unlock">Разблокировать</string>
-    <string name="app_lock_prompt_title">Разблокировать Clear SMS</string>
+    <string name="app_lock_prompt_title">Разблокировать Iris SMS</string>
     <string name="app_lock_paused_banner">Блокировка приложения приостановлена: на этом телефоне нет блокировки экрана.</string>
     <string name="notification_text_hidden">Новое сообщение</string>
     <string name="action_ok">ОК</string>
@@ -638,10 +639,6 @@
     <string name="settings_source_code">Исходный код</string>
     <string name="settings_source_code_summary">На GitHub</string>
     <string name="settings_section_support">Поддержать</string>
-    <string name="settings_donate_paypal">Paypal</string>
-    <string name="settings_donate_paypal_summary">Если приложение вам полезно, вы можете поддержать его через PayPal</string>
-    <string name="settings_donate_upi">UPI</string>
-    <string name="settings_donate_upi_summary">Поддержать разработку</string>
     <string name="settings_star_on_github">Звезда на GitHub</string>
     <string name="settings_star_on_github_summary">Бесплатно и помогает другим найти приложение</string>
     <string name="settings_link_no_handler">Нет приложения, чтобы открыть эту ссылку</string>
@@ -677,7 +674,7 @@
     <string name="settings_search_close">Закрыть поиск</string>
     <string name="settings_search_empty">Нет настроек по запросу \u201C%1$s\u201D</string>
     <string name="privacy_ondevice_title">Вся обработка происходит на вашем устройстве</string>
-    <string name="privacy_ondevice_body">Категоризация, извлечение OTP и разбор транзакций выполняются целиком на этом телефоне. У Clear SMS нет серверов, и во время работы приложение не выполняет сетевых запросов. Ваши сообщения никогда не загружаются, не передаются и не анализируются где-либо ещё.</string>
+    <string name="privacy_ondevice_body">Категоризация, извлечение OTP и разбор транзакций выполняются целиком на этом телефоне. У Iris SMS нет серверов, и во время работы приложение не выполняет сетевых запросов. Ваши сообщения никогда не загружаются, не передаются и не анализируются где-либо ещё.</string>
     <string name="privacy_no_network_title">Без аналитики, слежения и рекламы</string>
     <string name="privacy_no_network_body">В приложении нет ни SDK аналитики, ни систем отчётов о сбоях, передающих данные, ни рекламных фреймворков, ни проприетарных сервисов.</string>
     <string name="privacy_backups_title">Резервные копии принадлежат вам</string>
@@ -793,7 +790,7 @@
         <item quantity="many">%1$s, %2$d напоминаний</item>
         <item quantity="other">%1$s, %2$d напоминания</item>
     </plurals>
-    <string name="inbox_default_sms_banner">Clear SMS не является SMS-приложением по умолчанию - новые сообщения сюда не придут</string>
+    <string name="inbox_default_sms_banner">Iris SMS не является SMS-приложением по умолчанию - новые сообщения сюда не придут</string>
     <string name="inbox_default_sms_dismiss">Закрыть</string>
     <string name="rule_wizard_title_edit">Изменить правило</string>
     <string name="rule_detail_id">ID правила</string>
@@ -830,7 +827,7 @@
     <string name="bin_delete_forever">Удалить навсегда</string>
     <string name="bin_empty_bin">Очистить корзину</string>
     <string name="bin_restored">Сообщение восстановлено</string>
-    <string name="bin_restored_app_only">Восстановлено только в Clear SMS - не удалось записать его обратно в системное хранилище SMS</string>
+    <string name="bin_restored_app_only">Восстановлено только в Iris SMS - не удалось записать его обратно в системное хранилище SMS</string>
     <string name="bin_delete_forever_title">Удалить навсегда?</string>
     <string name="bin_delete_forever_message">Это сообщение будет удалено без возможности восстановления. Это действие нельзя отменить.</string>
     <string name="bin_empty_confirm_title">Очистить корзину?</string>
