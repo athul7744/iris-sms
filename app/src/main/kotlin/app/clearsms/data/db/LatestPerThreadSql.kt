@@ -18,9 +18,9 @@ package app.clearsms.data.db
  * Shape (two grouped passes, no window functions - minSdk 23 SQLite has
  * none):
  *   1. `newest` finds each thread's maximum key among live rows
- *      (`deletedAt IS NULL`, so a binned message never represents a thread).
- *   2. the rows AT that maximum are looked up through the `(threadId,
- *      timestamp)` index - an equality probe per thread, not a scan - and
+ *      (`deletedAt IS NULL`, so a binned message never represents a thread),
+ *      from the `(deletedAt, threadId, timestamp, dateSent)` index alone.
+ *   2. the rows AT that maximum are looked up through the same index - an equality probe per thread, not a scan - and
  *      `MAX(id)` among only those ties picks the representative.
  * Pass 1 is the same grouped scan the old query already paid for; pass 2
  * adds one index probe per thread; the outer join is a primary-key lookup.

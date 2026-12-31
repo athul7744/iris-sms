@@ -3,9 +3,11 @@ package app.clearsms.ui.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
+import app.clearsms.BuildConfig
 import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.di.IoDispatcher
 import app.clearsms.domain.model.ThemeMode
+import app.clearsms.ui.common.UiPrefs
 import app.clearsms.work.InitialSyncWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,6 +39,7 @@ class OnboardingViewModel
     @Inject
     constructor(
         private val settings: SettingsRepository,
+        private val uiPrefs: UiPrefs,
         private val workManager: WorkManager,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : ViewModel() {
@@ -87,6 +90,10 @@ class OnboardingViewModel
         }
 
         fun finish() {
-            viewModelScope.launch(ioDispatcher) { settings.setOnboardingComplete(true) }
+            viewModelScope.launch(ioDispatcher) {
+                // Nothing is new to someone who has just installed the app.
+                uiPrefs.setSeenVersionCode(BuildConfig.VERSION_CODE)
+                settings.setOnboardingComplete(true)
+            }
         }
     }

@@ -48,8 +48,8 @@ android {
         applicationId = "com.athul.iris"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -182,6 +182,8 @@ android {
     sourceSets {
         getByName("main") {
             kotlin.srcDir("src/main/kotlin")
+            // The release notes, for What's new: `changelogs/<versionCode>.txt`.
+            assets.srcDir("$rootDir/fastlane/metadata/android/en-US")
             // Bundled parser tables as CLASSPATH resources, so the pure-JVM
             // domain parsers (and their plain JUnit tests) load them with no
             // Android Context. `assets/tables/` mirrors `rules/tables/`

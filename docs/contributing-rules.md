@@ -11,7 +11,7 @@ Two ways to contribute:
    open a PR (use the "Rule contribution" issue template if you prefer filing an issue).
 2. **An issue** - in the app, open *Settings → Sorting rules → Rules* and choose
    *Share rules*. It hands your rules as JSON to an app you pick; paste them into an
-   issue. The app never downloads rules - it stays fully offline.
+   issue. The app never downloads rules.
 
 Want a fully populated app for testing or screenshots without using real
 messages? Replay the synthetic demo corpus into an emulator - see
@@ -169,7 +169,7 @@ On the legal position: the upstream MIT licences cover those projects'
 packaging of the files - the logos themselves remain trademarks of the
 banks and merchants they identify, and are bundled solely to label message
 senders in your own inbox. Logos are never fetched at runtime (the app
-requests no network permission); brands without bundled artwork get the
+makes no request but its daily check for a new release); brands without bundled artwork get the
 generated brand tiles described above.
 
 The avatar fallback chain, in order: contact photo → bundled logo →

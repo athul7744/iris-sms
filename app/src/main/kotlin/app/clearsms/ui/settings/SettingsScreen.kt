@@ -97,6 +97,7 @@ import app.clearsms.domain.model.SwipeAction
 import app.clearsms.domain.model.SwipeDeadZone
 import app.clearsms.domain.model.ThemeMode
 import app.clearsms.domain.model.TimeFormat
+import app.clearsms.release.ReleaseViewModel
 import app.clearsms.ui.alerts.displayName
 import app.clearsms.ui.applock.LocalAppLockHandoff
 import app.clearsms.ui.applock.LocalAppLockPaused
@@ -204,6 +205,7 @@ class SettingsNavigation(
     val onPrivacyPolicy: () -> Unit,
     val onLicenses: () -> Unit,
     val onShareLogs: () -> Unit,
+    val onWhatsNew: () -> Unit,
 )
 
 /**
@@ -726,6 +728,7 @@ private fun SettingsRowsHost(
             onPrivacyPolicy = navigation.onPrivacyPolicy,
             onLicenses = navigation.onLicenses,
             onShareLogs = navigation.onShareLogs,
+            onWhatsNew = navigation.onWhatsNew,
             onOpenLink = openLink,
             onSystemNotificationSettings = openSystemNotificationSettings,
             onDirectCall = setDirectCall,
@@ -1300,11 +1303,15 @@ private fun settingsRowEntries(
     onPrivacyPolicy: () -> Unit,
     onLicenses: () -> Unit,
     onShareLogs: () -> Unit,
+    onWhatsNew: () -> Unit,
     onOpenLink: (String) -> Unit,
     onSystemNotificationSettings: () -> Unit,
     onDirectCall: (Boolean) -> Unit,
     onAppLock: (Boolean) -> Unit,
+    releases: ReleaseViewModel = hiltViewModel(),
 ): List<SettingsRowEntry> {
+    val release by releases.uiState.collectAsStateWithLifecycle()
+
     // Both helpers forward the surface's leading icon, so a direct-entry
     // row (Default screen, Manage rules, Signature) shows its section icon
     // on the root screen and stays plain in the search results.
@@ -1988,9 +1995,26 @@ private fun settingsRowEntries(
 
                 SettingsItem.VERSION -> {
                     // Interpolate the real build version so the link always lands
-                    // on this build's release notes - never a hardcoded tag.
-                    val url = stringResource(R.string.url_release_notes, BuildConfig.VERSION_NAME)
-                    row(section, title, appVersion()) { onOpenLink(url) }
+                    // on this build's release notes - never a hardcoded tag. A
+                    // newer version's page has the file to install.
+                    val newer = release.newer
+                    val url = stringResource(R.string.url_release_notes, newer ?: BuildConfig.VERSION_NAME)
+                    val summary = newer?.let { stringResource(R.string.settings_version_newer, appVersion(), it) } ?: appVersion()
+                    row(section, title, summary) { onOpenLink(url) }
+                }
+
+                SettingsItem.WHATS_NEW -> {
+                    row(section, title, stringResource(R.string.settings_whats_new_summary), opensScreen = true, onClick = onWhatsNew)
+                }
+
+                SettingsItem.UPDATE_CHECK -> {
+                    toggle(
+                        section = section,
+                        title = title,
+                        summary = stringResource(R.string.settings_update_check_summary),
+                        checked = release.checkDaily,
+                        onToggle = releases::setCheckDaily,
+                    )
                 }
 
                 SettingsItem.SOURCE_CODE -> {

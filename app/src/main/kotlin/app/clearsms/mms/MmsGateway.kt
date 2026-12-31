@@ -62,7 +62,7 @@ interface MmsGateway {
  *
  * PRIVACY NOTE: like MMS retrieval, submission is a transaction the
  * Android system's MMS service performs with the carrier's MMSC over the
- * carrier's own MMS APN - this app itself holds no INTERNET permission.
+ * carrier's own MMS APN - this app opens no connection for it.
  * The PDU is never copied anywhere: the platform reads the app-private
  * staging file through a per-URI grant only.
  */

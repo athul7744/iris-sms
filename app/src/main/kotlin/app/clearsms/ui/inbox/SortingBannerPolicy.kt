@@ -38,7 +38,8 @@ object SortingBannerPolicy {
  * the default-SMS banner is the app's core-functionality warning; the
  * paused app lock (Lock app on, but the phone has no screen lock - GitHub
  * #192) is a privacy setting that is not doing what the user asked; the
- * contacts and notifications nudges are lesser permission asks; the sorting banner is pure
+ * contacts and notifications nudges are lesser permission asks; news of the app's own
+ * versions follows them; the sorting banner is pure
  * progress information and always yields to anything actionable. The order
  * is consumed by the inbox screen and pinned by a test - reordering the
  * enum IS the way to change the on-screen order.
@@ -49,5 +50,6 @@ enum class InboxBannerSlot {
     APP_LOCK_PAUSED,
     CONTACTS_PERMISSION,
     NOTIFICATIONS,
+    RELEASE,
     SORTING,
 }

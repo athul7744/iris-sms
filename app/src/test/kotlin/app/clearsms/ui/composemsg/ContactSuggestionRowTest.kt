@@ -40,7 +40,7 @@ class ContactSuggestionRowTest {
         assertThat(usablePhotoUri("")).isNull()
         assertThat(usablePhotoUri("   ")).isNull()
         assertThat(usablePhotoUri("://missing-scheme")).isNull()
-        // No network fetcher is registered (the app has no INTERNET permission).
+        // No network fetcher is registered.
         assertThat(usablePhotoUri("https://example.invalid/photo.jpg")).isNull()
         assertThat(
             contactSuggestionRow("Per", "+36300000003", "garbage")?.photoUri,

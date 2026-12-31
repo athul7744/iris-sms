@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BugReport
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.SwipeLeft
 import androidx.compose.material.icons.outlined.SwipeRight
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TouchApp
@@ -273,6 +275,8 @@ enum class SettingsItem(
     BACKUP_FREQUENCY(SettingsSection.BACKUP, R.string.settings_backup_frequency, Icons.Outlined.Update),
     BACKUP_LOCATION(SettingsSection.BACKUP, R.string.settings_backup_location, Icons.Outlined.Folder),
     VERSION(SettingsSection.ABOUT, R.string.settings_version, Icons.Outlined.NewReleases),
+    WHATS_NEW(SettingsSection.ABOUT, R.string.settings_whats_new, Icons.Outlined.AutoAwesome),
+    UPDATE_CHECK(SettingsSection.ABOUT, R.string.settings_update_check, Icons.Outlined.SystemUpdate),
     SOURCE_CODE(SettingsSection.ABOUT, R.string.settings_source_code, Icons.Outlined.Code),
 
     // In-app diagnostic log report (preview + share); an action row that

@@ -614,6 +614,15 @@
     <string name="settings_permissions_summary">हर एक क्यों चाहिए</string>
     <string name="settings_privacy_policy">गोपनीयता नीति</string>
     <string name="settings_privacy_policy_summary">सब कुछ आपके फ़ोन पर रहता है</string>
+    <string name="settings_whats_new">नया क्या है</string>
+    <string name="settings_whats_new_summary">हर रिलीज़ में क्या बदला</string>
+    <string name="settings_update_check">रोज़ अपडेट देखें</string>
+    <string name="settings_update_check_summary">GitHub से सबसे नया संस्करण पूछता है। आपके बारे में कुछ नहीं भेजता।</string>
+    <string name="settings_version_newer">%1$s · %2$s उपलब्ध है</string>
+    <string name="inbox_update_available">Iris SMS %1$s उपलब्ध है</string>
+    <string name="inbox_update_open">रिलीज़ देखें</string>
+    <string name="inbox_updated">Iris SMS अब संस्करण %1$s है</string>
+    <string name="perm_internet_body">दिन में एक बार GitHub से पूछने के लिए कि नया संस्करण आया है या नहीं। आपके संदेश कभी नहीं भेजे जाते।</string>
     <string name="settings_licenses">ओपन सोर्स लाइसेंस</string>
     <string name="settings_default_finance_filter">खुलने पर</string>
     <string name="settings_finance_currency">मुद्रा</string>
@@ -657,7 +666,7 @@
     <string name="settings_search_close">खोज बंद करें</string>
     <string name="settings_search_empty">\u201C%1$s\u201D से मेल खाती कोई सेटिंग नहीं</string>
     <string name="privacy_ondevice_title">सारी प्रोसेसिंग आपके डिवाइस पर होती है</string>
-    <string name="privacy_ondevice_body">वर्गीकरण, OTP निकालना और लेन-देन पार्स करना पूरी तरह इसी फ़ोन पर होता है। Iris SMS के कोई सर्वर नहीं हैं और यह चलते समय कोई नेटवर्क कॉल नहीं करता। आपके संदेश कभी भी कहीं और अपलोड, शेयर या विश्लेषित नहीं किए जाते।</string>
+    <string name="privacy_ondevice_body">वर्गीकरण, OTP निकालना और लेन-देन पार्स करना पूरी तरह इसी फ़ोन पर होता है। Iris SMS के कोई सर्वर नहीं हैं और यह खुद केवल एक अनुरोध करता है: दिन में एक बार GitHub से नया संस्करण पूछता है, जिसे आप बंद कर सकते हैं। आपके संदेश कभी भी कहीं और अपलोड, शेयर या विश्लेषित नहीं किए जाते।</string>
     <string name="privacy_no_network_title">न एनालिटिक्स, न ट्रैकिंग, न विज्ञापन</string>
     <string name="privacy_no_network_body">ऐप में कोई एनालिटिक्स SDK, डेटा भेजने वाले क्रैश रिपोर्टर, विज्ञापन फ़्रेमवर्क या प्रोप्राइटरी सेवाएं नहीं हैं।</string>
     <string name="privacy_backups_title">बैकअप आपके हैं</string>

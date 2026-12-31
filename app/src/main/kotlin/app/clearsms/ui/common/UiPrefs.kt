@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -59,6 +60,34 @@ class UiPrefs
 
         suspend fun setStripAccents(value: Boolean) {
             dataStore.edit { it[KEY_STRIP_ACCENTS] = value }
+        }
+
+        /** Whether the app looks for a newer release once a day. */
+        val updateCheck: Flow<Boolean> = dataStore.data.map { it[KEY_UPDATE_CHECK] ?: true }
+
+        suspend fun setUpdateCheck(value: Boolean) {
+            dataStore.edit { it[KEY_UPDATE_CHECK] = value }
+        }
+
+        /** The newest release GitHub named, null before the first check. */
+        val latestVersion: Flow<String?> = dataStore.data.map { it[KEY_LATEST_VERSION] }
+
+        suspend fun setLatestVersion(value: String) {
+            dataStore.edit { it[KEY_LATEST_VERSION] = value }
+        }
+
+        /** The release whose card the user closed. */
+        val hiddenVersion: Flow<String?> = dataStore.data.map { it[KEY_HIDDEN_VERSION] }
+
+        suspend fun setHiddenVersion(value: String) {
+            dataStore.edit { it[KEY_HIDDEN_VERSION] = value }
+        }
+
+        /** The version whose What's new the user has seen or closed; setup counts as seen. */
+        val seenVersionCode: Flow<Int> = dataStore.data.map { it[KEY_SEEN_VERSION_CODE] ?: 0 }
+
+        suspend fun setSeenVersionCode(value: Int) {
+            dataStore.edit { it[KEY_SEEN_VERSION_CODE] = value }
         }
 
         val backupFrequency: Flow<BackupFrequency> =
@@ -126,6 +155,10 @@ class UiPrefs
         private companion object {
             val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
             val KEY_DELIVERY_REPORTS = booleanPreferencesKey("delivery_reports")
+            val KEY_UPDATE_CHECK = booleanPreferencesKey("update_check")
+            val KEY_LATEST_VERSION = stringPreferencesKey("latest_version")
+            val KEY_HIDDEN_VERSION = stringPreferencesKey("hidden_version")
+            val KEY_SEEN_VERSION_CODE = intPreferencesKey("seen_version_code")
             val KEY_STRIP_ACCENTS = booleanPreferencesKey("strip_accents")
             val KEY_BACKUP_FREQUENCY = stringPreferencesKey("backup_frequency")
             val KEY_BACKUP_DIRECTORY_URI = stringPreferencesKey("backup_directory_uri")

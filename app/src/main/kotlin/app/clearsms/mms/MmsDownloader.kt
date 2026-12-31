@@ -74,11 +74,10 @@ interface MmsDownloader {
  * 404 within milliseconds of the notification). Never the URL itself, its
  * path text or a query value: those carry the per-message token.
  *
- * PRIVACY NOTE: this is the app's single deliberate use of the network, and
+ * PRIVACY NOTE: this is the app's only use of the network for messages, and
  * the HTTP transaction is performed by the Android system's MMS service
  * over the carrier's own MMS APN - retrieving an MMS is how the protocol
- * works, the request never leaves the carrier network, and this app itself
- * holds no INTERNET permission.
+ * works, and the request never leaves the carrier network.
  */
 @Singleton
 class SystemMmsDownloader

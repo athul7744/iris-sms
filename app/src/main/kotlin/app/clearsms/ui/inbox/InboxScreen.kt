@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MarkEmailRead
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -111,6 +112,8 @@ import androidx.paging.compose.itemKey
 import app.clearsms.R
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.SwipeAction
+import app.clearsms.release.ReleaseCard
+import app.clearsms.release.ReleaseViewModel
 import app.clearsms.sms.DefaultSmsAppHelper
 import app.clearsms.ui.applock.LocalAppLockPaused
 import app.clearsms.ui.common.CrossScreenUndoEffect
@@ -166,10 +169,14 @@ fun InboxScreen(
     onSettings: () -> Unit,
     onCreateRule: (sender: String, body: String) -> Unit,
     onOpenArchived: () -> Unit,
+    onWhatsNew: () -> Unit,
+    onOpenRelease: (version: String) -> Unit,
     /** Rolls the filters up from the bottom bar with the tab, and back down when it leaves. */
     filterMotion: Modifier = Modifier,
     viewModel: InboxViewModel = hiltViewModel(),
+    releaseViewModel: ReleaseViewModel = hiltViewModel(),
 ) {
+    val release by releaseViewModel.uiState.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val items = viewModel.pagedItems.collectAsLazyPagingItems()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
@@ -324,6 +331,7 @@ fun InboxScreen(
             // One request at a time: the default SMS app gets contacts with it.
             contactsPermission = !defaultSmsBanner.visible && !contactsPermission.status.isGranted,
             notifications = !defaultSmsBanner.visible && contactsPermission.status.isGranted && notificationsCard,
+            release = release.card != null,
             sorting = state.sortingBanner != null,
             appLockPaused = appLockPaused,
         )
@@ -642,6 +650,30 @@ fun InboxScreen(
                                         onDismiss = viewModel::dismissNotificationsCard,
                                         modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
+                                }
+                            }
+
+                            InboxBannerSlot.RELEASE -> {
+                                release.card?.let { card ->
+                                    item(key = "release") {
+                                        ReleaseNotice(
+                                            card = card,
+                                            onOpen = {
+                                                when (card) {
+                                                    is ReleaseCard.Available -> {
+                                                        onOpenRelease(card.version)
+                                                    }
+
+                                                    is ReleaseCard.Updated -> {
+                                                        releaseViewModel.close(card)
+                                                        onWhatsNew()
+                                                    }
+                                                }
+                                            },
+                                            onDismiss = { releaseViewModel.close(card) },
+                                            modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
+                                        )
+                                    }
                                 }
                             }
 
@@ -1154,6 +1186,29 @@ private fun AppLockPausedBanner(
         text = stringResource(R.string.app_lock_paused_banner),
         actionLabel = stringResource(R.string.balance_no_lock_open_settings),
         onAction = onOpenSecuritySettings,
+        modifier = modifier,
+    )
+}
+
+/** A newer version is out, or this one has just been installed over an older one. */
+@Composable
+private fun ReleaseNotice(
+    card: ReleaseCard,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val available = card is ReleaseCard.Available
+    NoticeCard(
+        icon = Icons.Outlined.NewReleases,
+        text =
+            when (card) {
+                is ReleaseCard.Available -> stringResource(R.string.inbox_update_available, card.version)
+                is ReleaseCard.Updated -> stringResource(R.string.inbox_updated, card.version)
+            },
+        actionLabel = stringResource(if (available) R.string.inbox_update_open else R.string.settings_whats_new),
+        onAction = onOpen,
+        onDismiss = onDismiss,
         modifier = modifier,
     )
 }

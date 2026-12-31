@@ -28,8 +28,10 @@ import app.clearsms.domain.model.SubCategory
         // single column would collide an SMS with an unrelated MMS.
         Index("systemMmsId", unique = true),
         // Serves the soft-delete filters (deletedAt IS NULL on every read
-        // path) and the recycle-bin listing/purge queries.
-        Index("deletedAt"),
+        // path) and the recycle-bin listing/purge queries. The other columns
+        // are all [LatestPerThreadSql] reads, so finding each conversation's
+        // newest message never opens the messages themselves.
+        Index("deletedAt", "threadId", "timestamp", "dateSent"),
         // Serves the thread-identity anchor lookup on every insert (see
         // [app.clearsms.data.repository.ThreadIdentity]).
         Index("providerThreadId"),

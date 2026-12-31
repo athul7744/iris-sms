@@ -1,4 +1,4 @@
-Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone, with no internet access. It is built on Clear SMS.
+Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone. Your messages never leave it. It is built on Clear SMS.
 
 <b>Inbox</b><ul>
 <li>One row per sender, sorted into People, Updates, Offers and Spam by plain rules you can read and change.</li>
@@ -27,10 +27,10 @@ Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone,
 </ul>
 
 <b>Private by design</b><ul>
-<li>No INTERNET permission - no servers, no telemetry, no analytics, no trackers.</li>
+<li>No servers, no telemetry, no analytics, no trackers.</li>
 <li>No Firebase, no Play Services - pure AOSP compatible.</li>
 <li>Local backup and restore for messages and settings; your data never leaves your device.</li>
-<li>The only network activity is the Android system's own MMS transaction with your carrier - inherent to how MMS works.</li>
+<li>The app uses the network for two things only: a daily check for a new version on GitHub, which you can turn off, and MMS, which Android sends and fetches through your carrier.</li>
 </ul>
 
 <b>Themes</b> - light, dark or system, with its own colour for each tab, and wallpaper colours on Android 12+ if you want them.

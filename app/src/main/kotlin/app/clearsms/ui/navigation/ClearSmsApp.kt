@@ -72,6 +72,7 @@ import app.clearsms.ui.onboarding.OnboardingScreen
 import app.clearsms.ui.rules.RuleWizardScreen
 import app.clearsms.ui.rules.RulesScreen
 import app.clearsms.ui.search.SearchScreen
+import app.clearsms.ui.settings.ExternalLinks
 import app.clearsms.ui.settings.LicensesScreen
 import app.clearsms.ui.settings.PermissionsInfoScreen
 import app.clearsms.ui.settings.PrivacyPolicyScreen
@@ -80,6 +81,7 @@ import app.clearsms.ui.settings.SettingsNavigation
 import app.clearsms.ui.settings.SettingsScreen
 import app.clearsms.ui.settings.SettingsSection
 import app.clearsms.ui.settings.SettingsSectionScreen
+import app.clearsms.ui.settings.WhatsNewScreen
 import app.clearsms.ui.theme.AppSection
 import app.clearsms.ui.theme.ClearSmsTheme
 import app.clearsms.ui.theme.SectionTheme
@@ -470,6 +472,7 @@ private fun MainScaffold(
                     .then(if (currentRoute in Routes.imeSelfManaged) Modifier else Modifier.imePadding()),
         ) {
             composable(Routes.INBOX) {
+                val releasePage = stringResource(R.string.url_release_notes)
                 InboxScreen(
                     filterMotion = rollsWithTab(),
                     onOpenThread = { threadId -> navController.navigate(Routes.conversation(threadId)) },
@@ -481,6 +484,8 @@ private fun MainScaffold(
                     onSettings = { navController.navigate(Routes.SETTINGS) },
                     onCreateRule = { sender, body -> navController.navigate(Routes.ruleWizard(sender, body)) },
                     onOpenArchived = { navController.navigate(Routes.ARCHIVED) },
+                    onWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
+                    onOpenRelease = { version -> ExternalLinks.open(context, releasePage.format(version)) },
                 )
             }
             composable(Routes.ARCHIVED) {
@@ -654,6 +659,9 @@ private fun MainScaffold(
             composable(Routes.PRIVACY_POLICY) {
                 SectionTheme(AppSection.SETTINGS) { PrivacyPolicyScreen(onBack = { navController.popBackStack() }) }
             }
+            composable(Routes.WHATS_NEW) {
+                SectionTheme(AppSection.SETTINGS) { WhatsNewScreen(onBack = { navController.popBackStack() }) }
+            }
             composable(Routes.LICENSES) {
                 SectionTheme(AppSection.SETTINGS) { LicensesScreen(onBack = { navController.popBackStack() }) }
             }
@@ -713,6 +721,7 @@ private fun settingsNavigation(navController: NavHostController) =
         onPermissions = { navController.navigate(Routes.PERMISSIONS_INFO) },
         onPrivacyPolicy = { navController.navigate(Routes.PRIVACY_POLICY) },
         onLicenses = { navController.navigate(Routes.LICENSES) },
+        onWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
         onShareLogs = { navController.navigate(Routes.DIAGNOSTICS) },
     )
 

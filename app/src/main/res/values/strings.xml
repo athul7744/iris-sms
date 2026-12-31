@@ -665,6 +665,15 @@
     <string name="settings_permissions_summary">Why each one is needed</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_privacy_policy_summary">Everything stays on your phone</string>
+    <string name="settings_whats_new">What\'s new</string>
+    <string name="settings_whats_new_summary">What changed in each release</string>
+    <string name="settings_update_check">Check for updates daily</string>
+    <string name="settings_update_check_summary">Asks GitHub for the newest version. Sends nothing about you.</string>
+    <string name="settings_version_newer">%1$s · %2$s is available</string>
+    <string name="inbox_update_available">Iris SMS %1$s is available</string>
+    <string name="inbox_update_open">See the release</string>
+    <string name="inbox_updated">Iris SMS is now version %1$s</string>
+    <string name="perm_internet_body">To ask GitHub once a day whether a new version is out. Your messages are never sent.</string>
     <string name="settings_licenses">Open source licenses</string>
     <string name="settings_default_finance_filter">Opens on</string>
     <string name="settings_finance_currency">Currency</string>
@@ -712,7 +721,7 @@
 
     <!-- Privacy policy content -->
     <string name="privacy_ondevice_title">All processing happens on your device</string>
-    <string name="privacy_ondevice_body">Categorization, OTP extraction and transaction parsing run entirely on this phone. Iris SMS has no servers and makes no network calls at runtime. Your messages are never uploaded, shared or analyzed anywhere else.</string>
+    <string name="privacy_ondevice_body">Categorization, OTP extraction and transaction parsing run entirely on this phone. Iris SMS has no servers and makes one request of its own: once a day it asks GitHub for the newest version, and you can turn that off. Your messages are never uploaded, shared or analyzed anywhere else.</string>
     <string name="privacy_no_network_title">No analytics, no tracking, no ads</string>
     <string name="privacy_no_network_body">The app contains no analytics SDKs, crash reporters that transmit data, advertising frameworks or proprietary services.</string>
     <string name="privacy_backups_title">Backups are yours</string>

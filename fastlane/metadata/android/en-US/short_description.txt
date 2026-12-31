@@ -1,1 +1,1 @@
-Offline SMS app that sorts your inbox, tracks spending and shows what's due
+Private SMS app that sorts your inbox, tracks spending and shows what's due

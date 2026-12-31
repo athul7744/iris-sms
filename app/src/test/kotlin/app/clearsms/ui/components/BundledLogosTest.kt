@@ -119,11 +119,4 @@ class BundledLogosTest {
         assertThat(cache.get("bad")).isNull()
         assertThat(cache.get("bad")).isNull()
     }
-
-    @Test
-    fun `app declares no network permission - logos can never be fetched at runtime`() {
-        val manifest = BrandResolutionTest.repoFile("app/src/main/AndroidManifest.xml").readText()
-        assertThat(manifest).doesNotContain("android.permission.INTERNET")
-        assertThat(manifest).doesNotContain("ACCESS_NETWORK_STATE")
-    }
 }

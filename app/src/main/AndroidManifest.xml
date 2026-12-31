@@ -34,6 +34,11 @@
          permission is declared. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
 
+    <!-- Only for the daily look at GitHub for a newer release, which can be
+         switched off in Settings (release/AppUpdate). Nothing else in the app
+         opens a connection; ReleaseTest holds it to that. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Package visibility (Android 11+): lets FrameworkMmsGateway ask the
          platform WHICH package will read a staged outgoing MMS PDU (the
          carrier/OEM CarrierMessagingService) so the read grant lands on the

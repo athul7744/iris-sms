@@ -30,7 +30,7 @@ import java.time.ZoneId
         AttachmentEntity::class,
         CashEntryEntity::class,
     ],
-    version = 26,
+    version = 27,
     exportSchema = true,
     autoMigrations = [
         // v1 -> v2: adds the (threadId, timestamp) index for paged queries.
@@ -165,6 +165,8 @@ import java.time.ZoneId
         // from every SMS-derived table. Pure addition; nothing is tracked
         // until the user turns the feature on.
         AutoMigration(from = 25, to = 26),
+        // v26 -> v27: widens the deletedAt index (see [MessageEntity]).
+        AutoMigration(from = 26, to = 27),
     ],
 )
 @TypeConverters(Converters::class)

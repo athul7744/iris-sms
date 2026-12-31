@@ -325,8 +325,8 @@ coverage audits reflect exactly what the app would do.
 - Kotlin official style, enforced by ktlint (`./gradlew ktlintCheck`, auto-fix with
   `./gradlew ktlintFormat`).
 - All checks must pass: `./gradlew ktlintCheck lintDebug testDebugUnitTest`.
-- Keep the app fully offline - PRs adding network calls, analytics, or proprietary
-  dependencies will not be accepted.
+- The daily check for a new release is the app's only network request. PRs adding
+  others, analytics, or proprietary dependencies will not be accepted.
 
 ## License
 

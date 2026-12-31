@@ -10,11 +10,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearsms.R
+import app.clearsms.release.ReleaseNotes
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
@@ -70,6 +73,17 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
     )
 }
 
+/** What changed in every release, newest first. */
+@Composable
+fun WhatsNewScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    StaticTextScreen(
+        title = stringResource(R.string.settings_whats_new),
+        onBack = onBack,
+        paragraphs = remember(context) { ReleaseNotes.all(context) },
+    )
+}
+
 /** Static open-source license attributions. */
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
@@ -110,6 +124,7 @@ fun PermissionsInfoScreen(onBack: () -> Unit) {
                 "POST_NOTIFICATIONS" to stringResource(R.string.perm_notifications_body),
                 "RECEIVE_BOOT_COMPLETED" to stringResource(R.string.perm_boot_body),
                 "CALL_PHONE" to stringResource(R.string.perm_call_body),
+                "INTERNET" to stringResource(R.string.perm_internet_body),
             ),
     )
 }

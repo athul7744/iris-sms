@@ -170,6 +170,8 @@ class SettingsCatalogTest {
         assertThat(bySection["Help and about"])
             .containsExactly(
                 "Version",
+                "What's new",
+                "Check for updates daily",
                 "Source code",
                 "Share diagnostic logs",
                 "Star on GitHub",

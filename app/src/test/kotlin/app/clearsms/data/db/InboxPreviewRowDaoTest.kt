@@ -215,13 +215,13 @@ class InboxPreviewRowDaoTest {
 
     /**
      * This join runs on every inbox page, so it must stay on the
-     * `(threadId, timestamp)` index: the inner grouped pass is the same
+     * `(deletedAt, threadId, timestamp, dateSent)` index: the inner grouped pass is the same
      * scan the old `MAX(id)` query paid for, the new second pass must be
-     * an EQUALITY PROBE of that index (`threadId=? AND timestamp=?`), and
+     * an EQUALITY PROBE of that index, and
      * the outer table must be reached by primary key, never scanned.
      */
     @Test
-    fun `the inbox query probes the (threadId, timestamp) index and never scans the outer table`() {
+    fun `the inbox query finds each newest message from the index alone and never scans the outer table`() {
         val sql =
             """
             SELECT m.* FROM messages m
@@ -231,8 +231,11 @@ class InboxPreviewRowDaoTest {
             """.trimIndent()
         val plan = explain(sql)
 
-        assertThat(plan.any { it.contains("USING INDEX index_messages_threadId_timestamp (threadId=? AND timestamp=?)") })
-            .isTrue()
+        // Both passes read the index alone, never the messages.
+        assertThat(plan.any { it.startsWith("SEARCH messages USING COVERING INDEX $NEWEST_INDEX (deletedAt=?)") }).isTrue()
+        assertThat(
+            plan.any { it.startsWith("SEARCH messages USING COVERING INDEX $NEWEST_INDEX (deletedAt=? AND threadId=? AND timestamp=?)") },
+        ).isTrue()
         assertThat(plan.any { it.contains("SEARCH m USING INTEGER PRIMARY KEY") || it.contains("SEARCH m USING INDEX") })
             .isTrue()
         assertThat(plan.none { it.startsWith("SCAN m") || it.contains("SCAN m ") }).isTrue()
@@ -256,8 +259,7 @@ class InboxPreviewRowDaoTest {
         val plan = explain(sql)
 
         assertThat(plan.any { it.startsWith("SCAN newest") }).isTrue()
-        assertThat(plan.any { it.startsWith("SEARCH messages USING INDEX index_messages_threadId") && it.contains("(threadId=?") })
-            .isTrue()
+        assertThat(plan.any { it.startsWith("SEARCH messages USING COVERING INDEX $NEWEST_INDEX (deletedAt=? AND threadId=?") }).isTrue()
         assertThat(plan.none { it.startsWith("SCAN m") || it.contains("SCAN m ") }).isTrue()
     }
 
@@ -288,4 +290,8 @@ class InboxPreviewRowDaoTest {
                     .id,
             ).isEqualTo(3L)
         }
+
+    private companion object {
+        const val NEWEST_INDEX = "index_messages_deletedAt_threadId_timestamp_dateSent"
+    }
 }

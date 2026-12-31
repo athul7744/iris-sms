@@ -315,6 +315,7 @@ class InboxBannersTest {
                 sorting = true,
                 appLockPaused = true,
                 notifications = true,
+                release = true,
             )
         assertThat(all).containsExactlyElementsIn(InboxBannerSlot.entries).inOrder()
         assertThat(InboxBanners.archivedRowIndex(all)).isEqualTo(InboxBannerSlot.entries.size)

@@ -20,11 +20,10 @@ import javax.inject.Inject
  * app): the carrier's `m-notification-ind` PDU is parsed, a PENDING message
  * row is stored, and the content download is started (see [MmsInbound]).
  *
- * PRIVACY NOTE: retrieving the MMS content is the app's single deliberate
- * network interaction, and it is performed by the Android platform's MMS
+ * PRIVACY NOTE: retrieving the MMS content is the app's only network
+ * use for messages, and it is performed by the Android platform's MMS
  * service against the carrier's MMSC over the carrier network - that
- * transaction IS the MMS protocol; nothing is sent to any third party and
- * the app itself holds no INTERNET permission.
+ * transaction IS the MMS protocol; nothing is sent to any third party.
  *
  * A PDU that fails to parse is dropped (logged content-free): a hostile or
  * corrupt push must never crash the default SMS app.

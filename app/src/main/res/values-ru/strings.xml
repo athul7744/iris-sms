@@ -634,6 +634,15 @@
     <string name="settings_permissions_summary">Зачем нужно каждое</string>
     <string name="settings_privacy_policy">Политика конфиденциальности</string>
     <string name="settings_privacy_policy_summary">Всё остаётся на телефоне</string>
+    <string name="settings_whats_new">Что нового</string>
+    <string name="settings_whats_new_summary">Изменения в каждой версии</string>
+    <string name="settings_update_check">Ежедневно проверять обновления</string>
+    <string name="settings_update_check_summary">Запрашивает у GitHub новейшую версию. Не отправляет ничего о вас.</string>
+    <string name="settings_version_newer">%1$s · доступна %2$s</string>
+    <string name="inbox_update_available">Доступна версия Iris SMS %1$s</string>
+    <string name="inbox_update_open">Открыть выпуск</string>
+    <string name="inbox_updated">Iris SMS обновлено до версии %1$s</string>
+    <string name="perm_internet_body">Чтобы раз в день узнавать у GitHub о новой версии. Ваши сообщения никогда не отправляются.</string>
     <string name="settings_licenses">Лицензии открытого ПО</string>
     <string name="settings_default_finance_filter">Открывается на</string>
     <string name="settings_finance_currency">Валюта</string>
@@ -677,7 +686,7 @@
     <string name="settings_search_close">Закрыть поиск</string>
     <string name="settings_search_empty">Нет настроек по запросу \u201C%1$s\u201D</string>
     <string name="privacy_ondevice_title">Вся обработка происходит на вашем устройстве</string>
-    <string name="privacy_ondevice_body">Категоризация, извлечение OTP и разбор транзакций выполняются целиком на этом телефоне. У Iris SMS нет серверов, и во время работы приложение не выполняет сетевых запросов. Ваши сообщения никогда не загружаются, не передаются и не анализируются где-либо ещё.</string>
+    <string name="privacy_ondevice_body">Категоризация, извлечение OTP и разбор транзакций выполняются целиком на этом телефоне. У Iris SMS нет серверов, и само приложение делает лишь один запрос: раз в день узнаёт у GitHub новейшую версию, и это можно отключить. Ваши сообщения никогда не загружаются, не передаются и не анализируются где-либо ещё.</string>
     <string name="privacy_no_network_title">Без аналитики, слежения и рекламы</string>
     <string name="privacy_no_network_body">В приложении нет ни SDK аналитики, ни систем отчётов о сбоях, передающих данные, ни рекламных фреймворков, ни проприетарных сервисов.</string>
     <string name="privacy_backups_title">Резервные копии принадлежат вам</string>

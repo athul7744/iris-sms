@@ -11,8 +11,8 @@ import android.provider.Settings
 
 /**
  * Hands a URL to whatever app claims it (browser for https, a UPI app for
- * upi://). Uses a plain ACTION_VIEW intent - the app has no INTERNET
- * permission and needs none to delegate a link to another app.
+ * upi://). Uses a plain ACTION_VIEW intent: the other app
+ * makes the request, not this one.
  */
 object ExternalLinks {
     /**

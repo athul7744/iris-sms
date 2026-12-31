@@ -624,6 +624,15 @@
     <string name="settings_permissions_summary">Por qué se necesita cada uno</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_privacy_policy_summary">Todo se queda en tu teléfono</string>
+    <string name="settings_whats_new">Novedades</string>
+    <string name="settings_whats_new_summary">Cambios de cada versión</string>
+    <string name="settings_update_check">Buscar actualizaciones a diario</string>
+    <string name="settings_update_check_summary">Consulta en GitHub la versión más reciente. No envía nada sobre usted.</string>
+    <string name="settings_version_newer">%1$s · %2$s está disponible</string>
+    <string name="inbox_update_available">Iris SMS %1$s está disponible</string>
+    <string name="inbox_update_open">Ver la versión</string>
+    <string name="inbox_updated">Iris SMS ya es la versión %1$s</string>
+    <string name="perm_internet_body">Para consultar en GitHub una vez al día si hay una versión nueva. Sus mensajes nunca se envían.</string>
     <string name="settings_licenses">Licencias de código abierto</string>
     <string name="settings_default_finance_filter">Se abre en</string>
     <string name="settings_finance_currency">Moneda</string>
@@ -667,7 +676,7 @@
     <string name="settings_search_close">Cerrar búsqueda</string>
     <string name="settings_search_empty">Ningún ajuste coincide con \u201C%1$s\u201D</string>
     <string name="privacy_ondevice_title">Todo el procesamiento ocurre en su dispositivo</string>
-    <string name="privacy_ondevice_body">La categorización, la extracción de OTP y el análisis de transacciones se ejecutan por completo en este teléfono. Iris SMS no tiene servidores y no realiza llamadas de red durante su ejecución. Sus mensajes nunca se suben, comparten ni analizan en ningún otro lugar.</string>
+    <string name="privacy_ondevice_body">La categorización, la extracción de OTP y el análisis de transacciones se ejecutan por completo en este teléfono. Iris SMS no tiene servidores y solo hace una consulta propia: una vez al día pregunta a GitHub por la versión más reciente, y usted puede desactivarlo. Sus mensajes nunca se suben, comparten ni analizan en ningún otro lugar.</string>
     <string name="privacy_no_network_title">Sin analíticas, sin rastreo, sin anuncios</string>
     <string name="privacy_no_network_body">La app no contiene SDK de analíticas, informes de fallos que transmitan datos, marcos publicitarios ni servicios propietarios.</string>
     <string name="privacy_backups_title">Las copias de seguridad son suyas</string>

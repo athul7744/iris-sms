@@ -634,6 +634,15 @@
     <string name="settings_permissions_summary">Dlaczego każde jest potrzebne</string>
     <string name="settings_privacy_policy">Polityka prywatności</string>
     <string name="settings_privacy_policy_summary">Wszystko zostaje na telefonie</string>
+    <string name="settings_whats_new">Co nowego</string>
+    <string name="settings_whats_new_summary">Zmiany w każdej wersji</string>
+    <string name="settings_update_check">Codziennie sprawdzaj aktualizacje</string>
+    <string name="settings_update_check_summary">Pyta GitHub o najnowszą wersję. Nie wysyła niczego o Tobie.</string>
+    <string name="settings_version_newer">%1$s · dostępna jest %2$s</string>
+    <string name="inbox_update_available">Dostępna jest wersja Iris SMS %1$s</string>
+    <string name="inbox_update_open">Zobacz wersję</string>
+    <string name="inbox_updated">Iris SMS ma teraz wersję %1$s</string>
+    <string name="perm_internet_body">Aby raz dziennie zapytać GitHub o nową wersję. Twoje wiadomości nigdy nie są wysyłane.</string>
     <string name="settings_licenses">Licencje open source</string>
     <string name="settings_default_finance_filter">Otwiera się na</string>
     <string name="settings_finance_currency">Waluta</string>
@@ -677,7 +686,7 @@
     <string name="settings_search_close">Zamknij wyszukiwanie</string>
     <string name="settings_search_empty">Brak ustawień pasujących do \u201C%1$s\u201D</string>
     <string name="privacy_ondevice_title">Całe przetwarzanie odbywa się na Twoim urządzeniu</string>
-    <string name="privacy_ondevice_body">Kategoryzacja, wyodrębnianie OTP i analiza transakcji działają wyłącznie na tym telefonie. Iris SMS nie ma serwerów i nie wykonuje żadnych połączeń sieciowych w trakcie działania. Twoje wiadomości nigdy nie są nigdzie przesyłane, udostępniane ani analizowane.</string>
+    <string name="privacy_ondevice_body">Kategoryzacja, wyodrębnianie OTP i analiza transakcji działają wyłącznie na tym telefonie. Iris SMS nie ma serwerów i samo wysyła tylko jedno zapytanie: raz dziennie pyta GitHub o najnowszą wersję, co można wyłączyć. Twoje wiadomości nigdy nie są nigdzie przesyłane, udostępniane ani analizowane.</string>
     <string name="privacy_no_network_title">Bez analityki, bez śledzenia, bez reklam</string>
     <string name="privacy_no_network_body">Aplikacja nie zawiera pakietów analitycznych, raportów o awariach przesyłających dane, platform reklamowych ani usług własnościowych.</string>
     <string name="privacy_backups_title">Kopie zapasowe należą do Ciebie</string>

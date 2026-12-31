@@ -47,9 +47,8 @@ import javax.inject.Singleton
  * store, the logs, settings - becomes reachable. No component is exported
  * and no permission is added: a reader needs a per-URI grant, which only
  * the system issues, only for a URI it was handed as a shortcut icon, only
- * to the launcher or chooser asking for that shortcut. The app still makes
- * no network call and holds no INTERNET permission; the file never leaves
- * the device.
+ * to the launcher or chooser asking for that shortcut. The file never
+ * leaves the device.
  *
  * **What the file contains.** The same pixels the system was previously
  * handed in-process and persisted into its own `/data/system_ce` bitmap

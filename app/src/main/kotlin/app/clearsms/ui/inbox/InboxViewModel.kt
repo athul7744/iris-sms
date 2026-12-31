@@ -380,6 +380,8 @@ class InboxViewModel
                         config =
                             PagingConfig(
                                 pageSize = PAGE_SIZE,
+                                // Far enough ahead that a fast fling stays on loaded rows.
+                                prefetchDistance = PAGE_SIZE * 3,
                                 initialLoadSize = PAGE_SIZE * 2,
                                 enablePlaceholders = true,
                             ),

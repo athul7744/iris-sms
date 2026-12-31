@@ -85,6 +85,7 @@ class SortingBannerPolicyTest {
                 InboxBannerSlot.APP_LOCK_PAUSED,
                 InboxBannerSlot.CONTACTS_PERMISSION,
                 InboxBannerSlot.NOTIFICATIONS,
+                InboxBannerSlot.RELEASE,
                 InboxBannerSlot.SORTING,
             ).inOrder()
     }

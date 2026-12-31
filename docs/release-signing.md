@@ -33,7 +33,9 @@ these, the release APK comes out unsigned.
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Write what changed in
-   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
+   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, and add the
+   version on top of the list in `release/ReleaseNotes.kt`. The app shows both
+   under What's new.
 3. Build with `./gradlew assembleRelease`, and check the signature with
    `apksigner verify --print-certs app/build/outputs/apk/release/IrisSMS.apk`.
 4. Publish:
