@@ -16,7 +16,7 @@ editor can create the files in your fork directly.
 
 **A complete, real example to copy from:**
 [`app/src/main/res/values-hi/`](../app/src/main/res/values-hi/) is the Hindi
-translation - every one of the 765 items, in the same two-file layout as the
+translation - nearly every item, in the same two-file layout as the
 English. You may copy that directory as your starting template instead of the
 English one: the file layout, escaping, plural blocks and placeholder handling
 are already in the shape the build expects, and the English text is one
@@ -95,14 +95,14 @@ Hindi, like English, uses only `one` and `other` - so the shipped
 ```xml
 <!-- English (values/strings.xml) -->
 <plurals name="settings_muted_senders_summary">
-    <item quantity="one">%1$d muted sender - messages arrive, nothing notifies</item>
-    <item quantity="other">%1$d muted senders - messages arrive, nothing notifies</item>
+    <item quantity="one">%1$d muted sender</item>
+    <item quantity="other">%1$d muted senders</item>
 </plurals>
 
 <!-- Hindi (values-hi/strings.xml) -->
 <plurals name="settings_muted_senders_summary">
-    <item quantity="one">%1$d म्यूट किया गया भेजने वाला - संदेश आते हैं, सूचना नहीं</item>
-    <item quantity="other">%1$d म्यूट किए गए भेजने वाले - संदेश आते हैं, सूचना नहीं</item>
+    <item quantity="one">%1$d म्यूट किया गया भेजने वाला</item>
+    <item quantity="other">%1$d म्यूट किए गए भेजने वाले</item>
 </plurals>
 ```
 
@@ -111,16 +111,16 @@ Russian, by contrast, uses `one`, `few`, `many` and `other`:
 ```xml
 <!-- English (values/strings.xml) -->
 <plurals name="settings_muted_senders_summary">
-    <item quantity="one">%1$d muted sender - messages arrive, nothing notifies</item>
-    <item quantity="other">%1$d muted senders - messages arrive, nothing notifies</item>
+    <item quantity="one">%1$d muted sender</item>
+    <item quantity="other">%1$d muted senders</item>
 </plurals>
 
 <!-- Russian (values-ru/strings.xml, or any file name you like) -->
 <plurals name="settings_muted_senders_summary">
-    <item quantity="one">%1$d отключённый отправитель - сообщения приходят, уведомлений нет</item>
-    <item quantity="few">%1$d отключённых отправителя - сообщения приходят, уведомлений нет</item>
-    <item quantity="many">%1$d отключённых отправителей - сообщения приходят, уведомлений нет</item>
-    <item quantity="other">%1$d отключённого отправителя - сообщения приходят, уведомлений нет</item>
+    <item quantity="one">%1$d отправитель без звука</item>
+    <item quantity="few">%1$d отправителя без звука</item>
+    <item quantity="many">%1$d отправителей без звука</item>
+    <item quantity="other">%1$d отправителя без звука</item>
 </plurals>
 ```
 
@@ -138,11 +138,9 @@ count, so the shipped translation swaps the two arguments and keeps both:
 ```xml
 <!-- English (values/strings.xml) -->
 <string name="settings_sort_progress">%1$d of %2$d messages</string>
-<string name="finance_month_breakdown">%1$s in · %2$s out</string>
 
 <!-- Hindi (values-hi/strings.xml): %2$d now comes first, nothing is lost -->
 <string name="settings_sort_progress">%2$d में से %1$d संदेश</string>
-<string name="finance_month_breakdown">%1$s आया · %2$s गया</string>
 ```
 
 A missing argument, a renumbered one (`%1$s` becoming `%2$s` with no `%1$s`
@@ -159,7 +157,7 @@ in double quotes, exactly as in the English files.
   at all; a convention test fails the build if a URL or the product name is
   placed anywhere else.
 - Brand and product names that appear inside otherwise translatable strings:
-  *Iris SMS*, *F-Droid*, *UPI*, bank and courier names. Transliterate only
+  *Iris SMS*, *UPI*, bank and courier names. Transliterate only
   where that is the local convention. (`avatar_sender_logo`, `%1$s logo`,
   gets the brand name as `%1$s` from data - translate the word "logo", not
   the brand.)
@@ -206,14 +204,13 @@ translation), as it does a plural quantity your language does not use, and
 fails only on real problems: an `ExtraTranslation` name or a placeholder that
 no longer matches the English one.
 
-## 7. The F-Droid store listing (optional, separate)
+## 7. The store listing (optional, separate)
 
-The description and *What's New* text shown in the F-Droid client are not
-in-app strings. They live under
+The app's description and release notes are not in-app strings. They live under
 [`fastlane/metadata/android/<locale>/`](../fastlane/metadata/android/) -
 `short_description.txt`, `full_description.txt`, `title.txt` and
-`changelogs/<versionCode>.txt` - and F-Droid picks the user's locale
-directory automatically. Translating the listing is independent of
+`changelogs/<versionCode>.txt` - in the layout app stores read. The changelog
+is also the text of the GitHub release. Translating the listing is independent of
 translating the app: do either, both, or one now and the other later. The
 locale directory there uses the `pt-BR` form (hyphen, no `r`), unlike the
 `values-pt-rBR` resource directory.

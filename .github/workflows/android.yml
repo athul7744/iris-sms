@@ -3,7 +3,6 @@ name: Android CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
     branches: [main]
 
@@ -15,7 +14,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       # Verifies gradle-wrapper.jar against the official checksums so a
-      # tampered wrapper can never execute in CI (the release job inherits
+      # tampered wrapper can never execute in CI (the build job inherits
       # this guarantee via `needs: check`).
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
@@ -43,25 +42,15 @@ jobs:
             app/build/reports/
           retention-days: 7
 
-  release:
-    name: Build release APKs
+  # Proves that the shrunk release APK still builds. It is unsigned: releases
+  # are signed and published from the maintainer's computer, so the key never
+  # leaves it (see docs/release-signing.md).
+  build:
+    name: Build release APK
     needs: check
     runs-on: ubuntu-latest
-    # Creating a GitHub Release writes to the repository, which the default
-    # GITHUB_TOKEN cannot do (workflow tokens are read-only by default).
     permissions:
-      contents: write
-    env:
-      # True only when all four signing secrets are configured. Forks and PRs
-      # from forks have no secrets, so their builds fall back to unsigned
-      # release APKs instead of failing.
-      HAS_SIGNING_SECRETS: >-
-        ${{
-          secrets.SIGNING_KEYSTORE_BASE64 != '' &&
-          secrets.SIGNING_KEYSTORE_PASSWORD != '' &&
-          secrets.SIGNING_KEY_ALIAS != '' &&
-          secrets.SIGNING_KEY_PASSWORD != ''
-        }}
+      contents: read
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -76,61 +65,5 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
-      - name: Decode release keystore
-        if: env.HAS_SIGNING_SECRETS == 'true'
-        run: printf '%s' "${{ secrets.SIGNING_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/keystore.jks"
-
-      - name: Assemble release APKs
-        env:
-          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          if [ "$HAS_SIGNING_SECRETS" = "true" ]; then
-            export SIGNING_KEYSTORE_FILE="$RUNNER_TEMP/keystore.jks"
-          fi
-          ./gradlew assembleRelease
-
-      - name: Verify APK signatures
-        if: env.HAS_SIGNING_SECRETS == 'true'
-        run: |
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          for apk in app/build/outputs/apk/release/*.apk; do
-            echo "==> $apk"
-            "$APKSIGNER" verify --print-certs "$apk"
-          done
-
-      - name: Upload release APKs
-        uses: actions/upload-artifact@v7
-        with:
-          name: iris-sms-release
-          path: app/build/outputs/apk/release/*.apk
-
-      # Sender logo artwork is bundled in the APK's assets (committed under
-      # app/src/main/assets/logos/, regenerated via
-      # scripts/build_logo_pack.py --bundle), so releases no longer build
-      # or attach a separate logo-pack zip.
-      # The release body is the SAME user-facing changelog in the repo, so
-      # the two never tell different stories. A missing file cannot break the
-      # release: the step writes a minimal stand-in instead of failing, and
-      # GitHub's generated commit list is appended either way.
-      - name: Prepare release notes
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          set -euo pipefail
-          code=$(grep -m1 'versionCode *=' app/build.gradle.kts | tr -dc '0-9')
-          notes="fastlane/metadata/android/en-US/changelogs/${code}.txt"
-          if [ -s "$notes" ]; then
-            cp "$notes" release-notes.md
-          else
-            echo "See the commit list below for what changed." > release-notes.md
-          fi
-          echo "--- release notes ---"; cat release-notes.md
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v3
-        with:
-          files: app/build/outputs/apk/release/*.apk
-          body_path: release-notes.md
-          generate_release_notes: true
+      - name: Assemble release APK
+        run: ./gradlew assembleRelease

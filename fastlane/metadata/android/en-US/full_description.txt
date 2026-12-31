@@ -1,13 +1,13 @@
-Iris SMS is an open-source, privacy-first SMS app that automatically organizes your inbox - completely offline, on your device.
+Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone, with no internet access. It is built on Clear SMS.
 
-<b>Smart inbox</b><ul>
-<li>Messages are automatically sorted into Important, Promotional, Personal, OTP and Unknown using a transparent, regex-based rules engine - no ML black box, every rule is human-readable JSON you can inspect and edit.</li>
-<li>390+ community-maintained rules plus a 715k sender-ID directory.</li>
+<b>Inbox</b><ul>
+<li>One row per sender, sorted into People, Updates, Offers and Spam by plain rules you can read and change.</li>
+<li>620+ rules plus a 715k sender-ID directory.</li>
 <li>Full-text search with category and time filters, heuristic scam-awareness flagging.</li>
 </ul>
 
 <b>Money</b><ul>
-<li>Debit/credit transactions are extracted from bank SMS into accounts, credit cards and spend summaries with hand-rolled charts.</li>
+<li>Bank SMS become accounts, cards, a month's spending and a day-by-day statement.</li>
 <li>Balance tracking with an optional biometric balance lock.</li>
 </ul>
 
@@ -33,6 +33,6 @@ Iris SMS is an open-source, privacy-first SMS app that automatically organizes y
 <li>The only network activity is the Android system's own MMS transaction with your carrier - inherent to how MMS works.</li>
 </ul>
 
-<b>Material You</b> - dynamic color on Android 12+, light/dark/system themes.
+<b>Themes</b> - light, dark or system, with its own colour for each tab, and wallpaper colours on Android 12+ if you want them.
 
 Categorization rules are maintained by the community and bundled into every release. Contribute rules or report gaps at the project repository.

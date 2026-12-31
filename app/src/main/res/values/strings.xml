@@ -715,7 +715,7 @@
     <string name="privacy_backups_title">Backups are yours</string>
     <string name="privacy_backups_body">Backups are plain local files saved where you choose. They are never sent anywhere automatically.</string>
     <string name="privacy_rules_title">Transparent rules</string>
-    <string name="privacy_rules_body">Every categorization rule is human-readable JSON you can inspect, edit, export and contribute back to the community. Sharing rules with the developer is always an explicit action that uses your email app.</string>
+    <string name="privacy_rules_body">Every sorting rule is plain JSON you can read, change and export. Rules are shared only when you choose to, through an app you pick.</string>
 
     <!-- Licenses content -->
     <string name="licenses_app">GNU General Public License, version 3. Free software, with no warranty. The source code is on GitHub.</string>

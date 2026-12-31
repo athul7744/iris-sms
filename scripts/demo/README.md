@@ -1,7 +1,7 @@
 # Demo corpus & emulator seeding
 
 A fully **synthetic** SMS corpus (`messages.jsonl`, 84 messages) that
-exercises nearly every IrisSMS feature, plus a seeding tool (`seed.py`)
+exercises nearly every Iris SMS feature, plus a seeding tool (`seed.py`)
 that replays it into an Android emulator. No message here belongs to a real
 person; every name, account tail, PNR, amount and OTP is invented.
 
@@ -13,7 +13,7 @@ person; every name, account tail, PNR, amount and OTP is invented.
   payment), NPS (KFintech) contribution, Pluxee wallet, Scapia card.
 - **Bills & reminders** - credit-card bills with minimum due, autopay
   notices, LIC insurance premium, electricity bill.
-- **Journeys** - an IRCTC train PNR and an IndiGo flight PNR.
+- **Trips** - an IRCTC train PNR and an IndiGo flight PNR.
 - **Deliveries** - Amazon and Blue Dart with tracking ids.
 - **OTPs** - bank and Amazon OTPs, including back-to-back duplicates.
 - **UPI collect request**, **promos** (Myntra, Domino's, Jio, Ajio),
@@ -24,7 +24,7 @@ person; every name, account tail, PNR, amount and OTP is invented.
 - A running Android **emulator** (a non-Google-API image, so `adb root`
   works; the corpus was built on `emulator-5554`).
 - `adb` on your PATH, `python3` (no other dependencies).
-- IrisSMS installed on the emulator and granted the **default SMS app**
+- Iris SMS installed on the emulator and granted the **default SMS app**
   role (needed for it to receive, categorize and notify).
 
 ## Happy path (two commands)
@@ -38,7 +38,7 @@ python3 scripts/demo/seed.py --wipe --yes-i-know
 python3 scripts/demo/seed.py --backfill --live 5
 ```
 
-Open the app: the inbox, Finance dashboard and Alerts view populate from
+Open the app: the Inbox, Money and Due tabs fill from
 the seeded corpus (a catch-up import runs when the app holds the SMS role).
 
 ## How seeding works

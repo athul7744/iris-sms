@@ -667,7 +667,7 @@
     <string name="privacy_backups_title">备份属于你</string>
     <string name="privacy_backups_body">备份是保存在你选择位置的普通本地文件，绝不会自动发送到任何地方。</string>
     <string name="privacy_rules_title">透明的规则</string>
-    <string name="privacy_rules_body">每条分类规则都是人类可读的 JSON，你可以查看、编辑、导出并回馈给社区。与开发者分享规则始终是通过你的邮件应用进行的明确操作。</string>
+    <string name="privacy_rules_body">每条分类规则都是可读的 JSON，你可以查看、修改和导出。只有在你选择分享时，规则才会通过你选定的应用发送。</string>
 
     <string name="licenses_app">GNU 通用公共许可证第 3 版。自由软件，不提供任何担保。源代码在 GitHub 上。</string>
     <string name="licenses_apache2">Apache License 2.0</string>

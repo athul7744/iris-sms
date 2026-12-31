@@ -1,38 +1,45 @@
-# Release signing (CI)
+# Signing and publishing a release
 
-CI builds release APKs on every push. If signing secrets are **not** configured
-(e.g. on forks), it still succeeds and produces unsigned APKs - signed
-publishing activates automatically once the secrets exist.
+Releases are built and signed on the maintainer's computer. The key is never
+in the repository or on GitHub, and the GitHub build only checks that the
+code passes its tests and still builds.
 
-One-time keystore generation (keep this file and its passwords private; it is
-never committed - `*.jks` is gitignored):
+## The key
+
+Android installs an update only when it has the same key as the installed
+app, so keep the key file and its password backed up. To make one:
 
 ```bash
 keytool -genkeypair -v -keystore iris-sms-release.jks -alias iris-sms \
   -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Then configure four repository secrets under
-*Settings → Secrets and variables → Actions*:
+Put its details in `keystore.properties` at the top of this repository. Git
+ignores that file.
 
-| Secret | Value |
-| --- | --- |
-| `SIGNING_KEYSTORE_BASE64` | `base64 -i iris-sms-release.jks` output |
-| `SIGNING_KEYSTORE_PASSWORD` | the keystore password |
-| `SIGNING_KEY_ALIAS` | the key alias (e.g. `clearsms`) |
-| `SIGNING_KEY_PASSWORD` | the key password |
-
-Or with the GitHub CLI:
-
-```bash
-gh secret set SIGNING_KEYSTORE_BASE64 --body "$(base64 -i iris-sms-release.jks)"
-gh secret set SIGNING_KEYSTORE_PASSWORD
-gh secret set SIGNING_KEY_ALIAS --body "iris-sms"
-gh secret set SIGNING_KEY_PASSWORD
+```properties
+storeFile=C:/path/to/iris-sms-release.jks
+keyAlias=iris-sms
+storePassword=...
 ```
 
-Pushing a tag matching `v*` (e.g. `v0.1.0`) creates a GitHub Release with the
-signed `IrisSMS.apk` attached, with auto-generated release notes. Before
-tagging, add a changelog file for the new versionCode at
-`fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`; it becomes
-the first part of the release notes.
+To use a file kept somewhere else, name it in `local.properties` instead:
+`signing.properties=C:/path/to/keystore.properties`. The environment
+variables `SIGNING_KEYSTORE_FILE`, `SIGNING_KEYSTORE_PASSWORD`,
+`SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD` win over both. Without any of
+these, the release APK comes out unsigned.
+
+## A release
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Write what changed in
+   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
+3. Build with `./gradlew assembleRelease`, and check the signature with
+   `apksigner verify --print-certs app/build/outputs/apk/release/IrisSMS.apk`.
+4. Publish:
+
+```bash
+gh release create v1.0.0 app/build/outputs/apk/release/IrisSMS.apk \
+  --title "Iris SMS 1.0.0" \
+  --notes-file fastlane/metadata/android/en-US/changelogs/1.txt
+```

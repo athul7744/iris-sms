@@ -16,8 +16,8 @@ how to classify a message and what to extract from it.
 3. Open a pull request. Include 2–3 **redacted** sample messages the rule matches
    (replace amounts, names, and account digits with placeholders).
 
-Alternatively, use *Settings → Rules → Share rules with developer* inside the app to
-email your exported rules JSON, and we'll review and incorporate it into a release.
+To share rules you made in the app, open *Settings → Sorting rules → Rules* and choose
+*Share rules*. It hands the JSON to an app you pick; paste it into an issue here.
 
 ## Rule format
 
@@ -239,7 +239,7 @@ tables under [`rules/tables/`](rules/tables/). Each master file is mirrored at
 
 | File | Feeds | Contents |
 | --- | --- | --- |
-| `merchant_categories.json` | spend categories in Finance | merchant-keyword regex → category (`FOOD`, `SHOPPING`, …), first match wins |
+| `merchant_categories.json` | spend categories in Money | merchant-keyword regex → category (`FOOD`, `SHOPPING`, …), first match wins |
 | `couriers.json` | delivery alerts | courier/merchant name keys (substring-matched against sender ids and bodies) and brand registered domains (matched against URL hostnames only) |
 | `billers.json` | reminder type classification | known biller sender ids (literals, regex-escaped by the app), insurer name patterns, and bill-domain word patterns |
 | `reminder_evidence.json` | reminder type classification | per-type scored evidence rows: `pattern` (body regex), `table_ref`/`sender_table_ref` (reuse of the `billers.json` regexes), `score`, optional `not_if_guard` (a guard id whose match suppresses the row) and `only_if_no_other_evidence`; `support` rows corroborate but can never classify alone. The threshold, tie-break order and bill-disqualifies-subscription arbitration stay in Kotlin - see the file's inline description |
@@ -250,7 +250,8 @@ case-insensitive fragments with word boundaries - never nested quantifiers,
 never unbounded `.*` spans. Only public brand, courier, insurer, and biller
 names belong here; scoring, thresholds and arbitration stay in Kotlin.
 
-The brand identity table (`rules/brands/brands.json`, see the README) also
+The brand identity table (`rules/brands/brands.json`, see
+[docs/contributing-rules.md](docs/contributing-rules.md)) also
 carries the financial-institution data used to name accounts: entries with an
 `is_issuer` field are institutions, and the optional `issuer_name`,
 `issuer_senders`, and `issuer_aliases` fields override the brand's display

@@ -80,10 +80,9 @@ your phone and open it. It needs Android 6 or later.
 Requirements, the CI check commands, and notes on the release APK (R8-shrunk,
 not obfuscated) are in [docs/building.md](docs/building.md).
 
-## Release signing (CI)
+## Releases
 
-How CI signs release APKs, which repository secrets to configure, and how a
-`v*` tag becomes a GitHub Release are in
+How to sign and publish a release is in
 [docs/release-signing.md](docs/release-signing.md).
 
 ## Contributing Rules

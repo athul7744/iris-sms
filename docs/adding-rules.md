@@ -23,8 +23,8 @@ python3 scripts/audit_rule_coverage.py --from-device
 Read the **unmatched** groups and the **`generic-*` rule breakdown**: those are the
 gaps. Digits are masked by default, but the output can still contain names and
 URLs - read it before pasting it anywhere. Full instructions, including enabling
-USB debugging, are in the README under
-*Finding missing rules using your own messages*.
+USB debugging, are in
+[contributing-rules.md](contributing-rules.md#finding-missing-rules-using-your-own-messages).
 
 To work offline, save the messages once with `--write-corpus`. If `content query`
 is refused by the ROM, pull the database instead (rooted device). Either way,
@@ -229,7 +229,7 @@ public brand names.
 ## 9. Trying a rule pack on your own phone
 
 Bundled rules ship with the app, but you can load a JSON pack at runtime to test
-an idea before touching `rules/`: **Settings → Manage rules → Import rules** takes
+an idea before touching `rules/`: **Settings → Sorting rules → Rules → Import rules** takes
 the same document shape as `default_rules.json` (a rule pack with
 `{"version", "rules"}`), with two limits - **200 rules per import** and **512
 characters per pattern**. A leading `.*` / `[\s\S]*` wrapper is rejected, because
@@ -252,11 +252,11 @@ Three things surprise first-time importers:
    from the same screen; the bundled set is unaffected.
 
 3. **Importing does not re-categorize messages that are already stored.** Only
-   new arrivals are classified on arrival. Tap **Settings → Messages → Sort
+   new arrivals are classified on arrival. Tap **Settings → Sorting rules → Sort
    messages again** and confirm - that runs `RecategorizeWorker` over the whole
    inbox. This is the usual reason a freshly imported pack "does nothing".
 
-To check what a pack did, compare before/after distributions on the inbox tabs, or
+To check what a pack did, compare before/after distributions on the inbox filters, or
 pull the app database and read it on your computer (rooted device). The app
 database holds every message plus your balances and accounts, so treat it like
 the corpus above: private folder outside the repository, deleted afterwards.
@@ -266,7 +266,7 @@ again*) can still be in it:
 ```bash
 mkdir -p ~/sms-scratch && chmod 700 ~/sms-scratch
 for f in clearsms.db clearsms.db-wal; do
-  adb exec-out su -c "cat /data/data/app.clearsms/databases/$f" > ~/sms-scratch/$f
+  adb exec-out su -c "cat /data/data/com.athul.iris/databases/$f" > ~/sms-scratch/$f
 done
 sqlite3 ~/sms-scratch/clearsms.db 'select category, subCategory, count(*) from messages group by 1, 2'
 rm -r ~/sms-scratch   # when you are done

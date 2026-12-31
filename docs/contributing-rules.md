@@ -9,10 +9,9 @@ Two ways to contribute:
 
 1. **Pull request** - add or edit a JSON file under `rules/<region>/<category>/` and
    open a PR (use the "Rule contribution" issue template if you prefer filing an issue).
-2. **Email from the app** - in the app, go to *Settings → Rules → Share rules with
-   developer*. This composes an email with your exported rules JSON attached; reviewed
-   submissions are incorporated into the next release. There are no runtime rule
-   downloads - the app stays fully offline.
+2. **An issue** - in the app, open *Settings → Sorting rules → Rules* and choose
+   *Share rules*. It hands your rules as JSON to an app you pick; paste them into an
+   issue. The app never downloads rules - it stays fully offline.
 
 Want a fully populated app for testing or screenshots without using real
 messages? Replay the synthetic demo corpus into an emulator - see
@@ -86,8 +85,8 @@ Rules must contain only generic patterns and public brand/sender names - never
 your account numbers, amounts or personal details.
 
 If you would rather not use a computer at all, the app can do a simpler version of
-this: *Settings → Rules → Share rules with developer* emails your exported rules
-JSON, which tells us what you have had to add by hand.
+this: *Share rules*, as above, gives you the rules you added by hand, ready to paste
+into an issue.
 
 **Auditing from a file instead of a phone**
 
@@ -175,6 +174,6 @@ generated brand tiles described above.
 
 The avatar fallback chain, in order: contact photo → bundled logo →
 generated brand tile → category glyph → letter avatar. All of it is gated
-behind *Settings → Appearance → Show logos and contact photos*, and every
+behind *Settings → Appearance → Logos and photos*, and every
 avatar renders as the same circular tile across the inbox, conversations,
-search, Finance and Alerts.
+search, Money and Due.

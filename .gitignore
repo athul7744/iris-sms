@@ -9,6 +9,7 @@ local.properties
 # Signing keystores must never be committed
 *.jks
 *.keystore
+keystore.properties
 
 # IDE
 .idea/

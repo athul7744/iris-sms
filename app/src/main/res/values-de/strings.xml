@@ -660,7 +660,7 @@
     <string name="privacy_backups_title">Backups gehören Ihnen</string>
     <string name="privacy_backups_body">Backups sind einfache lokale Dateien, gespeichert an einem Ort Ihrer Wahl. Sie werden nie automatisch irgendwohin gesendet.</string>
     <string name="privacy_rules_title">Transparente Regeln</string>
-    <string name="privacy_rules_body">Jede Kategorisierungsregel ist lesbares JSON, das Sie einsehen, bearbeiten, exportieren und an die Community zurückgeben können. Regeln mit dem Entwickler zu teilen ist immer eine ausdrückliche Aktion über Ihre E-Mail-App.</string>
+    <string name="privacy_rules_body">Jede Sortierregel ist lesbares JSON, das Sie einsehen, ändern und exportieren können. Regeln werden nur geteilt, wenn Sie es wollen, über eine App Ihrer Wahl.</string>
     <string name="licenses_app">GNU General Public License, Version 3. Freie Software ohne Gewährleistung. Der Quellcode liegt auf GitHub.</string>
     <string name="licenses_apache2">Apache License 2.0</string>
     <string name="perm_sms_body">SMS lesen und empfangen, damit Nachrichten angezeigt und kategorisiert werden können.</string>

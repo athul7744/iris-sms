@@ -10,7 +10,7 @@ body:
         messages (amounts, names, account digits, phone numbers).
 
         Not sure which rules are missing? Run the coverage check against your own
-        phone (see "Finding missing rules using your own messages" in the README):
+        phone (see "Finding missing rules using your own messages" in docs/contributing-rules.md):
         `python3 scripts/audit_rule_coverage.py --from-device`, then paste the
         relevant sections below.
   - type: textarea

@@ -1,3 +1,4 @@
+import java.util.Properties
 import java.util.zip.ZipFile
 
 plugins {
@@ -8,14 +9,31 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Release signing is driven entirely by environment variables so that the same
-// build file works everywhere: in CI with the signing secrets configured the
-// release APKs come out signed, while local builds (and forks / PRs without
-// secrets) gracefully fall back to unsigned release APKs instead of failing.
-val signingKeystoreFile: String? = System.getenv("SIGNING_KEYSTORE_FILE")
-val signingKeystorePassword: String? = System.getenv("SIGNING_KEYSTORE_PASSWORD")
-val signingKeyAlias: String? = System.getenv("SIGNING_KEY_ALIAS")
-val signingKeyPassword: String? = System.getenv("SIGNING_KEY_PASSWORD")
+// Release signing. The key's details come from a private file that git
+// ignores: keystore.properties here, or the file that local.properties names
+// as signing.properties. The SIGNING_* environment variables win over it.
+// With neither, release APKs come out unsigned instead of failing.
+fun readProperties(file: File) = Properties().apply { if (file.isFile) file.inputStream().use(::load) }
+
+val signingDetails: Properties =
+    readProperties(
+        readProperties(rootProject.file("local.properties"))
+            .getProperty("signing.properties")
+            ?.let(::File)
+            ?: rootProject.file("keystore.properties"),
+    )
+
+fun signing(
+    variable: String,
+    key: String,
+): String? = System.getenv(variable) ?: signingDetails.getProperty(key)
+
+val signingKeystoreFile = signing("SIGNING_KEYSTORE_FILE", "storeFile")
+val signingKeystorePassword = signing("SIGNING_KEYSTORE_PASSWORD", "storePassword")
+val signingKeyAlias = signing("SIGNING_KEY_ALIAS", "keyAlias")
+
+// Without a password of its own, the key has the keystore's.
+val signingKeyPassword = signing("SIGNING_KEY_PASSWORD", "keyPassword") ?: signingKeystorePassword
 val hasReleaseSigning =
     !signingKeystoreFile.isNullOrBlank() &&
         !signingKeystorePassword.isNullOrBlank() &&
@@ -49,8 +67,7 @@ android {
 
     buildTypes {
         release {
-            // Signed only when all four SIGNING_* environment variables are set
-            // (see the top of this file); otherwise the release APK is unsigned.
+            // Unsigned without the key's details (see the top of this file).
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
