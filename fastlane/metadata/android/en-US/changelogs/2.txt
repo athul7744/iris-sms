@@ -4,3 +4,4 @@
 - Iris looks for a new version on GitHub once a day and tells you in the inbox. It sends nothing about you or your messages, and you can turn it off in Settings
 - Setup asks for less: contacts, notifications and sending are asked for when you need them
 - The code notification matches the app: a larger code, in its own colour. Samsung's small pop-up has a copy button too
+- Delete a code from its notification or from the card in the inbox

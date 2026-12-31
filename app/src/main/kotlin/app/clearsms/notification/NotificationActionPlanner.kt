@@ -47,7 +47,8 @@ object NotificationActionPlanner {
     /**
      * Actions for an OTP notification. Copy is ALWAYS first and always
      * available regardless of the selection (it is the whole point of the
-     * notification); the rest honor the user's selection. REPLY is skipped -
+     * notification), and Delete is always second: a used code is rubbish.
+     * The last slot honors the user's selection. REPLY is skipped -
      * an OTP is something to copy, not to answer, and the three slots are
      * better spent (whether the short code behind it would accept a reply is
      * beside the point here). CALL is skipped for the same reason: an OTP
@@ -57,12 +58,16 @@ object NotificationActionPlanner {
      * notifications already have the dedicated SHARE_OTP action, and two
      * share buttons on one notification would be confusing.
      */
-    fun forOtp(selected: Set<NotificationAction>): List<NotificationAction> =
+    fun forOtp(
+        selected: Set<NotificationAction>,
+        deletable: Boolean = true,
+    ): List<NotificationAction> =
         (
-            listOf(NotificationAction.COPY_OTP) +
+            listOfNotNull(NotificationAction.COPY_OTP, NotificationAction.DELETE.takeIf { deletable }) +
                 NotificationAction.entries.filter {
                     it in selected &&
                         it != NotificationAction.COPY_OTP &&
+                        it != NotificationAction.DELETE &&
                         it != NotificationAction.REPLY &&
                         it != NotificationAction.CALL &&
                         it != NotificationAction.SHARE

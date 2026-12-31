@@ -30,8 +30,8 @@ import javax.inject.Singleton
  *
  * The code is rendered as spaced digits, sized according to the user's OTP
  * display-size setting, with the full message shown on expand. Copy is ALWAYS
- * available; the remaining actions honor the user's notification-action
- * selection (see [NotificationActionPlanner.forOtp]).
+ * available and Delete follows it; the last slot honors the user's
+ * notification-action selection (see [NotificationActionPlanner.forOtp]).
  *
  * WHY A CUSTOM CONTENT VIEW: the setting used to be a `RelativeSizeSpan` on
  * the template title, which has no effect - since API 24
@@ -161,10 +161,7 @@ class OtpNotifier
                     .setAutoCancel(true)
             // With the message text hidden, Delete is left to the app: the
             // code shows, but not the message being deleted.
-            // Dropped before the planner's cap, so another chosen action
-            // takes the free slot.
-            val chosen = if (hideBody) selected - NotificationAction.DELETE else selected
-            for (action in NotificationActionPlanner.forOtp(chosen)) {
+            for (action in NotificationActionPlanner.forOtp(selected, deletable = !hideBody)) {
                 when (action) {
                     NotificationAction.COPY_OTP -> {
                         builder.addAction(

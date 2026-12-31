@@ -138,14 +138,14 @@ class NotificationActionPlannerTest {
     }
 
     @Test
-    fun `otp actions always lead with copy and honor the selection`() {
+    fun `otp actions always lead with copy and delete, then honor the selection`() {
         val defaults =
             NotificationActionPlanner.forOtp(
                 selected = setOf(NotificationAction.MARK_READ, NotificationAction.REPLY),
             )
-        // Copy is always first even when not selected; REPLY never applies.
+        // Copy and Delete come first even when not selected; REPLY never applies.
         assertThat(defaults)
-            .containsExactly(NotificationAction.COPY_OTP, NotificationAction.MARK_READ)
+            .containsExactly(NotificationAction.COPY_OTP, NotificationAction.DELETE, NotificationAction.MARK_READ)
             .inOrder()
 
         val shareAndDelete =
@@ -168,6 +168,12 @@ class NotificationActionPlannerTest {
             NotificationActionPlanner.forOtp(
                 selected = setOf(NotificationAction.CALL, NotificationAction.MARK_READ),
             )
+        assertThat(planned).containsExactly(NotificationAction.COPY_OTP, NotificationAction.DELETE, NotificationAction.MARK_READ).inOrder()
+    }
+
+    @Test
+    fun `a hidden message is not offered for deletion`() {
+        val planned = NotificationActionPlanner.forOtp(setOf(NotificationAction.DELETE, NotificationAction.MARK_READ), deletable = false)
         assertThat(planned).containsExactly(NotificationAction.COPY_OTP, NotificationAction.MARK_READ).inOrder()
     }
 

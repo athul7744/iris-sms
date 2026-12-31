@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,14 +45,15 @@ import app.clearsms.ui.theme.ClearSmsTheme
  * Full-width banner at the top of the inbox for the most recent OTP:
  * large code (sized per the OTP display-size setting), sender
  * attribution and one-tap copy. Tapping the banner body opens the source
- * message; the X dismisses it. Both copying and dismissing mark the OTP
- * handled so it never reappears.
+ * message; the bin deletes that message, with Undo, and the X dismisses the
+ * banner. All three mark the OTP handled so it never reappears.
  */
 @Composable
 fun OtpBanner(
     code: String,
     senderName: String,
     onCopied: () -> Unit,
+    onDelete: () -> Unit,
     onDismiss: () -> Unit,
     onOpenMessage: () -> Unit,
     modifier: Modifier = Modifier,
@@ -88,6 +90,11 @@ fun OtpBanner(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
+                )
+                TooltipIconButton(
+                    label = stringResource(R.string.action_delete),
+                    onClick = onDelete,
+                    icon = Icons.Outlined.Delete,
                 )
                 TooltipIconButton(
                     label = stringResource(R.string.otp_banner_dismiss),
@@ -213,6 +220,7 @@ private fun OtpBannerPreview() {
             code = "482910",
             senderName = "Quickcart",
             onCopied = {},
+            onDelete = {},
             onDismiss = {},
             onOpenMessage = {},
         )

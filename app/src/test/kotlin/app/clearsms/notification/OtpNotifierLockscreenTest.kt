@@ -99,9 +99,9 @@ class OtpNotifierLockscreenTest {
     }
 
     @Test
-    fun `copy action is always present and honors the selection order`() {
+    fun `copy and delete are always present, before the chosen action`() {
         val actions = build(setOf(NotificationAction.SHARE_OTP)).actions.orEmpty()
-        assertThat(actions.map { it.title.toString() }).containsExactly("Copy", "Share").inOrder()
+        assertThat(actions.map { it.title.toString() }).containsExactly("Copy", "Delete", "Share").inOrder()
     }
 
     @Test

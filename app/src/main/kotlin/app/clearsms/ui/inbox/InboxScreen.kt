@@ -601,6 +601,10 @@ fun InboxScreen(
                                                 viewModel.markOtpHandled(otp.messageId)
                                                 scope.launch { snackbarHostState.showSnackbar(otpCopiedMessage) }
                                             },
+                                            onDelete = {
+                                                viewModel.markOtpHandled(otp.messageId)
+                                                viewModel.delete(otp.messageId)
+                                            },
                                             onDismiss = { viewModel.markOtpHandled(otp.messageId) },
                                             onOpenMessage = { onOpenMessage(otp.threadId, otp.messageId) },
                                             modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
