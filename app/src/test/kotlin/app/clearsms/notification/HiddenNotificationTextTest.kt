@@ -130,8 +130,7 @@ class HiddenNotificationTextTest {
         val hidden =
             otpNotifier.build(otpMessage, "482913", OtpDisplaySize.DEFAULT, MessageNotifier.DEFAULT_SELECTED, hideBody = true)
         assertThat(otpBody(hidden).visibility).isEqualTo(View.GONE)
-        assertThat(hidden.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
-            .isEqualTo(OtpNotifier.buildTitle("482913").toString())
+        assertThat(hidden.extras.getCharSequence(Notification.EXTRA_TEXT).toString()).startsWith("482913 ")
         assertThat(allText(hidden)).doesNotContain("4242")
 
         val shown = otpNotifier.build(otpMessage, "482913", OtpDisplaySize.DEFAULT, MessageNotifier.DEFAULT_SELECTED)

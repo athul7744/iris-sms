@@ -4,6 +4,9 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.TtsSpan
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -47,11 +50,13 @@ import javax.inject.Singleton
  * It looks like the inbox's code card: the heading font in the messages
  * colour, on a tinted block once opened up.
  *
- * The spaced code is ALSO kept as the plain title (and the sender as the
- * text) so TalkBack's notification announcement, wearables and anything else
- * that ignores custom views still get the digits one by one.
+ * WHY THE PLAIN TEXT READS "482913 OTP from <sender>": what ignores custom
+ * views shows it, wearables and Samsung's small pop-up among them. Samsung
+ * puts a copy button there when it finds the unspaced code together with the
+ * word OTP (tried on One UI 8: a spaced code, or a code alone, gets none).
+ * [plainText] marks the code so TalkBack still reads it digit by digit.
  *
- * LOCKSCREEN: the OTP digits are the title, so the notification is
+ * LOCKSCREEN: the OTP digits are in the text, so the notification is
  * [NotificationCompat.VISIBILITY_PRIVATE] with a digit-free public version
  * ("New OTP from <sender>"). This is the default with no setting - leaking
  * codes to anyone who can see the locked screen defeats the point of an OTP,
@@ -109,7 +114,6 @@ class OtpNotifier
             selected: Set<NotificationAction>,
             hideBody: Boolean = false,
         ): Notification {
-            val title = buildTitle(otp)
             // Same resolution chain as the UI (contact → directory → brand → raw).
             val resolved = senderResolver.resolve(message.sender)
             val senderName = resolved.name
@@ -131,8 +135,8 @@ class OtpNotifier
                     .setLargeIcon(largeIcon)
                     // Title/text stay set for accessibility services and
                     // surfaces that ignore custom views (e.g. wearables).
-                    .setContentTitle(title)
-                    .setContentText(context.getString(R.string.otp_from, senderName))
+                    .setContentTitle(senderName)
+                    .setContentText(plainText(otp, context.getString(R.string.otp_from, senderName)))
                     .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                     .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
                     .setCustomContentView(codeView(R.layout.notification_otp, otp, senderName, notificationFontSp(displaySize)))
@@ -276,6 +280,15 @@ class OtpNotifier
         }
 
         companion object {
+            /** [otp] before [from], read out one character at a time. */
+            internal fun plainText(
+                otp: String,
+                from: String,
+            ): CharSequence =
+                SpannableString("$otp $from").apply {
+                    setSpan(TtsSpan.VerbatimBuilder(otp).build(), 0, otp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+
             /**
              * "123456" → "1 2 3 4 5 6". Spacing the digits is what makes
              * TalkBack read them one at a time instead of as "one hundred

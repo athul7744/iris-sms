@@ -130,8 +130,14 @@ class OtpNotifierLockscreenTest {
         val notification = build(OtpDisplaySize.OPTION_5)
         assertThat(codeView(notification).text.toString()).isEqualTo("123 456")
         assertThat(codeView(notification).contentDescription.toString()).isEqualTo("1 2 3 4 5 6")
-        assertThat(notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE).toString())
-            .isEqualTo("1 2 3 4 5 6")
+        // Samsung's small pop-up offers Copy only for the unspaced code with
+        // the word OTP; the span makes TalkBack read it digit by digit.
+        assertThat(notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE).toString()).isEqualTo("AX-HDFCBK")
+        val text = notification.extras.getCharSequence(NotificationCompat.EXTRA_TEXT) as android.text.Spanned
+        assertThat(text.toString()).isEqualTo("123456 OTP from AX-HDFCBK")
+        val spoken = text.getSpans(0, text.length, android.text.style.TtsSpan::class.java).single()
+        assertThat(spoken.type).isEqualTo(android.text.style.TtsSpan.TYPE_VERBATIM)
+        assertThat(text.getSpanEnd(spoken)).isEqualTo(6)
         // The clipboard payload is the unspaced code, carried by the Copy action's intent.
         assertThat(OtpNotifier.buildTitle("123456").toString().replace(" ", "")).isEqualTo("123456")
     }
