@@ -57,12 +57,13 @@ class SelectionActionOrderPreferencesTest {
     @Test
     fun `an order stored before an action existed decodes with that action appended - no migration`() =
         runBlocking<Unit> {
-            // What a build without MORE_DETAILS and ADD_RULE would have written.
+            // What a build without STAR, MORE_DETAILS and ADD_RULE would have written.
             dataStore.edit { it[key] = "COPY,DELETE,FORWARD,SHARE,SELECT_ALL,COPY_OTP" }
             val order = repo.messageSelectionActionOrder.first()
             assertThat(order.take(6).map { it.name }).isEqualTo(listOf("COPY", "DELETE", "FORWARD", "SHARE", "SELECT_ALL", "COPY_OTP"))
             assertThat(order.drop(6))
                 .containsExactly(
+                    MessageSelectionAction.STAR,
                     MessageSelectionAction.MORE_DETAILS,
                     MessageSelectionAction.ADD_RULE,
                     MessageSelectionAction.SAVE_ATTACHMENT,
@@ -77,12 +78,12 @@ class SelectionActionOrderPreferencesTest {
         runBlocking<Unit> {
             // Issue #151: the full eight-name order every 0.25.x install wrote,
             // in a user's own arrangement. It must decode byte-for-byte in that
-            // order with SAVE_ATTACHMENT tacked on, and the bar must offer the
+            // order with STAR and SAVE_ATTACHMENT added at the end, and the bar must offer the
             // new action for a message that has something to save.
             val stored = "FORWARD,SHARE,COPY,DELETE,MORE_DETAILS,SELECT_ALL,COPY_OTP,ADD_RULE"
             dataStore.edit { it[key] = stored }
             val order = repo.messageSelectionActionOrder.first()
-            assertThat(order.dropLast(1).joinToString(",") { it.name }).isEqualTo(stored)
+            assertThat(order.dropLast(2).joinToString(",") { it.name }).isEqualTo(stored)
             assertThat(order.last()).isEqualTo(MessageSelectionAction.SAVE_ATTACHMENT)
             assertThat(order).containsExactlyElementsIn(MessageSelectionAction.entries)
             val bar = ConversationSelectionBarLayout.resolve(order, singleMessage = true, hasOtp = false, hasAttachment = true)

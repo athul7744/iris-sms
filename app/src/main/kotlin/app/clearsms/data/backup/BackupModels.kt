@@ -63,6 +63,8 @@ data class MessageBackup(
     val extractedOtp: String? = null,
     val extractedDataJson: String? = null,
     val isBlockedSender: Boolean = false,
+    /** Absent in files written before stars existed = false. */
+    val starred: Boolean = false,
 )
 
 @Serializable
@@ -194,6 +196,7 @@ internal fun MessageEntity.toBackup() =
         extractedOtp,
         extractedDataJson,
         isBlockedSender,
+        starred,
     )
 
 internal fun MessageBackup.toEntity(issues: RestoreIssues) =
@@ -211,6 +214,7 @@ internal fun MessageBackup.toEntity(issues: RestoreIssues) =
         extractedOtp = extractedOtp,
         extractedDataJson = extractedDataJson,
         isBlockedSender = isBlockedSender,
+        starred = starred,
     )
 
 internal fun AccountEntity.toBackup() =

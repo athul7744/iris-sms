@@ -230,6 +230,13 @@
     <string name="archived_empty_title">Nichts archiviert</string>
     <string name="archived_empty_subtitle">Unterhaltungen, die Sie archivieren, erscheinen hier.</string>
     <string name="action_unarchive">Aus Archiv holen</string>
+    <string name="action_star">Mit Stern markieren</string>
+    <string name="action_unstar">Stern entfernen</string>
+    <string name="message_starred">Mit Stern markiert</string>
+    <string name="starred_title">Nachrichten mit Stern</string>
+    <string name="starred_empty_title">Keine Nachrichten mit Stern</string>
+    <string name="starred_empty_subtitle">Halten Sie eine Nachricht in einer Unterhaltung gedrückt und tippen Sie auf den Stern, um sie hier zu behalten.</string>
+    <string name="star_removed">Stern entfernt</string>
     <string name="finance_show_older">Ältere anzeigen (%1$d)</string>
     <string name="finance_hide_older">Ältere ausblenden</string>
     <string name="rules_title">Sortierregeln</string>

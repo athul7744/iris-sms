@@ -9,7 +9,7 @@ import java.io.File
  * Contract for the "More details" entry (issue #44). Source-level contracts
  * (the repo deliberately has no Compose UI test infrastructure, same style
  * as `UnreadToggleContractTest`) plus the layout-object gating: the item
- * sits INLINE by default (issue #61 moved it into Forward's slot), appears
+ * comes first in the menu by default (the star took its place in the bar), appears
  * ONLY for a single selection, and the dialog is copyable, scrollable and
  * honest about delivery.
  */
@@ -17,20 +17,17 @@ class MessageDetailsMenuContractTest {
     private fun source(path: String) = File("src/main/kotlin/app/clearsms/$path").readText()
 
     @Test
-    fun `more details is inline by default, gated to a single selection, with forward in the overflow`() {
-        // Issue #61: details took Forward's slot - one tap less for the
-        // sent / received / delivered times people select a message for.
+    fun `more details comes first in the menu by default, gated to a single selection`() {
         val single = ConversationSelectionBarLayout.resolveDefault(singleMessage = true, hasOtp = false, hasAttachment = false)
         assertThat(single.inline)
             .containsExactly(
                 MessageSelectionAction.COPY,
+                MessageSelectionAction.STAR,
                 MessageSelectionAction.DELETE,
-                MessageSelectionAction.MORE_DETAILS,
             ).inOrder()
-        assertThat(single.inline).doesNotContain(MessageSelectionAction.FORWARD)
-        assertThat(single.overflow).contains(MessageSelectionAction.FORWARD)
+        assertThat(single.overflow.first()).isEqualTo(MessageSelectionAction.MORE_DETAILS)
         // Several messages at once have no sensible details rendering: the
-        // action is hidden (not disabled) and Forward moves up - no hole.
+        // action is hidden (not disabled).
         val multi = ConversationSelectionBarLayout.resolveDefault(singleMessage = false, hasOtp = false, hasAttachment = false)
         assertThat(multi.inline + multi.overflow).doesNotContain(MessageSelectionAction.MORE_DETAILS)
         assertThat(multi.inline).hasSize(ConversationSelectionBarLayout.INLINE_SLOTS)

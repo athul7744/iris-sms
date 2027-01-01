@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -170,6 +171,7 @@ fun InboxScreen(
     onSettings: () -> Unit,
     onCreateRule: (sender: String, body: String) -> Unit,
     onOpenArchived: () -> Unit,
+    onOpenStarred: () -> Unit,
     onWhatsNew: () -> Unit,
     onOpenRelease: (version: String) -> Unit,
     /** Rolls the filters up from the bottom bar with the tab, and back down when it leaves. */
@@ -505,6 +507,11 @@ fun InboxScreen(
                                 icon = Icons.Outlined.Edit,
                             )
                         }
+                        TooltipIconButton(
+                            label = stringResource(R.string.starred_title),
+                            onClick = onOpenStarred,
+                            icon = Icons.Outlined.StarBorder,
+                        )
                         SearchSettingsActions(onSearch = onSearch, onSettings = onSettings)
                     },
                     scrollBehavior = scrollBehavior,

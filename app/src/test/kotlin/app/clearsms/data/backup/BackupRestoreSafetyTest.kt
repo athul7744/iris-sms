@@ -78,6 +78,25 @@ class BackupRestoreSafetyTest {
         }
 
     @Test
+    fun `stars survive the backup and restore cycle, and keep an old code in the backup`() =
+        runBlocking<Unit> {
+            db.messageDao().insertAll(
+                listOf(
+                    message(1),
+                    message(2).copy(starred = true),
+                    message(3, category = Category.OTP),
+                    message(4, category = Category.OTP).copy(starred = true),
+                ),
+            )
+            val bytes = ByteArrayOutputStream().also { manager.exportTo(it, otpCutoffMs = 1_000) }.toByteArray()
+
+            manager.importFrom(ByteArrayInputStream(bytes))
+
+            assertThat(db.messageDao().getAll().associate { it.id to it.starred })
+                .containsExactly(1L, false, 2L, true, 4L, true)
+        }
+
+    @Test
     fun `cash entries survive the backup and restore cycle`() =
         runBlocking<Unit> {
             db.cashEntryDao().insert(

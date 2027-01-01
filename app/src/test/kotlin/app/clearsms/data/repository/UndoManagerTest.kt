@@ -427,6 +427,13 @@ class UndoManagerTest {
 
         override suspend fun archivedThreadIds(): List<Long> = emptyList()
 
+        override fun observeStarred(): Flow<List<MessageEntity>> = emptyFlow()
+
+        override suspend fun setStarred(
+            ids: List<Long>,
+            starred: Boolean,
+        ) = Unit
+
         override suspend fun markRead(
             messageId: Long,
             read: Boolean,

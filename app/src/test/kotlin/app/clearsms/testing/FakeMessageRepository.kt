@@ -132,6 +132,20 @@ open class FakeMessageRepository : MessageRepository {
 
     override fun observeArchivedCount(): Flow<Int> = archived.map { it.size }
 
+    val starred = MutableStateFlow<List<MessageEntity>>(emptyList())
+
+    /** Every star change asked for: the message ids, and starred or not. */
+    val starWrites = mutableListOf<Pair<List<Long>, Boolean>>()
+
+    override fun observeStarred(): Flow<List<MessageEntity>> = starred
+
+    override suspend fun setStarred(
+        ids: List<Long>,
+        starred: Boolean,
+    ) {
+        starWrites += ids to starred
+    }
+
     override suspend fun markRead(
         messageId: Long,
         read: Boolean,

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
 import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -197,6 +199,7 @@ fun ConversationScreen(
     val items = viewModel.pagedItems.collectAsLazyPagingItems()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val selectionMode by viewModel.selectionMode.collectAsStateWithLifecycle()
+    val selectionStarred by viewModel.selectionStarred.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     // Draft lives in the ViewModel (persisted per thread): leaving and
@@ -481,9 +484,11 @@ fun ConversationScreen(
                     singleItem = singleSelected,
                     singleItemAttachments = singleSelected?.let { attachmentsByMessage[it.id] }.orEmpty(),
                     order = state.selectionActionOrder,
+                    allStarred = selectionStarred,
                     onClose = viewModel::exitSelection,
                     onExitTextSelection = viewModel::exitTextSelection,
                     onDelete = { confirmDelete = true },
+                    onStar = { viewModel.setSelectedStarred(!selectionStarred) },
                     onCopy = {
                         viewModel.selectedText { text -> clipboard.setText(AnnotatedString(text)) }
                     },
@@ -805,7 +810,8 @@ fun ConversationScreen(
                                 ConversationSelectionMode.LongPress.SELECT_TEXT,
                         showDetails = state.showTransactionDetails,
                         card = !state.repliable && !item.outgoing,
-                        lastInGroup = !BubbleGrouping.continues(item, newer),
+                        // The star sits in the time line, so a starred bubble always has one.
+                        lastInGroup = item.message?.starred == true || !BubbleGrouping.continues(item, newer),
                         expanded = expandedId == item.id,
                         activeSims = state.activeSims,
                         attachments = attachmentsByMessage[item.id].orEmpty(),
@@ -1136,9 +1142,12 @@ private fun ConversationSelectionBar(
     /** The MMS attachments of [singleItem]; empty for a plain SMS or a multi-selection. */
     singleItemAttachments: List<AttachmentEntity>,
     order: List<MessageSelectionAction>,
+    /** Every selected message is starred: the star action then removes it. */
+    allStarred: Boolean,
     onClose: () -> Unit,
     onExitTextSelection: () -> Unit,
     onDelete: () -> Unit,
+    onStar: () -> Unit,
     onCopy: () -> Unit,
     onCopySelectedText: (String) -> Unit,
     onForward: () -> Unit,
@@ -1183,6 +1192,14 @@ private fun ConversationSelectionBar(
                         onClick = { textCopy.text?.let(onCopySelectedText) },
                         enabled = textCopy.text != null,
                     )
+                }
+            }
+
+            MessageSelectionAction.STAR -> {
+                if (allStarred) {
+                    SelectionActionSpec(stringResource(R.string.action_unstar), Icons.Filled.Star, onStar)
+                } else {
+                    SelectionActionSpec(stringResource(R.string.action_star), Icons.Outlined.StarBorder, onStar)
                 }
             }
 
@@ -1665,7 +1682,7 @@ private fun MessageBubble(
     }
 }
 
-/** The time, the SIM mark on a dual-SIM phone, and the delivery tick of a sent message. */
+/** The time, the star, the SIM mark on a dual-SIM phone, and the delivery tick of a sent message. */
 @Composable
 private fun BubbleTimeLine(
     item: ConversationItem,
@@ -1679,6 +1696,7 @@ private fun BubbleTimeLine(
             style = MaterialTheme.typography.labelSmall,
             color = metaColor,
         )
+        if (item.message?.starred == true) StarredMark(tint = metaColor)
         BubbleSimIcon(
             sim = BubbleSimIndicators.forItem(item, activeSims),
             tint = metaColor,
@@ -1688,6 +1706,20 @@ private fun BubbleTimeLine(
             tint = metaColor,
         )
     }
+}
+
+/** The small star beside a starred message's time; it grows with the time label's text size. */
+@Composable
+private fun StarredMark(tint: Color) {
+    val labelSize = MaterialTheme.typography.labelSmall.fontSize
+    val iconSize = with(LocalDensity.current) { (labelSize * 1.3f).toDp() }
+    Spacer(Modifier.width(4.dp))
+    Icon(
+        imageVector = Icons.Filled.Star,
+        contentDescription = stringResource(R.string.message_starred),
+        tint = tint,
+        modifier = Modifier.size(iconSize),
+    )
 }
 
 @Composable

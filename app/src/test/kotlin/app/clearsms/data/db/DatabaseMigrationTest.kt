@@ -26,9 +26,10 @@ class DatabaseMigrationTest {
             )
             close()
         }
-        helper.runMigrationsAndValidate(TEST_DB, 27, true).query("SELECT body FROM messages").use { cursor ->
+        helper.runMigrationsAndValidate(TEST_DB, 27, true).query("SELECT body, starred FROM messages").use { cursor ->
             assertThat(cursor.moveToFirst()).isTrue()
             assertThat(cursor.getString(0)).isEqualTo("hello")
+            assertThat(cursor.getInt(1)).isEqualTo(0)
         }
     }
 

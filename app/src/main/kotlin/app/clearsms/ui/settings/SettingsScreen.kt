@@ -2956,6 +2956,7 @@ private fun messageSortOrderLabel(order: MessageSortOrder): String =
 fun MessageSelectionAction.labelRes(): Int =
     when (this) {
         MessageSelectionAction.COPY -> R.string.action_copy_message
+        MessageSelectionAction.STAR -> R.string.action_star
         MessageSelectionAction.DELETE -> R.string.ui_action_delete
         MessageSelectionAction.MORE_DETAILS -> R.string.action_message_details
         MessageSelectionAction.FORWARD -> R.string.action_forward_message
@@ -2966,7 +2967,7 @@ fun MessageSelectionAction.labelRes(): Int =
         MessageSelectionAction.SAVE_ATTACHMENT -> R.string.action_save_attachment
     }
 
-/** Row summary: the actions that sit in the bar, in order ("Copy message, Delete, More details"). */
+/** Row summary: the actions that sit in the bar, in order ("Copy message, Star, Delete"). */
 @Composable
 private fun selectionActionOrderSummary(ordered: List<MessageSelectionAction>): String {
     val inline = ordered.take(ConversationSelectionBarLayout.INLINE_SLOTS).map { stringResource(it.labelRes()) }

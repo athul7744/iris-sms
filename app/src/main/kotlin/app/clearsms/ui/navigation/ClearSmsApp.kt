@@ -68,6 +68,7 @@ import app.clearsms.ui.finance.FinanceScreen
 import app.clearsms.ui.inbox.ArchivedScreen
 import app.clearsms.ui.inbox.BinScreen
 import app.clearsms.ui.inbox.InboxScreen
+import app.clearsms.ui.inbox.StarredScreen
 import app.clearsms.ui.onboarding.OnboardingScreen
 import app.clearsms.ui.rules.RuleWizardScreen
 import app.clearsms.ui.rules.RulesScreen
@@ -484,6 +485,7 @@ private fun MainScaffold(
                     onSettings = { navController.navigate(Routes.SETTINGS) },
                     onCreateRule = { sender, body -> navController.navigate(Routes.ruleWizard(sender, body)) },
                     onOpenArchived = { navController.navigate(Routes.ARCHIVED) },
+                    onOpenStarred = { navController.navigate(Routes.STARRED) },
                     onWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
                     onOpenRelease = { version -> ExternalLinks.open(context, releasePage.format(version)) },
                 )
@@ -491,6 +493,14 @@ private fun MainScaffold(
             composable(Routes.ARCHIVED) {
                 ArchivedScreen(
                     onOpenThread = { threadId -> navController.navigate(Routes.conversation(threadId)) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.STARRED) {
+                StarredScreen(
+                    onOpenMessage = { threadId, messageId ->
+                        navController.navigate(Routes.conversation(threadId, messageId))
+                    },
                     onBack = { navController.popBackStack() },
                 )
             }
