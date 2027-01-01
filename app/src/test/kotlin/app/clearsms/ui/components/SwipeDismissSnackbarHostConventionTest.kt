@@ -30,7 +30,7 @@ class SwipeDismissSnackbarHostConventionTest {
     fun `no screen wires a bare SnackbarHost into its scaffold`() {
         val offenders =
             kotlinSources()
-                .filterNot { it.path.endsWith(componentFile) }
+                .filterNot { it.invariantSeparatorsPath.endsWith(componentFile) }
                 .filter { file ->
                     file
                         .readText()

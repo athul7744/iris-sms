@@ -77,7 +77,7 @@ class SystemBarInsetOwnershipConventionTest {
                 .walkTopDown()
                 .filter { it.extension == "kt" }
                 .filter { file -> forbidden.any { file.readText().contains(it) } }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).containsExactlyElementsIn(allowed)
     }
@@ -115,7 +115,7 @@ class SystemBarInsetOwnershipConventionTest {
                 .walkTopDown()
                 .filter { it.extension == "kt" }
                 .filter { file -> forbidden.any { file.readText().contains(it) } }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).containsExactlyElementsIn(allowed)
     }
@@ -129,7 +129,7 @@ class SystemBarInsetOwnershipConventionTest {
                 .walkTopDown()
                 .filter { it.extension == "kt" }
                 .filter { it.readText().contains("contentWindowInsets") }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).containsExactly("ui/navigation/ClearSmsApp.kt")
     }

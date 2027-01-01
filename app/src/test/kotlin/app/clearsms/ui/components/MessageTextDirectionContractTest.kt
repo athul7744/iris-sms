@@ -52,7 +52,7 @@ class MessageTextDirectionContractTest {
                 .walkTopDown()
                 .filter { it.isFile && it.extension == "kt" && it.name != "MessageTextDirection.kt" }
                 .filter { it.readText().contains("import androidx.compose.ui.text.style.TextDirection") }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertWithMessage("only MessageTextDirection may choose a TextDirection").that(offenders).isEmpty()
         val mechanism = source("ui/components/MessageTextDirection.kt")
@@ -117,7 +117,7 @@ class MessageTextDirectionContractTest {
                 .walkTopDown()
                 .filter { it.isFile && it.extension == "kt" }
                 .filter { it.readText().contains("LocalLayoutDirection provides") }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).isEmpty()
     }

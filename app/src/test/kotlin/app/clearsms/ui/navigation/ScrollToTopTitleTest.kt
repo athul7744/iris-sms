@@ -110,7 +110,7 @@ class ScrollToTopTitleTest {
                     val text = file.readText()
                     text.contains("collapsedFraction") ||
                         (file.parentFile.name in tabDirs && text.contains("animateScrollToItem("))
-                }.map { it.relativeTo(srcRoot).path }
+                }.map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).isEmpty()
     }

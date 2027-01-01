@@ -87,7 +87,7 @@ class UserVisibleLabelConventionTest {
             .walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             // The diagnostic report is developer-facing and English by design.
-            .filterNot { it.path.contains("/diagnostics/") }
+            .filterNot { it.invariantSeparatorsPath.contains("/diagnostics/") }
 
     private fun literalBranches(
         path: String,

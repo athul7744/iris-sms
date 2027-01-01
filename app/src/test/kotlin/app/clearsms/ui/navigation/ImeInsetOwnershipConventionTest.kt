@@ -31,7 +31,8 @@ import java.io.File
  * Fields inside AlertDialogs (block list, signature, transaction note) live
  * in their OWN windows where decorFitsSystemWindows stays true, so the
  * framework still resizes/pans them above the keyboard - they need, and get,
- * nothing from the shell.
+ * nothing from the shell. An AppSheet has its own window too, and Material's
+ * sheet lifts itself above the keyboard.
  */
 class ImeInsetOwnershipConventionTest {
     private val srcRoot = File("src/main/kotlin/app/clearsms")
@@ -77,7 +78,7 @@ class ImeInsetOwnershipConventionTest {
                 .walkTopDown()
                 .filter { it.extension == "kt" }
                 .filter { it.readText().contains("imePadding(") }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).containsExactly("ui/navigation/ClearSmsApp.kt")
     }
@@ -92,17 +93,23 @@ class ImeInsetOwnershipConventionTest {
         // The shared search box is a component too: its call sites are matched
         // instead, so each screen using it must be shell-hosted.
         val componentFiles = setOf("ui/components/MessageComposerBar.kt", "ui/components/SearchField.kt", "ui/components/AppTextField.kt")
+        // Forms with no screen of their own, shown in an AppSheet.
+        val sheetFiles = setOf("ui/alerts/DueForm.kt")
         val shell = source("ui/navigation/ClearSmsApp.kt")
         val fieldFiles =
             File(srcRoot, "ui")
                 .walkTopDown()
                 .filter { it.extension == "kt" }
                 .filter { textFieldCall.containsMatchIn(it.readText()) }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(fieldFiles).isNotEmpty()
         for (path in fieldFiles) {
             if (path in componentFiles) continue
+            if (path in sheetFiles) {
+                assertThat(source(path)).contains("AppSheet(")
+                continue
+            }
             val screenComposable = File(path).nameWithoutExtension
             assertThat(shell).contains("$screenComposable(")
         }

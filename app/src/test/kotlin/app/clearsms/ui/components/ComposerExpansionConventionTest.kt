@@ -54,7 +54,7 @@ class ComposerExpansionConventionTest {
                 .filter { file ->
                     val text = file.readText()
                     text.contains("ComposerExpansion") || text.contains("OpenInFull") || text.contains("CloseFullscreen")
-                }.map { it.relativeTo(srcRoot).path }
+                }.map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(offenders).containsExactlyElementsIn(allowed)
     }

@@ -41,7 +41,7 @@ class ComposerBarContractTest {
                 .walkTopDown()
                 .filter { it.extension == "kt" }
                 .filter { it.readText().contains("fun MessageComposerBar(") }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .toList()
         assertThat(definitions).containsExactly("ui/components/MessageComposerBar.kt")
     }

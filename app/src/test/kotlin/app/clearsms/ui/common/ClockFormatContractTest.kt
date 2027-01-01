@@ -32,7 +32,7 @@ class ClockFormatContractTest {
         root
             .walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
-            .associate { it.relativeTo(root).path to it.readText() }
+            .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
 
     /**
      * Any date/time pattern string carrying an hour-and-minute clock

@@ -65,7 +65,7 @@ class DiagnosticLogConventionTest {
             .walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             // The logger's own definition is not a call site.
-            .filterNot { it.path.contains("/diagnostics/Diag.kt") }
+            .filterNot { it.invariantSeparatorsPath.contains("/diagnostics/Diag.kt") }
 
     /** Every `Diag.x(` call with the text between its balanced parentheses. */
     private fun calls(): List<Call> = sources().flatMap { file -> callsIn(file, file.readText()) }.toList()

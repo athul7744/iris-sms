@@ -106,7 +106,7 @@ class NotificationSectionConventionTest {
                 .filter { it.isFile && it.extension == "kt" }
                 .filterNot { it.parentFile.name == "notification" && it.name.endsWith("Notifier.kt") }
                 .filter { postsNotifications(it.readText()) }
-                .map { it.relativeTo(srcRoot).path }
+                .map { it.relativeTo(srcRoot).invariantSeparatorsPath }
                 .filterNot { it in exempt }
                 .toList()
         assertWithMessage(
