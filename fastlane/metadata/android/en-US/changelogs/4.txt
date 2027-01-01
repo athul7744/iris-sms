@@ -1,0 +1,10 @@
+- Hold a message or a conversation and everything you can do with it opens right at your finger
+- Copy only a part of a message. Codes, amounts, references, numbers and links take one tap, or select any words you like
+- Swipe to delete now removes the whole conversation, and Undo brings it back
+- Codes that Iris deletes for you are now gone from the phone too. Starred ones stay
+- A passport on its way by Speed Post shows in Due
+- A date you add to Due yourself shows as a date, not as a bill
+- Restoring a backup keeps the messages you sent on your side, your card limits and your reminders, and shows nothing twice. Make a new backup after this update, because older ones don't say who wrote a message
+- Tap a chosen filter in Due again to see everything
+- Settings hides what can't work with your other choices, and says more clearly what each one does
+- The Important and Unknown filters are gone from the inbox. Their messages are still under All

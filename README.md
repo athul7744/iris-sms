@@ -66,6 +66,8 @@ your phone and open it. It needs Android 6 or later.
   with a retry. A failed picture message says why.
 - **Organise conversations** - star a message to find it again, pin, archive and mute
   conversations, block senders or keywords, and recover deleted messages from a 30-day recycle bin.
+- **Everything at your finger** - hold a message or a conversation and its actions open
+  right there, grouped by what they do.
 - **Copy part of a message** - one tap for a code, amount, reference, number or link, or select
   any words you like.
 - **Search** - full-text search over messages, contacts and sender names, with category
@@ -79,7 +81,7 @@ your phone and open it. It needs Android 6 or later.
   or at 9 in the morning the day before. Add any message to Due yourself, or correct what
   Iris read from it.
 - **OTP handling** - big OTP notifications with Copy and Delete, optional auto-copy, and
-  configurable auto-delete (24h / 3d / 7d / never).
+  auto-delete after a day, a few days, a week, or one or three months. Starred codes stay.
 - **Scam awareness** - heuristic flagging of likely scam/fraud messages.
 - **App lock** - an optional lock on the whole app with your phone's screen lock,
   a hidden preview in recent apps, and optional hidden message text in notifications.

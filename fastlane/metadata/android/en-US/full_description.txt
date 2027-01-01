@@ -20,6 +20,7 @@ Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone.
 <b>Messaging</b><ul>
 <li>Full SMS send and receive (default-SMS-app role), MMS send and receive with on-device image compression.</li>
 <li>Dual-SIM support, message scheduling, drafts, delivery reports, pinned conversations, starred messages.</li>
+<li>Hold a message or a conversation for all its actions. Copy one code, amount or number out of a message, or any words.</li>
 <li>Recycle bin with 30-day retention, undo for delete and archive, blocked senders and keywords.</li>
 </ul>
 

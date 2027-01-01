@@ -101,7 +101,7 @@ class DatabaseMigrationTest {
                 26 to "48079bda50a032234626ca8f6c9a8078",
                 // 1.1.0
                 27 to "50ccd19544cbd147f5b614d73b0c91f1",
-                // 1.2.0
+                // 1.2.0 and 1.3.0
                 28 to "f59556c4e48c9fdaa72d08719e15df9f",
             )
     }

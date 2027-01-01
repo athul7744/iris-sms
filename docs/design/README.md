@@ -19,5 +19,5 @@ The drawings show some details the app does not have yet:
 - New message: Often texted.
 - Search: the yearly total for a shop.
 
-The app has these, and the page does not draw them yet: Starred, Add to Due, and
-the walkthrough on first start.
+The app has these, and the page does not draw them yet: Starred, Add to Due, the
+menu on a held message, Copy part, and the walkthrough on first start.
