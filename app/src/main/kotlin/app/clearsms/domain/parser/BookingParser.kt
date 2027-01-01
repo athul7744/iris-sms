@@ -33,6 +33,15 @@ class BookingParser {
         return ParsedReminder(type = ReminderType.TRAVEL, dueDate = date, label = label(kind, BookingText.read(kind, text)))
     }
 
+    /** The first date written anywhere in [text], and where it stands. */
+    internal fun firstDate(
+        text: String,
+        anchor: LocalDate,
+    ): Pair<IntRange, LocalDate>? =
+        ANY_DATE.findAll(text).firstNotNullOfOrNull { match ->
+            dates.parseDate(plainDate(match.groupValues[1]), anchor)?.let { match.range to it }
+        }
+
     private fun bookingDate(
         kind: DueKind,
         text: String,
@@ -149,6 +158,8 @@ class BookingParser {
                 "$MONTHS \\d{1,2},? \\d{4}(?!\\d)))"
 
         const val TIME = "\\d{1,2}(?:[:.]\\d{2})?\\s?(?:[ap]\\.?m\\.?|hrs)?"
+
+        val ANY_DATE = Regex("(?i)$DATE")
 
         val CHECK_IN_DATES =
             listOf(

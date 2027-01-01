@@ -104,6 +104,26 @@ class DueEditorTest {
         }
 
     @Test
+    fun `a title comes from the words before the day`() =
+        runBlocking {
+            val picnic = editor.draft(receive("Picnic by the lake on ${dated("d MMMM")} at 4 pm? Bring Rs 300 for the boat"))!!
+            assertThat(picnic.title).isEqualTo("Picnic by the lake")
+            assertThat(picnic.date).isEqualTo(visit)
+            assertThat(picnic.time).isEqualTo(LocalTime.of(16, 0))
+
+            val weekday = editor.draft(receive("Hi! Football practice this Sunday at 7 AM"))!!
+            assertThat(weekday.title).isEqualTo("Football practice")
+            assertThat(weekday.date).isEqualTo(
+                today.with(
+                    java.time.temporal.TemporalAdjusters
+                        .next(java.time.DayOfWeek.SUNDAY),
+                ),
+            )
+            // Nothing before the day to go by: the form uses who sent it.
+            assertThat(editor.draft(receive("Tomorrow at 5 PM works"))!!.title).isNull()
+        }
+
+    @Test
     fun `tomorrow is read, and a message with no date leaves it to the user`() =
         runBlocking {
             assertThat(editor.draft(receive("Dinner tomorrow at 8 PM?"))!!.date).isEqualTo(today.plusDays(1))
