@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "brands": [
     {
       "key": "hdfc",
@@ -1756,6 +1756,426 @@
       ],
       "aliases": [
         "GOOGLE"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "uber",
+      "name": "Uber",
+      "category": "TRAVEL",
+      "color": "#000000",
+      "monogram": "U",
+      "senders": [
+        "INUBER",
+        "INDUBR",
+        "UBERIN"
+      ],
+      "aliases": [
+        "UBER"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "netflix",
+      "name": "Netflix",
+      "category": "OTHER",
+      "color": "#E50914",
+      "monogram": "N",
+      "senders": [
+        "NETFLX"
+      ],
+      "aliases": [
+        "NETFLIX"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "bookmyshow",
+      "name": "BookMyShow",
+      "category": "OTHER",
+      "color": "#C4242B",
+      "monogram": "B",
+      "senders": [
+        "BMSHOW",
+        "BOOKMY"
+      ],
+      "aliases": [
+        "BOOKMYSHOW"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "oyo",
+      "name": "OYO",
+      "category": "TRAVEL",
+      "color": "#EE2E24",
+      "monogram": "O",
+      "senders": [
+        "OYORMS",
+        "OYOHTL",
+        "OYOHMS"
+      ],
+      "aliases": [
+        "OYO ROOMS",
+        "OYO HOTELS AND HOMES"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "zerodha",
+      "name": "Zerodha",
+      "category": "INVESTMENT",
+      "color": "#387ED1",
+      "monogram": "Z",
+      "senders": [
+        "ZRODHA",
+        "ZERCAP"
+      ],
+      "aliases": [
+        "ZERODHA",
+        "ZERODHA BROKING"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "burgerking",
+      "name": "Burger King",
+      "category": "ECOMMERCE",
+      "color": "#D62300",
+      "monogram": "BK",
+      "senders": [
+        "BGKING",
+        "BURKNG",
+        "BRGKNG"
+      ],
+      "aliases": [
+        "BURGER KING"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "kfc",
+      "name": "KFC",
+      "category": "ECOMMERCE",
+      "color": "#F40027",
+      "monogram": "K",
+      "senders": [
+        "KFCOTP",
+        "KFCIND"
+      ],
+      "aliases": [
+        "KFC"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "mcdonalds",
+      "name": "McDonald's",
+      "category": "ECOMMERCE",
+      "color": "#DA291C",
+      "monogram": "M",
+      "senders": [
+        "MCDELY",
+        "MCDNLD",
+        "MCDLVY"
+      ],
+      "aliases": [
+        "MCDONALDS",
+        "MCDONALD'S"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "starbucks",
+      "name": "Starbucks",
+      "category": "ECOMMERCE",
+      "color": "#006241",
+      "monogram": "S",
+      "senders": [
+        "SBUXIN",
+        "SBUXTX"
+      ],
+      "aliases": [
+        "STARBUCKS",
+        "TATA STARBUCKS"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "ikea",
+      "name": "IKEA",
+      "category": "ECOMMERCE",
+      "color": "#0058A3",
+      "monogram": "IK",
+      "senders": [
+        "IKEAIN",
+        "IKEADL",
+        "IKEACX"
+      ],
+      "aliases": [
+        "IKEA"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "dunzo",
+      "name": "Dunzo",
+      "category": "DELIVERY",
+      "color": "#00D290",
+      "monogram": "D",
+      "senders": [
+        "DUNZOI",
+        "DUNZOB"
+      ],
+      "aliases": [
+        "DUNZO"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "razorpay",
+      "name": "Razorpay",
+      "category": "WALLET",
+      "color": "#0C2451",
+      "monogram": "R",
+      "senders": [
+        "RZRPAY"
+      ],
+      "aliases": [
+        "RAZORPAY"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "whatsapp",
+      "name": "WhatsApp",
+      "category": "OTHER",
+      "color": "#25D366",
+      "monogram": "W",
+      "senders": [
+        "WHATSAPP"
+      ],
+      "aliases": [
+        "WHATSAPP"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "dhl",
+      "name": "DHL",
+      "category": "DELIVERY",
+      "color": "#D40511",
+      "monogram": "DHL",
+      "senders": [
+        "DHLEXP",
+        "DHLIND"
+      ],
+      "aliases": [
+        "DHL"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "blinkit",
+      "name": "Blinkit",
+      "category": "ECOMMERCE",
+      "color": "#0C831F",
+      "monogram": "B",
+      "senders": [
+        "BLNKIT",
+        "GROFER",
+        "GROFFR"
+      ],
+      "aliases": [
+        "BLINKIT",
+        "GROFERS"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "zepto",
+      "name": "Zepto",
+      "category": "ECOMMERCE",
+      "color": "#5E2E8C",
+      "monogram": "Z",
+      "senders": [
+        "ZEPTON",
+        "ZEPTOO"
+      ],
+      "aliases": [
+        "ZEPTO",
+        "KIRANAKART"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "rapido",
+      "name": "Rapido",
+      "category": "TRAVEL",
+      "color": "#B98900",
+      "monogram": "R",
+      "senders": [
+        "RAPIDO",
+        "ROPPEN"
+      ],
+      "aliases": [
+        "RAPIDO",
+        "ROPPEN TRANSPORTATION"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "redbus",
+      "name": "redBus",
+      "category": "TRAVEL",
+      "color": "#D84E55",
+      "monogram": "rB",
+      "senders": [
+        "REDBUS"
+      ],
+      "aliases": [
+        "REDBUS"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "makemytrip",
+      "name": "MakeMyTrip",
+      "category": "TRAVEL",
+      "color": "#EB2026",
+      "monogram": "my",
+      "senders": [
+        "MMTRIP",
+        "MMTAPP"
+      ],
+      "aliases": [
+        "MAKEMYTRIP"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "ixigo",
+      "name": "ixigo",
+      "category": "TRAVEL",
+      "color": "#D9541E",
+      "monogram": "ix",
+      "senders": [
+        "IXIGOO",
+        "MIXIGO",
+        "OIXIGO"
+      ],
+      "aliases": [
+        "IXIGO",
+        "LE TRAVENUES"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "urbancompany",
+      "name": "Urban Company",
+      "category": "OTHER",
+      "color": "#1A1A1A",
+      "monogram": "UC",
+      "senders": [
+        "URBCOM",
+        "UCOMPY",
+        "URBCLP"
+      ],
+      "aliases": [
+        "URBAN COMPANY",
+        "URBANCLAP"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "nykaa",
+      "name": "Nykaa",
+      "category": "ECOMMERCE",
+      "color": "#E80071",
+      "monogram": "N",
+      "senders": [
+        "NYKAAA",
+        "NYKAAD",
+        "INYKAA"
+      ],
+      "aliases": [
+        "NYKAA"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "groww",
+      "name": "Groww",
+      "category": "INVESTMENT",
+      "color": "#00916E",
+      "monogram": "G",
+      "senders": [
+        "GROWWB",
+        "GROWWI",
+        "GROWWM"
+      ],
+      "aliases": [
+        "GROWW"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "practo",
+      "name": "Practo",
+      "category": "HEALTH",
+      "color": "#14BEF0",
+      "monogram": "P",
+      "senders": [
+        "PRACTO",
+        "IPRCTO"
+      ],
+      "aliases": [
+        "PRACTO"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "decathlon",
+      "name": "Decathlon",
+      "category": "ECOMMERCE",
+      "color": "#3643BA",
+      "monogram": "D",
+      "senders": [
+        "DCTHLN"
+      ],
+      "aliases": [
+        "DECATHLON"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "ajio",
+      "name": "AJIO",
+      "category": "ECOMMERCE",
+      "color": "#2C4152",
+      "monogram": "A",
+      "senders": [
+        "AJIOIN",
+        "AJIOBZ"
+      ],
+      "aliases": [
+        "AJIO"
+      ],
+      "is_issuer": false
+    },
+    {
+      "key": "lenskart",
+      "name": "Lenskart",
+      "category": "ECOMMERCE",
+      "color": "#00008B",
+      "monogram": "L",
+      "senders": [
+        "LNSKRT",
+        "LENSKT",
+        "LNKART"
+      ],
+      "aliases": [
+        "LENSKART"
       ],
       "is_issuer": false
     }

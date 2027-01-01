@@ -154,12 +154,13 @@ Each entry looks like:
 
 ## Bundled sender logos
 
-The APK ships real logo artwork for 27 of the curated brands under
-`app/src/main/assets/logos/` (~180 KB total, PNG, max 256 px). The images
+The APK ships real logo artwork for 52 of the curated brands under
+`app/src/main/assets/logos/` (~330 KB total, PNG, max 256 px). The images
 are assembled by [`scripts/build_logo_pack.py`](../scripts/build_logo_pack.py)
 `--bundle` from the latest commits of two MIT-licensed projects
 ([auraveni/global-bank-logos](https://github.com/auraveni/global-bank-logos)
-and [cashfree/payments-icons-library](https://github.com/cashfree/payments-icons-library));
+and [cashfree/payments-icons-library](https://github.com/cashfree/payments-icons-library)),
+and from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0), drawn in one brand colour;
 the exact commits each build used are recorded in the manifest, so the
 committed asset set stays traceable.
 Per-file provenance lives in `app/src/main/assets/logos/MANIFEST.md`; the
