@@ -2,6 +2,7 @@ package app.clearsms.notification
 
 import android.app.Notification
 import android.content.Context
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -102,6 +103,18 @@ class OtpNotifierLockscreenTest {
     fun `copy and delete are always present, before the chosen action`() {
         val actions = build(setOf(NotificationAction.SHARE_OTP)).actions.orEmpty()
         assertThat(actions.map { it.title.toString() }).containsExactly("Copy", "Delete", "Share").inOrder()
+    }
+
+    @Test
+    fun `the collapsed view has a copy button, and the opened one leaves it to the buttons below`() {
+        val notification = build()
+        val collapsed = notification.contentView.apply(context, FrameLayout(context))
+        val opened = notification.bigContentView.apply(context, FrameLayout(context))
+
+        assertThat(collapsed.findViewById<View>(app.clearsms.R.id.otp_copy).hasOnClickListeners()).isTrue()
+        assertThat(opened.findViewById<View>(app.clearsms.R.id.otp_copy)).isNull()
+        // Android would add a copy chip of its own to the opened view.
+        assertThat(NotificationCompat.getAllowSystemGeneratedContextualActions(notification)).isFalse()
     }
 
     @Test

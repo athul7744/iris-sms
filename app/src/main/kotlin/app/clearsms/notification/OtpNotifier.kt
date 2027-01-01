@@ -56,6 +56,10 @@ import javax.inject.Singleton
  * word OTP (tried on One UI 8: a spaced code, or a code alone, gets none).
  * [plainText] marks the code so TalkBack still reads it digit by digit.
  *
+ * ONE COPY BUTTON IN EACH VIEW: the collapsed notification has its own small
+ * one, and the opened one has Copy among its buttons, so the chip Android
+ * adds there for a code it found is turned off.
+ *
  * LOCKSCREEN: the OTP digits are in the text, so the notification is
  * [NotificationCompat.VISIBILITY_PRIVATE] with a digit-free public version
  * ("New OTP from <sender>"). This is the default with no setting - leaking
@@ -139,8 +143,12 @@ class OtpNotifier
                     .setContentText(plainText(otp, context.getString(R.string.otp_from, senderName)))
                     .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                     .setColor(ContextCompat.getColor(context, R.color.notif_accent_messages))
-                    .setCustomContentView(codeView(R.layout.notification_otp, otp, senderName, notificationFontSp(displaySize)))
-                    .setCustomBigContentView(
+                    .setAllowSystemGeneratedContextualActions(false)
+                    .setCustomContentView(
+                        codeView(R.layout.notification_otp, otp, senderName, notificationFontSp(displaySize)).apply {
+                            setOnClickPendingIntent(R.id.otp_copy, otpAction(OtpActionReceiver.ACTION_COPY, message, otp))
+                        },
+                    ).setCustomBigContentView(
                         codeView(R.layout.notification_otp_big, otp, senderName, expandedFontSp(displaySize))
                             .apply {
                                 if (hideBody) {

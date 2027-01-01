@@ -1,6 +1,7 @@
 - Star a message and find it again with the star at the top of the inbox
 - Add a message to Due yourself, or correct what Iris read from it
 - A reminder with no time comes at 9 in the morning instead of midnight, also when the message came late
+- A folded code notification has a small Copy button, and the opened one no longer shows two
 - Archived opens from the three-dot menu, and loads fast however much is in it
 - A friendlier start: a short look around with the Iris rainbow
 - Order updates from shops go to Updates, not Offers
