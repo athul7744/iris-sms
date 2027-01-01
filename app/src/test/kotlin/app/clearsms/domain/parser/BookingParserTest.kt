@@ -121,6 +121,13 @@ class BookingParserTest {
         )
         assertBooking(
             "VM-SAMPLE",
+            "Dear SAMPLE NAME, appointment at\nPSK Sampletown \nBATCH 2 SEQ 4\n20-0000000000\nREISSUE Tatkaal\n" +
+                "DT 12/01/27 Report at 10:15 AM\nFEE 1000 -PassportSP",
+            LocalDate.of(2027, 1, 12),
+            "Appointment \u00b7 PSK Sampletown \u00b7 10:15",
+        )
+        assertBooking(
+            "VM-SAMPLE",
             "Your interview is scheduled on 12-Jan-2027 at 2:30 PM.",
             LocalDate.of(2027, 1, 12),
             "Appointment \u00b7 14:30",

@@ -299,15 +299,35 @@
     <string name="rule_wizard_test_no_match">No match</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to Iris SMS</string>
-    <string name="onboarding_welcome_body">Your inbox, organized. Messages are categorized, transactions tracked and OTPs surfaced - entirely on this device. No servers, no ads, no tracking.</string>
+    <string name="onboarding_welcome_title">Hi, welcome to Iris</string>
+    <string name="onboarding_welcome_body">Your texts, sorted and easy to read. Everything stays on your phone.</string>
     <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_show_around">Show me around</string>
+    <string name="onboarding_skip_tour">Skip the tour</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_inbox_title">Your people come first</string>
+    <string name="onboarding_inbox_body">Friends, codes, bank alerts and offers each get their own place.</string>
+    <string name="onboarding_money_title">See where your money goes</string>
+    <string name="onboarding_money_body">Iris adds up your spending from your bank\'s messages.</string>
+    <string name="onboarding_due_title">Never miss a date</string>
+    <string name="onboarding_due_body">Iris finds bills, trips and parcels in your messages and reminds you in time.</string>
+    <string name="onboarding_example_friend">Maya</string>
+    <string name="onboarding_example_friend_text">Dinner on Sunday?</string>
+    <string name="onboarding_example_code">Your code</string>
+    <string name="onboarding_example_offer">Offers</string>
+    <string name="onboarding_example_offer_text">Out of the way until you want them</string>
+    <string name="onboarding_example_parcel">Parcel</string>
+    <string name="onboarding_example_parcel_when">Arrives tomorrow</string>
+    <string name="onboarding_example_bill">Electricity bill</string>
+    <string name="onboarding_example_bill_when">Due in 3 days</string>
+    <string name="onboarding_example_trip">Train home</string>
+    <string name="onboarding_example_trip_when">Friday, 18:30</string>
     <string name="onboarding_default_sms_title">Make Iris SMS your SMS app</string>
     <string name="onboarding_default_sms_body">To receive and send messages, Iris SMS must be your default SMS app. You can switch back at any time.</string>
     <string name="onboarding_set_default">Set as default</string>
-    <string name="onboarding_sync_title">Organizing your inbox</string>
-    <string name="onboarding_sync_body">Importing and categorizing your existing messages. This continues in the background.</string>
-    <string name="onboarding_theme_title">Pick a theme</string>
+    <string name="onboarding_sync_title">Sorting your messages</string>
+    <string name="onboarding_sync_body">You can start using Iris now. This carries on by itself.</string>
+    <string name="onboarding_theme_title">Pick your look</string>
     <string name="onboarding_theme_body">You can change this any time in Settings.</string>
     <string name="onboarding_read_title">Import your messages</string>
     <string name="onboarding_read_body">Iris SMS needs to read your messages to sort them. They never leave your phone.</string>
@@ -316,7 +336,7 @@
     <string name="inbox_notifications_permission">Turn on notifications to see new messages and codes</string>
     <string name="inbox_notifications_grant">Turn on</string>
     <string name="onboarding_skip">Skip for now</string>
-    <string name="onboarding_done">Done</string>
+    <string name="onboarding_done">Open my inbox</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
