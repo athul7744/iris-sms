@@ -1,6 +1,6 @@
 package app.clearsms.ui.components
 
-import androidx.compose.ui.geometry.Offset
+import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 import java.io.File
@@ -111,36 +111,12 @@ class SwipeDismissSnackbarHostConventionTest {
     }
 
     @Test
-    fun `the snackbar background is translucent`() {
-        assertWithMessage("snackbar opacity should let the message underneath show through")
-            .that(SNACKBAR_CONTAINER_ALPHA)
-            .isLessThan(1f)
-        // A floor remains: below roughly half, the bar stops reading as a
-        // surface at all and the text has nothing to sit on, shadow or not.
-        assertWithMessage("the bar must still read as a surface")
-            .that(SNACKBAR_CONTAINER_ALPHA)
-            .isAtLeast(0.5f)
-    }
+    fun `the snackbar background is solid`() {
+        val source = File(srcRoot, componentFile).readText()
 
-    @Test
-    fun `text carries a shadow whenever the background alone cannot guarantee contrast`() {
-        // The two are a pair: this level of transparency is only readable
-        // because the label and action are haloed. If the shadow ever goes,
-        // the alpha has to go back up with it.
-        val shadow = snackbarTextShadow()
-
-        assertWithMessage("a translucent bar needs haloed text")
-            .that(SNACKBAR_CONTAINER_ALPHA < 0.85f)
-            .isTrue()
-        assertWithMessage("the halo must actually be drawn")
-            .that(shadow.blurRadius)
-            .isGreaterThan(0f)
-        assertWithMessage("the halo must be dark enough to lift light glyphs off a pale background")
-            .that(shadow.color.alpha)
-            .isAtLeast(0.5f)
-        assertWithMessage("a halo reads better than a drop shadow at label sizes")
-            .that(shadow.offset)
-            .isEqualTo(Offset.Zero)
+        // A see-through bar mixes its words with the row underneath.
+        assertThat(source).contains("containerColor = MaterialTheme.colorScheme.inverseSurface,")
+        assertThat(source).doesNotContain("alpha")
     }
 
     @Test
@@ -165,15 +141,10 @@ class SwipeDismissSnackbarHostConventionTest {
     fun `the host sets its own container and content colours together`() {
         val source = File(srcRoot, componentFile).readText()
 
-        // A translucent container with the default content colour would be a
-        // contrast bug waiting to happen, so both are set explicitly.
-        assertWithMessage("container colour must apply the alpha")
-            .that(source)
-            .contains("copy(alpha = SNACKBAR_CONTAINER_ALPHA)")
         assertWithMessage("content colour must be set alongside the container")
             .that(source)
             .contains("contentColor =")
-        assertWithMessage("the action label needs a colour that survives the transparency")
+        assertWithMessage("the action label needs a colour that reads on the bar")
             .that(source)
             .contains("actionColor =")
     }
