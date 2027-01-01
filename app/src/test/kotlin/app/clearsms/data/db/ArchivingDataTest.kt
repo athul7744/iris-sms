@@ -13,9 +13,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Archiving is on by default, the DAO feeds the inbox's Archived row one sender per thread, and unarchiving deletes nothing. */
+/** Archiving is on by default, the count is one per archived thread, and unarchiving deletes nothing. */
 @RunWith(RobolectricTestRunner::class)
-class ArchivedInboxRowDataTest {
+class ArchivingDataTest {
     @Test
     fun `archiving is on by default`() =
         runBlocking {
@@ -26,7 +26,7 @@ class ArchivedInboxRowDataTest {
         }
 
     @Test
-    fun `archived senders are one per archived thread, newest first, live rows only`() =
+    fun `the count is one per archived thread, live rows only`() =
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val db =
@@ -62,8 +62,6 @@ class ArchivedInboxRowDataTest {
                 // Thread 4 is binned entirely: it represents nothing.
                 dao.insert(msg(6, thread = 4, archived = true, deletedAt = 10L))
 
-                assertThat(dao.observeArchivedSenders(limit = 20).first()).containsExactly("SENDER2", "SENDER1").inOrder()
-                assertThat(dao.observeArchivedSenders(limit = 1).first()).containsExactly("SENDER2")
                 assertThat(dao.observeArchivedCount().first()).isEqualTo(2)
 
                 // Turning archiving off: every flag clears (stray ones on
@@ -73,7 +71,6 @@ class ArchivedInboxRowDataTest {
                 assertThat(dao.unarchiveAll()).isEqualTo(5)
                 assertThat(dao.anyArchivedFlag()).isFalse()
                 assertThat(dao.observeArchivedCount().first()).isEqualTo(0)
-                assertThat(dao.observeArchivedSenders(limit = 20).first()).isEmpty()
                 val ids = (1L..6L).map { dao.getById(it) }
                 assertThat(ids.map { it?.isArchived }).containsExactly(false, false, false, false, false, false)
                 assertThat(ids.single { it?.id == 6L }?.deletedAt).isEqualTo(10L)

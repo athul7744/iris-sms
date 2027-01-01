@@ -258,9 +258,6 @@ class InboxColdStartTest {
                         unreadCounts = mapOf(InboxPill.PERSONAL to 2, InboxPill.TRANSACTIONAL to 1, InboxPill.OTP to 1),
                         pills = InboxPillConfig(order = InboxPill.entries.toList(), hidden = emptySet()),
                         totalUnread = 3,
-                        // Archiving is on by default, so the pull-down row
-                        // exists even with nothing archived (it says so).
-                        archivedRow = ArchivedRowSummary.EMPTY,
                         loaded = true,
                     ),
                 )
@@ -296,7 +293,7 @@ class InboxColdStartTest {
         val empty = inbox.indexOf("icon = Icons.Outlined.Inbox,")
         assertThat(gate).isGreaterThan(-1)
         // The empty state also needs an empty archive (issue #184): with one,
-        // the list stays so the Archived row and its pull still exist.
+        // the list stays and says where the conversations are.
         assertThat(
             inbox.indexOf(
                 "} else if (inboxAndArchiveEmpty) {",

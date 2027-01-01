@@ -419,9 +419,7 @@ class UndoManagerTest {
             cutoffMs: Long?,
         ): PagingSource<Int, MessageEntity> = error("unused")
 
-        override fun observeArchived(): Flow<List<MessageEntity>> = emptyFlow()
-
-        override fun observeArchivedSenders(limit: Int): Flow<List<String>> = emptyFlow()
+        override fun pagedArchived(): PagingSource<Int, MessageEntity> = error("unused")
 
         override fun observeArchivedCount(): Flow<Int> = emptyFlow()
 

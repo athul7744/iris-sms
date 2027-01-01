@@ -138,9 +138,7 @@ class RecategorizeWorkerTest {
                 cutoffMs: Long?,
             ): PagingSource<Int, MessageEntity> = throw UnsupportedOperationException()
 
-            override fun observeArchived(): Flow<List<MessageEntity>> = emptyFlow()
-
-            override fun observeArchivedSenders(limit: Int): Flow<List<String>> = emptyFlow()
+            override fun pagedArchived(): PagingSource<Int, MessageEntity> = throw UnsupportedOperationException()
 
             override fun observeArchivedCount(): Flow<Int> = emptyFlow()
 

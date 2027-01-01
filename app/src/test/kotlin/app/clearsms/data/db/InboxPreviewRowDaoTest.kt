@@ -152,7 +152,7 @@ class InboxPreviewRowDaoTest {
                 ),
             )
 
-            assertThat(dao.observeArchived().first().map { it.id }).containsExactly(1L)
+            assertThat(firstPage(dao.pagingArchived()).map { it.id }).containsExactly(1L)
             assertThat(dao.archivedThreadIds()).containsExactly(1L)
             assertThat(dao.observeInbox(null, false).first().map { it.id }).containsExactly(3L)
         }

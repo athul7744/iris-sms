@@ -88,3 +88,27 @@ class SortingBannerPolicyTest {
             ).inOrder()
     }
 }
+
+class InboxBannersTest {
+    @Test
+    fun `exactly the asked-for banners show, in the pinned order`() {
+        val none = InboxBanners.shown(otp = false, defaultSms = false, contactsPermission = false, sorting = false)
+        assertThat(none).isEmpty()
+        val all =
+            InboxBanners.shown(
+                otp = true,
+                defaultSms = true,
+                contactsPermission = true,
+                sorting = true,
+                appLockPaused = true,
+                notifications = true,
+                release = true,
+            )
+        assertThat(all).containsExactlyElementsIn(InboxBannerSlot.entries).inOrder()
+        val two = InboxBanners.shown(otp = true, defaultSms = false, contactsPermission = false, sorting = true)
+        assertThat(two).containsExactly(InboxBannerSlot.OTP, InboxBannerSlot.SORTING).inOrder()
+        // The app lock's paused banner (#192) shows like any other.
+        val paused = InboxBanners.shown(otp = false, defaultSms = false, contactsPermission = false, sorting = false, appLockPaused = true)
+        assertThat(paused).containsExactly(InboxBannerSlot.APP_LOCK_PAUSED)
+    }
+}

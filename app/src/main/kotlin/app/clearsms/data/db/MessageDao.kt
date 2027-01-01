@@ -279,9 +279,9 @@ interface MessageDao {
     /**
      * Unread CONVERSATIONS per category - see [CategoryUnreadCount]. The
      * representative is [LatestPerThreadSql]'s canonical (received-key)
-     * newest message, as for [inboxThreadIds], [observeArchived] and the
-     * other non-paged helpers: none of them renders a preview, and the
-     * received key is the indexed default. Only the two inbox PAGERS follow
+     * newest message, as for [inboxThreadIds], [pagingArchived] and the
+     * other helpers outside the inbox list: the received key is the
+     * indexed default. Only the two inbox PAGERS follow
      * the sort setting, because they are what must agree with the bottom
      * of the thread.
      */
@@ -366,29 +366,12 @@ interface MessageDao {
         SELECT m.* FROM messages m
         ${LatestPerThreadSql.JOIN_BY_RECEIVED}
         WHERE m.isArchived = 1
-        ORDER BY m.timestamp DESC
+        ORDER BY m.timestamp DESC, m.id DESC
         """,
     )
-    fun observeArchived(): Flow<List<MessageEntity>>
+    fun pagingArchived(): PagingSource<Int, MessageEntity>
 
-    /**
-     * Sender of the newest [limit] archived threads' newest messages, newest
-     * first: the inbox's Archived row (issue #184) names only the first few,
-     * so it reads this one column for a handful of rows instead of the full
-     * rows [observeArchived] loads for the Archived screen.
-     */
-    @Query(
-        """
-        SELECT m.sender FROM messages m
-        ${LatestPerThreadSql.JOIN_BY_RECEIVED}
-        WHERE m.isArchived = 1
-        ORDER BY m.timestamp DESC
-        LIMIT :limit
-        """,
-    )
-    fun observeArchivedSenders(limit: Int): Flow<List<String>>
-
-    /** How many conversations are archived: the Archived row's count. */
+    /** How many conversations are archived: the count in the inbox's menu. */
     @Query(
         """
         SELECT COUNT(*) FROM messages m

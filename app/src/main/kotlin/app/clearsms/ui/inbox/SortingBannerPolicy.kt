@@ -51,3 +51,27 @@ enum class InboxBannerSlot {
     RELEASE,
     SORTING,
 }
+
+/** Which top banners the inbox list shows, in the pinned order of [InboxBannerSlot]. */
+object InboxBanners {
+    fun shown(
+        otp: Boolean,
+        defaultSms: Boolean,
+        contactsPermission: Boolean,
+        sorting: Boolean,
+        appLockPaused: Boolean = false,
+        notifications: Boolean = false,
+        release: Boolean = false,
+    ): List<InboxBannerSlot> =
+        InboxBannerSlot.entries.filter { slot ->
+            when (slot) {
+                InboxBannerSlot.OTP -> otp
+                InboxBannerSlot.DEFAULT_SMS -> defaultSms
+                InboxBannerSlot.APP_LOCK_PAUSED -> appLockPaused
+                InboxBannerSlot.CONTACTS_PERMISSION -> contactsPermission
+                InboxBannerSlot.NOTIFICATIONS -> notifications
+                InboxBannerSlot.RELEASE -> release
+                InboxBannerSlot.SORTING -> sorting
+            }
+        }
+}

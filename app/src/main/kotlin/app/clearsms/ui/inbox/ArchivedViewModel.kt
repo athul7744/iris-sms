@@ -3,6 +3,12 @@ package app.clearsms.ui.inbox
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.cachedIn
+import androidx.paging.map
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.data.repository.MessageRepository
@@ -28,9 +34,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,11 +46,9 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 data class ArchivedUiState(
-    val items: List<InboxItem> = emptyList(),
     val richAvatars: Boolean = true,
     /** Mirrors Settings -> Messages -> Recycle bin; picks the delete dialog's wording. */
     val recycleBinEnabled: Boolean = true,
-    val loaded: Boolean = false,
 )
 
 /** Archived conversations: view, unarchive and delete (per row or selected). */
@@ -69,24 +75,39 @@ class ArchivedViewModel
         val selection: StateFlow<SelectionState<Long>> = selectionState.asStateFlow()
 
         val uiState: StateFlow<ArchivedUiState> =
-            combine(
-                messageRepository.observeArchived(),
-                settings.showRichAvatars,
-                // Rows pre-format their time label in the language of the
-                // moment; a language switch re-runs this mapping once.
-                context.displayLocaleChanges().runningFold(0) { n, _ -> n + 1 },
-                settings.recycleBinEnabled,
-                // ...as does a 12/24-hour change (#158): the labels carry it.
-                settings.timeFormat,
-            ) { messages, richAvatars, _, recycleBin, timeFormat ->
-                ArchivedUiState(
-                    items = messages.map { it.toInboxItem(timeFormat) },
-                    richAvatars = richAvatars,
-                    recycleBinEnabled = recycleBin,
-                    loaded = true,
-                )
-            }.flowOn(ioDispatcher)
+            combine(settings.showRichAvatars, settings.recycleBinEnabled, ::ArchivedUiState)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArchivedUiState())
+
+        private val timeFormat: StateFlow<TimeFormat> =
+            settings.timeFormat.stateIn(viewModelScope, SharingStarted.Eagerly, TimeFormat.SYSTEM)
+
+        @Volatile
+        private var activePagingSource: PagingSource<Int, MessageEntity>? = null
+
+        init {
+            // The rows' time labels are made when a row loads: a new language
+            // or 12/24-hour choice makes them again, in place.
+            viewModelScope.launch {
+                merge(context.displayLocaleChanges(), timeFormat.drop(1).map { })
+                    .collect { activePagingSource?.invalidate() }
+            }
+        }
+
+        /** The rows, a page at a time as in the inbox (see [InboxViewModel.pagedItems]). */
+        val pagedItems: Flow<PagingData<InboxItem>> =
+            Pager(
+                config =
+                    PagingConfig(
+                        pageSize = PAGE_SIZE,
+                        prefetchDistance = PAGE_SIZE * 3,
+                        initialLoadSize = PAGE_SIZE * 2,
+                        enablePlaceholders = true,
+                    ),
+                pagingSourceFactory = { messageRepository.pagedArchived().also { activePagingSource = it } },
+            ).flow
+                .map { data -> data.map { it.toInboxItem() } }
+                .flowOn(ioDispatcher)
+                .cachedIn(viewModelScope)
 
         fun unarchive(threadId: Long) {
             viewModelScope.launch(ioDispatcher) {
@@ -146,7 +167,7 @@ class ArchivedViewModel
 
         // endregion
 
-        private fun MessageEntity.toInboxItem(timeFormat: TimeFormat): InboxItem {
+        private fun MessageEntity.toInboxItem(): InboxItem {
             val display =
                 displayCache.getOrPut(sender) {
                     resolveSenderDisplay(
@@ -159,7 +180,11 @@ class ArchivedViewModel
                 message = this,
                 display = display,
                 glyph = brandGlyphFor(subCategory, display.name),
-                timeLabel = RelativeTime.format(timestamp, RelativeTime.Strings.from(context, timeFormat)),
+                timeLabel = RelativeTime.format(timestamp, RelativeTime.Strings.from(context, timeFormat.value)),
             )
+        }
+
+        private companion object {
+            const val PAGE_SIZE = 40
         }
     }

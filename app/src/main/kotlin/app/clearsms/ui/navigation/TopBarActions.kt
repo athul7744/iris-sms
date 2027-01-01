@@ -1,6 +1,7 @@
 package app.clearsms.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
@@ -21,7 +22,8 @@ import app.clearsms.ui.components.TooltipIconButton
 /**
  * The ONE search button and overflow menu shared by every top-level tab
  * (Inbox, Finance, Alerts), so the three screens cannot drift apart. The
- * menu holds Settings.
+ * menu holds Settings, below any [menuItems] the tab adds; each of those gets
+ * a call that closes the menu.
  *
  * [TooltipIconButton] already enforces the 48dp minimum touch target and
  * reveals the label on long-press.
@@ -30,6 +32,7 @@ import app.clearsms.ui.components.TooltipIconButton
 fun SearchSettingsActions(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    menuItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {},
 ) {
     TooltipIconButton(
         label = stringResource(R.string.action_search),
@@ -44,6 +47,7 @@ fun SearchSettingsActions(
             icon = Icons.Outlined.MoreVert,
         )
         AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            menuItems { open = false }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_settings)) },
                 leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null) },

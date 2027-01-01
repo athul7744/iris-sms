@@ -34,7 +34,7 @@ class InboxSectionTest {
     @Test
     fun `titles are drawn inside the rows, never as list items of their own`() {
         // An item of its own would shift the paged rows' indices, which the
-        // saved scroll position and the Archived row's index rely on.
+        // saved scroll position relies on.
         val inbox = File("src/main/kotlin/app/clearsms/ui/inbox/InboxScreen.kt").readText()
         val rows = inbox.substringAfter("count = items.itemCount,")
         assertThat(rows).contains("GroupHeader(stringResource(item.section.titleRes)")

@@ -6,7 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Close
@@ -35,20 +35,25 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import app.clearsms.R
 import app.clearsms.ui.common.DeleteConfirmationText
 import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.PagedRowPlaceholder
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
+import app.clearsms.ui.components.awaitingFirstPage
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
 
 /**
  * Archived conversations, with per-row and multi-select unarchive / delete.
- * Reached from Settings - archived threads never appear in
- * the inbox or its unread counts.
+ * Reached from the inbox's menu and from Settings. Archived threads never
+ * appear in the inbox or its unread counts.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +63,8 @@ fun ArchivedScreen(
     viewModel: ArchivedViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val items = viewModel.pagedItems.collectAsLazyPagingItems()
+    val listState = rememberLazyListState()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDeleteRow by remember { mutableStateOf<InboxItem?>(null) }
@@ -133,7 +140,7 @@ fun ArchivedScreen(
             }
         },
     ) { padding ->
-        if (state.loaded && state.items.isEmpty()) {
+        if (items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0) {
             EmptyState(
                 icon = Icons.Outlined.Archive,
                 title = stringResource(R.string.archived_empty_title),
@@ -142,8 +149,15 @@ fun ArchivedScreen(
             )
             return@Scaffold
         }
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            items(state.items, key = { it.message.id }) { item ->
+        if (listState.awaitingFirstPage(items)) return@Scaffold
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(padding)) {
+            items(count = items.itemCount, key = items.itemKey { it.message.id }) { index ->
+                // A row outside the loaded pages is null and keeps a row's height.
+                val item = items[index]
+                if (item == null) {
+                    PagedRowPlaceholder()
+                    return@items
+                }
                 val threadId = item.message.threadId
                 ArchivedRow(
                     item = item,

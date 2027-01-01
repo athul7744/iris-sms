@@ -124,11 +124,9 @@ open class FakeMessageRepository : MessageRepository {
         return pagedSearch(query, pill, cutoffMs)
     }
 
-    override fun observeArchived(): Flow<List<MessageEntity>> = archived
+    override fun pagedArchived(): PagingSource<Int, MessageEntity> = ListPagingSource(archived.value)
 
     override suspend fun archivedThreadIds(): List<Long> = archived.value.map { it.threadId }
-
-    override fun observeArchivedSenders(limit: Int): Flow<List<String>> = archived.map { rows -> rows.take(limit).map { it.sender } }
 
     override fun observeArchivedCount(): Flow<Int> = archived.map { it.size }
 

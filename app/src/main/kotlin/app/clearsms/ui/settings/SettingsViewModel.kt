@@ -79,7 +79,7 @@ data class SettingsUiState(
     val messageSortOrder: MessageSortOrder = MessageSortOrder.RECEIVED,
     /** Recycle bin for deleted messages (30-day retention); default ON. */
     val recycleBinEnabled: Boolean = true,
-    /** Archiving on: inbox Archive actions and the pull-down Archived row (issue #184); default ON. */
+    /** Archiving on: inbox Archive actions and its menu's Archived entry; default ON. */
     val archivingEnabled: Boolean = true,
     val showRichAvatars: Boolean = true,
     /** Privacy gate: false masks Finance balances behind the device lock. */
