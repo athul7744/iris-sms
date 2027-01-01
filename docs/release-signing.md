@@ -36,9 +36,12 @@ these, the release APK comes out unsigned.
    `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, and add the
    version on top of the list in `release/ReleaseNotes.kt`. The app shows both
    under What's new.
-3. Build with `./gradlew assembleRelease`, and check the signature with
+3. If the database changed since the last release, it needs a new version and an
+   `AutoMigration`. Never change a version a release already has: add it to
+   `PUBLISHED` in `DatabaseMigrationTest`, and try the update on a phone.
+4. Build with `./gradlew assembleRelease`, and check the signature with
    `apksigner verify --print-certs app/build/outputs/apk/release/IrisSMS.apk`.
-4. Publish:
+5. Publish:
 
 ```bash
 gh release create v1.0.0 app/build/outputs/apk/release/IrisSMS.apk \

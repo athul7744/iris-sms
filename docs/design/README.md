@@ -18,3 +18,6 @@ The drawings show some details the app does not have yet:
 - Bank conversation: See in Money.
 - New message: Often texted.
 - Search: the yearly total for a shop.
+
+The app has these, and the page does not draw them yet: Starred, Add to Due, and
+the walkthrough on first start.

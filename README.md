@@ -52,15 +52,19 @@ your phone and open it. It needs Android 6 or later.
   short delay with Cancel before it goes out. Both survive reboots.
 - **Delivery status** - Sending, Sent, Delivered from real carrier reports, and Not sent
   with a retry. A failed picture message says why.
-- **Organise conversations** - pin, archive and mute conversations, block senders or
-  keywords, and recover deleted messages from a 30-day recycle bin.
+- **Organise conversations** - star a message to find it again, pin, archive and mute
+  conversations, block senders or keywords, and recover deleted messages from a 30-day recycle bin.
 - **Search** - full-text search over messages, contacts and sender names, with category
   and time filters. A result opens the conversation at that message.
 - **Money** - bank SMS become accounts, cards, a month's spending and a day-by-day statement
   in each message's own currency, with an optional cash wallet and account groups.
 - **Due** - a timeline of bills, card due dates, trains, flights, buses, deliveries and
-  appointments, each with its own card.
-- **OTP handling** - big, copyable OTP notifications, optional auto-copy, and
+  appointments, each with its own card. A card bill closes by itself when the payment
+  message arrives.
+- **Reminders** - an hour before a trip or an appointment when the message gives the time,
+  or at 9 in the morning the day before. Add any message to Due yourself, or correct what
+  Iris read from it.
+- **OTP handling** - big OTP notifications with Copy and Delete, optional auto-copy, and
   configurable auto-delete (24h / 3d / 7d / never).
 - **Scam awareness** - heuristic flagging of likely scam/fraud messages.
 - **App lock** - an optional lock on the whole app with your phone's screen lock,

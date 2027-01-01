@@ -2,7 +2,7 @@ Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone.
 
 <b>Inbox</b><ul>
 <li>One row per sender, sorted into People, Updates, Offers and Spam by plain rules you can read and change.</li>
-<li>620+ rules plus a 715k sender-ID directory.</li>
+<li>500+ rules plus a 715k sender-ID directory.</li>
 <li>Full-text search with category and time filters, heuristic scam-awareness flagging.</li>
 </ul>
 
@@ -14,16 +14,17 @@ Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone.
 <b>Due</b><ul>
 <li>Upcoming bills, autopay, insurance and credit-card due dates on one timeline.</li>
 <li>Trains, flights, buses, appointments and deliveries.</li>
+<li>A reminder an hour before, or the morning before when there is no time. Add any message yourself.</li>
 </ul>
 
 <b>Messaging</b><ul>
 <li>Full SMS send and receive (default-SMS-app role), MMS send and receive with on-device image compression.</li>
-<li>Dual-SIM support, message scheduling, drafts, delivery reports, pinned conversations.</li>
+<li>Dual-SIM support, message scheduling, drafts, delivery reports, pinned conversations, starred messages.</li>
 <li>Recycle bin with 30-day retention, undo for delete and archive, blocked senders and keywords.</li>
 </ul>
 
 <b>OTP handling</b><ul>
-<li>Big, copyable OTP notifications, optional auto-copy and configurable auto-delete.</li>
+<li>Big OTP notifications with Copy and Delete, optional auto-copy and configurable auto-delete.</li>
 </ul>
 
 <b>Private by design</b><ul>
@@ -35,4 +36,4 @@ Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone.
 
 <b>Themes</b> - light, dark or system, with its own colour for each tab, and wallpaper colours on Android 12+ if you want them.
 
-Categorization rules are maintained by the community and bundled into every release. Contribute rules or report gaps at the project repository.
+The sorting rules are plain JSON, bundled into every release. Report a message it sorts wrongly at the project repository.
