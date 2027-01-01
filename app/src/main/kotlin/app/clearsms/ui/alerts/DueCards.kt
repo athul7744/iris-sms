@@ -119,7 +119,12 @@ internal fun ReminderCard(
     val details = info?.details
     val typeName = kind.displayName()
     val plain = remember(reminder, typeName, kind) { alertText(reminder, typeName, kind) }
-    val title = details?.name ?: if (kind == DueKind.HOTEL) details?.place ?: plain.title else plain.title
+    val title =
+        when {
+            reminder.addedByUser -> plain.title
+            kind == DueKind.HOTEL -> details?.name ?: details?.place ?: plain.title
+            else -> details?.name ?: plain.title
+        }
     val icon = kind.icon(details)
     Surface(modifier = modifier.fillMaxWidth(), shape = bubbleShape(), color = colors.surfaceContainerLow) {
         Column(
@@ -202,8 +207,8 @@ private fun bookingLine(
     return listOfNotNull(
         typeName,
         clock?.let { if (kind.isJourney) stringResource(R.string.alerts_leaves_at, it) else it },
-        details.person,
-        details.place?.takeIf { it != title },
+        details.person?.takeIf { it !in title },
+        details.place?.takeIf { it !in title },
         details.operator,
         details.boarding?.let { stringResource(R.string.alerts_boarding_at, it) },
     ).joinToString(", ")
@@ -217,10 +222,14 @@ private fun reminderLine(
     today: LocalDate,
     late: Boolean,
     old: Boolean,
-): String =
-    listOfNotNull(
+): String {
+    val locale = rememberDisplayLocale()
+    val is24Hour = rememberIs24Hour()
+    return listOfNotNull(
         if (old) oldDateText(reminder, today) else null,
         if (late) lateText(reminder, today) else null,
+        // Only one the user added has a time here.
+        details?.time?.let { ClockFormat.clock(it, is24Hour, locale) },
         // The step says it is a parcel already.
         details?.step?.displayName() ?: text.type,
         details?.item,
@@ -229,6 +238,7 @@ private fun reminderLine(
         reminder.minDue?.let { stringResource(R.string.alerts_minimum, rupees(it)) },
         text.last4?.let { stringResource(R.string.finance_masked_account, it) },
     ).joinToString(", ")
+}
 
 /** From and to, with the vehicle resting halfway along a thin line. */
 @Composable
@@ -506,7 +516,7 @@ internal fun DueKind.labelRes(): Int =
     }
 
 @Composable
-private fun DueKind.displayName(): String = stringResource(labelRes())
+internal fun DueKind.displayName(): String = stringResource(labelRes())
 
 @Composable
 private fun DeliveryStep.displayName(): String =

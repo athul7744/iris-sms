@@ -21,6 +21,9 @@ enum class MessageSelectionAction {
     STAR,
     DELETE,
     MORE_DETAILS,
+
+    /** Put the message in Due with a date of the user's own, or correct what Iris read. */
+    ADD_TO_DUE,
     FORWARD,
     SHARE,
     SELECT_ALL,
@@ -37,7 +40,8 @@ enum class MessageSelectionAction {
      * messages at once has no sensible rendering - so they exist only for a
      * single selection, Copy OTP only when that message carries an OTP, and
      * Save attachment only when it carries an MMS attachment (one picker per
-     * part; a plain SMS has nothing to save). An action that does not apply
+     * part; a plain SMS has nothing to save). Add to Due goes with the Due
+     * tab: with the tab off nothing would show it or remind of it. An action that does not apply
      * is HIDDEN, not disabled, and the next applicable action in the user's
      * order takes its slot, so the bar never shows a hole (see
      * [ConversationSelectionBarLayout.resolve]).
@@ -46,10 +50,12 @@ enum class MessageSelectionAction {
         singleMessage: Boolean,
         hasOtp: Boolean,
         hasAttachment: Boolean,
+        dueShown: Boolean = true,
     ): Boolean =
         when (this) {
             COPY, STAR, DELETE, FORWARD, SHARE, SELECT_ALL -> true
             MORE_DETAILS, ADD_RULE -> singleMessage
+            ADD_TO_DUE -> singleMessage && dueShown
             COPY_OTP -> singleMessage && hasOtp
             SAVE_ATTACHMENT -> singleMessage && hasAttachment
         }
@@ -119,8 +125,9 @@ object ConversationSelectionBarLayout {
         singleMessage: Boolean,
         hasOtp: Boolean,
         hasAttachment: Boolean,
+        dueShown: Boolean = true,
     ): SelectionBarActions {
-        val applicable = ordered(order).filter { it.appliesTo(singleMessage, hasOtp, hasAttachment) }
+        val applicable = ordered(order).filter { it.appliesTo(singleMessage, hasOtp, hasAttachment, dueShown) }
         return SelectionBarActions(
             inline = applicable.take(INLINE_SLOTS),
             overflow = applicable.drop(INLINE_SLOTS),

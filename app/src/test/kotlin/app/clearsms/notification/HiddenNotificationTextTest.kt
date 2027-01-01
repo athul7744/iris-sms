@@ -178,6 +178,8 @@ class HiddenNotificationTextTest {
         assertThat(allText(shown)).contains("Sample Clinic")
         assertThat(title(reminders.buildDated(1L, visit, TimeFormat.HOUR_12))).isEqualTo("Appointment at 2:15 pm")
         assertThat(title(reminders.buildDated(1L, DueInfo(DueKind.DELIVERY)))).isEqualTo("Delivery tomorrow")
+        val own = reminders.buildDated(1L, DueInfo(DueKind.OTHER_DATE), today = true, ownTitle = "School fee", amount = 1240.0)
+        assertThat(title(own)).isEqualTo("School fee today")
         val hidden = reminders.buildDated(1L, visit, TimeFormat.HOUR_24, hideDetails = true)
         assertThat(title(hidden)).isEqualTo("Appointment")
         assertThat(allText(hidden)).doesNotContain("Sample Clinic")

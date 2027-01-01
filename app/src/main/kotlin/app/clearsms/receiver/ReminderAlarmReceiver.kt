@@ -8,12 +8,14 @@ import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.di.ApplicationScope
 import app.clearsms.domain.model.ReminderType
 import app.clearsms.notification.ReminderNotifier
+import app.clearsms.ui.alerts.dueDay
 import app.clearsms.ui.finance.MessageLookup
 import app.clearsms.work.dueInfo
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -54,10 +56,18 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                 // Read now, not when the alarm was set: a bill paid, dismissed
                 // or deleted since then stays silent.
                 val reminder = reminderDao.getById(reminderId)?.takeIf { it.dismissedAt == null } ?: return@launch
-                if (reminder.type == ReminderType.TRAVEL || reminder.type == ReminderType.DELIVERY) {
-                    reminderNotifier.notifyDated(reminderId, reminder.dueInfo(messageLookup), settings.timeFormat.first())
+                val today = reminder.dueDay() == LocalDate.now()
+                if (reminder.addedByUser || reminder.type == ReminderType.TRAVEL || reminder.type == ReminderType.DELIVERY) {
+                    reminderNotifier.notifyDated(
+                        reminderId = reminderId,
+                        info = reminder.dueInfo(messageLookup),
+                        timeFormat = settings.timeFormat.first(),
+                        today = today,
+                        title = reminder.label.takeIf { reminder.addedByUser },
+                        amount = reminder.totalDue.takeIf { reminder.addedByUser },
+                    )
                 } else {
-                    reminderNotifier.notifyBillDue(reminderId, reminder.bankName, reminder.accountLast4, reminder.totalDue)
+                    reminderNotifier.notifyBillDue(reminderId, reminder.bankName, reminder.accountLast4, reminder.totalDue, today)
                 }
             } finally {
                 pendingResult.finish()

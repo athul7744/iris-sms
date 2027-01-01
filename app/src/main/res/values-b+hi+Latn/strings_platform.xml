@@ -70,6 +70,10 @@
     <string name="conversation_mms_failed_dialog_title">Download fail ho gaya</string>
     <string name="conversation_mms_failed_dialog_message">Yeh multimedia message download nahi ho saka. Download phir se try karein ya message delete karein.</string>
     <string name="dated_due_tomorrow">%1$s kal hai</string>
+    <string name="dated_due_today">%1$s aaj hai</string>
+    <string name="bill_due_title_today">Bill aaj due hai</string>
+    <string name="bill_due_text_today">%1$s ka payment aaj due hai</string>
+    <string name="bill_due_text_amount_today">%1$s - ₹%2$.2f aaj due hai</string>
     <string name="dated_due_at">%1$s %2$s baje</string>
     <string name="bill_due_title">Bill kal due hai</string>
     <string name="bill_due_account">ending %1$s</string>

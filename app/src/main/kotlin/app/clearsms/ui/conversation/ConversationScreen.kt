@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -118,6 +119,7 @@ import app.clearsms.mms.DataSimHint
 import app.clearsms.mms.SendFailureReason
 import app.clearsms.notification.OtpClipboard
 import app.clearsms.sms.SimInfo
+import app.clearsms.ui.alerts.DueFormSheet
 import app.clearsms.ui.common.DeleteConfirmationText
 import app.clearsms.ui.common.HighlightTiming
 import app.clearsms.ui.common.RelativeTime
@@ -200,6 +202,8 @@ fun ConversationScreen(
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val selectionMode by viewModel.selectionMode.collectAsStateWithLifecycle()
     val selectionStarred by viewModel.selectionStarred.collectAsStateWithLifecycle()
+    val dueShown by viewModel.dueShown.collectAsStateWithLifecycle()
+    var dueMessageId by rememberSaveable { mutableStateOf<Long?>(null) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     // Draft lives in the ViewModel (persisted per thread): leaving and
@@ -485,6 +489,8 @@ fun ConversationScreen(
                     singleItemAttachments = singleSelected?.let { attachmentsByMessage[it.id] }.orEmpty(),
                     order = state.selectionActionOrder,
                     allStarred = selectionStarred,
+                    dueShown = dueShown,
+                    onAddToDue = { dueMessageId = singleSelected?.message?.id },
                     onClose = viewModel::exitSelection,
                     onExitTextSelection = viewModel::exitTextSelection,
                     onDelete = { confirmDelete = true },
@@ -870,6 +876,20 @@ fun ConversationScreen(
         }
     }
 
+    dueMessageId?.let { messageId ->
+        val saved = stringResource(R.string.due_form_saved)
+        DueFormSheet(
+            messageId = messageId,
+            senderName = state.title,
+            onDismiss = { dueMessageId = null },
+            onSaved = {
+                dueMessageId = null
+                viewModel.exitSelection()
+                linkScope.launch { snackbarHostState.showSnackbar(saved) }
+            },
+        )
+    }
+
     // "More details" for the single selected message. Rows come from the
     // pure MessageDetails mapping; the name is the SAME contact →
     // sender-directory → raw-address resolution the top bar already shows
@@ -1144,10 +1164,12 @@ private fun ConversationSelectionBar(
     order: List<MessageSelectionAction>,
     /** Every selected message is starred: the star action then removes it. */
     allStarred: Boolean,
+    dueShown: Boolean,
     onClose: () -> Unit,
     onExitTextSelection: () -> Unit,
     onDelete: () -> Unit,
     onStar: () -> Unit,
+    onAddToDue: () -> Unit,
     onCopy: () -> Unit,
     onCopySelectedText: (String) -> Unit,
     onForward: () -> Unit,
@@ -1165,6 +1187,7 @@ private fun ConversationSelectionBar(
             singleMessage = singleItem != null,
             hasOtp = singleItem?.message?.extractedOtp != null,
             hasAttachment = singleItem != null && singleItemAttachments.isNotEmpty(),
+            dueShown = dueShown,
         )
 
     @Composable
@@ -1209,6 +1232,10 @@ private fun ConversationSelectionBar(
 
             MessageSelectionAction.MORE_DETAILS -> {
                 SelectionActionSpec(stringResource(R.string.action_message_details), Icons.Outlined.Info, onShowDetails)
+            }
+
+            MessageSelectionAction.ADD_TO_DUE -> {
+                SelectionActionSpec(stringResource(R.string.action_add_to_due), Icons.Outlined.EditCalendar, onAddToDue)
             }
 
             MessageSelectionAction.FORWARD -> {

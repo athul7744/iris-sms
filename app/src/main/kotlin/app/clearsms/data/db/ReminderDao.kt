@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -25,7 +26,7 @@ interface ReminderDao {
     )
     fun observeUpcoming(nowMs: Long): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminders WHERE rawSmsId = :rawSmsId LIMIT 1")
+    @Query("SELECT * FROM reminders WHERE rawSmsId = :rawSmsId ORDER BY addedByUser DESC LIMIT 1")
     suspend fun findByRawSmsId(rawSmsId: Long): ReminderEntity?
 
     @Query("SELECT * FROM reminders WHERE id = :id")
@@ -53,6 +54,13 @@ interface ReminderDao {
     /** Drops the reminder derived from a message, so it can be re-derived. */
     @Query("DELETE FROM reminders WHERE rawSmsId = :rawSmsId")
     suspend fun deleteByRawSmsId(rawSmsId: Long)
+
+    /** Puts [reminder] in place of whatever its message gave. */
+    @Transaction
+    suspend fun replaceForMessage(reminder: ReminderEntity): Long {
+        deleteByRawSmsId(reminder.rawSmsId)
+        return insert(reminder)
+    }
 
     @Query("DELETE FROM reminders")
     suspend fun deleteAll()

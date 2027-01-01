@@ -25,7 +25,7 @@ import javax.inject.Singleton
 /**
  * Schedules due alarms via [AlarmManager], one per reminder: an hour before
  * a journey, a booking or an appointment whose message gives the time, and
- * one day before anything else.
+ * on the morning of the day before for anything else.
  *
  * Exact alarms are used when permitted; on Android S+ where the user has not
  * granted `SCHEDULE_EXACT_ALARM`, the scheduler falls back to an inexact
@@ -87,9 +87,14 @@ class ReminderAlarmScheduler
         private suspend fun schedule(reminder: ReminderEntity) {
             val dueDate = reminder.dueDate ?: return
             val time = reminder.dueInfo(messageLookup).details.time
-            val triggerAt = triggerTimeFor(dueDate, System.currentTimeMillis(), time) ?: return
             val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
             val operation = alarmPendingIntent(reminder)
+            val triggerAt = triggerTimeFor(dueDate, System.currentTimeMillis(), time, createdAtMs = reminder.createdAt)
+            if (triggerAt == null) {
+                // The user may have moved it nearer: no alarm for the day it had before.
+                alarmManager.cancel(operation)
+                return
+            }
             if (canScheduleExact(alarmManager)) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
             } else {
@@ -115,35 +120,48 @@ class ReminderAlarmScheduler
 
         companion object {
             /**
-             * An hour before [time] on the due day, or without a time one day
-             * before the due date (at the same start-of-day instant). Returns
-             * null when that moment has already passed - there is nothing
-             * useful to schedule.
+             * An hour before [time] on the due day, or without a time at
+             * [MORNING] the day before. One that came too late for that
+             * ([createdAtMs]) is due the next day or sooner, so it gets the
+             * morning of the day itself. Null when the moment has passed.
              */
             fun triggerTimeFor(
                 dueDateMs: Long,
                 nowMs: Long,
                 time: LocalTime? = null,
                 zone: ZoneId = ZoneId.systemDefault(),
+                createdAtMs: Long = 0L,
             ): Long? {
+                val day = Instant.ofEpochMilli(dueDateMs).atZone(zone).toLocalDate()
+
+                fun at(
+                    date: LocalDate,
+                    clock: LocalTime,
+                ) = date
+                    .atTime(clock)
+                    .atZone(zone)
+                    .toInstant()
+                    .toEpochMilli()
+
                 val triggerAt =
-                    if (time == null) {
-                        dueDateMs - TimeUnit.DAYS.toMillis(1)
+                    if (time != null) {
+                        at(day, time) - TimeUnit.HOURS.toMillis(1)
                     } else {
-                        val day = Instant.ofEpochMilli(dueDateMs).atZone(zone).toLocalDate()
-                        day
-                            .atTime(time)
-                            .atZone(zone)
-                            .toInstant()
-                            .toEpochMilli() - TimeUnit.HOURS.toMillis(1)
+                        val dayBefore = at(day.minusDays(1), MORNING)
+                        if (createdAtMs > dayBefore) at(day, MORNING) else dayBefore
                     }
                 return triggerAt.takeIf { it > nowMs }
             }
+
+            private val MORNING: LocalTime = LocalTime.of(9, 0)
         }
     }
 
 /** What [this] is about and when, read from its message. */
 internal suspend fun ReminderEntity.dueInfo(messages: MessageLookup): DueInfo {
     val message = if (DueReader.needsMessage(type)) messages.byId(rawSmsId) else null
-    return DueReader.read(type, label, totalDue, message?.sender, message?.body)
+    val info = DueReader.read(type, label, totalDue, message?.sender, message?.body)
+    if (!addedByUser) return info
+    // Their title stands for the name, and their time for the message's, even when they left it out.
+    return info.copy(details = info.details.copy(name = null, time = dueMinutes?.let { LocalTime.of(it / 60, it % 60) }))
 }

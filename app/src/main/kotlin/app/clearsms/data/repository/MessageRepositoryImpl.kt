@@ -1119,13 +1119,15 @@ class MessageRepositoryImpl(
                 // resurrect a dismissed alert.
                 // It keeps its id too, which its alarm is set under.
                 val previousReminder = reminderDao.findByRawSmsId(message.id)
-                reminderDao.deleteByRawSmsId(message.id)
+                // One the user added or corrected stays as they left it.
+                val theirs = previousReminder?.addedByUser == true
+                if (!theirs) reminderDao.deleteByRawSmsId(message.id)
                 val previousNote = transactionDao.findByRawSmsId(message.id)?.note
                 transactionDao.deleteByRawSmsId(message.id)
                 persistDerived(
                     message.id,
                     message.timestamp,
-                    enriched,
+                    if (theirs) enriched.copy(reminder = null, delivery = null) else enriched,
                     preservedNote = previousNote,
                     preservedDismissedAt = previousReminder?.dismissedAt,
                     preservedReminderId = previousReminder?.id ?: 0L,

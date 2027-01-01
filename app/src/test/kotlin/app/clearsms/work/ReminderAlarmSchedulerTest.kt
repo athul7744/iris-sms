@@ -10,23 +10,38 @@ import java.util.concurrent.TimeUnit
 class ReminderAlarmSchedulerTest {
     private val day = TimeUnit.DAYS.toMillis(1)
 
+    private val zone = ZoneId.of("Asia/Kolkata")
+    private val due = LocalDate.of(2027, 1, 12)
+
+    private fun at(
+        date: LocalDate,
+        hour: Int,
+    ) = date
+        .atTime(hour, 0)
+        .atZone(zone)
+        .toInstant()
+        .toEpochMilli()
+
     @Test
-    fun `alarm fires one day before the due date`() {
-        val now = 1_753_500_000_000L
-        val dueDate = now + 5 * day
-        assertThat(ReminderAlarmScheduler.triggerTimeFor(dueDate, now)).isEqualTo(dueDate - day)
+    fun `without a time, the alarm fires on the morning of the day before`() {
+        val now = at(due.minusDays(5), 20)
+        assertThat(
+            ReminderAlarmScheduler.triggerTimeFor(at(due, 0), now, zone = zone, createdAtMs = now),
+        ).isEqualTo(at(due.minusDays(1), 9))
     }
 
     @Test
-    fun `no alarm when the due date is less than a day away`() {
-        val now = 1_753_500_000_000L
-        val dueDate = now + day / 2
-        assertThat(ReminderAlarmScheduler.triggerTimeFor(dueDate, now)).isNull()
+    fun `one that came after that morning gets the morning of the day itself`() {
+        val evening = at(due.minusDays(1), 20)
+        val dueDate = at(due, 0)
+        assertThat(ReminderAlarmScheduler.triggerTimeFor(dueDate, evening, zone = zone, createdAtMs = evening)).isEqualTo(at(due, 9))
+        // An older one has had its alarm, so a restart does not set a second.
+        assertThat(ReminderAlarmScheduler.triggerTimeFor(dueDate, evening, zone = zone, createdAtMs = at(due.minusDays(9), 9))).isNull()
+        assertThat(ReminderAlarmScheduler.triggerTimeFor(dueDate, at(due, 10), zone = zone, createdAtMs = at(due, 10))).isNull()
     }
 
     @Test
     fun `with a time, the alarm fires an hour before it`() {
-        val zone = ZoneId.of("Asia/Kolkata")
         val day = LocalDate.of(2027, 1, 12)
         val dueDate = day.atStartOfDay(zone).toInstant().toEpochMilli()
         val time = LocalTime.of(10, 15)

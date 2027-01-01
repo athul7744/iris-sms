@@ -9,6 +9,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.ConfigurationCompat
 import app.clearsms.R
+import app.clearsms.domain.model.CurrencyCatalog
+import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.domain.model.StartDestination
 import app.clearsms.domain.model.TimeFormat
 import app.clearsms.domain.parser.DueInfo
@@ -39,16 +41,23 @@ class ReminderNotifier
             bankName: String?,
             accountLast4: String?,
             totalDue: Double?,
+            today: Boolean = false,
         ) {
-            post(reminderId) { hide -> build(reminderId, bankName, accountLast4, totalDue, hideDetails = hide) }
+            post(reminderId) { hide -> build(reminderId, bankName, accountLast4, totalDue, hideDetails = hide, today = today) }
         }
 
-        /** A journey, a booking, an appointment or a parcel: a date to keep, with nothing to pay. */
+        /**
+         * A journey, a booking, an appointment or a parcel: a date to keep.
+         * One the user added brings its own [title] and maybe an [amount].
+         */
         suspend fun notifyDated(
             reminderId: Long,
             info: DueInfo,
             timeFormat: TimeFormat,
-        ) = post(reminderId) { hide -> buildDated(reminderId, info, timeFormat, hideDetails = hide) }
+            today: Boolean = false,
+            title: String? = null,
+            amount: Double? = null,
+        ) = post(reminderId) { hide -> buildDated(reminderId, info, timeFormat, hide, today, title, amount) }
 
         private suspend fun post(
             reminderId: Long,
@@ -76,8 +85,9 @@ class ReminderNotifier
             accountLast4: String?,
             totalDue: Double?,
             hideDetails: Boolean = false,
+            today: Boolean = false,
         ): android.app.Notification {
-            val title = context.getString(R.string.bill_due_title)
+            val title = context.getString(if (today) R.string.bill_due_title_today else R.string.bill_due_title)
             val source =
                 listOfNotNull(
                     bankName,
@@ -85,9 +95,9 @@ class ReminderNotifier
                 ).joinToString(" ")
             val text =
                 if (totalDue != null) {
-                    context.getString(R.string.bill_due_text_amount, source, totalDue)
+                    context.getString(if (today) R.string.bill_due_text_amount_today else R.string.bill_due_text_amount, source, totalDue)
                 } else {
-                    context.getString(R.string.bill_due_text, source)
+                    context.getString(if (today) R.string.bill_due_text_today else R.string.bill_due_text, source)
                 }
             return base(reminderId, title, text.takeUnless { hideDetails })
         }
@@ -98,8 +108,12 @@ class ReminderNotifier
             info: DueInfo,
             timeFormat: TimeFormat = TimeFormat.SYSTEM,
             hideDetails: Boolean = false,
+            today: Boolean = false,
+            ownTitle: String? = null,
+            amount: Double? = null,
         ): android.app.Notification {
             val kind = context.getString(info.kind.labelRes())
+            val name = ownTitle ?: kind
             val details = info.details
             val time =
                 details.time?.let {
@@ -109,13 +123,23 @@ class ReminderNotifier
             val title =
                 when {
                     hideDetails -> kind
-                    time == null -> context.getString(R.string.dated_due_tomorrow, kind)
-                    else -> context.getString(R.string.dated_due_at, kind, time)
+                    time != null -> context.getString(R.string.dated_due_at, name, time)
+                    today -> context.getString(R.string.dated_due_today, name)
+                    else -> context.getString(R.string.dated_due_tomorrow, name)
                 }
             val route = if (details.from != null && details.to != null) "${details.from} \u2192 ${details.to}" else null
             val text =
-                listOfNotNull(route, details.vehicle, details.name, details.person, details.place, details.boarding, details.seat)
-                    .joinToString(" \u00b7 ")
+                listOfNotNull(
+                    // Reminder amounts are always rupees (see ReminderParser).
+                    amount?.let { MoneyFormat.format(it, CurrencyCatalog.INR_CODE) },
+                    route,
+                    details.vehicle,
+                    details.name,
+                    details.person?.takeUnless { it in name },
+                    details.place?.takeUnless { it in name },
+                    details.boarding,
+                    details.seat,
+                ).joinToString(" \u00b7 ")
                     .ifEmpty { null }
             return base(reminderId, title, text.takeUnless { hideDetails })
         }

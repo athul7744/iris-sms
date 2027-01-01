@@ -11,12 +11,12 @@ import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.domain.model.ReminderType
 import app.clearsms.domain.parser.DueInfo
-import app.clearsms.domain.parser.DueReader
 import app.clearsms.ui.finance.MessageLookup
 import app.clearsms.ui.finance.MessageRef
 import app.clearsms.ui.finance.SourceMessageResolver
 import app.clearsms.ui.navigation.PillConfig
 import app.clearsms.ui.navigation.activePill
+import app.clearsms.work.dueInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -202,12 +202,7 @@ class AlertsViewModel
             infoCache.keys.retainAll(live.toSet())
             return live.associate { reminder ->
                 val info =
-                    infoCache[reminder] ?: run {
-                        val message = if (DueReader.needsMessage(reminder.type)) messageLookup.byId(reminder.rawSmsId) else null
-                        DueReader
-                            .read(reminder.type, reminder.label, reminder.totalDue, message?.sender, message?.body)
-                            .also { infoCache[reminder] = it }
-                    }
+                    infoCache[reminder] ?: reminder.dueInfo(messageLookup).also { infoCache[reminder] = it }
                 reminder.id to info
             }
         }

@@ -70,6 +70,10 @@
     <string name="conversation_mms_failed_dialog_title">Download fehlgeschlagen</string>
     <string name="conversation_mms_failed_dialog_message">Diese MMS konnte nicht heruntergeladen werden. Versuchen Sie den Download erneut oder löschen Sie die Nachricht.</string>
     <string name="dated_due_tomorrow">%1$s morgen</string>
+    <string name="dated_due_today">%1$s heute</string>
+    <string name="bill_due_title_today">Rechnung heute fällig</string>
+    <string name="bill_due_text_today">%1$s: Zahlung heute fällig</string>
+    <string name="bill_due_text_amount_today">%1$s - ₹%2$.2f heute fällig</string>
     <string name="dated_due_at">%1$s um %2$s</string>
     <string name="bill_due_title">Rechnung morgen fällig</string>
     <string name="bill_due_account">mit Endung %1$s</string>

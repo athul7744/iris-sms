@@ -1,5 +1,6 @@
 package app.clearsms.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -32,4 +33,11 @@ data class ReminderEntity(
      * window - see [app.clearsms.data.repository.ReminderBucketing].
      */
     val dismissedAt: Long? = null,
+    /**
+     * The user added or corrected this one, so [label] is their own title and
+     * sorting messages again leaves the row alone.
+     */
+    @ColumnInfo(defaultValue = "0") val addedByUser: Boolean = false,
+    /** The time of day the user set, in minutes; for the rest it is read from the message. */
+    val dueMinutes: Int? = null,
 )

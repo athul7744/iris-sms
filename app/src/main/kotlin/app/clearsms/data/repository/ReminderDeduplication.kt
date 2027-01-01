@@ -80,6 +80,8 @@ object ReminderDeduplication {
     /** Newest reminder wins; null amount/label fields fall back to the most recent non-null value. */
     private fun merge(group: List<ReminderEntity>): ReminderEntity {
         if (group.size == 1) return group.first()
+        // What the user wrote beats what any message says.
+        group.filter { it.addedByUser }.maxByOrNull { it.createdAt }?.let { return it }
         val newestFirst = group.sortedByDescending { it.createdAt }
         val newest = newestFirst.first()
         return newest.copy(

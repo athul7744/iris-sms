@@ -122,6 +122,7 @@ class SelectionActionOrderContractTest {
                 MessageSelectionAction.STAR to "action_star",
                 MessageSelectionAction.DELETE to "ui_action_delete",
                 MessageSelectionAction.MORE_DETAILS to "action_message_details",
+                MessageSelectionAction.ADD_TO_DUE to "action_add_to_due",
                 MessageSelectionAction.FORWARD to "action_forward_message",
                 MessageSelectionAction.SHARE to "action_share_message",
                 MessageSelectionAction.SELECT_ALL to "action_select_all",

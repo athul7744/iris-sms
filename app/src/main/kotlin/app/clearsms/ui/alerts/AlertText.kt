@@ -25,6 +25,13 @@ internal fun alertText(
     val label = reminder.label?.trim()?.takeIf { it.isNotEmpty() }
     // A bare sender code ("ACTALT") says nothing the title does not.
     val from = reminder.bankName?.trim()?.takeIf { it.isNotEmpty() && !SENDER_CODE.matches(it) }
+    if (reminder.addedByUser && label != null) {
+        return AlertText(
+            title = label,
+            detail = from?.takeIf { !label.contains(it, ignoreCase = true) },
+            last4 = reminder.accountLast4?.takeIf { it !in label },
+        )
+    }
     return when (reminder.type) {
         ReminderType.DELIVERY -> {
             AlertText(title = from ?: typeName, type = typeName.takeIf { from != null }, reference = label)

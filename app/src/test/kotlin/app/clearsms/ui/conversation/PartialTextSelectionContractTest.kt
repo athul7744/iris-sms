@@ -236,6 +236,7 @@ class PartialTextSelectionContractTest {
                 "STAR",
                 "DELETE",
                 "MORE_DETAILS",
+                "ADD_TO_DUE",
                 "FORWARD",
                 "SHARE",
                 "SELECT_ALL",

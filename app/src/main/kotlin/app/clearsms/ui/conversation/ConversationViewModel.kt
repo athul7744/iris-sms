@@ -1030,6 +1030,10 @@ class ConversationViewModel
             }
         }
 
+        /** The Due tab is on, so a message can be put there. */
+        val dueShown: StateFlow<Boolean> =
+            settings.enabledSections.map { it.alerts }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
         /** Stars the selected messages, or takes their stars off, and ends the selection. */
         fun setSelectedStarred(starred: Boolean) {
             val ids =

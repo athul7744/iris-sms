@@ -65,6 +65,7 @@ class SelectionActionOrderPreferencesTest {
                 .containsExactly(
                     MessageSelectionAction.STAR,
                     MessageSelectionAction.MORE_DETAILS,
+                    MessageSelectionAction.ADD_TO_DUE,
                     MessageSelectionAction.ADD_RULE,
                     MessageSelectionAction.SAVE_ATTACHMENT,
                 ).inOrder()
@@ -78,12 +79,12 @@ class SelectionActionOrderPreferencesTest {
         runBlocking<Unit> {
             // Issue #151: the full eight-name order every 0.25.x install wrote,
             // in a user's own arrangement. It must decode byte-for-byte in that
-            // order with STAR and SAVE_ATTACHMENT added at the end, and the bar must offer the
+            // order with the newer actions added at the end, and the bar must offer the
             // new action for a message that has something to save.
             val stored = "FORWARD,SHARE,COPY,DELETE,MORE_DETAILS,SELECT_ALL,COPY_OTP,ADD_RULE"
             dataStore.edit { it[key] = stored }
             val order = repo.messageSelectionActionOrder.first()
-            assertThat(order.dropLast(2).joinToString(",") { it.name }).isEqualTo(stored)
+            assertThat(order.dropLast(3).joinToString(",") { it.name }).isEqualTo(stored)
             assertThat(order.last()).isEqualTo(MessageSelectionAction.SAVE_ATTACHMENT)
             assertThat(order).containsExactlyElementsIn(MessageSelectionAction.entries)
             val bar = ConversationSelectionBarLayout.resolve(order, singleMessage = true, hasOtp = false, hasAttachment = true)

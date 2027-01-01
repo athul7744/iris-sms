@@ -70,6 +70,10 @@
     <string name="conversation_mms_failed_dialog_title">Descarga fallida</string>
     <string name="conversation_mms_failed_dialog_message">No se pudo descargar este mensaje multimedia. Reintente la descarga o elimine el mensaje.</string>
     <string name="dated_due_tomorrow">%1$s mañana</string>
+    <string name="dated_due_today">%1$s hoy</string>
+    <string name="bill_due_title_today">La factura vence hoy</string>
+    <string name="bill_due_text_today">El pago de %1$s vence hoy</string>
+    <string name="bill_due_text_amount_today">%1$s: ₹%2$.2f vence hoy</string>
     <string name="dated_due_at">%1$s a las %2$s</string>
     <string name="bill_due_title">La factura vence mañana</string>
     <string name="bill_due_account">terminada en %1$s</string>
