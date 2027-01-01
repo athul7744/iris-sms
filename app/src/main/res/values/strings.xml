@@ -498,7 +498,7 @@
     <string name="settings_restore_settings_rules">Restored %1$d rules.</string>
     <string name="settings_restore_settings_failed">That file is not a settings backup</string>
     <string name="settings_auto_backup_note">Backup files aren\'t encrypted. Anyone who can open the folder can read them.</string>
-    <string name="settings_pill_order">Order</string>
+    <string name="settings_pill_order">Filter order</string>
     <string name="pill_order_drag_hint">Drag a handle to reorder. Hidden filters keep their place.</string>
     <!-- Content description of the drag handle: %1$s is the pill's name -->
     <string name="pill_order_drag_handle">Reorder %1$s</string>
@@ -509,7 +509,7 @@
     <string name="pill_order_move_down">Move %1$s down</string>
     <string name="pill_order_reset">Reset</string>
     <!-- Inbox pill customisation (issue #49): visibility, spam pill, unread switch -->
-    <string name="settings_inbox_visible_pills">Shown</string>
+    <string name="settings_inbox_visible_pills">Filters shown</string>
     <string name="settings_inbox_visible_pills_summary_all">All %1$d</string>
     <string name="settings_inbox_visible_pills_summary_some">%1$d of %2$d</string>
     <string name="settings_inbox_visible_pills_summary_none">None</string>
@@ -556,13 +556,13 @@
     <string name="settings_message_sort_order">Sort by</string>
     <string name="settings_message_sort_received">Time received</string>
     <string name="settings_message_sort_sent">Time sent, if known</string>
-    <string name="settings_selection_action_order">Message actions</string>
+    <string name="settings_selection_action_order">Long-press menu</string>
     <string name="settings_direct_call">Direct call</string>
     <string name="settings_direct_call_summary">Calls immediately, with no confirmation</string>
     <string name="settings_direct_call_short_summary">Place the call immediately, with no confirmation, instead of opening the dialer</string>
     <string name="settings_direct_call_denied">Phone permission not granted, so Direct call stays off. Calls open the dialer</string>
     <string name="settings_direct_call_revoked">Direct call was turned off because the phone permission was removed. Calls open the dialer</string>
-    <string name="selection_action_order_drag_hint">Drag a handle to reorder. The first three sit in the bar; the rest go under More options. Actions for a single message hide when several are selected and the next one moves up.</string>
+    <string name="selection_action_order_drag_hint">The order of the menu when you hold a message. Drag a handle to change it. With several selected, the first three sit in the bar.</string>
     <string name="settings_show_transaction_details_summary">Amount, shop or due date</string>
     <string name="settings_strip_accents">Plain letters</string>
     <string name="settings_strip_accents_summary">Swap č for c when that saves an SMS</string>
@@ -940,6 +940,7 @@
     <!-- Multi-select contextual bar -->
     <string name="selection_count">%1$d selected</string>
     <string name="action_select_all">Select all</string>
+    <string name="action_select_more">Select more</string>
     <string name="action_exit_selection">Exit selection</string>
     <!-- Title of the selection bar while part of ONE selected message's text is being selected
          (long-press an already selected message); also the long-press action label on that message. -->

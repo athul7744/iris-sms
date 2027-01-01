@@ -250,7 +250,7 @@ class ArchiveOffContractTest {
     @Test
     fun `the selection bar renders its inline icons from the layout, with the archiving switch`() {
         val screen = source("ui/inbox/InboxScreen.kt")
-        assertThat(screen).contains("SelectionBarLayout.inlineActions(archivingEnabled).forEach")
+        assertThat(screen).contains("SelectionBarLayout.inlineActions(archivingEnabled)")
         assertThat(screen).contains("archivingEnabled = state.archivingEnabled,")
         // The swipes read the ViewModel's effective actions, never the stored ones.
         assertThat(screen).contains("else state.swipeStart")

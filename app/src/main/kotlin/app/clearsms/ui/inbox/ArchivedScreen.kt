@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,7 +44,10 @@ import app.clearsms.ui.common.DeleteConfirmationText
 import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.EmptyState
+import app.clearsms.ui.components.MenuAction
 import app.clearsms.ui.components.PagedRowPlaceholder
+import app.clearsms.ui.components.PressMenuBox
+import app.clearsms.ui.components.SelectMoreAction
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.TooltipIconButton
 import app.clearsms.ui.components.awaitingFirstPage
@@ -98,10 +102,18 @@ fun ArchivedScreen(
 
     BackHandler(enabled = selection.active) { viewModel.exitSelection() }
 
+    // As in the inbox: the row whose menu is open, selected for that menu alone.
+    var menuFor by remember { mutableStateOf<Long?>(null) }
+    var menuOnly by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selection.active) { if (!selection.active) menuOnly = false }
+    LaunchedEffect(menuFor, confirmDelete) {
+        if (menuOnly && menuFor == null && !confirmDelete) viewModel.exitSelection()
+    }
+
     Scaffold(
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
-            if (selection.active) {
+            if (selection.active && !menuOnly) {
                 TopAppBar(
                     title = {
                         Text(
@@ -159,23 +171,58 @@ fun ArchivedScreen(
                     return@items
                 }
                 val threadId = item.message.threadId
-                ArchivedRow(
-                    item = item,
-                    richAvatars = state.richAvatars,
-                    selected = selection.isSelected(threadId),
-                    // While selecting, the bar's buttons act for every marked row.
-                    actionsEnabled = !selection.active,
-                    onClick = {
-                        if (selection.active) {
-                            viewModel.toggleSelection(threadId)
-                        } else {
-                            onOpenThread(threadId)
+                PressMenuBox(
+                    menuOpen = menuFor == threadId,
+                    onDismiss = { menuFor = null },
+                    menu = {
+                        MenuAction(
+                            label = stringResource(R.string.action_unarchive),
+                            icon = Icons.Outlined.Unarchive,
+                            onClick = {
+                                menuFor = null
+                                viewModel.unarchiveSelected()
+                            },
+                        )
+                        MenuAction(
+                            label = stringResource(R.string.ui_action_delete),
+                            icon = Icons.Outlined.Delete,
+                            onClick = {
+                                menuFor = null
+                                confirmDelete = true
+                            },
+                        )
+                        if (menuOnly) {
+                            SelectMoreAction(
+                                onClick = {
+                                    menuFor = null
+                                    menuOnly = false
+                                },
+                            )
                         }
                     },
-                    onLongClick = { viewModel.enterSelection(threadId) },
-                    onUnarchive = { viewModel.unarchive(threadId) },
-                    onDelete = { confirmDeleteRow = item },
-                )
+                ) {
+                    ArchivedRow(
+                        item = item,
+                        richAvatars = state.richAvatars,
+                        selected = selection.isSelected(threadId),
+                        // While selecting, the bar's buttons act for every marked row.
+                        actionsEnabled = !selection.active,
+                        onClick = {
+                            if (selection.active) {
+                                viewModel.toggleSelection(threadId)
+                            } else {
+                                onOpenThread(threadId)
+                            }
+                        },
+                        onLongClick = {
+                            if (!selection.active) menuOnly = true
+                            if (!selection.isSelected(threadId)) viewModel.enterSelection(threadId)
+                            menuFor = threadId
+                        },
+                        onUnarchive = { viewModel.unarchive(threadId) },
+                        onDelete = { confirmDeleteRow = item },
+                    )
+                }
             }
         }
     }
@@ -232,7 +279,7 @@ private fun ArchivedRow(
                     onLongClick = onLongClick,
                     onLongClickLabel = stringResource(R.string.inbox_row_actions),
                 )
-                // By touch, Delete is a long press away, in the selection bar.
+                // By touch, Delete is a long press away, in the row's menu.
                 .semantics {
                     if (actionsEnabled) {
                         customActions =

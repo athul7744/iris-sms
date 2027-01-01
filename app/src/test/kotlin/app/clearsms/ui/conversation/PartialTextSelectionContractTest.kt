@@ -24,9 +24,15 @@ class PartialTextSelectionContractTest {
     private val bubble = screen.substringAfter("private fun MessageBubble(").substringBefore("private fun MessageMetadataLine(")
 
     @Test
-    fun `the bubble routes its long-press through the pure state machine, not straight into enterSelection`() {
-        assertThat(screen).contains("onLongClick = { viewModel.longPressMessage(item.id, selectableText) }")
-        assertThat(screen).contains("ConversationSelectionMode.hasSelectableText(item.body, item.message?.mmsStatus)")
+    fun `holding a message opens its menu there, and only Copy part leads to text selection`() {
+        assertThat(screen).contains("if (!selection.isSelected(item.id)) viewModel.longPressMessage(item.id, selectableText = false)")
+        assertThat(screen).contains("menuFor = item.id")
+        // The menu lists what the bar lists, from the same specs.
+        assertThat(screen).contains("selectionActions { menuFor = null }")
+        assertThat(screen).contains("(actions.inline + actions.overflow).forEach")
+        // A message marked only for its menu is unmarked when the menu and what it opened are closed.
+        assertThat(screen).contains("if (menuOnly && !open) viewModel.exitSelection()")
+        assertThat(screen.split("selectableText = true").size - 1).isEqualTo(1)
         assertThat(viewModel).contains("modeState.update { it.longPress(messageId, selectableText) }")
         // The old direct entry point is gone from the ViewModel: there is ONE
         // long-press routine, so the two meanings cannot drift apart.
@@ -92,9 +98,9 @@ class PartialTextSelectionContractTest {
         // merged in (#139), shared with the non-text-mode branch below.
         assertThat(bubble).contains(
             "val bodyStyle =\n" +
-                "                                        MaterialTheme.typography.bodyLarge\n" +
-                "                                            .scaledBy(LocalMessageTextScale.current)\n" +
-                "                                            .merge(MessageTextDirection.style)",
+                "                                            MaterialTheme.typography.bodyLarge\n" +
+                "                                                .scaledBy(LocalMessageTextScale.current)\n" +
+                "                                                .merge(MessageTextDirection.style)",
         )
         assertThat(bubble).containsMatch(
             """TextSelectionBody\(\s*body = item\.body,\s*fieldState = textSelectionField,\s*style = bodyStyle,\s*color = textColor,""",
@@ -146,14 +152,14 @@ class PartialTextSelectionContractTest {
         // links, phone numbers and UPI links are untouched.
         assertThat(bubble).contains(
             """
-            |                                    } else {
-            |                                        LinkifiedBodyText(
-            |                                            body = item.body,
-            |                                            onLinkClick = onLinkClick,
-            |                                            style = bodyStyle,
-            |                                            color = textColor,
-            |                                        )
-            |                                    }
+            |                                        } else {
+            |                                            LinkifiedBodyText(
+            |                                                body = item.body,
+            |                                                onLinkClick = onLinkClick,
+            |                                                style = bodyStyle,
+            |                                                color = textColor,
+            |                                            )
+            |                                        }
             """.trimMargin(),
         )
         assertThat(bubble.split("LinkifiedBodyText(").size - 1).isEqualTo(1)
@@ -213,15 +219,16 @@ class PartialTextSelectionContractTest {
     }
 
     @Test
-    fun `the bar names the mode and the bubble's long-press label says what the second press does`() {
+    fun `the bar names the mode and Copy sits at the bottom while text is being picked`() {
         assertThat(DefaultStrings.ui).contains("<string name=\"action_select_text\">Select text</string>")
         assertThat(DefaultStrings.ui).contains("<string name=\"action_copy_selected_text\">Copy selected text</string>")
         val bar = screen.substringAfter("private fun ConversationSelectionBar(").substringBefore("private fun DateSeparator(")
         assertThat(bar).contains("stringResource(R.string.action_select_text)")
         assertThat(bar).contains("stringResource(R.string.selection_count, selection.count)")
-        // Accessibility: the custom long-press action is relabelled, never removed.
-        assertThat(bubble).contains("if (offersTextSelection) R.string.action_select_text else R.string.inbox_row_actions")
-        assertThat(screen).contains("ConversationSelectionMode.LongPress.SELECT_TEXT")
+        // Accessibility: the long press keeps its name.
+        assertThat(bubble).contains("onLongClickLabel =")
+        assertThat(bubble).contains("stringResource(R.string.inbox_row_actions)")
+        assertThat(screen).contains("CopySelectionDock(")
     }
 
     @Test

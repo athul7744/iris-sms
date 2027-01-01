@@ -13,6 +13,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -136,19 +137,23 @@ import app.clearsms.ui.components.AppDropdownMenu
 import app.clearsms.ui.components.AttachmentPickerSheet
 import app.clearsms.ui.components.BodyLink
 import app.clearsms.ui.components.ComposerDockPlaceholder
+import app.clearsms.ui.components.CopySelectionDock
 import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.DialableNumber
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.FactTag
 import app.clearsms.ui.components.LinkifiedBodyText
 import app.clearsms.ui.components.LocalMessageTextScale
+import app.clearsms.ui.components.MenuAction
 import app.clearsms.ui.components.MessageComposerBar
 import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.Motion
 import app.clearsms.ui.components.MutedIndicator
 import app.clearsms.ui.components.MutedIndicatorIcon
+import app.clearsms.ui.components.PressMenuBox
 import app.clearsms.ui.components.ReplyNoticeBar
 import app.clearsms.ui.components.ScheduleTimePicker
+import app.clearsms.ui.components.SelectMoreAction
 import app.clearsms.ui.components.SelectionState
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.SimOutlineGlyph
@@ -206,6 +211,10 @@ fun ConversationScreen(
     val dueShown by viewModel.dueShown.collectAsStateWithLifecycle()
     var dueMessageId by rememberSaveable { mutableStateOf<Long?>(null) }
     var copyPartOf by remember { mutableStateOf<ConversationItem?>(null) }
+    // The message whose menu is open, and whether it is selected only for that
+    // menu: closing it then leaves nothing selected, and no bar shows.
+    var menuFor by remember { mutableStateOf<Long?>(null) }
+    var menuOnly by rememberSaveable { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     // Draft lives in the ViewModel (persisted per thread): leaving and
@@ -473,61 +482,74 @@ fun ConversationScreen(
     val textSelectionField =
         remember(textSelectionId, textSelectionBody) { textSelectionBody?.let(TextSelectionField::state) }
 
+    LaunchedEffect(selection.active) { if (!selection.active) menuOnly = false }
+    // Once the menu and whatever it opened are closed, nothing stays selected.
+    LaunchedEffect(menuFor, copyPartOf, dueMessageId, detailsMessage, confirmDelete) {
+        val open = menuFor != null || copyPartOf != null || dueMessageId != null || detailsMessage != null || confirmDelete
+        if (menuOnly && !open) viewModel.exitSelection()
+    }
+
+    // The same actions in both places: the bar at the top, and the menu at the finger (closeMenu is then set).
+    val selectionActions: @Composable (closeMenu: (() -> Unit)?) -> Unit = { closeMenu ->
+        val shareTitle = stringResource(R.string.action_share_message)
+        val singleSelected =
+            if (selection.count == 1) {
+                items.itemSnapshotList.items.firstOrNull { it.id == selection.selected.first() }
+            } else {
+                null
+            }
+        ConversationSelectionBar(
+            closeMenu = closeMenu,
+            selection = selection,
+            textSelecting = selectionMode.textSelecting,
+            textSelectionField = textSelectionField,
+            singleItem = singleSelected,
+            singleItemAttachments = singleSelected?.let { attachmentsByMessage[it.id] }.orEmpty(),
+            order = state.selectionActionOrder,
+            allStarred = selectionStarred,
+            dueShown = dueShown,
+            onAddToDue = { dueMessageId = singleSelected?.message?.id },
+            onCopyPart = { copyPartOf = singleSelected },
+            onClose = viewModel::exitSelection,
+            onExitTextSelection = viewModel::exitTextSelection,
+            onDelete = { confirmDelete = true },
+            onStar = { viewModel.setSelectedStarred(!selectionStarred) },
+            onCopy = {
+                viewModel.selectedText { text -> clipboard.setText(AnnotatedString(text)) }
+            },
+            onCopySelectedText = { text ->
+                // Text mode: exactly what the handles enclose, then
+                // out of selection mode as a whole-message Copy does.
+                clipboard.setText(AnnotatedString(text))
+                viewModel.exitSelection()
+            },
+            onForward = { viewModel.selectedText(onForward) },
+            onShare = {
+                viewModel.selectedText { text ->
+                    context.startActivity(ShareIntents.chooser(text, shareTitle))
+                }
+            },
+            onSelectAll = viewModel::selectAll,
+            onCopyOtp = copyOtp,
+            onShowDetails = {
+                detailsMessage = singleSelected?.message
+                detailsDataSimHint = singleSelected?.dataSimHint
+            },
+            onCreateRule = { body ->
+                viewModel.exitSelection()
+                onCreateRule(state.address, body)
+            },
+            onSaveAttachments = { attachments ->
+                viewModel.exitSelection()
+                saveAttachments(attachments)
+            },
+        )
+    }
+
     Scaffold(
         topBar = {
-            if (selection.active) {
-                val shareTitle = stringResource(R.string.action_share_message)
-                val singleSelected =
-                    if (selection.count == 1) {
-                        items.itemSnapshotList.items.firstOrNull { it.id == selection.selected.first() }
-                    } else {
-                        null
-                    }
-                ConversationSelectionBar(
-                    selection = selection,
-                    textSelecting = selectionMode.textSelecting,
-                    textSelectionField = textSelectionField,
-                    singleItem = singleSelected,
-                    singleItemAttachments = singleSelected?.let { attachmentsByMessage[it.id] }.orEmpty(),
-                    order = state.selectionActionOrder,
-                    allStarred = selectionStarred,
-                    dueShown = dueShown,
-                    onAddToDue = { dueMessageId = singleSelected?.message?.id },
-                    onCopyPart = { copyPartOf = singleSelected },
-                    onClose = viewModel::exitSelection,
-                    onExitTextSelection = viewModel::exitTextSelection,
-                    onDelete = { confirmDelete = true },
-                    onStar = { viewModel.setSelectedStarred(!selectionStarred) },
-                    onCopy = {
-                        viewModel.selectedText { text -> clipboard.setText(AnnotatedString(text)) }
-                    },
-                    onCopySelectedText = { text ->
-                        // Text mode: exactly what the handles enclose, then
-                        // out of selection mode as a whole-message Copy does.
-                        clipboard.setText(AnnotatedString(text))
-                        viewModel.exitSelection()
-                    },
-                    onForward = { viewModel.selectedText(onForward) },
-                    onShare = {
-                        viewModel.selectedText { text ->
-                            context.startActivity(ShareIntents.chooser(text, shareTitle))
-                        }
-                    },
-                    onSelectAll = viewModel::selectAll,
-                    onCopyOtp = copyOtp,
-                    onShowDetails = {
-                        detailsMessage = singleSelected?.message
-                        detailsDataSimHint = singleSelected?.dataSimHint
-                    },
-                    onCreateRule = { body ->
-                        viewModel.exitSelection()
-                        onCreateRule(state.address, body)
-                    },
-                    onSaveAttachments = { attachments ->
-                        viewModel.exitSelection()
-                        saveAttachments(attachments)
-                    },
-                )
+            if (selection.active && !menuOnly) {
+                selectionActions(null)
             } else {
                 // Dialability of the SENDER, by the same rule message-body
                 // links use (DialableNumber): alphanumeric TRAI ids and
@@ -721,6 +743,19 @@ fun ConversationScreen(
                     ComposerDockPlaceholder()
                 }
 
+                // Copy is under the thumb while the handles are out.
+                textSelectionField != null -> {
+                    val copy = TextSelectionField.copyAction(textSelectionField.text, textSelectionField.selection)
+                    CopySelectionDock(
+                        label = stringResource(TextSelectionField.labelRes(copy)),
+                        enabled = copy.text != null,
+                        onClick = {
+                            copy.text?.let { clipboard.setText(AnnotatedString(it)) }
+                            viewModel.exitSelection()
+                        },
+                    )
+                }
+
                 state.repliable -> {
                     MessageComposerBar(
                         draft = draft,
@@ -803,20 +838,11 @@ fun ConversationScreen(
                 val rising = remember(item.id) { arrivals.take(item.id, SystemClock.uptimeMillis()) }
                 Column(if (rising) Modifier.riseIn() else Modifier) {
                     if (showSeparator) DateSeparator(item.timestamp)
-                    val selectableText =
-                        ConversationSelectionMode.hasSelectableText(item.body, item.message?.mmsStatus)
                     MessageBubble(
                         item = item,
                         highlighted = item.id == highlightedItemId,
                         selected = selection.isSelected(item.id),
                         textSelectionField = textSelectionField?.takeIf { selectionMode.isTextSelecting(item.id) },
-                        // The long-press label tells a screen reader what the
-                        // SECOND long-press does (issue #103): "Select text"
-                        // on a selected message with text, the usual
-                        // "Message actions" everywhere else.
-                        offersTextSelection =
-                            selectionMode.longPressAction(item.id, selectableText) ==
-                                ConversationSelectionMode.LongPress.SELECT_TEXT,
                         showDetails = state.showTransactionDetails,
                         card = !state.repliable && !item.outgoing,
                         // The star sits in the time line, so a starred bubble always has one.
@@ -866,11 +892,26 @@ fun ConversationScreen(
                                 }
                             }
                         },
-                        // First long-press: enter selection, as always. On an
-                        // ALREADY selected message with text: text selection
-                        // inside that bubble (issue #103). The ViewModel routes
-                        // it through ConversationSelectionMode.longPressAction.
-                        onLongClick = { viewModel.longPressMessage(item.id, selectableText) },
+                        // Holding a message marks it and opens its menu there;
+                        // while several are marked, the menu is for all of them.
+                        onLongClick = {
+                            if (!selection.active) menuOnly = true
+                            if (!selection.isSelected(item.id)) viewModel.longPressMessage(item.id, selectableText = false)
+                            menuFor = item.id
+                        },
+                        menuOpen = menuFor == item.id,
+                        onMenuDismiss = { menuFor = null },
+                        menu = {
+                            selectionActions { menuFor = null }
+                            if (menuOnly) {
+                                SelectMoreAction(
+                                    onClick = {
+                                        menuFor = null
+                                        menuOnly = false
+                                    },
+                                )
+                            }
+                        },
                         onCopyOtp = copyOtp,
                         selectionActive = selection.active,
                     )
@@ -892,6 +933,7 @@ fun ConversationScreen(
             },
             onSelectText = {
                 copyPartOf = null
+                menuOnly = false
                 // The message is selected already, so this is its second long press.
                 viewModel.longPressMessage(item.id, selectableText = true)
             },
@@ -1202,6 +1244,8 @@ private fun ConversationSelectionBar(
     onShowDetails: () -> Unit,
     onCreateRule: (body: String) -> Unit,
     onSaveAttachments: (List<AttachmentEntity>) -> Unit,
+    /** Set when the actions are a menu at the finger: closes it. Null draws the bar. */
+    closeMenu: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val actions =
@@ -1305,6 +1349,24 @@ private fun ConversationSelectionBar(
                 )
             }
         }
+
+    if (closeMenu != null) {
+        (actions.inline + actions.overflow).forEach { action ->
+            // "Select more" stands in for it while one message is marked.
+            if (action == MessageSelectionAction.SELECT_ALL && selection.count == 1) return@forEach
+            val spec = specFor(action)
+            MenuAction(
+                label = spec.label,
+                icon = spec.icon,
+                enabled = spec.enabled,
+                onClick = {
+                    closeMenu()
+                    spec.onClick()
+                },
+            )
+        }
+        return
+    }
 
     TopAppBar(
         title = {
@@ -1420,7 +1482,10 @@ private fun MessageBubble(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     textSelectionField: TextFieldState? = null,
-    offersTextSelection: Boolean = false,
+    menuOpen: Boolean = false,
+    onMenuDismiss: () -> Unit = {},
+    /** What holding the bubble offers, shown at the finger. */
+    menu: @Composable ColumnScope.() -> Unit = {},
     onCopyOtp: (String) -> Unit = {},
     expanded: Boolean = false,
     selectionActive: Boolean = false,
@@ -1494,171 +1559,169 @@ private fun MessageBubble(
             modifier = if (card) Modifier.fillMaxWidth() else Modifier.widthIn(max = 320.dp),
             horizontalAlignment = if (item.outgoing) Alignment.End else Alignment.Start,
         ) {
-            Surface(
-                shape = if (item.outgoing) OutgoingShape else IncomingShape,
-                // The highlight tints the card too: a full-width one leaves
-                // almost none of the row to show it.
-                color = if (card) highlightColor.compositeOver(bubbleColor) else bubbleColor,
-                contentColor = textColor,
-            ) {
-                Column(
-                    when {
-                        card -> Modifier.fillMaxWidth()
-                        attached -> Modifier.width(IntrinsicSize.Max)
-                        else -> Modifier
-                    },
+            PressMenuBox(menuOpen = menuOpen, onDismiss = onMenuDismiss, menu = menu) {
+                Surface(
+                    shape = if (item.outgoing) OutgoingShape else IncomingShape,
+                    // The highlight tints the card too: a full-width one leaves
+                    // almost none of the row to show it.
+                    color = if (card) highlightColor.compositeOver(bubbleColor) else bubbleColor,
+                    contentColor = textColor,
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .then(if (card || attached) Modifier.fillMaxWidth() else Modifier)
-                                // Comfortable touch target for the tap-to-reveal gesture.
-                                .defaultMinSize(minHeight = 48.dp)
-                                // THE gesture separation for issue #103: a bubble
-                                // is either clickable OR text-selectable, never
-                                // both. In text-selection mode this bubble drops
-                                // its combinedClickable entirely, so the text
-                                // field's selection gestures (drag the handles,
-                                // tap to clear, long-press to re-select) are the
-                                // only pointer handlers on it - nothing competes
-                                // for the long-press. Every other bubble keeps
-                                // its tap / long-press exactly as before.
-                                .then(
-                                    if (textSelecting) {
-                                        Modifier
-                                    } else {
-                                        Modifier.combinedClickable(
-                                            onClick = onClick,
-                                            onClickLabel =
-                                                stringResource(
-                                                    if (expanded) {
-                                                        R.string.conversation_hide_message_details
-                                                    } else {
-                                                        R.string.conversation_show_message_details
-                                                    },
-                                                ),
-                                            onLongClick = onLongClick,
-                                            // Screen readers get the long-press as a
-                                            // named custom action; on an already
-                                            // selected message with text it says
-                                            // what the second long-press now does.
-                                            onLongClickLabel =
-                                                stringResource(
-                                                    if (offersTextSelection) R.string.action_select_text else R.string.inbox_row_actions,
-                                                ),
-                                        )
-                                    },
-                                ),
-                        contentAlignment = Alignment.CenterStart,
+                    Column(
+                        when {
+                            card -> Modifier.fillMaxWidth()
+                            attached -> Modifier.width(IntrinsicSize.Max)
+                            else -> Modifier
+                        },
                     ) {
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                            // MMS content: image thumbnails and file chips above the
-                            // text. The body renders only when there is text; the
-                            // pending/failed download states replace it.
-                            if (attachments.isNotEmpty()) {
-                                MmsAttachmentContent(attachments = attachments, onImageTap = onImageTap)
-                            }
-                            when {
-                                item.message?.mmsStatus == MmsStatus.PENDING -> {
-                                    Text(
-                                        text = stringResource(R.string.mms_downloading),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontStyle = FontStyle.Italic,
-                                        color = textColor.copy(alpha = 0.8f),
-                                    )
+                        Box(
+                            modifier =
+                                Modifier
+                                    .then(if (card || attached) Modifier.fillMaxWidth() else Modifier)
+                                    // Comfortable touch target for the tap-to-reveal gesture.
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    // THE gesture separation for issue #103: a bubble
+                                    // is either clickable OR text-selectable, never
+                                    // both. In text-selection mode this bubble drops
+                                    // its combinedClickable entirely, so the text
+                                    // field's selection gestures (drag the handles,
+                                    // tap to clear, long-press to re-select) are the
+                                    // only pointer handlers on it - nothing competes
+                                    // for the long-press. Every other bubble keeps
+                                    // its tap / long-press exactly as before.
+                                    .then(
+                                        if (textSelecting) {
+                                            Modifier
+                                        } else {
+                                            Modifier.combinedClickable(
+                                                onClick = onClick,
+                                                onClickLabel =
+                                                    stringResource(
+                                                        if (expanded) {
+                                                            R.string.conversation_hide_message_details
+                                                        } else {
+                                                            R.string.conversation_show_message_details
+                                                        },
+                                                    ),
+                                                onLongClick = onLongClick,
+                                                // Screen readers get the long-press as a
+                                                // named custom action.
+                                                onLongClickLabel =
+                                                    stringResource(R.string.inbox_row_actions),
+                                            )
+                                        },
+                                    ),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                                // MMS content: image thumbnails and file chips above the
+                                // text. The body renders only when there is text; the
+                                // pending/failed download states replace it.
+                                if (attachments.isNotEmpty()) {
+                                    MmsAttachmentContent(attachments = attachments, onImageTap = onImageTap)
                                 }
-
-                                item.message?.mmsStatus == MmsStatus.FAILED -> {
-                                    Text(
-                                        text = stringResource(R.string.mms_download_failed),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.mms_failed_tap_retry),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
-                                    )
-                                }
-
-                                item.body.isNotBlank() || attachments.isEmpty() -> {
-                                    // Per-message direction (GitHub #139): the
-                                    // body's paragraph direction and alignment
-                                    // follow ITS text - Persian reads RTL and
-                                    // right-aligned inside a bubble that stays
-                                    // on its usual side. One merged style for
-                                    // both branches, so entering text-selection
-                                    // mode cannot re-flow a single glyph. The
-                                    // user's text-size multiplier (#157) scales
-                                    // this one style - sp stays sp, so Android's
-                                    // own font-size setting still multiplies it.
-                                    val bodyStyle =
-                                        MaterialTheme.typography.bodyLarge
-                                            .scaledBy(LocalMessageTextScale.current)
-                                            .merge(MessageTextDirection.style)
-                                    if (textSelectionField != null) {
-                                        // Issue #103: partial text selection. The
-                                        // BODY only becomes selectable - time
-                                        // label, delivery state, OTP button and
-                                        // detail card stay outside, so a drag
-                                        // cannot sweep "12:04" into the clipboard
-                                        // and the bubble keeps its shape. Plain
-                                        // text, not the linkified body: in this
-                                        // mode the user is picking characters, and
-                                        // a live link under the finger would
-                                        // hijack the tap and long-press gestures.
-                                        TextSelectionBody(
-                                            body = item.body,
-                                            fieldState = textSelectionField,
-                                            style = bodyStyle,
-                                            color = textColor,
-                                        )
-                                    } else {
-                                        LinkifiedBodyText(
-                                            body = item.body,
-                                            onLinkClick = onLinkClick,
-                                            style = bodyStyle,
-                                            color = textColor,
+                                when {
+                                    item.message?.mmsStatus == MmsStatus.PENDING -> {
+                                        Text(
+                                            text = stringResource(R.string.mms_downloading),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontStyle = FontStyle.Italic,
+                                            color = textColor.copy(alpha = 0.8f),
                                         )
                                     }
-                                }
 
-                                // Image/file-only MMS: the attachments ARE the message.
-                                else -> {
-                                    Unit
+                                    item.message?.mmsStatus == MmsStatus.FAILED -> {
+                                        Text(
+                                            text = stringResource(R.string.mms_download_failed),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.mms_failed_tap_retry),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                                        )
+                                    }
+
+                                    item.body.isNotBlank() || attachments.isEmpty() -> {
+                                        // Per-message direction (GitHub #139): the
+                                        // body's paragraph direction and alignment
+                                        // follow ITS text - Persian reads RTL and
+                                        // right-aligned inside a bubble that stays
+                                        // on its usual side. One merged style for
+                                        // both branches, so entering text-selection
+                                        // mode cannot re-flow a single glyph. The
+                                        // user's text-size multiplier (#157) scales
+                                        // this one style - sp stays sp, so Android's
+                                        // own font-size setting still multiplies it.
+                                        val bodyStyle =
+                                            MaterialTheme.typography.bodyLarge
+                                                .scaledBy(LocalMessageTextScale.current)
+                                                .merge(MessageTextDirection.style)
+                                        if (textSelectionField != null) {
+                                            // Issue #103: partial text selection. The
+                                            // BODY only becomes selectable - time
+                                            // label, delivery state, OTP button and
+                                            // detail card stay outside, so a drag
+                                            // cannot sweep "12:04" into the clipboard
+                                            // and the bubble keeps its shape. Plain
+                                            // text, not the linkified body: in this
+                                            // mode the user is picking characters, and
+                                            // a live link under the finger would
+                                            // hijack the tap and long-press gestures.
+                                            TextSelectionBody(
+                                                body = item.body,
+                                                fieldState = textSelectionField,
+                                                style = bodyStyle,
+                                                color = textColor,
+                                            )
+                                        } else {
+                                            LinkifiedBodyText(
+                                                body = item.body,
+                                                onLinkClick = onLinkClick,
+                                                style = bodyStyle,
+                                                color = textColor,
+                                            )
+                                        }
+                                    }
+
+                                    // Image/file-only MMS: the attachments ARE the message.
+                                    else -> {
+                                        Unit
+                                    }
                                 }
-                            }
-                            if (card) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    BubbleTimeLine(item, activeSims, metaColor)
-                                    if (showDetails) {
-                                        item.fact?.let { MessageFactTag(it, Modifier.weight(1f, fill = false).padding(start = 12.dp)) }
+                                if (card) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        BubbleTimeLine(item, activeSims, metaColor)
+                                        if (showDetails) {
+                                            item.fact?.let { MessageFactTag(it, Modifier.weight(1f, fill = false).padding(start = 12.dp)) }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    if (showOtpCopy) {
-                        AttachedTile(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ) {
-                            OtpCardContent(
-                                code = item.message?.extractedOtp.orEmpty(),
-                                onCopy = { item.message?.extractedOtp?.let(onCopyOtp) },
-                            )
+                        if (showOtpCopy) {
+                            AttachedTile(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ) {
+                                OtpCardContent(
+                                    code = item.message?.extractedOtp.orEmpty(),
+                                    onCopy = { item.message?.extractedOtp?.let(onCopyOtp) },
+                                )
+                            }
                         }
-                    }
-                    if (money != null) {
-                        AttachedTile(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ) {
-                            MoneyCardContent(money)
+                        if (money != null) {
+                            AttachedTile(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                MoneyCardContent(money)
+                            }
                         }
                     }
                 }

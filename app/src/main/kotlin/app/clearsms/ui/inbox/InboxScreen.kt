@@ -68,6 +68,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,9 +107,12 @@ import app.clearsms.ui.components.DeleteConfirmationDialog
 import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.GroupHeader
 import app.clearsms.ui.components.GroupedRow
+import app.clearsms.ui.components.MenuAction
 import app.clearsms.ui.components.Motion
 import app.clearsms.ui.components.OtpBanner
 import app.clearsms.ui.components.PagedRowPlaceholder
+import app.clearsms.ui.components.PressMenuBox
+import app.clearsms.ui.components.SelectMoreAction
 import app.clearsms.ui.components.SelectionState
 import app.clearsms.ui.components.SwipeDismissSnackbarHost
 import app.clearsms.ui.components.SwipeableMessageItem
@@ -312,50 +316,66 @@ fun InboxScreen(
     // System back exits selection mode instead of leaving the screen.
     BackHandler(enabled = selection.active) { viewModel.exitSelection() }
 
+    // The row whose menu is open, and whether it is selected only for that
+    // menu: closing it then leaves nothing selected, and no bar shows.
+    var menuFor by remember { mutableStateOf<Long?>(null) }
+    var menuOnly by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selection.active) { if (!selection.active) menuOnly = false }
+    // Once the menu and whatever it opened are closed, nothing stays selected.
+    LaunchedEffect(menuFor, confirmDelete, senderRuleTarget) {
+        if (menuOnly && menuFor == null && !confirmDelete && senderRuleTarget == null) viewModel.exitSelection()
+    }
+
+    // The same actions in both places: the bar at the top, and the menu at the finger (closeMenu is then set).
+    val selectionActions: @Composable (closeMenu: (() -> Unit)?) -> Unit = { closeMenu ->
+        InboxSelectionBar(
+            closeMenu = closeMenu,
+            selection = selection,
+            allSelectedPinned = allSelectedPinned,
+            // Single-item-only actions from the old long-press sheet
+            // live in the overflow when exactly one thread is selected.
+            singleItem =
+                if (selection.count == 1) {
+                    items.itemSnapshotList.items.firstOrNull {
+                        it.message.threadId == selection.selected.first()
+                    }
+                } else {
+                    null
+                },
+            archivingEnabled = state.archivingEnabled,
+            onClose = viewModel::exitSelection,
+            onDelete = { confirmDelete = true },
+            onArchive = viewModel::archiveSelected,
+            onToggleRead = viewModel::toggleReadSelected,
+            onTogglePin = viewModel::togglePinSelected,
+            onSelectAll = viewModel::selectAll,
+            singleItemMuted =
+                selection.count == 1 &&
+                    items.itemSnapshotList.items
+                        .firstOrNull { it.message.threadId == selection.selected.first() }
+                        ?.let(state::isMuted) == true,
+            onBlock = { sender ->
+                viewModel.block(sender)
+                viewModel.exitSelection()
+            },
+            onToggleMute = { sender ->
+                viewModel.toggleMute(sender)
+                viewModel.exitSelection()
+            },
+            onAlwaysSortAs = { sender, body ->
+                // Selection stays until the dialog saves (see onSaved):
+                // a Cancel returns the user to the rows they had picked.
+                senderRuleTarget = sender to body
+            },
+        )
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SwipeDismissSnackbarHost(snackbarHostState) },
         topBar = {
-            if (selection.active) {
-                InboxSelectionBar(
-                    selection = selection,
-                    allSelectedPinned = allSelectedPinned,
-                    // Single-item-only actions from the old long-press sheet
-                    // live in the overflow when exactly one thread is selected.
-                    singleItem =
-                        if (selection.count == 1) {
-                            items.itemSnapshotList.items.firstOrNull {
-                                it.message.threadId == selection.selected.first()
-                            }
-                        } else {
-                            null
-                        },
-                    archivingEnabled = state.archivingEnabled,
-                    onClose = viewModel::exitSelection,
-                    onDelete = { confirmDelete = true },
-                    onArchive = viewModel::archiveSelected,
-                    onToggleRead = viewModel::toggleReadSelected,
-                    onTogglePin = viewModel::togglePinSelected,
-                    onSelectAll = viewModel::selectAll,
-                    singleItemMuted =
-                        selection.count == 1 &&
-                            items.itemSnapshotList.items
-                                .firstOrNull { it.message.threadId == selection.selected.first() }
-                                ?.let(state::isMuted) == true,
-                    onBlock = { sender ->
-                        viewModel.block(sender)
-                        viewModel.exitSelection()
-                    },
-                    onToggleMute = { sender ->
-                        viewModel.toggleMute(sender)
-                        viewModel.exitSelection()
-                    },
-                    onAlwaysSortAs = { sender, body ->
-                        // Selection stays until the dialog saves (see onSaved):
-                        // a Cancel returns the user to the rows they had picked.
-                        senderRuleTarget = sender to body
-                    },
-                )
+            if (selection.active && !menuOnly) {
+                selectionActions(null)
             } else {
                 SectionTopBar(
                     title = {
@@ -677,26 +697,46 @@ fun InboxScreen(
                                     }
                                 },
                             ) {
-                                InboxRow(
-                                    item = item,
-                                    richAvatars = state.richAvatars,
-                                    selected = selected,
-                                    onCard = inCards,
-                                    // Read only for a LOADED row: the null
-                                    // placeholder above returned before this, so
-                                    // a row whose page is still loading never
-                                    // asks for a mute state or flashes the glyph.
-                                    muted = state.isMuted(item),
-                                    onClick = {
-                                        if (selection.active) {
-                                            viewModel.toggleSelection(threadId)
-                                        } else {
-                                            viewModel.markRead(item.message.id, read = true)
-                                            onOpenThread(threadId)
+                                PressMenuBox(
+                                    menuOpen = menuFor == threadId,
+                                    onDismiss = { menuFor = null },
+                                    menu = {
+                                        selectionActions { menuFor = null }
+                                        if (menuOnly) {
+                                            SelectMoreAction(
+                                                onClick = {
+                                                    menuFor = null
+                                                    menuOnly = false
+                                                },
+                                            )
                                         }
                                     },
-                                    onLongClick = { viewModel.enterSelection(threadId) },
-                                )
+                                ) {
+                                    InboxRow(
+                                        item = item,
+                                        richAvatars = state.richAvatars,
+                                        selected = selected,
+                                        onCard = inCards,
+                                        // Read only for a LOADED row: the null
+                                        // placeholder above returned before this, so
+                                        // a row whose page is still loading never
+                                        // asks for a mute state or flashes the glyph.
+                                        muted = state.isMuted(item),
+                                        onClick = {
+                                            if (selection.active) {
+                                                viewModel.toggleSelection(threadId)
+                                            } else {
+                                                viewModel.markRead(item.message.id, read = true)
+                                                onOpenThread(threadId)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            if (!selection.active) menuOnly = true
+                                            if (!selected) viewModel.enterSelection(threadId)
+                                            menuFor = threadId
+                                        },
+                                    )
+                                }
                             }
                         }
                         if (inCards) {
@@ -760,8 +800,99 @@ private fun InboxSelectionBar(
     onBlock: (sender: String) -> Unit,
     onToggleMute: (sender: String) -> Unit,
     onAlwaysSortAs: (sender: String, body: String) -> Unit,
+    /** Set when the actions are a menu at the finger: closes it. Null draws the bar. */
+    closeMenu: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+
+    /** One action wherever it stands: its name, its picture and what it does. */
+    @Composable
+    fun specFor(action: SelectionAction): Triple<String, ImageVector, () -> Unit> =
+        when (action) {
+            SelectionAction.TOGGLE_READ -> {
+                Triple(stringResource(R.string.action_mark_read_unread), Icons.Outlined.MarkEmailRead, onToggleRead)
+            }
+
+            SelectionAction.ARCHIVE -> {
+                Triple(stringResource(R.string.action_archive), Icons.Outlined.Archive, onArchive)
+            }
+
+            SelectionAction.DELETE -> {
+                Triple(stringResource(R.string.ui_action_delete), Icons.Outlined.Delete, onDelete)
+            }
+
+            // Pin flips to Unpin only when EVERY selected thread is
+            // already pinned; a mixed selection pins the rest.
+            SelectionAction.PIN -> {
+                Triple(stringResource(R.string.action_pin), Icons.Outlined.PushPin, onTogglePin)
+            }
+
+            SelectionAction.UNPIN -> {
+                Triple(stringResource(R.string.action_unpin), Icons.Filled.PushPin, onTogglePin)
+            }
+
+            SelectionAction.SELECT_ALL -> {
+                Triple(stringResource(R.string.action_select_all), Icons.Outlined.SelectAll, onSelectAll)
+            }
+
+            // One toggle, labelled by the current state: a muted
+            // thread offers Unmute, any other offers Mute.
+            SelectionAction.MUTE -> {
+                Triple(stringResource(R.string.action_mute_sender), Icons.Outlined.NotificationsOff) {
+                    singleItem?.let { onToggleMute(it.message.sender) }
+                }
+            }
+
+            SelectionAction.UNMUTE -> {
+                Triple(stringResource(R.string.action_unmute_sender), Icons.Outlined.NotificationsActive) {
+                    singleItem?.let { onToggleMute(it.message.sender) }
+                }
+            }
+
+            SelectionAction.BLOCK -> {
+                Triple(stringResource(R.string.action_block_sender), Icons.Outlined.Block) {
+                    singleItem?.let { onBlock(it.message.sender) }
+                }
+            }
+
+            SelectionAction.ALWAYS_SORT_AS -> {
+                Triple(stringResource(R.string.action_always_sort_as), Icons.AutoMirrored.Outlined.Label) {
+                    singleItem?.let { onAlwaysSortAs(it.message.sender, it.message.body) }
+                }
+            }
+        }
+
+    // Entries and their single-thread gating come from the layout
+    // object (SelectionBarLayoutTest), never re-decided here.
+    val inline = SelectionBarLayout.inlineActions(archivingEnabled)
+    val overflow =
+        SelectionBarLayout.overflowActions(
+            allSelectedPinned = allSelectedPinned,
+            singleThread = singleItem != null,
+            singleThreadMuted = singleItemMuted,
+        )
+
+    @Composable
+    fun Entries(
+        actions: List<SelectionAction>,
+        close: () -> Unit,
+    ) = actions.forEach { action ->
+        val (label, icon, act) = specFor(action)
+        MenuAction(
+            label = label,
+            icon = icon,
+            onClick = {
+                close()
+                act()
+            },
+        )
+    }
+
+    if (closeMenu != null) {
+        // "Select more" stands in for Select all while one row is marked.
+        Entries((inline + overflow).filter { it != SelectionAction.SELECT_ALL || selection.count > 1 }, closeMenu)
+        return
+    }
     TopAppBar(
         title = {
             // titleMedium + single line: at the default titleLarge a
@@ -781,39 +912,9 @@ private fun InboxSelectionBar(
             )
         },
         actions = {
-            // Inline icons, most-used first, rendered FROM
-            // SelectionBarLayout.inlineActions so Archive cannot appear
-            // while archiving is off.
-            SelectionBarLayout.inlineActions(archivingEnabled).forEach { action ->
-                when (action) {
-                    SelectionAction.TOGGLE_READ -> {
-                        TooltipIconButton(
-                            label = stringResource(R.string.action_mark_read_unread),
-                            onClick = onToggleRead,
-                            icon = Icons.Outlined.MarkEmailRead,
-                        )
-                    }
-
-                    SelectionAction.ARCHIVE -> {
-                        TooltipIconButton(
-                            label = stringResource(R.string.action_archive),
-                            onClick = onArchive,
-                            icon = Icons.Outlined.Archive,
-                        )
-                    }
-
-                    SelectionAction.DELETE -> {
-                        TooltipIconButton(
-                            label = stringResource(R.string.ui_action_delete),
-                            onClick = onDelete,
-                            icon = Icons.Outlined.Delete,
-                        )
-                    }
-
-                    else -> {
-                        Unit
-                    }
-                }
+            inline.forEach { action ->
+                val (label, icon, act) = specFor(action)
+                TooltipIconButton(label = label, onClick = act, icon = icon)
             }
             TooltipIconButton(
                 label = stringResource(R.string.action_more_options),
@@ -821,95 +922,7 @@ private fun InboxSelectionBar(
                 icon = Icons.Outlined.MoreVert,
             )
             AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                // Entries and their single-thread gating come from the layout
-                // object (SelectionBarLayoutTest), never re-decided here.
-                val overflow =
-                    SelectionBarLayout.overflowActions(
-                        allSelectedPinned = allSelectedPinned,
-                        singleThread = singleItem != null,
-                        singleThreadMuted = singleItemMuted,
-                    )
-                overflow.forEach { action ->
-                    when (action) {
-                        // Pin flips to Unpin only when EVERY selected thread is
-                        // already pinned; a mixed selection pins the rest.
-                        SelectionAction.PIN, SelectionAction.UNPIN -> {
-                            val unpin = action == SelectionAction.UNPIN
-                            DropdownMenuItem(
-                                text = { Text(stringResource(if (unpin) R.string.action_unpin else R.string.action_pin)) },
-                                leadingIcon = {
-                                    Icon(
-                                        if (unpin) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    onTogglePin()
-                                },
-                            )
-                        }
-
-                        SelectionAction.SELECT_ALL -> {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.action_select_all)) },
-                                leadingIcon = { Icon(Icons.Outlined.SelectAll, contentDescription = null) },
-                                onClick = {
-                                    menuOpen = false
-                                    onSelectAll()
-                                },
-                            )
-                        }
-
-                        // One toggle, labelled by the current state: a muted
-                        // thread offers Unmute, any other offers Mute.
-                        SelectionAction.MUTE, SelectionAction.UNMUTE -> {
-                            val unmute = action == SelectionAction.UNMUTE
-                            DropdownMenuItem(
-                                text = {
-                                    Text(stringResource(if (unmute) R.string.action_unmute_sender else R.string.action_mute_sender))
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        if (unmute) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    singleItem?.let { onToggleMute(it.message.sender) }
-                                },
-                            )
-                        }
-
-                        SelectionAction.BLOCK -> {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.action_block_sender)) },
-                                leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
-                                onClick = {
-                                    menuOpen = false
-                                    singleItem?.let { onBlock(it.message.sender) }
-                                },
-                            )
-                        }
-
-                        SelectionAction.ALWAYS_SORT_AS -> {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.action_always_sort_as)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },
-                                onClick = {
-                                    menuOpen = false
-                                    singleItem?.let { onAlwaysSortAs(it.message.sender, it.message.body) }
-                                },
-                            )
-                        }
-
-                        // Inline-only actions never reach the overflow.
-                        SelectionAction.TOGGLE_READ, SelectionAction.ARCHIVE, SelectionAction.DELETE -> {
-                            Unit
-                        }
-                    }
-                }
+                Entries(overflow) { menuOpen = false }
             }
         },
     )

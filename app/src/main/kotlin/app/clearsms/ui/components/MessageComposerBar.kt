@@ -863,3 +863,20 @@ fun ComposerDockPlaceholder() {
             .height(ComposerBarSpacing.DockHeight),
     )
 }
+
+/** Stands in for the text box while a part of a message is being picked, so Copy is in reach. */
+@Composable
+fun CopySelectionDock(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(shape = DockShape, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Box(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            propagateMinConstraints = true,
+        ) {
+            DialogButton(onClick = onClick, enabled = enabled) { Text(label) }
+        }
+    }
+}

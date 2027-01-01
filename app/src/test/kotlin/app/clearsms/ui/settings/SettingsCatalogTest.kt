@@ -128,7 +128,7 @@ class SettingsCatalogTest {
             .containsExactly(
                 "Details on messages",
                 "Sort by",
-                "Message actions",
+                "Long-press menu",
                 "Direct call",
                 "Show in shortcuts and sharing",
                 "Signature",

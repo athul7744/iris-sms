@@ -68,9 +68,9 @@ class MessageTextDirectionContractTest {
         // applied BEFORE the direction merge so the direction is never scaled away.
         assertThat(conversation).contains(
             "val bodyStyle =\n" +
-                "                                        MaterialTheme.typography.bodyLarge\n" +
-                "                                            .scaledBy(LocalMessageTextScale.current)\n" +
-                "                                            .merge(MessageTextDirection.style)",
+                "                                            MaterialTheme.typography.bodyLarge\n" +
+                "                                                .scaledBy(LocalMessageTextScale.current)\n" +
+                "                                                .merge(MessageTextDirection.style)",
         )
         assertThat(conversation.windowAfter("TextSelectionBody(\n", lines = 5)).contains("style = bodyStyle")
         assertThat(conversation.windowAfter("LinkifiedBodyText(\n", lines = 5)).contains("style = bodyStyle")
