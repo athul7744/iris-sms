@@ -9,6 +9,7 @@ import app.clearsms.domain.parser.BookingText
 import app.clearsms.domain.parser.DueDetails
 import app.clearsms.domain.parser.DueKind
 import app.clearsms.domain.parser.DueReader
+import app.clearsms.domain.parser.ReminderTypeClassifier
 import app.clearsms.ui.finance.MessageLookup
 import app.clearsms.work.ReminderAlarmScheduler
 import app.clearsms.work.dueInfo
@@ -100,7 +101,11 @@ class DueEditor
         }
 
         private fun typeOf(message: MessageEntity): ReminderType =
-            if (bookingKind(message) != null) ReminderType.TRAVEL else ReminderType.OTHER
+            when {
+                bookingKind(message) != null -> ReminderType.TRAVEL
+                classifier.classify(message.sender, message.body.take(MAX_BODY)) != null -> ReminderType.OTHER
+                else -> ReminderType.EVENT
+            }
 
         private fun bookingKind(message: MessageEntity): DueKind? = BookingText.kindOf(message.sender, message.body.take(MAX_BODY))
 
@@ -177,6 +182,7 @@ class DueEditor
             const val MAX_BODY = 2_000
             val TITLE_LENGTH = 4..50
             val parser = BookingParser()
+            val classifier = ReminderTypeClassifier()
             val DAY = Regex("(?i)\\b(?:tomorrow|today|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\\b")
             val SENTENCE_END = Regex("[.!?]\\s+|\\n")
             val LEAD_IN = Regex("(?i)(?:\\s+(?:is|are|on|at|by|for|this|next|from|due|the|before))+\\s*$")

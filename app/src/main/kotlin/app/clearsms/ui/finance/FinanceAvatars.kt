@@ -29,5 +29,5 @@ fun reminderGlyph(type: ReminderType): BrandGlyph =
         ReminderType.INSURANCE -> BrandGlyph.HEALTH
         ReminderType.DELIVERY -> BrandGlyph.DELIVERY
         ReminderType.TRAVEL -> BrandGlyph.TRAVEL
-        ReminderType.SUBSCRIPTION, ReminderType.OTHER -> BrandGlyph.NONE
+        ReminderType.SUBSCRIPTION, ReminderType.OTHER, ReminderType.EVENT -> BrandGlyph.NONE
     }

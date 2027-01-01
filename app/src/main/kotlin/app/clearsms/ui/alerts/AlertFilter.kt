@@ -6,7 +6,8 @@ import app.clearsms.domain.model.ReminderType
 /**
  * Reminder filter pills shown on the Due tab, in display order.
  *
- * Every [ReminderType] maps to exactly one pill. [BILL] covers
+ * Every [ReminderType] but one maps to exactly one pill; a date the user
+ * added ([ReminderType.EVENT]) shows under [ALL] only. [BILL] covers
  * [ReminderType.OTHER]: the parser only ever emits OTHER through bill gates
  * (a recognized bill domain in the body, a known biller sender, a generic
  * instalment, or a bundled bill-reminder rule), so OTHER reminders are

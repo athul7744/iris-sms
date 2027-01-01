@@ -88,7 +88,7 @@ object DueReader {
     /** Kinds whose card says all there is to say without the message. */
     fun needsMessage(type: ReminderType): Boolean =
         when (type) {
-            ReminderType.CREDIT_CARD, ReminderType.EMI, ReminderType.DEPOSIT, ReminderType.INSURANCE -> false
+            ReminderType.CREDIT_CARD, ReminderType.EMI, ReminderType.DEPOSIT, ReminderType.INSURANCE, ReminderType.EVENT -> false
             ReminderType.SUBSCRIPTION, ReminderType.DELIVERY, ReminderType.TRAVEL, ReminderType.OTHER -> true
         }
 
@@ -145,6 +145,10 @@ object DueReader {
 
             ReminderType.TRAVEL -> {
                 readLabel(label).kind ?: body?.let { BookingText.kindOf(sender, it) } ?: DueKind.TRIP
+            }
+
+            ReminderType.EVENT -> {
+                DueKind.OTHER_DATE
             }
 
             ReminderType.OTHER -> {

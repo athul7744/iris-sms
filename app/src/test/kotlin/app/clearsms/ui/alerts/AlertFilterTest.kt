@@ -12,11 +12,11 @@ class AlertFilterTest {
     ) = ReminderEntity(id = id, type = type, dueDate = 1_000L, rawSmsId = id, createdAt = id)
 
     @Test
-    fun `every reminder type maps to exactly one pill - no residual others bucket`() {
+    fun `every type read from a message maps to one pill, and a date of the user's own to none`() {
         val pills = AlertFilter.entries.filter { it != AlertFilter.ALL }
         ReminderType.entries.forEach { type ->
             val matching = pills.filter { it.matches(type) }
-            assertThat(matching).hasSize(1)
+            assertThat(matching).hasSize(if (type == ReminderType.EVENT) 0 else 1)
         }
     }
 

@@ -132,6 +132,31 @@ class DueEditorTest {
         }
 
     @Test
+    fun `a picnic with an amount is no bill, and a bill still is`() =
+        runBlocking {
+            val picnic = receive("Picnic by the lake on ${dated("d MMMM")} at 4 pm? Bring Rs 300 for the boat")
+            editor.save(picnic, "Picnic", visit, LocalTime.of(16, 0), amount = 300.0)
+            repository.recategorizeAll()
+            val event = only()
+            assertThat(event.type).isEqualTo(ReminderType.EVENT)
+            assertThat(event.dueInfo(messages).kind).isEqualTo(DueKind.OTHER_DATE)
+            // Gone by, it asks for no payment.
+            val after =
+                visit
+                    .plusDays(2)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            assertThat(ReminderBucketing.isOverdue(event, after)).isFalse()
+            db.reminderDao().deleteByIds(listOf(event.id))
+
+            val bill = receive("Your electricity bill is ready. Ask at the office for the amount", "VM-TATAPR-S")
+            editor.save(bill, "Power", visit, time = null, amount = 900.0)
+            assertThat(only().type).isEqualTo(ReminderType.OTHER)
+            assertThat(only().dueInfo(messages).kind).isEqualTo(DueKind.BILL)
+        }
+
+    @Test
     fun `a saved entry survives sorting again`() =
         runBlocking {
             val id = receive("Bring the blue folder")

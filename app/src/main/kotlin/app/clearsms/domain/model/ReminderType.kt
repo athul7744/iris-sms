@@ -17,4 +17,7 @@ enum class ReminderType {
      */
     TRAVEL,
     OTHER,
+
+    /** A date the user added from a message that is no bill: a picnic, a class. Never read from an SMS. */
+    EVENT,
 }
