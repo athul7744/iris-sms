@@ -289,7 +289,7 @@
     <string name="onboarding_default_sms_body">Messages receive aur send karne ke liye Iris SMS aapka default SMS app hona chahiye. Aap kabhi bhi wapas switch kar sakte hain.</string>
     <string name="onboarding_set_default">Default set karein</string>
     <string name="onboarding_sync_title">Aapke messages sort ho rahe hain</string>
-    <string name="onboarding_sync_body">Aap Iris abhi use kar sakte hain. Yeh apne aap chalta rahega.</string>
+    <string name="onboarding_sync_body">Isme ek-do minute lagenge. Aap jaakar wapas aa sakte hain.</string>
     <string name="onboarding_theme_title">Apna look chunein</string>
     <string name="onboarding_theme_body">Aap ise kabhi bhi Settings me badal sakte hain.</string>
     <string name="onboarding_read_title">Apne messages import karein</string>
@@ -389,6 +389,7 @@
     <string name="settings_section_cleanup">Blocked aur deleted</string>
     <string name="settings_track_cash_summary">Balance jo aap khud likhte hain</string>
     <string name="settings_block_list">Blocked</string>
+    <string name="settings_none">Koi nahi</string>
     <string name="settings_block_list_summary_with_keywords">Senders: %1$d, keywords: %2$d</string>
     <string name="settings_blocked_senders_header">Blocked senders</string>
     <string name="settings_blocked_senders_note">Inke naye messages bina notification ke recycle bin me jaate hain, ya bin off ho to delete ho jaate hain.</string>

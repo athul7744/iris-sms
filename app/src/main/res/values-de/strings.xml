@@ -279,7 +279,7 @@
     <string name="onboarding_default_sms_body">Um Nachrichten zu empfangen und zu senden, muss Iris SMS Ihre Standard-SMS-App sein. Sie können jederzeit zurückwechseln.</string>
     <string name="onboarding_set_default">Als Standard festlegen</string>
     <string name="onboarding_sync_title">Ihre Nachrichten werden sortiert</string>
-    <string name="onboarding_sync_body">Sie können Iris schon nutzen. Dies läuft von selbst weiter.</string>
+    <string name="onboarding_sync_body">Das dauert ein bis zwei Minuten. Sie können die App verlassen und zurückkommen.</string>
     <string name="onboarding_theme_title">Wählen Sie Ihr Design</string>
     <string name="onboarding_theme_body">Sie können dies jederzeit in den Einstellungen ändern.</string>
     <string name="onboarding_read_title">Nachrichten importieren</string>
@@ -379,6 +379,7 @@
     <string name="settings_section_cleanup">Blockiert und gelöscht</string>
     <string name="settings_track_cash_summary">Ein Stand, den du selbst einträgst</string>
     <string name="settings_block_list">Blockiert</string>
+    <string name="settings_none">Keine</string>
     <string name="settings_block_list_summary_with_keywords">Absender: %1$d, Schlüsselwörter: %2$d</string>
     <string name="settings_blocked_senders_header">Blockierte Absender</string>
     <string name="settings_blocked_senders_note">Neue Nachrichten landen ohne Benachrichtigung im Papierkorb oder werden gelöscht, wenn er aus ist.</string>

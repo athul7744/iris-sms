@@ -325,7 +325,7 @@
     <string name="onboarding_default_sms_body">To receive and send messages, Iris SMS must be your default SMS app. You can switch back at any time.</string>
     <string name="onboarding_set_default">Set as default</string>
     <string name="onboarding_sync_title">Sorting your messages</string>
-    <string name="onboarding_sync_body">You can start using Iris now. This carries on by itself.</string>
+    <string name="onboarding_sync_body">This takes a minute or two. You can leave and come back.</string>
     <string name="onboarding_theme_title">Pick your look</string>
     <string name="onboarding_theme_body">You can change this any time in Settings.</string>
     <string name="onboarding_read_title">Import your messages</string>
@@ -423,6 +423,7 @@
     <string name="settings_section_sending">Sending</string>
     <string name="settings_section_cleanup">Blocked and deleted</string>
     <string name="settings_block_list">Blocked</string>
+    <string name="settings_none">None</string>
     <string name="settings_block_list_summary_with_keywords">Senders: %1$d, keywords: %2$d</string>
     <string name="settings_blocked_senders_header">Blocked senders</string>
     <string name="settings_blocked_senders_note">Their new messages go to the recycle bin without a notification, or are deleted if the bin is off.</string>

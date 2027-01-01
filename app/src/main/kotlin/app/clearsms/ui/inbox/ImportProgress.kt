@@ -1,19 +1,17 @@
 package app.clearsms.ui.inbox
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.work.WorkInfo
 import app.clearsms.R
+import app.clearsms.ui.onboarding.IrisMark
 import app.clearsms.work.InitialSyncWorker
 
 /**
@@ -56,13 +55,15 @@ internal fun ImportProgressPanel(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val done by animateFloatAsState(progress.imported.toFloat() / progress.total, label = "import")
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(Icons.Outlined.Sync, contentDescription = null, tint = colors.primary, modifier = Modifier.size(40.dp))
-        Spacer(Modifier.height(16.dp))
+        // The rainbow fills as the messages come in, as it does while setting up.
+        IrisMark(filled = done, width = 168.dp, modifier = Modifier.progressSemantics(done))
+        Spacer(Modifier.height(32.dp))
         Text(stringResource(R.string.onboarding_sync_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(
@@ -71,13 +72,11 @@ internal fun ImportProgressPanel(
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(24.dp))
-        LinearProgressIndicator(progress = { progress.imported.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(20.dp))
         Text(
             text = stringResource(R.string.sync_progress, progress.imported, progress.total),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.primary,
         )
     }
 }

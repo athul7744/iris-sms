@@ -285,7 +285,7 @@
     <string name="onboarding_default_sms_body">Para recibir y enviar mensajes, Iris SMS debe ser su app de SMS predeterminada. Puede volver a cambiarla en cualquier momento.</string>
     <string name="onboarding_set_default">Establecer como predeterminada</string>
     <string name="onboarding_sync_title">Ordenando sus mensajes</string>
-    <string name="onboarding_sync_body">Ya puede usar Iris. Esto sigue solo.</string>
+    <string name="onboarding_sync_body">Tarda uno o dos minutos. Puede salir y volver.</string>
     <string name="onboarding_theme_title">Elija su estilo</string>
     <string name="onboarding_theme_body">Puede cambiarlo en cualquier momento en Ajustes.</string>
     <string name="onboarding_read_title">Importe sus mensajes</string>
@@ -385,6 +385,7 @@
     <string name="settings_section_cleanup">Bloqueados y eliminados</string>
     <string name="settings_track_cash_summary">Un saldo que introduces tú</string>
     <string name="settings_block_list">Bloqueados</string>
+    <string name="settings_none">Ninguno</string>
     <string name="settings_block_list_summary_with_keywords">Remitentes: %1$d, palabras clave: %2$d</string>
     <string name="settings_blocked_senders_header">Remitentes bloqueados</string>
     <string name="settings_blocked_senders_note">Sus mensajes nuevos van a la papelera sin notificación, o se eliminan si está desactivada.</string>

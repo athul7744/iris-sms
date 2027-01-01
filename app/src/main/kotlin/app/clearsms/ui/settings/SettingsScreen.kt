@@ -1400,11 +1400,15 @@ private fun settingsRowEntries(
                     row(
                         section,
                         title,
-                        stringResource(
-                            R.string.settings_block_list_summary_with_keywords,
-                            state.blockedSenders.size,
-                            state.blockedKeywords.size,
-                        ),
+                        if (state.blockedSenders.isEmpty() && state.blockedKeywords.isEmpty()) {
+                            stringResource(R.string.settings_none)
+                        } else {
+                            stringResource(
+                                R.string.settings_block_list_summary_with_keywords,
+                                state.blockedSenders.size,
+                                state.blockedKeywords.size,
+                            )
+                        },
                     ) {
                         openDialog(SettingsDialog.BLOCK_LIST)
                     }
@@ -1414,11 +1418,15 @@ private fun settingsRowEntries(
                     row(
                         section,
                         title,
-                        pluralStringResource(
-                            R.plurals.settings_muted_senders_summary,
-                            state.mutedSenders.size,
-                            state.mutedSenders.size,
-                        ),
+                        if (state.mutedSenders.isEmpty()) {
+                            stringResource(R.string.settings_none)
+                        } else {
+                            pluralStringResource(
+                                R.plurals.settings_muted_senders_summary,
+                                state.mutedSenders.size,
+                                state.mutedSenders.size,
+                            )
+                        },
                     ) {
                         openDialog(SettingsDialog.MUTED_SENDERS)
                     }

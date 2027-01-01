@@ -279,7 +279,7 @@
     <string name="onboarding_default_sms_body">संदेश पाने और भेजने के लिए Iris SMS आपका डिफ़ॉल्ट SMS ऐप होना चाहिए। आप कभी भी वापस बदल सकते हैं।</string>
     <string name="onboarding_set_default">डिफ़ॉल्ट बनाएं</string>
     <string name="onboarding_sync_title">आपके संदेश छाँटे जा रहे हैं</string>
-    <string name="onboarding_sync_body">आप Iris अभी इस्तेमाल कर सकते हैं। यह अपने आप चलता रहेगा।</string>
+    <string name="onboarding_sync_body">इसमें एक-दो मिनट लगेंगे। आप जाकर वापस आ सकते हैं।</string>
     <string name="onboarding_theme_title">अपना लुक चुनें</string>
     <string name="onboarding_theme_body">इसे आप कभी भी सेटिंग में बदल सकते हैं।</string>
     <string name="onboarding_read_title">अपने संदेश इंपोर्ट करें</string>
@@ -379,6 +379,7 @@
     <string name="settings_section_cleanup">ब्लॉक किए और हटाए गए</string>
     <string name="settings_track_cash_summary">बैलेंस जो आप खुद लिखते हैं</string>
     <string name="settings_block_list">ब्लॉक किए गए</string>
+    <string name="settings_none">कोई नहीं</string>
     <string name="settings_block_list_summary_with_keywords">भेजने वाले: %1$d, कीवर्ड: %2$d</string>
     <string name="settings_blocked_senders_header">ब्लॉक किए गए भेजने वाले</string>
     <string name="settings_blocked_senders_note">इनके नए संदेश बिना सूचना के रीसायकल बिन में जाते हैं, या बिन बंद होने पर हटा दिए जाते हैं।</string>
