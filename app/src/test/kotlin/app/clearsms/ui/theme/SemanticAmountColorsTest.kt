@@ -62,16 +62,12 @@ class SemanticAmountColorsTest {
     fun `compose light values match the colors-xml notification values`() {
         val xml = xmlColors("src/main/res/values/colors.xml")
         assertThat(xml["amount_debit"]).isEqualTo(SemanticAmountColors.Light.debit)
-        assertThat(xml["amount_credit"]).isEqualTo(SemanticAmountColors.Light.credit)
-        assertThat(xml["amount_balance"]).isEqualTo(SemanticAmountColors.Light.balance)
     }
 
     @Test
     fun `compose dark values match the values-night notification values`() {
         val xml = xmlColors("src/main/res/values-night/colors.xml")
         assertThat(xml["amount_debit"]).isEqualTo(SemanticAmountColors.Dark.debit)
-        assertThat(xml["amount_credit"]).isEqualTo(SemanticAmountColors.Dark.credit)
-        assertThat(xml["amount_balance"]).isEqualTo(SemanticAmountColors.Dark.balance)
     }
 
     private fun SemanticAmountColors.all() = listOf(debit, credit, balance)

@@ -102,8 +102,14 @@ class BundledRuleLoader(
                 Diag.w(TAG, "could not load bundled rules", e)
                 return loadedVersion()
             }
-        val document = parse(text) ?: return loadedVersion()
         val fingerprint = fingerprint(text)
+        // The table already holds this very text: no need to decode it.
+        val prefs = dataStore.data.first()
+        prefs[LOADED_VERSION_KEY]?.takeIf { prefs[LOADED_FINGERPRINT_KEY] == fingerprint }?.let { loaded ->
+            assetIdentity = AssetIdentity(loaded, fingerprint)
+            return loaded
+        }
+        val document = parse(text) ?: return loadedVersion()
         val version = ensureLoaded(document, fingerprint)
         assetIdentity = AssetIdentity(document.version, fingerprint)
         return version
@@ -169,10 +175,7 @@ class BundledRuleLoader(
      *   so deleting and re-inserting the builtin set would silently switch
      *   every disabled builtin back on; the flag is carried across. A builtin
      *   a pre-0.21 version parked in preferences (its row deleted) counts as
-     *   disabled too - see [legacyParkedBuiltinIds]. A rule split out of an
-     *   older one ([INHERITS_DISABLED_FROM]) arrives disabled when the user
-     *   had turned the older rule off, so the split never switches back on
-     *   what they switched off.
+     *   disabled too - see [legacyParkedBuiltinIds].
      *
      * Bumps [rulesRevision] afterwards: a cached classifier snapshot built
      * from the previous bundled rules must not outlive them.
@@ -180,16 +183,11 @@ class BundledRuleLoader(
     suspend fun reseed(document: RuleDocument) {
         val userIds = ruleDao.getBySource(RuleSources.USER).map { it.id }.toSet()
         val builtins = ruleDao.getBySource(RuleSources.BUILTIN)
-        val builtinIds = builtins.map { it.id }.toSet()
         val disabledBuiltins =
             builtins
                 .filterNot { it.enabled }
                 .map { it.id }
                 .toSet() + legacyParkedBuiltinIds()
-
-        // Only a rule arriving for the first time inherits: once it has a row,
-        // its own enabled flag (which the user may have changed) is the one kept.
-        fun inheritsDisabled(id: String): Boolean = id !in builtinIds && INHERITS_DISABLED_FROM[id]?.let { it in disabledBuiltins } == true
         ruleDao.deleteBySource(RuleSources.BUILTIN)
         val rows =
             document.rules
@@ -198,9 +196,7 @@ class BundledRuleLoader(
                     if (shadowed) Diag.w(TAG, "bundled rule skipped: a user rule owns that id", null, ruleId(rule.id))
                     !shadowed
                 }.map { rule ->
-                    val inherited = inheritsDisabled(rule.id)
-                    if (inherited) Diag.i(TAG, "bundled rule seeded disabled: the rule it was split from is off", ruleId(rule.id))
-                    rule.toEntity(json, RuleSources.BUILTIN).copy(enabled = rule.id !in disabledBuiltins && !inherited)
+                    rule.toEntity(json, RuleSources.BUILTIN).copy(enabled = rule.id !in disabledBuiltins)
                 }
         ruleDao.insertAll(rows)
         rulesRevision.bump()
@@ -225,15 +221,6 @@ class BundledRuleLoader(
         private const val ASSET_NAME = "default_rules.json"
         private val LOADED_VERSION_KEY = stringPreferencesKey("bundled_rules_version")
         private val LOADED_FINGERPRINT_KEY = stringPreferencesKey("bundled_rules_fingerprint")
-
-        /**
-         * New bundled rule id -> the older bundled rule it was split out of.
-         * The first reseed that ships the new rule inserts it disabled when
-         * the older one is disabled. `generic-otp-06` carries the English
-         * wording `vn-generic-otp-01` used to read for every country; a user
-         * who had switched that rule off must not get its English half back.
-         */
-        internal val INHERITS_DISABLED_FROM = mapOf("generic-otp-06" to "vn-generic-otp-01")
 
         /** Mirrors `UiPrefs.KEY_DISABLED_RULES`; the legacy parked-rule set in the UI store. */
         private val LEGACY_DISABLED_RULES_KEY = stringSetPreferencesKey("disabled_rules")

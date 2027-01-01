@@ -19,7 +19,7 @@ bundled rules over it exactly like the audit does, and prints:
 Everything is a draft. A candidate pattern is a literal template with digit
 runs widened to the lengths seen, so it says nothing about near-misses. Read
 its "other" count, then check the pattern by hand before copying it
-into a rule (see ``docs/adding-rules.md`` sections 5 and 6).
+into a rule (see ``docs/rules.md`` sections 5 and 6).
 
 Privacy: output is redacted by default. Senders that are phone numbers or
 email addresses are shown as ``<phone-number>`` / ``<email>`` and never get

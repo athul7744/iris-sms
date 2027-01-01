@@ -15,7 +15,6 @@
     <string name="action_archive">Archivar</string>
     <string name="ui_action_delete">Eliminar</string>
     <string name="action_mark_read">Marcar como leído</string>
-    <string name="action_mark_unread">Marcar como no leído</string>
     <string name="action_block_sender">Bloquear remitente</string>
     <string name="action_mute_sender">Silenciar notificaciones</string>
     <string name="action_unmute_sender">Reactivar notificaciones</string>
@@ -125,7 +124,6 @@
     <string name="conversation_details_title">Detalles extraídos</string>
     <string name="compose_title">Nuevo mensaje</string>
     <string name="compose_recipient">Para</string>
-    <string name="compose_message">Mensaje</string>
     <string name="finance_empty_title">Aún no hay transacciones</string>
     <string name="finance_empty_subtitle">Aquí aparecerán los mensajes del banco sobre entradas y salidas de dinero.</string>
     <string name="finance_month_spent">%1$s gastados</string>
@@ -183,8 +181,6 @@
     <string name="alerts_filter_all">Todas</string>
     <string name="alerts_filter_credit_cards">Tarjetas de crédito</string>
     <string name="alerts_filter_emi">EMI</string>
-    <string name="alerts_filter_others">Otros</string>
-    <string name="alerts_past_reminders">Recordatorios pasados</string>
     <string name="alerts_due_on">Vence %1$s</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="one">Venció hace %1$d día</item>
@@ -257,18 +253,13 @@
     <string name="rules_import_failed">Ese archivo no es un documento de reglas válido</string>
     <string name="rule_wizard_title">Crear regla</string>
     <string name="rule_wizard_name">Nombre de la regla</string>
-    <string name="rule_wizard_sender_pattern">Patrón de remitente (regex)</string>
     <string name="rule_wizard_body_pattern">Patrón de texto (regex)</string>
-    <string name="rule_wizard_body_pattern_hint">Los dígitos se generalizaron a \\d+ para que la regla coincida con mensajes similares.</string>
     <string name="rule_wizard_category">Categoría</string>
     <string name="rule_wizard_sub_category">Subcategoría</string>
-    <string name="rule_wizard_extract">Extraer del mensaje</string>
-    <string name="rule_wizard_test_title">Probar con un mensaje</string>
     <string name="rule_wizard_test_sender">Remitente de prueba</string>
     <string name="rule_wizard_test_body">Mensaje de prueba</string>
     <string name="rule_wizard_test_match">Coincide → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">Sin coincidencia</string>
-    <string name="rule_wizard_test_invalid">Patrón no válido: %1$s</string>
     <string name="onboarding_welcome_title">Bienvenido a Iris SMS</string>
     <string name="onboarding_welcome_body">Su bandeja de entrada, organizada. Los mensajes se categorizan, las transacciones se registran y los OTP se destacan, todo en este dispositivo. Sin servidores, sin anuncios, sin rastreo.</string>
     <string name="onboarding_get_started">Comenzar</string>
@@ -411,7 +402,6 @@
     <string name="settings_backup_frequency">Con qué frecuencia</string>
     <string name="settings_backup_frequency_summary">%1$s · %2$s</string>
     <string name="settings_backup_location">Carpeta</string>
-    <string name="settings_backup_location_summary">Carpeta donde se guardan las copias de seguridad automáticas</string>
     <string name="settings_backup_location_not_set">Ninguna carpeta elegida</string>
     <string name="settings_backup_dir_declined">Las copias de seguridad automáticas siguen desactivadas: no se eligió ninguna carpeta</string>
     <string name="settings_backup_dir_error">La última copia de seguridad automática falló: la carpeta no existe o se revocó el acceso. Elija la carpeta de nuevo.</string>
@@ -486,7 +476,6 @@
     <string name="settings_message_sort_received">Hora de recepción</string>
     <string name="settings_message_sort_sent">Hora de envío, si se conoce</string>
     <string name="settings_selection_action_order">Acciones de mensaje</string>
-    <string name="settings_selection_action_order_summary">Las tres primeras aparecen al seleccionar un mensaje. El resto está en Más opciones.</string>
     <string name="settings_direct_call">Llamada directa</string>
     <string name="settings_direct_call_summary">Llama al instante, sin confirmación</string>
     <string name="settings_direct_call_short_summary">Realizar la llamada de inmediato, sin confirmación, en lugar de abrir el marcador</string>
@@ -579,7 +568,6 @@
     <string name="settings_sort_again_summary">Aplica tus reglas también a los mensajes antiguos</string>
     <string name="settings_sort_confirm">Todos los mensajes se ordenan de nuevo con tus reglas actuales, y se actualizan Dinero y Agenda. Tus notas y límites de tarjeta se conservan.</string>
     <string name="settings_sort_go">Ordenar</string>
-    <string name="settings_sort_done">Bandeja ordenada</string>
     <string name="settings_sort_running">Ordenando la bandeja…</string>
     <string name="settings_sort_progress">%1$d de %2$d mensajes</string>
     <string name="settings_sort_done_count">Bandeja ordenada: %1$d mensajes recategorizados</string>

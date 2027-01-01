@@ -122,4 +122,20 @@ class RedosRegressionTest {
         assertThat(result).isNotNull()
         assertThat(result!!.category).isEqualTo(Category.PERSONAL)
     }
+
+    /** Without the anchor a miss starts again at every character: three such rules took most of the sorting time. */
+    @Test
+    fun `a rule that looks ahead over the whole message starts at its beginning`() {
+        val rules =
+            kotlinx.serialization.json
+                .Json { ignoreUnknownKeys = true }
+                .decodeFromString(
+                    RuleDocument.serializer(),
+                    listOf(java.io.File("src/main/assets/default_rules.json"), java.io.File("app/src/main/assets/default_rules.json"))
+                        .first { it.exists() }
+                        .readText(),
+                ).rules
+        val unanchored = rules.filter { Regex("""^(?:\(\?i\))?\(\?=\[\\s\\S]\*""").containsMatchIn(it.match.bodyPattern.orEmpty()) }
+        assertThat(unanchored.map { it.id }).isEmpty()
+    }
 }

@@ -18,7 +18,6 @@
     <string name="action_archive">Archive</string>
     <string name="ui_action_delete">Delete</string>
     <string name="action_mark_read">Mark as read</string>
-    <string name="action_mark_unread">Mark as unread</string>
     <string name="action_block_sender">Block sender</string>
     <string name="action_mute_sender">Mute notifications</string>
     <string name="action_unmute_sender">Unmute notifications</string>
@@ -157,7 +156,6 @@
     <!-- Compose -->
     <string name="compose_title">New message</string>
     <string name="compose_recipient">To</string>
-    <string name="compose_message">Message</string>
 
     <!-- Finance -->
     <string name="finance_empty_title">No transactions yet</string>
@@ -219,8 +217,6 @@
     <string name="alerts_filter_all">All</string>
     <string name="alerts_filter_credit_cards">Credit cards</string>
     <string name="alerts_filter_emi">EMI</string>
-    <string name="alerts_filter_others">Others</string>
-    <string name="alerts_past_reminders">Past reminders</string>
     <string name="alerts_due_on">Due %1$s</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="one">Due %1$d day ago</item>
@@ -294,18 +290,13 @@
     <!-- Rule wizard -->
     <string name="rule_wizard_title">Create rule</string>
     <string name="rule_wizard_name">Rule name</string>
-    <string name="rule_wizard_sender_pattern">Sender pattern (regex)</string>
     <string name="rule_wizard_body_pattern">Body pattern (regex)</string>
-    <string name="rule_wizard_body_pattern_hint">Digits were generalized to \\d+ so the rule matches similar messages.</string>
     <string name="rule_wizard_category">Category</string>
     <string name="rule_wizard_sub_category">Sub-category</string>
-    <string name="rule_wizard_extract">Extract from message</string>
-    <string name="rule_wizard_test_title">Test against a message</string>
     <string name="rule_wizard_test_sender">Test sender</string>
     <string name="rule_wizard_test_body">Test message</string>
     <string name="rule_wizard_test_match">Matches → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">No match</string>
-    <string name="rule_wizard_test_invalid">Invalid pattern: %1$s</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Welcome to Iris SMS</string>
@@ -447,7 +438,6 @@
     <string name="settings_backup_frequency">How often</string>
     <string name="settings_backup_frequency_summary">%1$s · %2$s</string>
     <string name="settings_backup_location">Folder</string>
-    <string name="settings_backup_location_summary">Folder where automatic backups are saved</string>
     <string name="settings_backup_location_not_set">No folder chosen</string>
     <string name="settings_backup_dir_declined">Automatic backups stay off - no folder was chosen</string>
     <string name="settings_backup_dir_error">Last automatic backup failed: the backup folder is missing or access was revoked. Choose the folder again.</string>
@@ -527,7 +517,6 @@
     <string name="settings_message_sort_received">Time received</string>
     <string name="settings_message_sort_sent">Time sent, if known</string>
     <string name="settings_selection_action_order">Message actions</string>
-    <string name="settings_selection_action_order_summary">The first three show when you select a message. The rest are under More options.</string>
     <string name="settings_direct_call">Direct call</string>
     <string name="settings_direct_call_summary">Calls immediately, with no confirmation</string>
     <string name="settings_direct_call_short_summary">Place the call immediately, with no confirmation, instead of opening the dialer</string>
@@ -621,7 +610,6 @@
     <string name="settings_sort_again_summary">Applies your rules to old messages too</string>
     <string name="settings_sort_confirm">Every message is sorted again with your current rules, and Money and Due are updated. Your notes and card limits stay.</string>
     <string name="settings_sort_go">Sort</string>
-    <string name="settings_sort_done">Inbox sorted</string>
     <string name="settings_sort_running">Sorting inbox…</string>
     <string name="settings_sort_progress">%1$d of %2$d messages</string>
     <string name="settings_sort_done_count">Inbox sorted - %1$d messages re-categorized</string>

@@ -17,9 +17,9 @@ import androidx.compose.ui.graphics.Color
  * exists, chosen for WCAG AA (≥ 4.5:1) contrast against the app's light and
  * dark surfaces and the system notification shade.
  *
- * The same values are duplicated as `amount_debit` / `amount_credit` /
- * `amount_balance` in `res/values/colors.xml` (+ `values-night`) for the
- * custom notification layout; a unit test keeps both copies identical.
+ * `amount_debit` in `res/values/colors.xml` (+ `values-night`) repeats
+ * [debit] for the notification layout's preview; a unit test keeps the two
+ * identical.
  */
 @Immutable
 data class SemanticAmountColors(

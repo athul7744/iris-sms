@@ -87,10 +87,11 @@ data class DiagLine(
 
         // Tags and events are developer-written constants; the sanitisers
         // only keep the line format parseable (no newlines, no '=' in names).
-        private fun sanitizeToken(value: String): String = value.replace(Regex("[\\s=]"), "_")
+        private fun sanitizeToken(value: String): String = value.replace(TOKEN_BREAK, "_")
 
         private fun sanitizeEvent(value: String): String = value.replace('\n', ' ').replace('\r', ' ')
 
+        private val TOKEN_BREAK = Regex("[\\s=]")
         private const val MAX_FRAMES = 12
         private const val MAX_CAUSES = 4
     }
@@ -124,6 +125,17 @@ class DiagBuffer(
                 lines.addLast(trimmed)
                 bytes = trimmed.bytes
             }
+        }
+    }
+
+    /** Puts [older] lines before the ones already here; the oldest go first when it is full. */
+    fun prepend(older: List<DiagLine>) {
+        synchronized(this) {
+            val newer = lines.toList()
+            lines.clear()
+            bytes = 0
+            older.forEach(::append)
+            newer.forEach(::append)
         }
     }
 

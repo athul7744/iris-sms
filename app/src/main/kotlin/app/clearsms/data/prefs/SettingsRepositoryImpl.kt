@@ -38,21 +38,21 @@ class SettingsRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
 ) : SettingsRepository {
     override val theme: Flow<ThemeMode> =
-        dataStore.data.map { it[KEY_THEME].toEnum(ThemeMode.SYSTEM) }
+        setting { it[KEY_THEME].toEnum(ThemeMode.SYSTEM) }
 
     override suspend fun setTheme(value: ThemeMode) {
         dataStore.edit { it[KEY_THEME] = value.name }
     }
 
     override val otpAutoCopy: Flow<Boolean> =
-        dataStore.data.map { it[KEY_OTP_AUTO_COPY] ?: true }
+        setting { it[KEY_OTP_AUTO_COPY] ?: true }
 
     override suspend fun setOtpAutoCopy(value: Boolean) {
         dataStore.edit { it[KEY_OTP_AUTO_COPY] = value }
     }
 
     override val otpAutoDeletePolicy: Flow<OtpAutoDeletePolicy> =
-        dataStore.data.map { it[KEY_OTP_AUTO_DELETE].toEnum(OtpAutoDeletePolicy.NEVER) }
+        setting { it[KEY_OTP_AUTO_DELETE].toEnum(OtpAutoDeletePolicy.NEVER) }
 
     override suspend fun setOtpAutoDeletePolicy(value: OtpAutoDeletePolicy) {
         dataStore.edit { it[KEY_OTP_AUTO_DELETE] = value.name }
@@ -61,7 +61,7 @@ class SettingsRepositoryImpl(
     override val otpDisplaySize: Flow<OtpDisplaySize> =
         // fromStored migrates legacy values ("DEFAULT", lettered options) in
         // place; nothing is rewritten until the user picks a new option.
-        dataStore.data.map { OtpDisplaySize.fromStored(it[KEY_OTP_DISPLAY_SIZE]) }
+        setting { OtpDisplaySize.fromStored(it[KEY_OTP_DISPLAY_SIZE]) }
 
     override suspend fun setOtpDisplaySize(value: OtpDisplaySize) {
         dataStore.edit { it[KEY_OTP_DISPLAY_SIZE] = value.name }
@@ -73,52 +73,52 @@ class SettingsRepositoryImpl(
         // (the Settings toggle) or a settings-backup restore, so an absent
         // key means "never chosen" and an explicit true from before the
         // default flipped keeps the card on.
-        dataStore.data.map { it[KEY_SHOW_TRANSACTION_DETAILS] ?: false }
+        setting { it[KEY_SHOW_TRANSACTION_DETAILS] ?: false }
 
     override suspend fun setShowTransactionDetails(value: Boolean) {
         dataStore.edit { it[KEY_SHOW_TRANSACTION_DETAILS] = value }
     }
 
     override val messageSortOrder: Flow<MessageSortOrder> =
-        dataStore.data.map { it[KEY_MESSAGE_SORT_ORDER].toEnum(MessageSortOrder.RECEIVED) }
+        setting { it[KEY_MESSAGE_SORT_ORDER].toEnum(MessageSortOrder.RECEIVED) }
 
     override suspend fun setMessageSortOrder(value: MessageSortOrder) {
         dataStore.edit { it[KEY_MESSAGE_SORT_ORDER] = value.name }
     }
 
     override val recycleBinEnabled: Flow<Boolean> =
-        dataStore.data.map { it[KEY_RECYCLE_BIN_ENABLED] ?: true }
+        setting { it[KEY_RECYCLE_BIN_ENABLED] ?: true }
 
     override suspend fun setRecycleBinEnabled(value: Boolean) {
         dataStore.edit { it[KEY_RECYCLE_BIN_ENABLED] = value }
     }
 
     override val archivingEnabled: Flow<Boolean> =
-        dataStore.data.map { it[KEY_ARCHIVING_ENABLED] ?: true }
+        setting { it[KEY_ARCHIVING_ENABLED] ?: true }
 
     override suspend fun setArchivingEnabled(value: Boolean) {
         dataStore.edit { it[KEY_ARCHIVING_ENABLED] = value }
     }
 
     override val showBalance: Flow<Boolean> =
-        dataStore.data.map { it[KEY_SHOW_BALANCE] ?: false }
+        setting { it[KEY_SHOW_BALANCE] ?: false }
 
     override suspend fun setShowBalance(value: Boolean) {
         dataStore.edit { it[KEY_SHOW_BALANCE] = value }
     }
 
     override val delayedSendEnabled: Flow<Boolean> =
-        dataStore.data.map { it[KEY_DELAYED_SEND_ENABLED] ?: false }
+        setting { it[KEY_DELAYED_SEND_ENABLED] ?: false }
 
     override suspend fun setDelayedSendEnabled(value: Boolean) {
         dataStore.edit { it[KEY_DELAYED_SEND_ENABLED] = value }
     }
 
     override val delayedSendDelay: Flow<DelayedSendDelay> =
-        dataStore.data.map { it[KEY_DELAYED_SEND_DELAY].toEnum(DelayedSendDelay.DEFAULT) }
+        setting { it[KEY_DELAYED_SEND_DELAY].toEnum(DelayedSendDelay.DEFAULT) }
 
     override val mmsSendingEnabled: Flow<Boolean> =
-        dataStore.data.map { it[KEY_MMS_SENDING_ENABLED] ?: true }
+        setting { it[KEY_MMS_SENDING_ENABLED] ?: true }
 
     override suspend fun setMmsSendingEnabled(value: Boolean) {
         dataStore.edit { it[KEY_MMS_SENDING_ENABLED] = value }
@@ -129,28 +129,28 @@ class SettingsRepositoryImpl(
     }
 
     override val signature: Flow<String> =
-        dataStore.data.map { it[KEY_SIGNATURE].orEmpty() }
+        setting { it[KEY_SIGNATURE].orEmpty() }
 
     override suspend fun setSignature(value: String) {
         dataStore.edit { it[KEY_SIGNATURE] = value }
     }
 
     override val onboardingComplete: Flow<Boolean> =
-        dataStore.data.map { it[KEY_ONBOARDING_COMPLETE] ?: false }
+        setting { it[KEY_ONBOARDING_COMPLETE] ?: false }
 
     override suspend fun setOnboardingComplete(value: Boolean) {
         dataStore.edit { it[KEY_ONBOARDING_COMPLETE] = value }
     }
 
     override val showRichAvatars: Flow<Boolean> =
-        dataStore.data.map { it[KEY_SHOW_RICH_AVATARS] ?: true }
+        setting { it[KEY_SHOW_RICH_AVATARS] ?: true }
 
     override suspend fun setShowRichAvatars(value: Boolean) {
         dataStore.edit { it[KEY_SHOW_RICH_AVATARS] = value }
     }
 
     override val notificationActions: Flow<Set<NotificationAction>> =
-        dataStore.data.map { prefs ->
+        setting { prefs ->
             prefs[KEY_NOTIFICATION_ACTIONS]?.let { stored ->
                 stored
                     .mapNotNull { name ->
@@ -166,14 +166,14 @@ class SettingsRepositoryImpl(
     }
 
     override val swipeActionStart: Flow<SwipeAction> =
-        dataStore.data.map { it[KEY_SWIPE_ACTION_START].toEnum(SwipeAction.ARCHIVE) }
+        setting { it[KEY_SWIPE_ACTION_START].toEnum(SwipeAction.ARCHIVE) }
 
     override suspend fun setSwipeActionStart(value: SwipeAction) {
         dataStore.edit { it[KEY_SWIPE_ACTION_START] = value.name }
     }
 
     override val swipeActionEnd: Flow<SwipeAction> =
-        dataStore.data.map { it[KEY_SWIPE_ACTION_END].toEnum(SwipeAction.DELETE) }
+        setting { it[KEY_SWIPE_ACTION_END].toEnum(SwipeAction.DELETE) }
 
     override suspend fun setSwipeActionEnd(value: SwipeAction) {
         dataStore.edit { it[KEY_SWIPE_ACTION_END] = value.name }
@@ -182,21 +182,21 @@ class SettingsRepositoryImpl(
     override val swipeDeadZone: Flow<SwipeDeadZone> =
         // decode is lenient: anything malformed falls back to the default
         // (off), matching how other readers treat unknown stored values.
-        dataStore.data.map { SwipeDeadZone.decode(it[KEY_SWIPE_DEAD_ZONE]) }
+        setting { SwipeDeadZone.decode(it[KEY_SWIPE_DEAD_ZONE]) }
 
     override suspend fun setSwipeDeadZone(value: SwipeDeadZone) {
         dataStore.edit { it[KEY_SWIPE_DEAD_ZONE] = value.encode() }
     }
 
     override val defaultDestination: Flow<StartDestination> =
-        dataStore.data.map { it[KEY_DEFAULT_DESTINATION].toEnum(StartDestination.INBOX) }
+        setting { it[KEY_DEFAULT_DESTINATION].toEnum(StartDestination.INBOX) }
 
     override suspend fun setDefaultDestination(value: StartDestination) {
         dataStore.edit { it[KEY_DEFAULT_DESTINATION] = value.name }
     }
 
     override val enabledSections: Flow<EnabledSections> =
-        dataStore.data.map {
+        setting {
             EnabledSections.from(
                 inbox = it[KEY_INBOX_SECTION_ENABLED] ?: true,
                 finance = it[KEY_FINANCE_SECTION_ENABLED] ?: true,
@@ -217,7 +217,7 @@ class SettingsRepositoryImpl(
     }
 
     override val defaultInboxFilter: Flow<InboxPill?> =
-        dataStore.data.map { prefs ->
+        setting { prefs ->
             when (val stored = prefs[KEY_DEFAULT_INBOX_FILTER]) {
                 // Absent key = the user never chose a default. The old
                 // "Important" default was synthesized right here at read time
@@ -242,14 +242,14 @@ class SettingsRepositoryImpl(
     }
 
     override val defaultFinanceFilter: Flow<FinanceTab> =
-        dataStore.data.map { it[KEY_DEFAULT_FINANCE_FILTER].toEnum(FinanceTab.ACCOUNTS) }
+        setting { it[KEY_DEFAULT_FINANCE_FILTER].toEnum(FinanceTab.ACCOUNTS) }
 
     override suspend fun setDefaultFinanceFilter(value: FinanceTab) {
         dataStore.edit { it[KEY_DEFAULT_FINANCE_FILTER] = value.name }
     }
 
     override val financeCurrency: Flow<String?> =
-        dataStore.data.map { prefs ->
+        setting { prefs ->
             // Stored as the ISO code, or AUTO_CURRENCY for automatic detection.
             // Only codes the catalog knows are honoured; anything else (a
             // hand-edited backup) heals to automatic rather than forcing a
@@ -264,133 +264,133 @@ class SettingsRepositoryImpl(
     }
 
     override val transactionNotifications: Flow<Boolean> =
-        dataStore.data.map { it[KEY_TRANSACTION_NOTIFICATIONS] ?: true }
+        setting { it[KEY_TRANSACTION_NOTIFICATIONS] ?: true }
 
     override suspend fun setTransactionNotifications(value: Boolean) {
         dataStore.edit { it[KEY_TRANSACTION_NOTIFICATIONS] = value }
     }
 
     override val conversationShortcuts: Flow<Boolean> =
-        dataStore.data.map { it[KEY_CONVERSATION_SHORTCUTS] ?: true }
+        setting { it[KEY_CONVERSATION_SHORTCUTS] ?: true }
 
     override suspend fun setConversationShortcuts(value: Boolean) {
         dataStore.edit { it[KEY_CONVERSATION_SHORTCUTS] = value }
     }
 
     override val trackCash: Flow<Boolean> =
-        dataStore.data.map { it[KEY_TRACK_CASH] ?: false }
+        setting { it[KEY_TRACK_CASH] ?: false }
 
     override suspend fun setTrackCash(value: Boolean) {
         dataStore.edit { it[KEY_TRACK_CASH] = value }
     }
 
     override val directCall: Flow<Boolean> =
-        dataStore.data.map { it[KEY_DIRECT_CALL] ?: false }
+        setting { it[KEY_DIRECT_CALL] ?: false }
 
     override suspend fun setDirectCall(value: Boolean) {
         dataStore.edit { it[KEY_DIRECT_CALL] = value }
     }
 
     override val appLockEnabled: Flow<Boolean> =
-        dataStore.data.map { it[KEY_APP_LOCK] ?: false }
+        setting { it[KEY_APP_LOCK] ?: false }
 
     override suspend fun setAppLockEnabled(value: Boolean) {
         dataStore.edit { it[KEY_APP_LOCK] = value }
     }
 
     override val appRelockDelay: Flow<AppRelockDelay> =
-        dataStore.data.map { it[KEY_APP_RELOCK_DELAY].toEnum(AppRelockDelay.DEFAULT) }
+        setting { it[KEY_APP_RELOCK_DELAY].toEnum(AppRelockDelay.DEFAULT) }
 
     override suspend fun setAppRelockDelay(value: AppRelockDelay) {
         dataStore.edit { it[KEY_APP_RELOCK_DELAY] = value.name }
     }
 
     override val hideNotificationText: Flow<Boolean> =
-        dataStore.data.map { it[KEY_HIDE_NOTIFICATION_TEXT] ?: false }
+        setting { it[KEY_HIDE_NOTIFICATION_TEXT] ?: false }
 
     override suspend fun setHideNotificationText(value: Boolean) {
         dataStore.edit { it[KEY_HIDE_NOTIFICATION_TEXT] = value }
     }
 
     override val logoBackground: Flow<LogoBackground> =
-        dataStore.data.map { it[KEY_LOGO_BACKGROUND].toEnum(LogoBackground.NONE) }
+        setting { it[KEY_LOGO_BACKGROUND].toEnum(LogoBackground.NONE) }
 
     override suspend fun setLogoBackground(value: LogoBackground) {
         dataStore.edit { it[KEY_LOGO_BACKGROUND] = value.name }
     }
 
     override val messageTextSize: Flow<MessageTextSize> =
-        dataStore.data.map { it[KEY_MESSAGE_TEXT_SIZE].toEnum(MessageTextSize.DEFAULT) }
+        setting { it[KEY_MESSAGE_TEXT_SIZE].toEnum(MessageTextSize.DEFAULT) }
 
     override suspend fun setMessageTextSize(value: MessageTextSize) {
         dataStore.edit { it[KEY_MESSAGE_TEXT_SIZE] = value.name }
     }
 
     override val headingFont: Flow<HeadingFont> =
-        dataStore.data.map { it[KEY_HEADING_FONT].toEnum(HeadingFont.DEFAULT) }
+        setting { it[KEY_HEADING_FONT].toEnum(HeadingFont.DEFAULT) }
 
     override suspend fun setHeadingFont(value: HeadingFont) {
         dataStore.edit { it[KEY_HEADING_FONT] = value.name }
     }
 
     override val timeFormat: Flow<TimeFormat> =
-        dataStore.data.map { it[KEY_TIME_FORMAT].toEnum(TimeFormat.SYSTEM) }
+        setting { it[KEY_TIME_FORMAT].toEnum(TimeFormat.SYSTEM) }
 
     override suspend fun setTimeFormat(value: TimeFormat) {
         dataStore.edit { it[KEY_TIME_FORMAT] = value.name }
     }
 
     override val scheduleSendTipShown: Flow<Boolean> =
-        dataStore.data.map { it[KEY_SCHEDULE_SEND_TIP_SHOWN] ?: false }
+        setting { it[KEY_SCHEDULE_SEND_TIP_SHOWN] ?: false }
 
     override suspend fun setScheduleSendTipShown(value: Boolean) {
         dataStore.edit { it[KEY_SCHEDULE_SEND_TIP_SHOWN] = value }
     }
 
     override val notificationsCardDismissed: Flow<Boolean> =
-        dataStore.data.map { it[KEY_NOTIFICATIONS_CARD_DISMISSED] ?: false }
+        setting { it[KEY_NOTIFICATIONS_CARD_DISMISSED] ?: false }
 
     override suspend fun setNotificationsCardDismissed(value: Boolean) {
         dataStore.edit { it[KEY_NOTIFICATIONS_CARD_DISMISSED] = value }
     }
 
     override val handledOtpMessageId: Flow<Long> =
-        dataStore.data.map { it[KEY_HANDLED_OTP_MESSAGE_ID] ?: 0L }
+        setting { it[KEY_HANDLED_OTP_MESSAGE_ID] ?: 0L }
 
     override suspend fun setHandledOtpMessageId(value: Long) {
         dataStore.edit { it[KEY_HANDLED_OTP_MESSAGE_ID] = value }
     }
 
     override val inboxPillOrder: Flow<List<InboxPill>> =
-        dataStore.data.map { it[KEY_INBOX_PILL_ORDER].toEnumOrder() }
+        setting { it[KEY_INBOX_PILL_ORDER].toEnumOrder() }
 
     override suspend fun setInboxPillOrder(value: List<InboxPill>) {
         dataStore.edit { it[KEY_INBOX_PILL_ORDER] = value.toStoredOrder() }
     }
 
     override val inboxHiddenPills: Flow<Set<InboxPill>> =
-        dataStore.data.map { it[KEY_INBOX_HIDDEN_PILLS]?.toHiddenPills() ?: InboxPill.HIDDEN_BY_DEFAULT }
+        setting { it[KEY_INBOX_HIDDEN_PILLS]?.toHiddenPills() ?: InboxPill.HIDDEN_BY_DEFAULT }
 
     override suspend fun setInboxHiddenPills(value: Set<InboxPill>) {
         dataStore.edit { it[KEY_INBOX_HIDDEN_PILLS] = value.toStoredNames() }
     }
 
     override val inboxUnreadToggle: Flow<Boolean> =
-        dataStore.data.map { it[KEY_INBOX_UNREAD_TOGGLE] ?: true }
+        setting { it[KEY_INBOX_UNREAD_TOGGLE] ?: true }
 
     override suspend fun setInboxUnreadToggle(value: Boolean) {
         dataStore.edit { it[KEY_INBOX_UNREAD_TOGGLE] = value }
     }
 
     override val financePillOrder: Flow<List<FinanceTab>> =
-        dataStore.data.map { it[KEY_FINANCE_PILL_ORDER].toEnumOrder() }
+        setting { it[KEY_FINANCE_PILL_ORDER].toEnumOrder() }
 
     override suspend fun setFinancePillOrder(value: List<FinanceTab>) {
         dataStore.edit { it[KEY_FINANCE_PILL_ORDER] = value.toStoredOrder() }
     }
 
     override val financeHiddenPills: Flow<Set<FinanceTab>> =
-        dataStore.data.map { it[KEY_FINANCE_HIDDEN_PILLS].toHiddenPills() }
+        setting { it[KEY_FINANCE_HIDDEN_PILLS].toHiddenPills() }
 
     override suspend fun setFinanceHiddenPills(value: Set<FinanceTab>) {
         dataStore.edit { it[KEY_FINANCE_HIDDEN_PILLS] = value.toStoredNames() }
@@ -416,49 +416,49 @@ class SettingsRepositoryImpl(
     }
 
     override val blockedKeywords: Flow<Set<String>> =
-        dataStore.data.map { it[KEY_BLOCKED_KEYWORDS] ?: emptySet() }
+        setting { it[KEY_BLOCKED_KEYWORDS] ?: emptySet() }
 
     override suspend fun setBlockedKeywords(value: Set<String>) {
         dataStore.edit { it[KEY_BLOCKED_KEYWORDS] = value }
     }
 
     override val blockedSenders: Flow<Set<String>> =
-        dataStore.data.map { it[KEY_BLOCKED_SENDERS] ?: emptySet() }
+        setting { it[KEY_BLOCKED_SENDERS] ?: emptySet() }
 
     override suspend fun setBlockedSenders(value: Set<String>) {
         dataStore.edit { it[KEY_BLOCKED_SENDERS] = value }
     }
 
     override val mutedSenders: Flow<Set<String>> =
-        dataStore.data.map { it[KEY_MUTED_SENDERS] ?: emptySet() }
+        setting { it[KEY_MUTED_SENDERS] ?: emptySet() }
 
     override suspend fun setMutedSenders(value: Set<String>) {
         dataStore.edit { it[KEY_MUTED_SENDERS] = value }
     }
 
     override val alertsPillOrder: Flow<List<AlertFilter>> =
-        dataStore.data.map { it[KEY_ALERTS_PILL_ORDER].toEnumOrder() }
+        setting { it[KEY_ALERTS_PILL_ORDER].toEnumOrder() }
 
     override suspend fun setAlertsPillOrder(value: List<AlertFilter>) {
         dataStore.edit { it[KEY_ALERTS_PILL_ORDER] = value.toStoredOrder() }
     }
 
     override val alertsHiddenPills: Flow<Set<AlertFilter>> =
-        dataStore.data.map { it[KEY_ALERTS_HIDDEN_PILLS].toHiddenPills() }
+        setting { it[KEY_ALERTS_HIDDEN_PILLS].toHiddenPills() }
 
     override suspend fun setAlertsHiddenPills(value: Set<AlertFilter>) {
         dataStore.edit { it[KEY_ALERTS_HIDDEN_PILLS] = value.toStoredNames() }
     }
 
     override val messageSelectionActionOrder: Flow<List<MessageSelectionAction>> =
-        dataStore.data.map { it[KEY_MESSAGE_SELECTION_ACTION_ORDER].toEnumOrder() }
+        setting { it[KEY_MESSAGE_SELECTION_ACTION_ORDER].toEnumOrder() }
 
     override suspend fun setMessageSelectionActionOrder(value: List<MessageSelectionAction>) {
         dataStore.edit { it[KEY_MESSAGE_SELECTION_ACTION_ORDER] = value.toStoredOrder() }
     }
 
     override val lastSortedVersionCode: Flow<Int> =
-        dataStore.data.map { it[KEY_LAST_SORTED_VERSION_CODE] ?: 0 }
+        setting { it[KEY_LAST_SORTED_VERSION_CODE] ?: 0 }
 
     override suspend fun setLastSortedVersionCode(value: Int) {
         dataStore.edit { it[KEY_LAST_SORTED_VERSION_CODE] = value }
@@ -501,6 +501,9 @@ class SettingsRepositoryImpl(
             .toSet()
 
     private fun Set<Enum<*>>.toStoredNames(): Set<String> = map { it.name }.toSet()
+
+    /** One setting; a write to another one says nothing here. */
+    private fun <T> setting(read: (Preferences) -> T): Flow<T> = dataStore.data.map(read).distinctUntilChanged()
 
     private companion object {
         val KEY_THEME = stringPreferencesKey("theme")

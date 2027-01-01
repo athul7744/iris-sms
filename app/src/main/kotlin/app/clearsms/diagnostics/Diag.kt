@@ -38,8 +38,8 @@ object Diag {
         }
 
     /**
-     * Attaches the rotating file: restores its lines into the buffer, then
-     * mirrors new ones. Null detaches (tests), leaving the buffer as is.
+     * Attaches the rotating file: restores its lines into the buffer, on the
+     * writer thread since this runs at app start, then mirrors new ones. Null detaches (tests), leaving the buffer as is.
      */
     fun install(fileSink: DiagFileSink?) {
         if (fileSink == null) {
@@ -47,14 +47,13 @@ object Diag {
             sink = null
             return
         }
-        val restored =
+        // Queued before the sink is set, so no new line is in the file yet.
+        writer.execute {
             try {
-                fileSink.restore()
+                buffer.prepend(fileSink.restore())
             } catch (_: Exception) {
-                emptyList()
+                // An unreadable file only loses the previous run's lines.
             }
-        synchronized(buffer) {
-            restored.forEach(buffer::append)
         }
         sink = fileSink
     }

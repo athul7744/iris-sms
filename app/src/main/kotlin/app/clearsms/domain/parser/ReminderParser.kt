@@ -177,7 +177,7 @@ class ReminderParser(
             return try {
                 LocalDate.parse(
                     "$day-$monthName-${normalizeYear(year)}",
-                    DateTimeFormatter.ofPattern("d-MMM-yyyy", Locale.ENGLISH),
+                    ENGLISH_DATE,
                 )
             } catch (_: Exception) {
                 null
@@ -198,7 +198,7 @@ class ReminderParser(
             return try {
                 LocalDate.parse(
                     "$day-$monthName-${normalizeYear(year)}",
-                    DateTimeFormatter.ofPattern("d-MMM-yyyy", Locale.ENGLISH),
+                    ENGLISH_DATE,
                 )
             } catch (_: Exception) {
                 null
@@ -227,7 +227,7 @@ class ReminderParser(
                 try {
                     LocalDate.parse(
                         "$day-$monthName-${anchor.year}",
-                        DateTimeFormatter.ofPattern("d-MMM-yyyy", Locale.ENGLISH),
+                        ENGLISH_DATE,
                     )
                 } catch (_: Exception) {
                     null
@@ -361,6 +361,8 @@ class ReminderParser(
     private fun String.toAmount(): Double? = replace(",", "").toDoubleOrNull()
 
     private companion object {
+        val ENGLISH_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d-MMM-yyyy", Locale.ENGLISH)
+
         const val MAX_LABEL_LENGTH = 40
 
         /**

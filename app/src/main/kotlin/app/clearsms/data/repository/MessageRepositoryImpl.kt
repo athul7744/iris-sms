@@ -76,14 +76,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Default [MessageRepository] backed by Room and the domain pipeline. */
 class MessageRepositoryImpl(
     private val database: ClearSmsDatabase,
-    private val categorizer: MessageCategorizer,
+    categorizer: MessageCategorizer? = null,
     private val bundledRuleLoader: BundledRuleLoader,
     private val json: Json,
-    private val otpParser: OtpParser = OtpParser(),
-    private val transactionParser: TransactionParser = TransactionParser(),
-    private val reminderParser: ReminderParser = ReminderParser(),
-    private val bookingParser: BookingParser = BookingParser(),
-    private val deliveryParser: DeliveryParser = DeliveryParser(),
+    transactionParser: TransactionParser? = null,
+    /**
+     * The app passes these instead, so nothing compiles the parsers' patterns
+     * on the main thread at start: they are made on first use.
+     */
+    makeCategorizer: () -> MessageCategorizer = { error("no categorizer") },
+    makeTransactionParser: () -> TransactionParser = ::TransactionParser,
     /** Platform hook syncing deletions to the system SMS provider (null in tests). */
     private val systemSmsDeleter: SystemSmsDeleter? = null,
     private val systemSmsReadWriter: SystemSmsReadWriter? = null,
@@ -123,7 +125,13 @@ class MessageRepositoryImpl(
     private val attachmentFileCleaner: ((Long) -> Unit)? = null,
 ) : MessageRepository {
     /** Types rule-extract reminders from body evidence (see [reminderFromExtracts]). */
-    private val reminderTypeClassifier = ReminderTypeClassifier()
+    private val reminderTypeClassifier by lazy { ReminderTypeClassifier() }
+    private val categorizer by lazy { categorizer ?: makeCategorizer() }
+    private val transactionParser by lazy { transactionParser ?: makeTransactionParser() }
+    private val otpParser by lazy { OtpParser() }
+    private val reminderParser by lazy { ReminderParser() }
+    private val bookingParser by lazy { BookingParser() }
+    private val deliveryParser by lazy { DeliveryParser() }
 
     private val messageDao get() = database.messageDao()
     private val accountDao get() = database.accountDao()
@@ -1071,14 +1079,16 @@ class MessageRepositoryImpl(
     ) {
         database.withTransaction {
             for ((message, enriched) in classified) {
-                messageDao.update(
+                val sorted =
                     message.copy(
                         category = enriched.result.category,
                         subCategory = enriched.result.subCategory,
                         extractedOtp = enriched.otpCode,
                         extractedDataJson = encodeExtracted(enriched.extracted),
-                    ),
-                )
+                    )
+                // Most messages sort as before; rewriting one also rewrites its
+                // indices and its search entry, and reloads the inbox.
+                if (sorted != message) messageDao.update(sorted)
                 // User-entered data survives: the transaction note is carried
                 // onto the re-derived row, account rows (which hold user-set
                 // card limits) are upserted rather than deleted, and a

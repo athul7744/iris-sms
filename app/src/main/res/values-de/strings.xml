@@ -15,7 +15,6 @@
     <string name="action_archive">Archivieren</string>
     <string name="ui_action_delete">Löschen</string>
     <string name="action_mark_read">Als gelesen markieren</string>
-    <string name="action_mark_unread">Als ungelesen markieren</string>
     <string name="action_block_sender">Absender blockieren</string>
     <string name="action_mute_sender">Benachrichtigungen stummschalten</string>
     <string name="action_unmute_sender">Stummschaltung aufheben</string>
@@ -125,7 +124,6 @@
     <string name="conversation_details_title">Extrahierte Details</string>
     <string name="compose_title">Neue Nachricht</string>
     <string name="compose_recipient">An</string>
-    <string name="compose_message">Nachricht</string>
     <string name="finance_empty_title">Noch keine Transaktionen</string>
     <string name="finance_empty_subtitle">Banknachrichten zu Eingängen und Ausgängen erscheinen hier.</string>
     <string name="finance_month_spent">%1$s ausgegeben</string>
@@ -181,8 +179,6 @@
     <string name="alerts_filter_all">Alle</string>
     <string name="alerts_filter_credit_cards">Kreditkarten</string>
     <string name="alerts_filter_emi">Raten</string>
-    <string name="alerts_filter_others">Sonstige</string>
-    <string name="alerts_past_reminders">Vergangene Erinnerungen</string>
     <string name="alerts_due_on">Fällig %1$s</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="one">Vor %1$d Tag fällig</item>
@@ -250,18 +246,13 @@
     <string name="rules_import_failed">Diese Datei ist kein gültiges Regeldokument</string>
     <string name="rule_wizard_title">Regel erstellen</string>
     <string name="rule_wizard_name">Regelname</string>
-    <string name="rule_wizard_sender_pattern">Absendermuster (Regex)</string>
     <string name="rule_wizard_body_pattern">Textmuster (Regex)</string>
-    <string name="rule_wizard_body_pattern_hint">Ziffern wurden zu \\d+ verallgemeinert, damit die Regel ähnliche Nachrichten erfasst.</string>
     <string name="rule_wizard_category">Kategorie</string>
     <string name="rule_wizard_sub_category">Unterkategorie</string>
-    <string name="rule_wizard_extract">Aus Nachricht extrahieren</string>
-    <string name="rule_wizard_test_title">An einer Nachricht testen</string>
     <string name="rule_wizard_test_sender">Test-Absender</string>
     <string name="rule_wizard_test_body">Test-Nachricht</string>
     <string name="rule_wizard_test_match">Treffer → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">Kein Treffer</string>
-    <string name="rule_wizard_test_invalid">Ungültiges Muster: %1$s</string>
     <string name="onboarding_welcome_title">Willkommen bei Iris SMS</string>
     <string name="onboarding_welcome_body">Ihr Posteingang, aufgeräumt. Nachrichten werden kategorisiert, Transaktionen erfasst und OTPs hervorgehoben - vollständig auf diesem Gerät. Keine Server, keine Werbung, kein Tracking.</string>
     <string name="onboarding_get_started">Los geht\'s</string>
@@ -403,7 +394,6 @@
     <string name="settings_backup_frequency">Wie oft</string>
     <string name="settings_backup_frequency_summary">%1$s · %2$s</string>
     <string name="settings_backup_location">Ordner</string>
-    <string name="settings_backup_location_summary">Ordner, in dem automatische Backups gespeichert werden</string>
     <string name="settings_backup_location_not_set">Kein Ordner gewählt</string>
     <string name="settings_backup_dir_declined">Automatische Backups bleiben aus - kein Ordner gewählt</string>
     <string name="settings_backup_dir_error">Letztes automatisches Backup fehlgeschlagen: Der Backup-Ordner fehlt oder der Zugriff wurde entzogen. Wählen Sie den Ordner erneut.</string>
@@ -478,7 +468,6 @@
     <string name="settings_message_sort_received">Empfangszeit</string>
     <string name="settings_message_sort_sent">Sendezeit, falls bekannt</string>
     <string name="settings_selection_action_order">Nachrichtenaktionen</string>
-    <string name="settings_selection_action_order_summary">Die ersten drei erscheinen beim Auswählen einer Nachricht, der Rest unter „Weitere Optionen“.</string>
     <string name="settings_direct_call">Direktanruf</string>
     <string name="settings_direct_call_summary">Ruft sofort an, ohne Rückfrage</string>
     <string name="settings_direct_call_short_summary">Sofort anrufen, ohne Rückfrage, statt die Telefon-App zu öffnen</string>
@@ -570,7 +559,6 @@
     <string name="settings_sort_again_summary">Wendet deine Regeln auch auf alte Nachrichten an</string>
     <string name="settings_sort_confirm">Alle Nachrichten werden mit deinen aktuellen Regeln neu sortiert, Geld und Fällig aktualisiert. Notizen und Kartenlimits bleiben.</string>
     <string name="settings_sort_go">Sortieren</string>
-    <string name="settings_sort_done">Posteingang sortiert</string>
     <string name="settings_sort_running">Posteingang wird sortiert…</string>
     <string name="settings_sort_progress">%1$d von %2$d Nachrichten</string>
     <string name="settings_sort_done_count">Posteingang sortiert - %1$d Nachrichten neu kategorisiert</string>

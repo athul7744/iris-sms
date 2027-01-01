@@ -12,11 +12,9 @@ import app.clearsms.data.backup.RoomUserRuleStore
 import app.clearsms.data.backup.SettingsBackupManager
 import app.clearsms.data.db.AccountDao
 import app.clearsms.data.db.AttachmentDao
-import app.clearsms.data.db.BackfillMessageDirections
 import app.clearsms.data.db.CashEntryDao
 import app.clearsms.data.db.ClearSmsDatabase
 import app.clearsms.data.db.MessageDao
-import app.clearsms.data.db.RekeyThreads
 import app.clearsms.data.db.ReminderDao
 import app.clearsms.data.db.RuleDao
 import app.clearsms.data.db.TransactionDao
@@ -53,8 +51,6 @@ import app.clearsms.sms.ProviderSimSource
 import app.clearsms.sms.SenderRegion
 import app.clearsms.sms.SystemProviderSentTimeSource
 import app.clearsms.sms.SystemProviderSimSource
-import app.clearsms.sms.SystemProviderThreadSource
-import app.clearsms.sms.SystemSentSmsSource
 import app.clearsms.sms.TelephonyWriter
 import app.clearsms.work.BackupDocumentStore
 import app.clearsms.work.SafBackupDocumentStore
@@ -155,13 +151,7 @@ object DataModule {
     fun provideDatabase(
         @ApplicationContext context: Context,
     ): ClearSmsDatabase {
-        // The v6→v7 direction backfill reads the system SMS provider's sent
-        // box; hand it the source before the database can open and migrate.
-        BackfillMessageDirections.sentSmsSource = SystemSentSmsSource(context)
-        // The v21→v22 thread re-key reads the provider's thread ids and
-        // keys senders under the SIM's region: both installed before the
-        // database opens so the migration and every later insert agree.
-        RekeyThreads.providerThreadSource = SystemProviderThreadSource(context)
+        // Senders are keyed under the SIM's region: set before the first insert.
         SenderRegion.install(context)
         return Room
             .databaseBuilder(context, ClearSmsDatabase::class.java, ClearSmsDatabase.NAME)
@@ -296,21 +286,21 @@ object DataModule {
     fun provideMessageRepositoryImpl(
         @ApplicationScope appScope: CoroutineScope,
         database: ClearSmsDatabase,
-        categorizer: MessageCategorizer,
+        categorizer: dagger.Lazy<MessageCategorizer>,
         bundledRuleLoader: BundledRuleLoader,
         json: Json,
         telephonyWriter: TelephonyWriter,
         notificationDismisser: NotificationDismisser,
         settingsRepository: SettingsRepository,
         attachmentStore: AttachmentStore,
-        transactionParser: TransactionParser,
+        transactionParser: dagger.Lazy<TransactionParser>,
     ): MessageRepositoryImpl =
         MessageRepositoryImpl(
             database = database,
-            categorizer = categorizer,
+            makeCategorizer = categorizer::get,
             bundledRuleLoader = bundledRuleLoader,
             json = json,
-            transactionParser = transactionParser,
+            makeTransactionParser = transactionParser::get,
             systemSmsDeleter = telephonyWriter,
             systemSmsReadWriter = telephonyWriter,
             systemSmsReinserter = telephonyWriter,

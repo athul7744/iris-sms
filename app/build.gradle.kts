@@ -71,23 +71,12 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            // Reproducible builds (F-Droid verifies our APK byte-for-byte against
-            // its own rebuild from source):
-            //
-            // 1. AGP otherwise embeds META-INF/version-control-info.textproto
-            //    containing the git revision and the checkout path. F-Droid
-            //    patches build.gradle.kts before building, so the recorded VCS
-            //    state cannot be relied on to match - and the path leaks the
-            //    build machine's layout.
+            // The same source gives the same APK: no git revision inside, and
+            // PNGs stored as they are, since aapt2 packs them differently on
+            // each system.
             vcsInfo {
                 include = false
             }
-            // 2. aapt2's PNG cruncher is not byte-stable across build-tools
-            //    versions and host platforms: res/ww.png and res/yi.png came
-            //    out 4-6 bytes apart between a Linux CI build and a macOS
-            //    build of the same commit, which shifts every following zip
-            //    offset and breaks signature verification. Storing PNGs as-is
-            //    is deterministic; the size cost is a few KB.
             isCrunchPngs = false
             // R8 code shrinking + resource shrinking keep the APK small.
             // Obfuscation is disabled in proguard-rules.pro (-dontobfuscate):
@@ -104,16 +93,7 @@ android {
         }
     }
 
-    // A single universal APK is produced deliberately. The app contains no
-    // native code (no .so libraries), so per-ABI splits used to yield five
-    // byte-for-byte-equal-sized APKs - pure release overhead. A single APK is
-    // also what F-Droid requires: its build server expects exactly one APK
-    // per build block, and reproducible builds verify one artifact.
-
-    // Strip the Play-Store "dependency info" block (a Google-encrypted binary
-    // blob AGP embeds by default). It is useless outside the Play Store and
-    // the F-Droid scanner rejects APKs that contain it. Removing it also
-    // helps reproducible builds.
+    // No Play Store dependency block: Google encrypts it, and only the store reads it.
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -137,9 +117,11 @@ android {
         // Language). AGP generates res/xml/_generated_res_locale_config.xml
         // from the values-<locale>/ folders that exist plus the default locale
         // named in res/resources.properties, and wires android:localeConfig
-        // into the merged manifest - so a new translation folder is all a
-        // translator has to add.
+        // into the merged manifest - so a new values folder is all a
+        // translation needs, with its name below.
         generateLocaleConfig = true
+        // Libraries bring text in about 80 languages; keep the app's own.
+        localeFilters += listOf("en", "b+hi+Latn", "de", "es", "hi")
     }
 
     lint {
@@ -188,7 +170,7 @@ android {
             // domain parsers (and their plain JUnit tests) load them with no
             // Android Context. `assets/tables/` mirrors `rules/tables/`
             // (identity enforced by a unit test); `rules/brands/` is the
-            // community master of brands.json, packaged directly.
+            // master of brands.json, packaged directly.
             resources.srcDir("src/main/assets/tables")
             // Named guard patterns, same arrangement: `assets/guards/`
             // mirrors `rules/guards.json` (identity enforced by a unit test).
@@ -214,8 +196,7 @@ kotlin {
 }
 
 // Publish human-friendly artifact names: IrisSMS.apk for release builds
-// (what ends up attached to a GitHub release, and what the F-Droid build
-// metadata's Binaries URL points at) and IrisSMS-debug.apk for debug builds,
+// (what ends up attached to a GitHub release) and IrisSMS-debug.apk for debug builds,
 // instead of Gradle's default app-<buildType>.apk.
 androidComponents {
     onVariants { variant ->
@@ -229,7 +210,7 @@ androidComponents {
 }
 
 // --- Offline guard: no HTTP client may ever ship in the release APK --------
-// The app's core promise is "fully offline, no INTERNET permission". OkHttp
+// The app's only request is its daily check for a new release. OkHttp
 // used to ride in transitively via Coil 2 and put 100+ dead network classes
 // in the dex - contradicting that promise to anyone who unzips the APK and
 // plausibly tripping heuristic AV engines. This task scans every classes*.dex
@@ -237,8 +218,7 @@ androidComponents {
 // and fails the build if any appears. Dex type descriptors are stored as
 // plain MUTF-8 strings, so a byte search is exact: a hit means the dex
 // references (or defines) a class in that package. It gates assembleRelease
-// itself (not just CI), so local builds, GitHub CI and the F-Droid builder
-// all enforce it.
+// itself (not just CI), so local builds and GitHub CI both enforce it.
 abstract class CheckApkNoHttpClientTask : DefaultTask() {
     @get:InputDirectory
     abstract val apkDir: DirectoryProperty
@@ -267,8 +247,8 @@ abstract class CheckApkNoHttpClientTask : DefaultTask() {
         check(dexSeen > 0) { "APK contained no classes*.dex - verification impossible" }
         if (offenders.isNotEmpty()) {
             throw GradleException(
-                "HTTP-client classes found in the release APK - this app is offline by design " +
-                    "(no INTERNET permission), so no HTTP client may ship:\n  " +
+                "HTTP-client classes found in the release APK - the app needs none for its one daily " +
+                    "request, so no HTTP client may ship:\n  " +
                     offenders.joinToString("\n  ") +
                     "\nIf a dependency dragged one in, exclude it or use a network-free variant " +
                     "(Coil 3 core, not coil-network-okhttp).",
@@ -319,14 +299,7 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// Size note: assets/sender_ids.db (44 MB raw) is deflate-compressed by AAPT2
-// inside the APK (~16.5 MB stored) - .db is not on the default noCompress
-// list, so no androidResources tuning is required. The remaining size lever
-// (a more compact on-disk sender directory format) lives in the data layer.
-//
-// TODO(supply-chain): add Gradle dependency verification
-// (gradle/verification-metadata.xml) and/or version-catalog lockfiles so CI
-// can detect tampered dependencies. Tracked as a follow-up; see README.
+// assets/sender_ids.db (30 MB raw) packs to about 10 MB in the APK.
 
 dependencies {
     // Core AndroidX + lifecycle
@@ -382,8 +355,7 @@ dependencies {
     // ui/components/SenderAvatar.kt) and MMS attachment files. Coil 3's core
     // has NO network dependency - HTTP support lives in the separate
     // coil-network-okhttp artifact, which this app deliberately does not
-    // include, so no HTTP client ships in the APK (the app has no INTERNET
-    // permission). checkReleaseApkNoHttpClient guards this.
+    // include. checkReleaseApkNoHttpClient guards this.
     implementation(libs.coil.compose)
     implementation(libs.accompanist.permissions)
 

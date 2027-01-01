@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * The bundled asset `app/src/main/assets/default_rules.json` must be exactly
- * the union of every rule document under the `rules/` tree (docs/adding-rules.md,
+ * the union of every rule document under the `rules/` tree (docs/rules.md,
  * step 7): no rule missing, none extra, none edited in only one place.
  */
 class RulesUnionAssetTest {

@@ -2,6 +2,7 @@ package app.clearsms.ui.inbox
 
 import android.content.Context
 import android.os.SystemClock
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -123,6 +124,7 @@ data class InboxFilterState(
  * needs precomputed (resolved sender, glyph, formatted time) so the item
  * composable does no per-frame work.
  */
+@Immutable
 data class InboxItem(
     val message: MessageEntity,
     val display: SenderDisplay,

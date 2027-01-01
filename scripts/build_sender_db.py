@@ -24,7 +24,7 @@ Output schema::
         name TEXT NOT NULL,
         category TEXT NOT NULL,
         sub TEXT
-    );
+    ) WITHOUT ROWID;  -- each code once, not in a table and its index
     CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
     -- meta rows: version=<version>, entry_count=<n>
 
@@ -70,7 +70,7 @@ def build_db(doc, out_path):
             "sender_id TEXT PRIMARY KEY, "
             "name TEXT NOT NULL, "
             "category TEXT NOT NULL, "
-            "sub TEXT)"
+            "sub TEXT) WITHOUT ROWID"
         )
         conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
 
@@ -91,7 +91,7 @@ def build_db(doc, out_path):
         conn.executemany(
             "INSERT OR REPLACE INTO sender_ids (sender_id, name, category, sub) "
             "VALUES (?, ?, ?, ?)",
-            rows,
+            sorted(rows),
         )
         conn.execute(
             "INSERT INTO meta (key, value) VALUES (?, ?)", ("version", version)

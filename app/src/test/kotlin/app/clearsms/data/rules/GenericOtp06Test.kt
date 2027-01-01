@@ -12,16 +12,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * `generic-otp-06` carries the English wording that `vn-generic-otp-01`
- * used to read for every country ("Your OTP for login: 4821"). Once the
- * Vietnamese rules are scoped to `VN`, an Indian DLT sender no longer
- * reaches that rule, and without `generic-otp-06` such an OTP loses its
- * code. The new rule sits just below the Vietnamese OTP rules and is
- * narrower than the English branch it replaces, so a sender that still
- * reaches the Vietnamese rule (a Vietnamese one, or any sender that shows
- * no country) gets exactly the answer it got before.
- *
- * Every message and number here is synthetic.
+ * `generic-otp-06` reads an English code that no other rule knows ("Your OTP
+ * for login: 4821"). Every message and number here is synthetic.
  */
 class GenericOtp06Test {
     private val json = Json { ignoreUnknownKeys = true }
@@ -51,7 +43,7 @@ class GenericOtp06Test {
     private fun rule(id: String) = bundledRules().single { it.id == id }
 
     @Test
-    fun `an Indian English OTP is read by generic-otp-06 once the Vietnamese rule is scoped`() {
+    fun `an English OTP is read by generic-otp-06`() {
         val result = categorize("AX-UNKBNK-S", "Your OTP for login: 4821. Do not share.")
         assertThat(result.category).isEqualTo(Category.OTP)
         assertThat(result.extracted["otp_code"]).isEqualTo("4821")
@@ -67,28 +59,6 @@ class GenericOtp06Test {
     }
 
     @Test
-    fun `a Vietnamese sender still gets the Vietnamese rule first`() {
-        for (sender in listOf("BIDV", "TPBank", "+84901234567")) {
-            val result = categorize(sender, "Your OTP for login: 4821. Do not share.")
-            assertThat(result.matchedRuleId).isEqualTo("vn-generic-otp-01")
-            assertThat(result.extracted["otp_code"]).isEqualTo("4821")
-        }
-    }
-
-    @Test
-    fun `it sits below every Vietnamese OTP rule and shares its priority with no rule`() {
-        val rules = bundledRules()
-        val otp06 = rules.single { it.id == "generic-otp-06" }
-        val vietnameseOtp = rules.filter { it.id.startsWith("vn-generic-otp-") }
-        assertThat(vietnameseOtp.map { it.priority }).containsExactly(50, 49, 48)
-        assertThat(vietnameseOtp.all { it.priority > otp06.priority }).isTrue()
-        // A tie would leave the winner to the asset's list order.
-        assertThat(rules.filter { it.priority == otp06.priority }.map { it.id }).containsExactly("generic-otp-06")
-        // Above the generic transaction rules it must not displace: nothing lives between it and the Vietnamese rules.
-        assertThat(rules.filter { it.priority in (otp06.priority + 1)..49 && !it.id.startsWith("vn-generic-otp-") }).isEmpty()
-    }
-
-    @Test
     fun `it runs for everyone and stands down on a completed money movement`() {
         val otp06 = rule("generic-otp-06")
         assertThat(otp06.match.regions).isEmpty()
@@ -99,48 +69,6 @@ class GenericOtp06Test {
         assertThat(otp06.action.extract).containsExactly("otp_code", "$1")
     }
 
-    /**
-     * The new rule must never fire where the Vietnamese rule would not: then
-     * any sender that still reaches the Vietnamese rule (which outranks it)
-     * gets the old answer, and only senders the region gate turns away from
-     * Vietnam can see a difference.
-     */
-    @Test
-    fun `wherever generic-otp-06 matches, the Vietnamese rule matches too`() {
-        val otp06 = Regex(rule("generic-otp-06").match.bodyPattern!!)
-        val vietnamese = Regex(rule("vn-generic-otp-01").match.bodyPattern!!)
-        val bodies =
-            listOf(
-                "Your OTP for login: 4821. Do not share.",
-                "OTP to verify your mobile: 4821",
-                "Your OTP (valid 5 min): 4821",
-                "OTP for your order 12345: 4821",
-                "Your OTP for login on 03-12-26 is: 4821",
-                "Your OTP for txn of Rs.618.00 at SHOPCO: 4821",
-                "Your OTP for txn of Rs. 618.00 at SHOPCO: 4821",
-                "OTP for a/c no. 1234: 4821",
-                "OTP for A/c No.XX1234: 4821",
-                "OTP for Ref. 12345: 4821",
-                "OTP for Ref. No. 12345: 4821",
-                "Dear customer, OTP for e-mandate registration: 482913",
-                "Your one-time OTP for net banking: 48291378. Do not share.",
-                "OTP: 4821",
-                "otp:4821",
-                "Ma OTP la 482913",
-                "OTP cua quy khach la 482913",
-            )
-        val matched = bodies.filter { otp06.containsMatchIn(it) }
-        // Every body but the two Vietnamese wordings without a colon, so a pattern edit that drops one shows here.
-        assertThat(matched).containsExactlyElementsIn(bodies.dropLast(2))
-        for (body in bodies) assertThat(vietnamese.containsMatchIn(body)).isTrue()
-    }
-
-    /**
-     * The shapes the Vietnamese rule's English branch misread for an Indian
-     * sender, which the narrower rule does not repeat: the sentence ends
-     * between "OTP" and the colon, the code runs past eight digits, or the
-     * message is a completed debit that only warns about OTPs.
-     */
     @Test
     fun `it does not read a helpline, a balance or a long reference as a code`() {
         val bodies =
@@ -196,8 +124,7 @@ class GenericOtp06Test {
     /**
      * Accepted trade: any other period between "OTP" and the colon ends the
      * sentence, so a short code behind a domain name or an unlisted
-     * abbreviation is not read for an Indian sender any more (the Vietnamese
-     * rule read it before it was scoped). Pinned so the trade is visible.
+     * abbreviation is not read. Pinned so the trade is visible.
      */
     @Test
     fun `an unlisted period before the colon stops the rule`() {

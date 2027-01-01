@@ -15,7 +15,6 @@
     <string name="action_archive">संग्रहित करें</string>
     <string name="ui_action_delete">हटाएं</string>
     <string name="action_mark_read">पढ़ा हुआ चिह्नित करें</string>
-    <string name="action_mark_unread">अपठित चिह्नित करें</string>
     <string name="action_block_sender">भेजने वाले को ब्लॉक करें</string>
     <string name="action_mute_sender">सूचनाएं म्यूट करें</string>
     <string name="action_unmute_sender">सूचनाएं अनम्यूट करें</string>
@@ -125,7 +124,6 @@
     <string name="conversation_details_title">निकाले गए विवरण</string>
     <string name="compose_title">नया संदेश</string>
     <string name="compose_recipient">को</string>
-    <string name="compose_message">संदेश</string>
     <string name="finance_empty_title">अभी कोई लेन-देन नहीं</string>
     <string name="finance_empty_subtitle">पैसे आने और जाने के बैंक संदेश यहां दिखेंगे।</string>
     <string name="finance_month_spent">%1$s खर्च</string>
@@ -181,8 +179,6 @@
     <string name="alerts_filter_all">सभी</string>
     <string name="alerts_filter_credit_cards">क्रेडिट कार्ड</string>
     <string name="alerts_filter_emi">EMI</string>
-    <string name="alerts_filter_others">अन्य</string>
-    <string name="alerts_past_reminders">पिछले रिमाइंडर</string>
     <string name="alerts_due_on">देय %1$s</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="one">%1$d दिन पहले देय था</item>
@@ -250,18 +246,13 @@
     <string name="rules_import_failed">वह फ़ाइल मान्य नियम दस्तावेज़ नहीं है</string>
     <string name="rule_wizard_title">नियम बनाएं</string>
     <string name="rule_wizard_name">नियम का नाम</string>
-    <string name="rule_wizard_sender_pattern">भेजने वाले का पैटर्न (regex)</string>
     <string name="rule_wizard_body_pattern">टेक्स्ट पैटर्न (regex)</string>
-    <string name="rule_wizard_body_pattern_hint">अंकों को \\d+ में बदल दिया गया ताकि नियम समान संदेशों से मेल खाए।</string>
     <string name="rule_wizard_category">श्रेणी</string>
     <string name="rule_wizard_sub_category">उप-श्रेणी</string>
-    <string name="rule_wizard_extract">संदेश से निकालें</string>
-    <string name="rule_wizard_test_title">किसी संदेश पर जांचें</string>
     <string name="rule_wizard_test_sender">जांच के लिए भेजने वाला</string>
     <string name="rule_wizard_test_body">जांच के लिए संदेश</string>
     <string name="rule_wizard_test_match">मेल खाता है → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">कोई मेल नहीं</string>
-    <string name="rule_wizard_test_invalid">अमान्य पैटर्न: %1$s</string>
     <string name="onboarding_welcome_title">Iris SMS में आपका स्वागत है</string>
     <string name="onboarding_welcome_body">आपका इनबॉक्स, व्यवस्थित। संदेश श्रेणियों में बंटते हैं, लेन-देन ट्रैक होते हैं और OTP सामने आते हैं - पूरी तरह इसी डिवाइस पर। न सर्वर, न विज्ञापन, न ट्रैकिंग।</string>
     <string name="onboarding_get_started">शुरू करें</string>
@@ -403,7 +394,6 @@
     <string name="settings_backup_frequency">कितनी बार</string>
     <string name="settings_backup_frequency_summary">%1$s · %2$s</string>
     <string name="settings_backup_location">फ़ोल्डर</string>
-    <string name="settings_backup_location_summary">फ़ोल्डर जहां स्वचालित बैकअप सहेजे जाते हैं</string>
     <string name="settings_backup_location_not_set">कोई फ़ोल्डर नहीं चुना गया</string>
     <string name="settings_backup_dir_declined">स्वचालित बैकअप बंद रहेंगे - कोई फ़ोल्डर नहीं चुना गया</string>
     <string name="settings_backup_dir_error">पिछला स्वचालित बैकअप विफल रहा: बैकअप फ़ोल्डर मौजूद नहीं है या उसकी अनुमति हटा दी गई। फ़ोल्डर फिर से चुनें।</string>
@@ -478,7 +468,6 @@
     <string name="settings_message_sort_received">प्राप्ति समय</string>
     <string name="settings_message_sort_sent">भेजने का समय, यदि पता हो</string>
     <string name="settings_selection_action_order">संदेश की कार्रवाइयां</string>
-    <string name="settings_selection_action_order_summary">संदेश चुनने पर पहली तीन दिखती हैं। बाकी अधिक विकल्प में हैं।</string>
     <string name="settings_direct_call">सीधे कॉल</string>
     <string name="settings_direct_call_summary">बिना पुष्टि के तुरंत कॉल करता है</string>
     <string name="settings_direct_call_short_summary">डायलर खोलने के बजाय, बिना किसी पुष्टि के तुरंत कॉल लगाएं</string>
@@ -570,7 +559,6 @@
     <string name="settings_sort_again_summary">आपके नियम पुराने संदेशों पर भी लागू होंगे</string>
     <string name="settings_sort_confirm">सभी संदेश आपके मौजूदा नियमों से फिर सॉर्ट होंगे, और पैसे व देय अपडेट होंगे। आपके नोट और कार्ड सीमाएं बनी रहेंगी।</string>
     <string name="settings_sort_go">सॉर्ट करें</string>
-    <string name="settings_sort_done">इनबॉक्स सॉर्ट हो गया</string>
     <string name="settings_sort_running">इनबॉक्स सॉर्ट हो रहा है…</string>
     <string name="settings_sort_progress">%2$d में से %1$d संदेश</string>
     <string name="settings_sort_done_count">इनबॉक्स सॉर्ट हो गया - %1$d संदेश फिर से वर्गीकृत</string>

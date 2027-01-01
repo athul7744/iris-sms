@@ -59,6 +59,7 @@ class DiagFileSinkTest {
 
         try {
             Diag.install(DiagFileSink(dir))
+            Diag.flushSync()
             assertThat(Diag.buffer.snapshot().map { it.text }).contains("I App previous process")
 
             Diag.record(DiagLevel.INFO, "T", "after install", emptyList(), null, nowMs = 2L)

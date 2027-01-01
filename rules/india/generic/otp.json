@@ -57,7 +57,7 @@
       "name": "Contextual 6-digit OTP",
       "priority": 52,
       "match": {
-        "body_pattern": "(?i)(?=[\\s\\S]*(?:verif|authenticat|one[\\s-]?time|login|sign[\\s-]?in))[\\s\\S]*?(?<!\\d)(\\d{6})(?!\\d)"
+        "body_pattern": "(?i)^(?=[\\s\\S]*(?:verif|authenticat|one[\\s-]?time|login|sign[\\s-]?in))[\\s\\S]*?(?<!\\d)(\\d{6})(?!\\d)"
       },
       "action": {
         "category": "otp",

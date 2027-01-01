@@ -7,15 +7,22 @@ import androidx.work.Configuration
 import app.clearsms.data.repository.ArchivingReconciler
 import app.clearsms.data.repository.SenderBlocker
 import app.clearsms.data.repository.UndoManager
+import app.clearsms.di.ApplicationScope
 import app.clearsms.diagnostics.Diag
 import app.clearsms.diagnostics.DiagCrashHandler
 import app.clearsms.diagnostics.DiagFileSink
 import app.clearsms.diagnostics.DiagLevel
+import app.clearsms.domain.categorizer.MessageCategorizer
+import app.clearsms.domain.categorizer.SenderIdLookup
 import app.clearsms.shortcuts.ConversationShortcutPublisher
 import app.clearsms.sms.SenderRegion
 import app.clearsms.work.AutoResortScheduler
+import app.clearsms.work.SentTimeBackfill
+import app.clearsms.work.SimBackfill
 import app.clearsms.work.SimBackfillWorker
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
@@ -47,6 +54,22 @@ class ClearSmsApplication :
     @Inject
     lateinit var archivingReconciler: ArchivingReconciler
 
+    @Inject
+    lateinit var simBackfill: SimBackfill
+
+    @Inject
+    lateinit var sentTimeBackfill: SentTimeBackfill
+
+    @Inject
+    lateinit var senderIds: dagger.Lazy<SenderIdLookup>
+
+    @Inject
+    lateinit var categorizer: dagger.Lazy<MessageCategorizer>
+
+    @Inject
+    @ApplicationScope
+    lateinit var appScope: CoroutineScope
+
     override fun onCreate() {
         super.onCreate()
         installDiagnostics()
@@ -74,9 +97,15 @@ class ClearSmsApplication :
         // refreshes it too. No-op below API 25.
         conversationShortcutPublisher.start()
         // One-time provider backfills (SIM, then sent time): fill columns on
-        // rows imported before the importer read them. Instant no-op once
-        // the versioned passes have completed.
-        SimBackfillWorker.enqueue(this)
+        // rows imported before the importer read them. Nothing is queued once
+        // both are done.
+        appScope.launch {
+            if (!simBackfill.isDone() || !sentTimeBackfill.isDone()) SimBackfillWorker.enqueue(this@ClearSmsApplication)
+        }
+        // The first message should not wait for the parsers to be built, nor
+        // the first inbox rows for the sender directory to be copied.
+        appScope.launch { senderIds.get().lookup(WARM_UP_SENDER) }
+        appScope.launch { categorizer.get() }
     }
 
     /**
@@ -106,4 +135,8 @@ class ClearSmsApplication :
                 .Builder()
                 .setWorkerFactory(workerFactory)
                 .build()
+
+    private companion object {
+        const val WARM_UP_SENDER = "IRISMS"
+    }
 }

@@ -152,6 +152,8 @@ class BulkWriterContentionTest {
     fun `a full re-sort never updates more than one page of messages in one transaction`() =
         runBlocking {
             seed(130)
+            // As an older version left them: every row has something to gain.
+            db.openHelper.writableDatabase.execSQL("UPDATE messages SET extractedDataJson = NULL")
             // Let the seed's own statements drain, then log only the re-sort.
             callbackExecutor.submit {}.get()
             statements.clear()
@@ -164,6 +166,19 @@ class BulkWriterContentionTest {
             assertThat(sizes.max()).isEqualTo(MessageRepositoryImpl.RECATEGORIZE_PAGE_SIZE)
             // 130 rows in pages of 50: the first two pages full, the last short.
             assertThat(sizes).containsExactly(50, 50, 30).inOrder()
+        }
+
+    @Test
+    fun `a re-sort does not rewrite messages that sort as before`() =
+        runBlocking {
+            seed(60)
+            callbackExecutor.submit {}.get()
+            statements.clear()
+
+            repository.recategorizeAll()
+            callbackExecutor.submit {}.get()
+
+            assertThat(transactionSizes("UPDATE OR ABORT `messages`").sum()).isEqualTo(0)
         }
 
     @Test

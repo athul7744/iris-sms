@@ -25,7 +25,6 @@
     <string name="action_archive">Archive</string>
     <string name="ui_action_delete">Delete</string>
     <string name="action_mark_read">Read mark karein</string>
-    <string name="action_mark_unread">Unread mark karein</string>
     <string name="action_block_sender">Sender block karein</string>
     <string name="action_mute_sender">Notifications mute karein</string>
     <string name="action_unmute_sender">Notifications unmute karein</string>
@@ -135,7 +134,6 @@
     <string name="conversation_details_title">Nikaali gayi details</string>
     <string name="compose_title">Naya message</string>
     <string name="compose_recipient">To</string>
-    <string name="compose_message">Message</string>
     <string name="finance_empty_title">Abhi koi transaction nahi hai</string>
     <string name="finance_empty_subtitle">Paisa aane aur jaane ke bank messages yahan dikhenge.</string>
     <string name="finance_month_spent">%1$s kharch</string>
@@ -191,8 +189,6 @@
     <string name="alerts_filter_all">Sab</string>
     <string name="alerts_filter_credit_cards">Credit cards</string>
     <string name="alerts_filter_emi">EMI</string>
-    <string name="alerts_filter_others">Baaki</string>
-    <string name="alerts_past_reminders">Purane reminders</string>
     <string name="alerts_due_on">Due %1$s</string>
     <plurals name="alerts_due_days_ago">
         <item quantity="one">%1$d din pehle due tha</item>
@@ -260,18 +256,13 @@
     <string name="rules_import_failed">Yeh file valid rules document nahi hai</string>
     <string name="rule_wizard_title">Rule banayein</string>
     <string name="rule_wizard_name">Rule ka naam</string>
-    <string name="rule_wizard_sender_pattern">Sender pattern (regex)</string>
     <string name="rule_wizard_body_pattern">Body pattern (regex)</string>
-    <string name="rule_wizard_body_pattern_hint">Digits ko \\d+ me generalize kiya gaya hai, taaki rule same tarah ke messages par match kare.</string>
     <string name="rule_wizard_category">Category</string>
     <string name="rule_wizard_sub_category">Sub-category</string>
-    <string name="rule_wizard_extract">Message se extract karein</string>
-    <string name="rule_wizard_test_title">Kisi message par test karein</string>
     <string name="rule_wizard_test_sender">Test sender</string>
     <string name="rule_wizard_test_body">Test message</string>
     <string name="rule_wizard_test_match">Match hua → %1$s %2$s</string>
     <string name="rule_wizard_test_no_match">Koi match nahi</string>
-    <string name="rule_wizard_test_invalid">Invalid pattern: %1$s</string>
     <string name="onboarding_welcome_title">Iris SMS me aapka swagat hai</string>
     <string name="onboarding_welcome_body">Aapka inbox, organized. Messages categorize hote hain, transactions track hote hain aur OTP saamne aate hain - sab kuch sirf is device par. Koi server nahi, koi ads nahi, koi tracking nahi.</string>
     <string name="onboarding_get_started">Shuru karein</string>
@@ -413,7 +404,6 @@
     <string name="settings_backup_frequency">Kitni baar</string>
     <string name="settings_backup_frequency_summary">%1$s · %2$s</string>
     <string name="settings_backup_location">Folder</string>
-    <string name="settings_backup_location_summary">Folder jahan automatic backups save hote hain</string>
     <string name="settings_backup_location_not_set">Koi folder nahi chuna gaya</string>
     <string name="settings_backup_dir_declined">Automatic backups off rahenge - koi folder nahi chuna gaya</string>
     <string name="settings_backup_dir_error">Pichhla automatic backup fail ho gaya: backup folder missing hai ya access hata diya gaya. Folder phir se chunein.</string>
@@ -488,7 +478,6 @@
     <string name="settings_message_sort_received">Receive hone ke time se</string>
     <string name="settings_message_sort_sent">Bhejne ka samay, agar pata ho</string>
     <string name="settings_selection_action_order">Message actions</string>
-    <string name="settings_selection_action_order_summary">Message select karne par pehle teen dikhte hain. Baaki More options me hain.</string>
     <string name="settings_direct_call">Direct call</string>
     <string name="settings_direct_call_summary">Turant call lagta hai, bina confirmation ke</string>
     <string name="settings_direct_call_short_summary">Dialer kholne ke bajaye turant call lagayein, bina confirmation ke</string>
@@ -580,7 +569,6 @@
     <string name="settings_sort_again_summary">Aapke rules purane messages par bhi lagte hain</string>
     <string name="settings_sort_confirm">Har message aapke current rules se phir sort hoga, aur Money aur Due update honge. Aapke notes aur card limits rahenge.</string>
     <string name="settings_sort_go">Sort karein</string>
-    <string name="settings_sort_done">Inbox sort ho gaya</string>
     <string name="settings_sort_running">Inbox sort ho raha hai…</string>
     <string name="settings_sort_progress">%2$d me se %1$d message</string>
     <string name="settings_sort_done_count">Inbox sort ho gaya - %1$d message phir se categorize hue</string>

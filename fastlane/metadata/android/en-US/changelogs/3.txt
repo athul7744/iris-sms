@@ -5,3 +5,5 @@
 - UPI payments to people and small shops count as spending
 - Logos for Swiggy, Zomato, Uber, Netflix, BookMyShow and 20 more
 - The Undo bar is solid and easy to read
+- Sorting is faster, and the app is smaller and does less when it starts
+- Polish, Russian and Chinese are gone, and so are the sorting rules for China, Vietnam and Pakistan

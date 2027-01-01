@@ -27,12 +27,12 @@ to be identical to the English text is indistinguishable from an
 untranslated one, and nothing here checks that a translation is good.
 
 Which directories count as a locale: only a directory whose qualifier is a
-locale and nothing else - ``values-ru``, ``values-pt-rBR`` (region) or the
+locale and nothing else - ``values-de``, ``values-pt-rBR`` (region) or the
 BCP 47 form ``values-b+sr+Latn``. Every other configuration qualifier that
 Android allows on a ``values-`` directory - ``values-night``, ``values-v31``,
 ``values-land``, ``values-sw600dp``, ``values-ldrtl`` and so on - is not a
 language and is excluded, as is a locale combined with another qualifier
-(``values-ru-night`` would only apply in dark theme and is not a
+(``values-de-night`` would only apply in dark theme and is not a
 translation). See ``is_locale_qualifier``.
 
 With zero translations the block states that plainly, together with the
@@ -191,8 +191,7 @@ def render(total, rows):
     if not rows:
         lines.append(
             "No translations yet - the app ships in English only, with "
-            "%d translatable strings (each plural counted once). "
-            "See [docs/translating.md](docs/translating.md) to add one." % total
+            "%d translatable strings (each plural counted once)." % total
         )
         return "\n".join(lines)
     lines.append("| Language | Code | Translated | Coverage |")

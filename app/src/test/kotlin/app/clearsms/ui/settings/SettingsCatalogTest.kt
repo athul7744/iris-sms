@@ -204,7 +204,7 @@ class SettingsCatalogTest {
                 .filter { it.name.startsWith("settings_") && "_summary" in it.name && !it.name.endsWith("short_summary") }
                 .associate { it.name to context.getString(it.getInt(null)) }
         assertThat(hints).isNotEmpty()
-        for ((name, hint) in hints - "settings_selection_action_order_summary") assertWithMessage(name).that(hint.length).isAtMost(60)
+        for ((name, hint) in hints) assertWithMessage(name).that(hint.length).isAtMost(60)
     }
 
     private fun search(query: String) = filterSettingsRows(SettingsItem.entries, query, ::title) { "" }

@@ -1,23 +1,8 @@
-# Contributing to Iris SMS
+# Sorting rules
 
-Thanks for helping make SMS organization better for everyone! The most valuable
-contribution is a **categorization rule**: a small JSON document that teaches the app
-how to classify a message and what to extract from it.
-
-## Rule contribution workflow
-
-> New here? [docs/adding-rules.md](docs/adding-rules.md) walks through turning one
-> mis-categorized message into a shipped rule. This file is the reference.
-
-1. Fork the repo and add (or edit) a JSON file under
-   `rules/<region>/<category>/` - for example `rules/india/banks/hdfc.json`.
-2. Validate your JSON (any JSON linter) and make sure regexes compile with Kotlin's
-   `Regex` (Java `Pattern` syntax; escape backslashes in JSON: `\\d`, `\\s`).
-3. Open a pull request. Include 2–3 **redacted** sample messages the rule matches
-   (replace amounts, names, and account digits with placeholders).
-
-To share rules you made in the app, open *Settings → Sorting rules → Rules* and choose
-*Share rules*. It hands the JSON to an app you pick; paste it into an issue here.
+Each file under [`rules/`](../rules/) teaches the app how to sort a kind of message and what
+to read from it. `app/src/main/assets/default_rules.json` holds the same rules in one file;
+`RulesUnionAssetTest` fails when the two differ, so change both and raise its `version`.
 
 ## Rule format
 
@@ -81,7 +66,7 @@ Each file is a document with a `version` and a list of `rules`:
 | `match.body_must_contain` | no | All strings must be present (case-sensitive) |
 | `match.body_must_not_contain` | no | None of these strings may be present |
 | `match.guards_none` | no | Named guards that must NOT match the body - the rule does not apply if any listed guard fires. Ids come from `rules/guards.json` or `rules/rule_guards.json` (e.g. `otp_mention`, `settled_payment`); a rule naming an unknown id is skipped with a logged warning |
-| `match.regions` | no | Upper-case ISO 3166-1 alpha-2 codes of the countries the rule is written for (e.g. `["PK"]`). Left out, the rule runs for everyone. Set, it is skipped when the sender shows another country - see *Regional rules* below. Every rule under a country folder other than `india` must set it to that folder's country |
+| `match.regions` | no | Upper-case ISO 3166-1 alpha-2 codes of the countries the rule is written for (e.g. `["PK"]`). Left out, the rule runs for everyone. Set, it is skipped when the sender shows another country - see *Regional rules* below. |
 | `action.category` | yes | `important` \| `promotional` \| `personal` \| `otp` \| `unknown` \| `spam` |
 | `action.sub_category` | no | e.g. `transaction`, `otp`, `bill`, `bank_alert`, `delivery`, `offer`, `scam`, `recharge`, `government`, `investment` |
 
@@ -96,70 +81,17 @@ extracted transaction out of `spam` exactly as it does out of `promotional`.
 | `action.extract` | no | Map of extracted keys to `$n` capture-group references or literals (`amount`, `account_last4`, `type`, `bank`, `otp_code`, `due_date`, `merchant`, …) |
 | `action.extract_types` | no | Explicit types for extract keys where inference is wrong (see below) |
 | `action.notification` | no | e.g. `otp_popup` |
-| `contributed_by` | no | Your GitHub username |
+| `contributed_by` | no | Who wrote the rule |
 | `created_at` | no | ISO-8601 timestamp |
 
 Keys are **snake_case**, exactly as shown.
 
 ### Regional rules
 
-Every bundled rule is evaluated against every message on every phone, so a
-rule written for one country can misfile another country's messages. A
-reviewed rule set once matched the bare number `618` and moved an Indian
-`Rs.618.00 Dr.` debit to Promotional. Two things keep a country's rules to
-that country:
-
-1. **`match.regions` (runtime).** Rules under `rules/<country>/` declare the
-   folder's country, e.g. `"regions": ["VN"]`. The app skips such a rule when
-   the **sender** shows a different country:
-   - an Indian DLT header (`VM-HDFCBK-S`, any case, six-character header) is
-     India;
-   - an international number (`+92 300 ...`, `0084...`) is its calling code's
-     country, when that code names exactly one country (`+1`, `+7` and `+44`
-     are shared, so they show nothing).
-
-   A sender that shows nothing - a bare header (`HDFCBK`, `TPBank`), a short
-   code, a national number - runs every rule. The phone's SIM, network and
-   locale are deliberately **not** used: a dual-SIM phone or a traveller would
-   switch a country's rules on for the wrong messages or off for their own.
-   A rule without `regions` runs for everyone; India's rules, every
-   `generic-*` rule and the scam rules carry none (a test keeps it so). A rule that files `spam`
-   or flags `scam` is never skipped, whatever its `regions` say, because a
-   scammer chooses the sender.
-2. **`RegionalRulesContractTest` (merge time).** Because many senders show no
-   country, the build also rejects the risky shapes outright. A rule under a
-   country folder other than `india` must:
-   - declare exactly its folder's country in `regions` (every Pakistan and
-     Vietnam rule does; there are no exceptions);
-   - not file `personal` (only the user's contacts grant it);
-   - not file `spam` or flag `scam`: such a rule is never gated, so in a
-     country folder it would run for everyone. Propose country scam wording
-     for the generic scam rules instead, where it is reviewed as a global
-     rule;
-   - sit at priority 500 or below, the top of the institution band;
-   - unless its `sender_pattern` names its own senders (`MEEZAN`, `^8079$`),
-     have no bare number as a pattern alternative or `body_must_contain`
-     term (`618|...`, `\\b12306\\b`): numbers appear in every country's
-     amounts, references and codes;
-   - not match any synthetic message from another country in the test's
-     cross-region corpus. Anchor on your sender (`^95588$`, not
-     `^95\\d{3}$`) and on your own language's words, never a bare number
-     or an English phrase.
-
-Keep a country's rules in its own folder: no test can tell a rule's country
-from its text, so a reviewer refuses another country's rules under `india/`.
-Wording that fits every country's messages (an English `OTP for login: 4821`)
-belongs in a generic rule, not a country one: `generic-otp-06` took that
-wording over from the Vietnamese OTP rule when the Vietnamese rules were
-tagged, so Indian OTPs kept their codes. It reads "OTP", then up to 35
-characters inside one sentence, then a colon and the code. A period counts
-as the sentence's end unless a digit follows it directly, or it follows
-`Rs`, `No` or `Ref` and a number or a masked number (`XX1234`) comes next. The gate looks at the sender, not
-the language: a Vietnamese-worded OTP from a `+65` number no longer reaches
-the Vietnamese rules.
-A new country needs its folder added to `FOLDER_COUNTRIES` in that test, and a
-few of its own synthetic messages added to the corpus so the next country's
-rules are checked against it.
+A rule with `match.regions` is skipped when the **sender** shows another country: an Indian
+DLT header (`VM-HDFCBK-S`) is India, and an international number is its calling code's
+country when that code names exactly one. A sender that shows nothing runs every rule, and
+a `spam` or `scam` rule is never skipped. No bundled rule sets `regions`.
 
 ### Typed extracts
 
@@ -198,7 +130,7 @@ with a logged warning.
 ## Rule guidelines
 
 - **Redact personal data.** Never include real phone numbers, full account numbers,
-  names, or balances in rules, tests, or PR descriptions.
+  names, or balances in rules or tests.
 - **Be specific.** Prefer `sender_pattern` + `body_must_contain` over broad body regexes
   to avoid false positives.
 - **One institution per file.** Add related rules (debit, credit, balance) to the same
@@ -228,12 +160,14 @@ python3 scripts/build_sender_db.py \
   app/src/main/assets/sender_ids.db
 ```
 
-Commit both the JSON and the regenerated `.db` in your PR.
+Commit both the JSON and the regenerated `.db`. For one wrong entry, add the right one to
+`rules/sender_ids/corrections.json` and copy it to `app/src/main/assets/sender_id_corrections.json`:
+corrections win over the directory.
 
 ## Parser lookup tables
 
 Beyond the message rules, the parsers consult small community-editable lookup
-tables under [`rules/tables/`](rules/tables/). Each master file is mirrored at
+tables under [`rules/tables/`](../rules/tables/). Each master file is mirrored at
 `app/src/main/assets/tables/` (a unit test keeps the two identical - edit the
 `rules/tables/` master and copy it over):
 
@@ -250,8 +184,7 @@ case-insensitive fragments with word boundaries - never nested quantifiers,
 never unbounded `.*` spans. Only public brand, courier, insurer, and biller
 names belong here; scoring, thresholds and arbitration stay in Kotlin.
 
-The brand identity table (`rules/brands/brands.json`, see
-[docs/contributing-rules.md](docs/contributing-rules.md)) also
+The brand identity table (`rules/brands/brands.json`, copied to `app/src/main/assets/`) also
 carries the financial-institution data used to name accounts: entries with an
 `is_issuer` field are institutions, and the optional `issuer_name`,
 `issuer_senders`, and `issuer_aliases` fields override the brand's display
@@ -265,7 +198,7 @@ appear in money messages only as merchants or payment channels.
 
 The parsers also consult a library of named **guards** - negative knowledge
 like "this phrasing means a *failed* payment" or "this is a statement notice,
-not a debit" - whose patterns live in [`rules/guards.json`](rules/guards.json)
+not a debit" - whose patterns live in [`rules/guards.json`](../rules/guards.json)
 (mirrored at `app/src/main/assets/guards/guards.json`; a unit test keeps the
 two identical - edit the `rules/` master and copy it over). Each entry:
 
@@ -308,7 +241,7 @@ restating the patterns:
 
 means "this rule does not apply if any listed guard matches the body". Rules
 may reference every `guards.json` id, plus the entries of
-[`rules/rule_guards.json`](rules/rule_guards.json) (mirrored at
+[`rules/rule_guards.json`](../rules/rule_guards.json) (mirrored at
 `app/src/main/assets/guards/rule_guards.json`; a unit test keeps the two
 identical) - guards that exist purely for rules, like `otp_mention`, which no
 Kotlin call site consults. That file's id namespace is open: adding a guard
@@ -319,16 +252,3 @@ guard id is skipped with a logged warning - it never fires without its veto.
 
 `scripts/audit_rule_coverage.py` replays `guards_none` faithfully, so
 coverage audits reflect exactly what the app would do.
-
-## Code contributions
-
-- Kotlin official style, enforced by ktlint (`./gradlew ktlintCheck`, auto-fix with
-  `./gradlew ktlintFormat`).
-- All checks must pass: `./gradlew ktlintCheck lintDebug testDebugUnitTest`.
-- The daily check for a new release is the app's only network request. PRs adding
-  others, analytics, or proprietary dependencies will not be accepted.
-
-## License
-
-By contributing you agree that your contributions are licensed under the
-[GNU General Public License, version 3](LICENSE).

@@ -739,7 +739,7 @@ class TransactionParser(
         for ((regex, category) in ParserTables.merchantCategories) {
             if (regex.containsMatchIn(haystack)) return category
         }
-        val looksLikeP2p = merchant?.contains('@') == true || Regex("(?i)\\b(?:upi|vpa)\\b").containsMatchIn(body)
+        val looksLikeP2p = merchant?.contains('@') == true || UPI_WORD_REGEX.containsMatchIn(body)
         // Money sent over UPI to someone no list knows is spending: rent, a
         // small shop. Only a card bill or the user's own account is not.
         val movesMoney = type == TransactionType.CREDIT || OWN_MONEY_REGEX.containsMatchIn(body)
@@ -776,6 +776,7 @@ class TransactionParser(
     ): Figure? = Figure.of(raw, CurrencyCatalog.of(CurrencyDetector.detect(markedSpan, context)))
 
     private companion object {
+        val UPI_WORD_REGEX = Regex("(?i)\\b(?:upi|vpa)\\b")
         val OWN_MONEY_REGEX = Regex("(?i)\\bcred\\b|cred\\.club|\\bcredit\\s*card\\b|\\bself\\b|\\bown\\s+(?:a/?c|account)\\b")
 
         val AMOUNT_REGEX = Regex("(?i)(?:INR|Rs\\.?|\\u20b9)\\s*([\\d,]+(?:\\.\\d{1,2})?)")

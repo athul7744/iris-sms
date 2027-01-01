@@ -3,8 +3,6 @@
     <!-- Curated fallback seed palette (teal/indigo) used when Material You
          dynamic color is unavailable (pre-Android 12). The Compose theme reads
          these as seed colors. -->
-    <color name="seed_primary_teal">#FF006A60</color>
-    <color name="seed_secondary_indigo">#FF3F51B5</color>
     <color name="ic_launcher_background">#FF101815</color>
     <color name="ic_shortcut_background">#FF0A766C</color>
 
@@ -14,8 +12,6 @@
          in values-night/colors.xml; the Compose copies are in
          ui/theme/SemanticAmountColors.kt (kept identical by a unit test). -->
     <color name="amount_debit">#FF16201D</color>
-    <color name="amount_credit">#FF1A6B3A</color>
-    <color name="amount_balance">#FF16201D</color>
 
     <!-- Notification amount colors: a SINGLE mid-tone per kind, identical in
          light and dark, chosen to stay legible on both the light and dark

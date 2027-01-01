@@ -125,6 +125,7 @@ class SenderIdStore(
             tmp.delete()
             error("Could not move sender ID database into place")
         }
+        File(context.filesDir, OLD_DB_FILE_NAME).delete()
         return target
     }
 
@@ -164,7 +165,10 @@ class SenderIdStore(
         const val TAG = "SenderIdStore"
         const val ASSET_NAME = "sender_ids.db"
         const val CORRECTIONS_ASSET = "sender_id_corrections.json"
-        const val DB_FILE_NAME = "sender_ids.db"
+
+        /** Renamed when the bundled file changes, so an update copies the new one. */
+        const val DB_FILE_NAME = "sender_ids_2.db"
+        const val OLD_DB_FILE_NAME = "sender_ids.db"
         const val CACHE_SIZE = 512
         val PREFIX_REGEX = Regex("^[A-Z]{2}-")
         val SUFFIX_REGEX = Regex("-[SPTG]$")

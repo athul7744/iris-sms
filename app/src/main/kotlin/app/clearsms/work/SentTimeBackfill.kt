@@ -62,6 +62,8 @@ class SentTimeBackfill
         private val source: ProviderSentTimeSource,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
+        suspend fun isDone(): Boolean = (dataStore.data.first()[KEY_DONE_VERSION] ?: 0) >= VERSION
+
         /** Runs the pass if this [VERSION] has not completed; returns rows filled. */
         suspend fun runIfNeeded(): Int =
             withContext(ioDispatcher) {
