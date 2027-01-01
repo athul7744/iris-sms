@@ -8,6 +8,7 @@ import app.clearsms.domain.parser.DeliveryParser
 import app.clearsms.ui.components.AmountKind
 import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.isBillDetails
+import app.clearsms.ui.components.isBooking
 import app.clearsms.ui.components.parsedAmount
 import java.time.Instant
 import java.time.LocalDate
@@ -20,6 +21,11 @@ sealed interface InboxTag {
     /** A bill still to be paid; the preview states its amount. */
     data class Bill(
         val dueDate: String,
+    ) : InboxTag
+
+    /** The day of a trip or an appointment; [date] is null for today. */
+    data class Booked(
+        val date: String?,
     ) : InboxTag
 
     /** Money that moved, with "+" when it came in. A balance is never a tag. */
@@ -56,6 +62,7 @@ internal fun inboxTagFor(
     if (isBillDetails(details)) {
         val due = details["due_date"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         if (due == null || due.isBefore(today)) return null
+        if (isBooking(details)) return InboxTag.Booked(if (due == today) null else day(due))
         return InboxTag.Bill(day(due))
     }
     val currency = details["currency"] ?: CurrencyCatalog.INR_CODE

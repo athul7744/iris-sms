@@ -86,7 +86,7 @@ class MessageCategorizer(
 
         senderIdLookup.lookup(sender)?.let { info ->
             return CategorizationResult(
-                category = info.category,
+                category = if (isServiceNotice(sender, evalBody)) Category.IMPORTANT else info.category,
                 subCategory = contentSubCategory(sender, evalBody, anchor),
             )
         }
@@ -252,6 +252,20 @@ class MessageCategorizer(
         return result
     }
 
+    /**
+     * News of the user's own order or trip, from a header its sender
+     * registered for service messages (`-S`, `-T`, `-G`). The directory files
+     * most shops under offers, whatever they send.
+     */
+    private fun isServiceNotice(
+        sender: String,
+        body: String,
+    ): Boolean =
+        SERVICE_HEADER.containsMatchIn(sender.trim()) &&
+            SERVICE_NEWS.containsMatchIn(body) &&
+            !GuardLibrary.matches(GuardId.SALES_OFFER, body) &&
+            !GuardLibrary.matches(GuardId.MARKETING_PITCH, body)
+
     /** Content-based regex fallback for senders no rule or directory entry knows. */
     private fun contentFallback(
         sender: String,
@@ -375,6 +389,15 @@ class MessageCategorizer(
         }
 
     companion object {
+        private val SERVICE_HEADER = Regex("(?i)-[STG]$")
+        private val SERVICE_NEWS =
+            Regex(
+                "(?i)\\byour\\b[^.!\\n]{0,40}\\b(?:order|package|parcel|shipment|delivery|trip|ride|" +
+                    "booking|ticket|refund|complaint|request)\\b[^.!\\n]{0,60}\\b(?:packed|shipped|dispatched|" +
+                    "placed|confirmed|delivered|on\\s+(?:its|the)\\s+way|out\\s+for\\s+delivery|picked\\s+up|" +
+                    "arriving|receipt|invoice|cancelled|ready|initiated|processed|assigned|completed|registered|resolved)\\b",
+            )
+
         /** Bundled details a sender-only user rule may borrow (see [withContentDetails]). */
         private val BORROWABLE_SUBCATEGORIES =
             setOf(

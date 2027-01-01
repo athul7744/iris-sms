@@ -1,7 +1,9 @@
 package app.clearsms.ui.components
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +44,35 @@ fun bundledLogoKeys(fileNames: List<String>): Set<String> =
         .filter { it.endsWith(".png", ignoreCase = true) }
         .mapNotNull(::logoKeyForFileName)
         .toSet()
+
+/** A logo whose artwork disappears on one of the two themes. */
+enum class LogoShade { DARK, LIGHT }
+
+/**
+ * The shade of a see-through logo, or null when it shows on any page. A logo
+ * that fills its square brings its own background. [pixels] are ARGB.
+ */
+fun logoShadeOf(pixels: IntArray): LogoShade? {
+    val drawn = pixels.filter { it ushr 24 > 128 }
+    if (drawn.isEmpty() || drawn.size > pixels.size * FILLS_SQUARE) return null
+    val shades = drawn.map { relativeLuminance(Color(it)) }
+    return when {
+        shades.count { it < DARK_BELOW } > drawn.size * HIDDEN_SHARE -> LogoShade.DARK
+        shades.count { it > LIGHT_ABOVE } > drawn.size * HIDDEN_SHARE -> LogoShade.LIGHT
+        else -> null
+    }
+}
+
+private const val FILLS_SQUARE = 0.9
+private const val HIDDEN_SHARE = 0.3
+private const val DARK_BELOW = 0.06
+private const val LIGHT_ABOVE = 0.8
+
+/** A decoded logo and the theme it needs a plate on. */
+class BundledLogo(
+    val image: ImageBitmap,
+    val shade: LogoShade?,
+)
 
 /**
  * A decode-once cache: [load] runs at most once per key - successes and
@@ -88,7 +119,7 @@ object BundledLogos {
     /** Brand keys with a bundled logo (empty until the async listing lands). */
     val keys: StateFlow<Set<String>> = keysFlow
 
-    private var bitmaps = BundledLogoCache<ImageBitmap> { null }
+    private var bitmaps = BundledLogoCache<BundledLogo> { null }
 
     /** Lists the asset directory once, off the main thread. */
     fun ensureLoaded(context: Context) {
@@ -98,7 +129,7 @@ object BundledLogos {
         bitmaps =
             BundledLogoCache { key ->
                 appContext.assets.open("$BUNDLED_LOGO_DIR/$key.png").use { stream ->
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                    BitmapFactory.decodeStream(stream)?.let { BundledLogo(it.asImageBitmap(), logoShadeOf(it.samples())) }
                 }
             }
         scope.launch {
@@ -115,7 +146,7 @@ object BundledLogos {
     }
 
     /** The logo for [key] if it is already decoded, so a row can draw it in its first frame. */
-    fun cached(key: String): ImageBitmap? = bitmaps.peek(key)
+    fun cached(key: String): BundledLogo? = bitmaps.peek(key)
 
     /**
      * Resolves [name]'s brand and decodes its logo ahead of the row that
@@ -135,5 +166,11 @@ object BundledLogos {
     }
 
     /** Decodes (or returns the cached) logo bitmap for [key] on IO. */
-    suspend fun bitmap(key: String): ImageBitmap? = withContext(Dispatchers.IO) { bitmaps.get(key) }
+    suspend fun bitmap(key: String): BundledLogo? = withContext(Dispatchers.IO) { bitmaps.get(key) }
+}
+
+/** Enough pixels, evenly spread, to judge a logo by. */
+private fun Bitmap.samples(): IntArray {
+    val across = 32
+    return IntArray(across * across) { getPixel((it % across) * width / across, (it / across) * height / across) }
 }

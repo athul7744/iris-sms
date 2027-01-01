@@ -2,6 +2,7 @@ package app.clearsms.ui.components
 
 import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.parser.AmountParser
+import app.clearsms.domain.parser.DueReader
 
 /**
  * Semantic meaning of a rendered amount, mapped to a fixed color
@@ -35,6 +36,9 @@ fun parsedAmount(
 
 /** True when the extraction map describes a bill/payment reminder. */
 fun isBillDetails(details: Map<String, String>): Boolean = BILL_MARKER_KEYS.any { it in details }
+
+/** A trip, a stay, a show or an appointment: its date is when it happens, not when it falls due. */
+fun isBooking(details: Map<String, String>): Boolean = DueReader.readLabel(details["label"]).kind != null
 
 /**
  * Derives the [AmountKind] from a message's parsed extraction map

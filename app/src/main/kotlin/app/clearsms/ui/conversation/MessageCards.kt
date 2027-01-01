@@ -32,6 +32,7 @@ import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.extractKeyLabel
 import app.clearsms.ui.components.extractValueLabel
 import app.clearsms.ui.components.isBillDetails
+import app.clearsms.ui.components.isBooking
 import app.clearsms.ui.components.parsedAmount
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -91,6 +92,8 @@ sealed interface MessageFact {
 
     data class Due(
         val date: String,
+        /** The day something happens rather than falls due. */
+        val booked: Boolean = false,
     ) : MessageFact
 
     companion object {
@@ -99,7 +102,7 @@ sealed interface MessageFact {
             locale: Locale,
         ): MessageFact? {
             val due = details["due_date"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            if (due != null) return Due(due.format(DateTimeFormatter.ofPattern("d MMM", locale)))
+            if (due != null) return Due(due.format(DateTimeFormatter.ofPattern("d MMM", locale)), isBooking(details))
             val card = MoneyCard.from(details) ?: return null
             val amount =
                 if (card.kind == AmountKind.CREDIT) {

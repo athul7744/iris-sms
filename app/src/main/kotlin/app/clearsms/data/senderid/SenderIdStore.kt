@@ -7,6 +7,7 @@ import app.clearsms.diagnostics.Diag
 import app.clearsms.domain.categorizer.SenderIdLookup
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.SenderInfo
+import app.clearsms.ui.components.BrandCatalog
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -50,7 +51,10 @@ class SenderIdStore(
         val candidates = candidatesFor(raw)
         val result =
             candidates.firstNotNullOfOrNull { corrections[it] }
-                ?: openDatabase()?.let { queryCandidates(it, candidates) }
+                ?: openDatabase()
+                    ?.let { queryCandidates(it, candidates) }
+                    // The directory holds the company's name: "Kiranakart" for Zepto.
+                    ?.let { info -> info.copy(name = BrandCatalog.get(context).nameOfSender(raw) ?: info.name) }
         cache.put(raw, result ?: MISS)
         return result
     }

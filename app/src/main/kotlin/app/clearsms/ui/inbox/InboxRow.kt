@@ -203,6 +203,10 @@ private fun InboxTagLabel(
             FactTag(stringResource(R.string.alerts_due_on, tag.dueDate), home = AppSection.ALERTS, modifier = modifier)
         }
 
+        is InboxTag.Booked -> {
+            FactTag(tag.date ?: stringResource(R.string.date_today), home = AppSection.ALERTS, modifier = modifier)
+        }
+
         is InboxTag.Arriving -> {
             // The tag has room for the day alone; a screen reader hears what the day is for.
             val spoken =

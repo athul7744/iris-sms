@@ -1696,8 +1696,17 @@ private fun MessageFactTag(
     modifier: Modifier = Modifier,
 ) {
     when (fact) {
-        is MessageFact.Money -> FactTag(fact.text, AppSection.FINANCE, modifier)
-        is MessageFact.Due -> FactTag(stringResource(R.string.alerts_due_on, fact.date), AppSection.ALERTS, modifier)
+        is MessageFact.Money -> {
+            FactTag(fact.text, AppSection.FINANCE, modifier)
+        }
+
+        is MessageFact.Due -> {
+            FactTag(
+                if (fact.booked) fact.date else stringResource(R.string.alerts_due_on, fact.date),
+                AppSection.ALERTS,
+                modifier,
+            )
+        }
     }
 }
 

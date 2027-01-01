@@ -143,19 +143,33 @@ fun SenderAvatar(
                 // image look the same either way - see LogoBackground.
                 val plate =
                     when (LocalLogoBackground.current) {
-                        LogoBackground.WHITE -> Color.White
+                        LogoBackground.WHITE -> {
+                            Color.White
+                        }
 
                         // Not pure black: a near-black plate keeps a subtle edge
                         // against true-black dark surfaces.
-                        LogoBackground.DARK -> Color(0xFF1C1B1F)
+                        LogoBackground.DARK -> {
+                            DARK_PLATE
+                        }
 
-                        LogoBackground.DYNAMIC -> MaterialTheme.colorScheme.surfaceVariant
+                        LogoBackground.DYNAMIC -> {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        }
 
-                        LogoBackground.NONE -> Color.Transparent
+                        // Artwork that would vanish on this page gets the plate it needs.
+                        LogoBackground.NONE -> {
+                            val darkPage = relativeLuminance(MaterialTheme.colorScheme.background) < 0.2
+                            when {
+                                logo.shade == LogoShade.DARK && darkPage -> Color.White
+                                logo.shade == LogoShade.LIGHT && !darkPage -> DARK_PLATE
+                                else -> Color.Transparent
+                            }
+                        }
                     }
                 Box(modifier = modifier.size(size)) {
                     Image(
-                        bitmap = logo,
+                        bitmap = logo.image,
                         contentDescription = stringResource(R.string.avatar_sender_logo, name),
                         // Fit inside the chosen backing plate: logos are shown whole
                         // (never cropped), and clipping to the shared circle means
@@ -269,3 +283,5 @@ private fun SenderAvatarPreview() {
         SenderAvatar(name = "HDFC Bank")
     }
 }
+
+private val DARK_PLATE = Color(0xFF1C1B1F)

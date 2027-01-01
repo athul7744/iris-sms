@@ -86,6 +86,9 @@ class BrandIndex(
         return find(senderOrName).also { resolved[senderOrName] = Resolution(it) }
     }
 
+    /** The name people know a sender by: null for one not in the table. */
+    fun nameOfSender(sender: String): String? = bySender[normalizeSenderId(sender)]?.name
+
     private fun find(senderOrName: String): Brand? {
         val normalized = normalizeSenderId(senderOrName)
         bySender[normalized]?.let { return it }
