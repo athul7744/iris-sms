@@ -104,11 +104,6 @@ your phone and open it. It needs Android 6 or later.
 Requirements, the CI check commands, and notes on the release APK (R8-shrunk,
 not obfuscated) are in [docs/building.md](docs/building.md).
 
-## Releases
-
-How to sign and publish a release is in
-[docs/release-signing.md](docs/release-signing.md).
-
 ## Sorting rules
 
 The rules are plain JSON under [`rules/`](rules/), bundled into the APK at build time.

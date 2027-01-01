@@ -23,8 +23,7 @@ Run checks the same way CI does:
 `app/build/outputs/apk/release/` (Iris SMS has no native code of its own -
 the only `.so` files come from AndroidX's DataStore and graphics-path
 helpers - so per-ABI splits would save about 45 KB and cost an extra
-artifact to verify). Without the signing details (see
-[release-signing.md](release-signing.md)) it is unsigned. Release APKs are
+artifact to verify). Without a signing key it is unsigned. Release APKs are
 shrunk with R8 and resource shrinking but **not obfuscated**
 (`-dontobfuscate` in `app/proguard-rules.pro`), keeping the shipped APK
 auditable.

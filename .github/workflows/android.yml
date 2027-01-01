@@ -44,7 +44,7 @@ jobs:
 
   # Proves that the shrunk release APK still builds. It is unsigned: releases
   # are signed and published from the maintainer's computer, so the key never
-  # leaves it (see docs/release-signing.md).
+  # leaves it.
   build:
     name: Build release APK
     needs: check

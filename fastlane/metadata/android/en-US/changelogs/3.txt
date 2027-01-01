@@ -1,17 +1,15 @@
 - Star a message and find it again with the star at the top of the inbox
 - Add a message to Due yourself, or correct what Iris read from it
-- A reminder with no time comes at 9 in the morning instead of midnight, also when the message came late
-- A folded code notification has a small Copy button, and the opened one no longer shows two
-- Archived opens from the three-dot menu, and loads fast however much is in it
-- A friendlier start: a short look around with the Iris rainbow
-- Order updates from shops go to Updates, not Offers
-- Black logos such as Uber show on the dark page
-- Reminders an hour before an appointment, a ticket or a booking, when the message gives the time
-- Due now finds passport visits, interviews and slots, and tickets from senders filed under Offers
+- Get a reminder an hour before an appointment or a trip. When the message gives no time, it comes at 9 in the morning the day before
+- Due now finds passport visits, interviews and more of your tickets
 - A credit card bill closes by itself when the payment message arrives
-- Change category offers People, Updates, Offers and Spam, and Search and the tags use the same names
-- UPI payments to people and small shops count as spending
-- Logos for Swiggy, Zomato, Uber, Netflix, BookMyShow and 20 more
-- The Undo bar is solid and easy to read
-- Sorting is faster, and the app is smaller and does less when it starts
-- Polish, Russian and Chinese are gone, and so are the sorting rules for China, Vietnam and Pakistan
+- Copy a code straight from its folded notification
+- A friendlier start, with a short look around
+- Archived is in the three-dot menu, and opens fast however much is in it
+- Order updates from shops go to Updates, not Offers
+- Move a conversation to People, Updates, Offers or Spam with Change category
+- UPI payments to people and small shops count in what you spent
+- Logos for Swiggy, Zomato, Uber, Netflix, BookMyShow and 20 more, easy to see in the dark too
+- The Undo bar is easy to read
+- Iris opens and sorts faster, and takes up less space
+- Iris no longer comes in Polish, Russian and Chinese, and no longer sorts bank messages from China, Vietnam and Pakistan

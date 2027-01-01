@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.clearsms.BuildConfig
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -61,6 +62,20 @@ class ReleaseTest {
         val notes = ReleaseNotes.all(context)
         assertThat(notes).hasSize(BuildConfig.VERSION_CODE)
         for ((_, text) in notes) assertThat(text).contains("\u2022 ")
+    }
+
+    @Test
+    fun `release notes speak to the people using the app`() {
+        // Say what they can do or see, not how it was built.
+        val technical =
+            Regex(
+                "(?i)\\b(?:database|schema|migrat\\w*|pars(?:er|ing)|cach(?:e|es|ed|ing)|refactor\\w*|regex|api|sdk|quer(?:y|ies)|" +
+                    "gradle|kotlin|jetpack|librar(?:y|ies)|dependenc(?:y|ies)|backend|sql\\w*|json|lint|unit tests?|viewmodel|" +
+                    "coroutines?|null|exceptions?|threads?|async\\w*|recompos\\w*|render(?:ing|er)|optimi[sz]\\w*)\\b",
+            )
+        for ((version, text) in ReleaseNotes.all(context)) {
+            assertWithMessage("technical words in the notes of $version").that(technical.findAll(text).map { it.value }.toList()).isEmpty()
+        }
     }
 
     @Test
