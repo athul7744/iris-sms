@@ -64,6 +64,7 @@ class SelectionActionOrderPreferencesTest {
             assertThat(order.drop(6))
                 .containsExactly(
                     MessageSelectionAction.STAR,
+                    MessageSelectionAction.COPY_PART,
                     MessageSelectionAction.MORE_DETAILS,
                     MessageSelectionAction.ADD_TO_DUE,
                     MessageSelectionAction.ADD_RULE,
@@ -84,7 +85,7 @@ class SelectionActionOrderPreferencesTest {
             val stored = "FORWARD,SHARE,COPY,DELETE,MORE_DETAILS,SELECT_ALL,COPY_OTP,ADD_RULE"
             dataStore.edit { it[key] = stored }
             val order = repo.messageSelectionActionOrder.first()
-            assertThat(order.dropLast(3).joinToString(",") { it.name }).isEqualTo(stored)
+            assertThat(order.dropLast(4).joinToString(",") { it.name }).isEqualTo(stored)
             assertThat(order.last()).isEqualTo(MessageSelectionAction.SAVE_ATTACHMENT)
             assertThat(order).containsExactlyElementsIn(MessageSelectionAction.entries)
             val bar = ConversationSelectionBarLayout.resolve(order, singleMessage = true, hasOtp = false, hasAttachment = true)

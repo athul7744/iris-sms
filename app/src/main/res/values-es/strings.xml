@@ -25,6 +25,14 @@
     <string name="action_always_sort_as">Clasificar siempre como…</string>
     <string name="action_copy_message">Copiar mensaje</string>
     <string name="action_copy_selected_text">Copiar texto seleccionado</string>
+    <string name="action_copy_part">Copiar una parte</string>
+    <string name="copy_part_code">Código</string>
+    <string name="copy_part_link">Enlace</string>
+    <string name="copy_part_email">Correo</string>
+    <string name="copy_part_phone">Teléfono</string>
+    <string name="copy_part_upi">ID de UPI</string>
+    <string name="copy_part_amount">Importe</string>
+    <string name="copy_part_number">Número</string>
     <string name="action_copy_otp">Copiar OTP</string>
     <string name="action_add_rule">Añadir regla</string>
     <string name="action_save_attachment">Guardar adjunto</string>

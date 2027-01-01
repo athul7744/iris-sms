@@ -7,7 +7,7 @@ import app.clearsms.ui.navigation.PillConfig
  * ORDER IS THE DEFAULT ORDER (issue #61): the first
  * [ConversationSelectionBarLayout.INLINE_SLOTS] that apply to the current
  * selection sit in the bar, the rest go under "More options": by default
- * Copy, Star and Delete are in the bar, and "More details" comes first in
+ * Copy, Star and Delete are in the bar, and "Copy part" comes first in
  * the menu. The user can rearrange all of this from Settings > Messages >
  * Message action order.
  *
@@ -20,6 +20,9 @@ enum class MessageSelectionAction {
     /** Stars the selected messages; removes the star when all of them have one. */
     STAR,
     DELETE,
+
+    /** One number, link or code of a message, or any words the user selects. */
+    COPY_PART,
     MORE_DETAILS,
 
     /** Put the message in Due with a date of the user's own, or correct what Iris read. */
@@ -51,9 +54,11 @@ enum class MessageSelectionAction {
         hasOtp: Boolean,
         hasAttachment: Boolean,
         dueShown: Boolean = true,
+        hasText: Boolean = true,
     ): Boolean =
         when (this) {
             COPY, STAR, DELETE, FORWARD, SHARE, SELECT_ALL -> true
+            COPY_PART -> singleMessage && hasText
             MORE_DETAILS, ADD_RULE -> singleMessage
             ADD_TO_DUE -> singleMessage && dueShown
             COPY_OTP -> singleMessage && hasOtp
@@ -126,8 +131,9 @@ object ConversationSelectionBarLayout {
         hasOtp: Boolean,
         hasAttachment: Boolean,
         dueShown: Boolean = true,
+        hasText: Boolean = true,
     ): SelectionBarActions {
-        val applicable = ordered(order).filter { it.appliesTo(singleMessage, hasOtp, hasAttachment, dueShown) }
+        val applicable = ordered(order).filter { it.appliesTo(singleMessage, hasOtp, hasAttachment, dueShown, hasText) }
         return SelectionBarActions(
             inline = applicable.take(INLINE_SLOTS),
             overflow = applicable.drop(INLINE_SLOTS),

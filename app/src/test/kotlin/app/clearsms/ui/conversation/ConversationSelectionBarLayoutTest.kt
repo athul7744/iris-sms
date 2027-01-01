@@ -4,6 +4,7 @@ import app.clearsms.ui.conversation.MessageSelectionAction.ADD_RULE
 import app.clearsms.ui.conversation.MessageSelectionAction.ADD_TO_DUE
 import app.clearsms.ui.conversation.MessageSelectionAction.COPY
 import app.clearsms.ui.conversation.MessageSelectionAction.COPY_OTP
+import app.clearsms.ui.conversation.MessageSelectionAction.COPY_PART
 import app.clearsms.ui.conversation.MessageSelectionAction.DELETE
 import app.clearsms.ui.conversation.MessageSelectionAction.FORWARD
 import app.clearsms.ui.conversation.MessageSelectionAction.MORE_DETAILS
@@ -26,10 +27,10 @@ class ConversationSelectionBarLayoutTest {
     private val all = MessageSelectionAction.entries.toList()
 
     @Test
-    fun `default - copy, star and delete inline for a single message, more details first in the overflow`() {
+    fun `default - copy, star and delete inline for a single message, copy part first in the overflow`() {
         val single = layout.resolveDefault(singleMessage = true, hasOtp = false, hasAttachment = false)
         assertThat(single.inline).containsExactly(COPY, STAR, DELETE).inOrder()
-        assertThat(single.overflow).containsExactly(MORE_DETAILS, ADD_TO_DUE, FORWARD, SHARE, SELECT_ALL, ADD_RULE).inOrder()
+        assertThat(single.overflow).containsExactly(COPY_PART, MORE_DETAILS, ADD_TO_DUE, FORWARD, SHARE, SELECT_ALL, ADD_RULE).inOrder()
     }
 
     @Test
@@ -44,7 +45,9 @@ class ConversationSelectionBarLayoutTest {
     @Test
     fun `default - copy OTP appears only for a single OTP message, after share and select-all`() {
         val otp = layout.resolveDefault(singleMessage = true, hasOtp = true, hasAttachment = false)
-        assertThat(otp.overflow).containsExactly(MORE_DETAILS, ADD_TO_DUE, FORWARD, SHARE, SELECT_ALL, COPY_OTP, ADD_RULE).inOrder()
+        assertThat(
+            otp.overflow,
+        ).containsExactly(COPY_PART, MORE_DETAILS, ADD_TO_DUE, FORWARD, SHARE, SELECT_ALL, COPY_OTP, ADD_RULE).inOrder()
         assertThat(layout.resolveDefault(singleMessage = true, hasOtp = false, hasAttachment = false).overflow).doesNotContain(COPY_OTP)
         // An OTP flag on a multi-selection means nothing: still no Copy OTP.
         assertThat(layout.resolveDefault(singleMessage = false, hasOtp = true, hasAttachment = false).overflow).doesNotContain(COPY_OTP)
@@ -53,7 +56,7 @@ class ConversationSelectionBarLayoutTest {
     @Test
     fun `the default order is the enum's declaration order`() {
         assertThat(layout.defaultOrder).isEqualTo(all)
-        assertThat(layout.defaultOrder.take(4)).containsExactly(COPY, STAR, DELETE, MORE_DETAILS).inOrder()
+        assertThat(layout.defaultOrder.take(5)).containsExactly(COPY, STAR, DELETE, COPY_PART, MORE_DETAILS).inOrder()
         assertThat(layout.defaultOrder.indexOf(FORWARD)).isGreaterThan(layout.defaultOrder.indexOf(MORE_DETAILS))
     }
 
@@ -62,8 +65,8 @@ class ConversationSelectionBarLayoutTest {
         val order = listOf(FORWARD, SHARE, SELECT_ALL, COPY, DELETE, MORE_DETAILS, COPY_OTP, ADD_RULE, SAVE_ATTACHMENT)
         val bar = layout.resolve(order, singleMessage = true, hasOtp = true, hasAttachment = false)
         assertThat(bar.inline).containsExactly(FORWARD, SHARE, SELECT_ALL).inOrder()
-        // STAR and ADD_TO_DUE are missing from that order, so they come last.
-        assertThat(bar.overflow).containsExactly(COPY, DELETE, MORE_DETAILS, COPY_OTP, ADD_RULE, STAR, ADD_TO_DUE).inOrder()
+        // STAR, COPY_PART and ADD_TO_DUE are missing from that order, so they come last.
+        assertThat(bar.overflow).containsExactly(COPY, DELETE, MORE_DETAILS, COPY_OTP, ADD_RULE, STAR, COPY_PART, ADD_TO_DUE).inOrder()
     }
 
     @Test
@@ -72,7 +75,7 @@ class ConversationSelectionBarLayoutTest {
         // Single OTP message: all three gated actions apply and fill the bar.
         val otp = layout.resolve(order, singleMessage = true, hasOtp = true, hasAttachment = false)
         assertThat(otp.inline).containsExactly(COPY_OTP, MORE_DETAILS, ADD_RULE).inOrder()
-        assertThat(otp.overflow).containsExactly(COPY, DELETE, FORWARD, SHARE, SELECT_ALL, STAR, ADD_TO_DUE).inOrder()
+        assertThat(otp.overflow).containsExactly(COPY, DELETE, FORWARD, SHARE, SELECT_ALL, STAR, COPY_PART, ADD_TO_DUE).inOrder()
         // Single non-OTP message: Copy OTP is gone, Copy steps into the third slot.
         val plain = layout.resolve(order, singleMessage = true, hasOtp = false, hasAttachment = false)
         assertThat(plain.inline).containsExactly(MORE_DETAILS, ADD_RULE, COPY).inOrder()
@@ -124,8 +127,20 @@ class ConversationSelectionBarLayoutTest {
         // A stored order from a build that had fewer actions, with a repeat.
         val partial = listOf(FORWARD, COPY, FORWARD)
         assertThat(layout.ordered(partial))
-            .containsExactly(FORWARD, COPY, STAR, DELETE, MORE_DETAILS, ADD_TO_DUE, SHARE, SELECT_ALL, COPY_OTP, ADD_RULE, SAVE_ATTACHMENT)
-            .inOrder()
+            .containsExactly(
+                FORWARD,
+                COPY,
+                STAR,
+                DELETE,
+                COPY_PART,
+                MORE_DETAILS,
+                ADD_TO_DUE,
+                SHARE,
+                SELECT_ALL,
+                COPY_OTP,
+                ADD_RULE,
+                SAVE_ATTACHMENT,
+            ).inOrder()
         assertThat(layout.ordered(emptyList())).isEqualTo(all)
         // A newly added action is simply the last row: no migration needed.
         val withoutDetails = all - MORE_DETAILS
@@ -144,7 +159,7 @@ class ConversationSelectionBarLayoutTest {
         assertThat(saveable.inline).containsExactly(COPY, STAR, DELETE).inOrder()
         assertThat(
             saveable.overflow,
-        ).containsExactly(MORE_DETAILS, ADD_TO_DUE, FORWARD, SHARE, SELECT_ALL, ADD_RULE, SAVE_ATTACHMENT).inOrder()
+        ).containsExactly(COPY_PART, MORE_DETAILS, ADD_TO_DUE, FORWARD, SHARE, SELECT_ALL, ADD_RULE, SAVE_ATTACHMENT).inOrder()
         assertThat(layout.resolveDefault(singleMessage = true, hasOtp = false, hasAttachment = false).overflow)
             .doesNotContain(SAVE_ATTACHMENT)
         // An attachment flag on a multi-selection means nothing: still no Save.
@@ -166,13 +181,13 @@ class ConversationSelectionBarLayoutTest {
     fun `an order saved before newer actions existed still resolves - they are appended, never lost`() {
         // Exactly what a 0.25.x install stored (the eight actions of that build).
         val stored = listOf(COPY, DELETE, MORE_DETAILS, FORWARD, SHARE, SELECT_ALL, COPY_OTP, ADD_RULE)
-        assertThat(layout.ordered(stored)).isEqualTo(stored + STAR + ADD_TO_DUE + SAVE_ATTACHMENT)
+        assertThat(layout.ordered(stored)).isEqualTo(stored + STAR + COPY_PART + ADD_TO_DUE + SAVE_ATTACHMENT)
         val bar = layout.resolve(stored, singleMessage = true, hasOtp = false, hasAttachment = true)
         assertThat(bar.inline).containsExactly(COPY, DELETE, MORE_DETAILS).inOrder()
         assertThat(bar.overflow.last()).isEqualTo(SAVE_ATTACHMENT)
         // And the user's own arrangement is untouched by the append.
         val custom = listOf(FORWARD, SHARE, COPY, DELETE, MORE_DETAILS, SELECT_ALL, COPY_OTP, ADD_RULE)
-        assertThat(layout.ordered(custom).dropLast(3)).isEqualTo(custom)
+        assertThat(layout.ordered(custom).dropLast(4)).isEqualTo(custom)
     }
 
     @Test
@@ -181,7 +196,7 @@ class ConversationSelectionBarLayoutTest {
             assertThat(STAR.appliesTo(single, hasOtp = false, hasAttachment = false)).isTrue()
         }
         val stored = listOf(COPY, DELETE, MORE_DETAILS, FORWARD, SHARE, SELECT_ALL, COPY_OTP, ADD_RULE, SAVE_ATTACHMENT)
-        assertThat(layout.ordered(stored)).isEqualTo(stored + STAR + ADD_TO_DUE)
+        assertThat(layout.ordered(stored)).isEqualTo(stored + STAR + COPY_PART + ADD_TO_DUE)
         assertThat(layout.resolve(stored, singleMessage = true, hasOtp = false, hasAttachment = false).overflow).contains(STAR)
     }
 
@@ -190,6 +205,13 @@ class ConversationSelectionBarLayoutTest {
         assertThat(ADD_TO_DUE.appliesTo(singleMessage = true, hasOtp = false, hasAttachment = false, dueShown = true)).isTrue()
         assertThat(ADD_TO_DUE.appliesTo(singleMessage = true, hasOtp = false, hasAttachment = false, dueShown = false)).isFalse()
         assertThat(ADD_TO_DUE.appliesTo(singleMessage = false, hasOtp = false, hasAttachment = false, dueShown = true)).isFalse()
+    }
+
+    @Test
+    fun `copy part is for one message that has text`() {
+        assertThat(COPY_PART.appliesTo(singleMessage = true, hasOtp = false, hasAttachment = false)).isTrue()
+        assertThat(COPY_PART.appliesTo(singleMessage = true, hasOtp = false, hasAttachment = true, hasText = false)).isFalse()
+        assertThat(COPY_PART.appliesTo(singleMessage = false, hasOtp = false, hasAttachment = false)).isFalse()
     }
 
     @Test

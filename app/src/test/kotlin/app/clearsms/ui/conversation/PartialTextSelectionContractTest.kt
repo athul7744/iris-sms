@@ -226,8 +226,7 @@ class PartialTextSelectionContractTest {
 
     @Test
     fun `the selection bar's configurable action order is untouched`() {
-        // No new MessageSelectionAction: text selection is a gesture on the
-        // bubble, not a bar action, so the stored order (#72) needs no migration.
+        // Text selection is a gesture on the bubble, which Copy part also leads to.
         val layout = File("src/main/kotlin/app/clearsms/ui/conversation/ConversationSelectionBarLayout.kt").readText()
         assertThat(layout).doesNotContain("SELECT_TEXT")
         assertThat(MessageSelectionAction.entries.map { it.name })
@@ -235,6 +234,7 @@ class PartialTextSelectionContractTest {
                 "COPY",
                 "STAR",
                 "DELETE",
+                "COPY_PART",
                 "MORE_DETAILS",
                 "ADD_TO_DUE",
                 "FORWARD",

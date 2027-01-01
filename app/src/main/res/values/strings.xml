@@ -32,6 +32,14 @@
     <!-- The selection bar's Copy while part of ONE message's text is highlighted (Select text mode,
          issue #103): it copies exactly the highlighted range, so it must not claim "Copy message". -->
     <string name="action_copy_selected_text">Copy selected text</string>
+    <string name="action_copy_part">Copy part</string>
+    <string name="copy_part_code">Code</string>
+    <string name="copy_part_link">Link</string>
+    <string name="copy_part_email">Email</string>
+    <string name="copy_part_phone">Phone number</string>
+    <string name="copy_part_upi">UPI ID</string>
+    <string name="copy_part_amount">Amount</string>
+    <string name="copy_part_number">Number</string>
     <string name="action_copy_otp">Copy OTP</string>
     <string name="action_add_rule">Add rule</string>
     <!-- Selection bar: save the selected message's MMS attachment(s) through the system folder picker (issue #151). -->

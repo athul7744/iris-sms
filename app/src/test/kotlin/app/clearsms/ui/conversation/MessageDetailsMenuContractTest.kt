@@ -25,7 +25,7 @@ class MessageDetailsMenuContractTest {
                 MessageSelectionAction.STAR,
                 MessageSelectionAction.DELETE,
             ).inOrder()
-        assertThat(single.overflow.first()).isEqualTo(MessageSelectionAction.MORE_DETAILS)
+        assertThat(single.overflow).contains(MessageSelectionAction.MORE_DETAILS)
         // Several messages at once have no sensible details rendering: the
         // action is hidden (not disabled).
         val multi = ConversationSelectionBarLayout.resolveDefault(singleMessage = false, hasOtp = false, hasAttachment = false)

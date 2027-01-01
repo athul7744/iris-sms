@@ -35,6 +35,14 @@
     <string name="action_always_sort_as">Hamesha is category me sort karein…</string>
     <string name="action_copy_message">Message copy karein</string>
     <string name="action_copy_selected_text">Select kiya text copy karein</string>
+    <string name="action_copy_part">Ek hissa copy karein</string>
+    <string name="copy_part_code">Code</string>
+    <string name="copy_part_link">Link</string>
+    <string name="copy_part_email">Email</string>
+    <string name="copy_part_phone">Phone number</string>
+    <string name="copy_part_upi">UPI ID</string>
+    <string name="copy_part_amount">Rakam</string>
+    <string name="copy_part_number">Number</string>
     <string name="action_copy_otp">OTP copy karein</string>
     <string name="action_add_rule">Rule add karein</string>
     <string name="action_save_attachment">Attachment save karein</string>

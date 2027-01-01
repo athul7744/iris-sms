@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.DoneAll
@@ -204,6 +205,7 @@ fun ConversationScreen(
     val selectionStarred by viewModel.selectionStarred.collectAsStateWithLifecycle()
     val dueShown by viewModel.dueShown.collectAsStateWithLifecycle()
     var dueMessageId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var copyPartOf by remember { mutableStateOf<ConversationItem?>(null) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     // Draft lives in the ViewModel (persisted per thread): leaving and
@@ -491,6 +493,7 @@ fun ConversationScreen(
                     allStarred = selectionStarred,
                     dueShown = dueShown,
                     onAddToDue = { dueMessageId = singleSelected?.message?.id },
+                    onCopyPart = { copyPartOf = singleSelected },
                     onClose = viewModel::exitSelection,
                     onExitTextSelection = viewModel::exitTextSelection,
                     onDelete = { confirmDelete = true },
@@ -876,6 +879,25 @@ fun ConversationScreen(
         }
     }
 
+    copyPartOf?.let { item ->
+        CopyPartSheet(
+            body = item.body,
+            code = item.message?.extractedOtp,
+            onDismiss = { copyPartOf = null },
+            onCopy = { part ->
+                copyPartOf = null
+                // A code goes the way every code does: hidden from previews, cleared after a minute.
+                if (part.kind == MessagePart.Kind.CODE) copyOtp(part.text) else clipboard.setText(AnnotatedString(part.text))
+                viewModel.exitSelection()
+            },
+            onSelectText = {
+                copyPartOf = null
+                // The message is selected already, so this is its second long press.
+                viewModel.longPressMessage(item.id, selectableText = true)
+            },
+        )
+    }
+
     dueMessageId?.let { messageId ->
         val saved = stringResource(R.string.due_form_saved)
         DueFormSheet(
@@ -1170,6 +1192,7 @@ private fun ConversationSelectionBar(
     onDelete: () -> Unit,
     onStar: () -> Unit,
     onAddToDue: () -> Unit,
+    onCopyPart: () -> Unit,
     onCopy: () -> Unit,
     onCopySelectedText: (String) -> Unit,
     onForward: () -> Unit,
@@ -1188,6 +1211,10 @@ private fun ConversationSelectionBar(
             hasOtp = singleItem?.message?.extractedOtp != null,
             hasAttachment = singleItem != null && singleItemAttachments.isNotEmpty(),
             dueShown = dueShown,
+            hasText =
+                singleItem != null &&
+                    !textSelecting &&
+                    ConversationSelectionMode.hasSelectableText(singleItem.body, singleItem.message?.mmsStatus),
         )
 
     @Composable
@@ -1228,6 +1255,10 @@ private fun ConversationSelectionBar(
 
             MessageSelectionAction.DELETE -> {
                 SelectionActionSpec(stringResource(R.string.ui_action_delete), Icons.Outlined.Delete, onDelete)
+            }
+
+            MessageSelectionAction.COPY_PART -> {
+                SelectionActionSpec(stringResource(R.string.action_copy_part), Icons.Outlined.ContentCut, onCopyPart)
             }
 
             MessageSelectionAction.MORE_DETAILS -> {

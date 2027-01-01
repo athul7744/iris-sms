@@ -2966,6 +2966,7 @@ fun MessageSelectionAction.labelRes(): Int =
         MessageSelectionAction.COPY -> R.string.action_copy_message
         MessageSelectionAction.STAR -> R.string.action_star
         MessageSelectionAction.DELETE -> R.string.ui_action_delete
+        MessageSelectionAction.COPY_PART -> R.string.action_copy_part
         MessageSelectionAction.MORE_DETAILS -> R.string.action_message_details
         MessageSelectionAction.ADD_TO_DUE -> R.string.action_add_to_due
         MessageSelectionAction.FORWARD -> R.string.action_forward_message

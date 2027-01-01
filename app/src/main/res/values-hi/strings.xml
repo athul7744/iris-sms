@@ -25,6 +25,14 @@
     <string name="action_always_sort_as">हमेशा इस श्रेणी में रखें…</string>
     <string name="action_copy_message">संदेश कॉपी करें</string>
     <string name="action_copy_selected_text">चुना हुआ टेक्स्ट कॉपी करें</string>
+    <string name="action_copy_part">एक हिस्सा कॉपी करें</string>
+    <string name="copy_part_code">कोड</string>
+    <string name="copy_part_link">लिंक</string>
+    <string name="copy_part_email">ईमेल</string>
+    <string name="copy_part_phone">फ़ोन नंबर</string>
+    <string name="copy_part_upi">UPI ID</string>
+    <string name="copy_part_amount">रकम</string>
+    <string name="copy_part_number">नंबर</string>
     <string name="action_copy_otp">OTP कॉपी करें</string>
     <string name="action_add_rule">नियम जोड़ें</string>
     <string name="action_save_attachment">अटैचमेंट सेव करें</string>
