@@ -26,7 +26,7 @@ class DeliveryParser {
                 else -> null
             }
         val merchant = merchantFor(sender, body)
-        val reference = REFERENCE_REGEX.find(body)?.groupValues?.get(1)
+        val reference = POST_NUMBER.find(body)?.value ?: REFERENCE_REGEX.find(body)?.groupValues?.get(1)
         if (explicitDate == null && relativeDays == null) {
             // A dispatch/shipment notice states no arrival date. It is still
             // a real delivery worth an (undated) Alerts card - but ONLY when
@@ -124,7 +124,8 @@ class DeliveryParser {
          * moving but no arrival date is stated. Accepted only alongside a
          * recognizable courier or a tracking reference (see [parse]).
          */
-        val DISPATCHED_REGEX = Regex("(?i)\\b(?:is|has\\s+been|was)\\s+(?:dispatched|shipped)\\b")
+        val DISPATCHED_REGEX =
+            Regex("(?i)\\b(?:is|has\\s+been|was)\\s+(?:d[ie]spatched|shipped)\\b|${ParcelText.PASSPORT_SENT}")
 
         /**
          * Order / tracking / consignment reference (must contain a digit).
@@ -136,6 +137,9 @@ class DeliveryParser {
                 "(?i)(?:order|shipment|consignment|tracking|package|parcel|awb|article)\\s*" +
                     "(?:no\\.?|number|id)?\\s*[:#]?\\s*((?=[A-Za-z0-9_-]*\\d)[A-Za-z0-9_-]{5,25})",
             )
+
+        /** A registered or Speed Post article, as post offices everywhere number them: "EX123456789IN". */
+        val POST_NUMBER = Regex("\\b[A-Z]{2}\\d{9}IN\\b")
 
         /**
          * Courier / merchant lookup keys, matched against BOTH the sender id

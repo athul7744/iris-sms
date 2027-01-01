@@ -24,6 +24,8 @@
     { "match": "INDPOST", "name": "India Post" },
     { "match": "INDIA POST", "name": "India Post" },
     { "match": "INDIAPOST", "name": "India Post" },
+    { "match": "SPEED POST", "name": "India Post" },
+    { "match": "SPEEDPOST", "name": "India Post" },
     { "match": "FEDEX", "name": "FedEx" },
     { "match": "DHL", "name": "DHL" },
     { "match": "ECOMEX", "name": "Ecom Express" },

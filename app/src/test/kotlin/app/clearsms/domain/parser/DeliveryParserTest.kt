@@ -1,5 +1,6 @@
 package app.clearsms.domain.parser
 
+import app.clearsms.domain.model.ReminderType
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import java.time.LocalDate
@@ -186,6 +187,34 @@ class DeliveryParserTest {
         assertThat(result).isNotNull()
         assertThat(result!!.merchant).isEqualTo("India Post")
         assertThat(result.reference).isEqualTo("UC440591633IN")
+    }
+
+    @Test
+    fun `a passport sent by speed post is a parcel, however the office puts it`() {
+        // All made up.
+        val messages =
+            listOf(
+                "Passport No. Z0000000 has been dispatched on 01/01/2027 via Speed Post Tracking Number PP000000000IN. Track at www.indiapost.gov.in",
+                "Passport dispatched vide Speed Post No. PP000000000IN on 01/01/2027 for File No XX0000000000027.",
+                "Passport for file XX0000000000027 dispatched on 01/01/2027. Speed post tracking number is PP000000000IN.",
+                "Your passport has been printed and despatched on 01/01/2027 through Speed Post. Tracking no PP000000000IN",
+            )
+        for (body in messages) {
+            val parcel = parser.parse("JK-PSKMEA-G", body)
+            assertThat(parcel?.merchant).isEqualTo("India Post")
+            assertThat(parcel?.reference).isEqualTo("PP000000000IN")
+            // The day it left is not the day it comes.
+            assertThat(parcel?.explicitDate).isNull()
+            val read = DueReader.read(ReminderType.DELIVERY, parcel?.reference, null, "JK-PSKMEA-G", body).details
+            assertThat(read.step).isEqualTo(DeliveryStep.SHIPPED)
+            assertThat(read.item).ignoringCase().isEqualTo("passport")
+        }
+    }
+
+    @Test
+    fun `a passport still to be sent is no parcel`() {
+        assertThat(parser.parse("JK-PSKMEA-G", "Your passport will be dispatched by Speed Post after police verification.")).isNull()
+        assertThat(parser.parse("JK-PSKMEA-G", "Your passport is yet to be dispatched by Speed Post.")).isNull()
     }
 
     @Test

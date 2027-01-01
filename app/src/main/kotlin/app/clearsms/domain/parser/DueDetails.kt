@@ -223,6 +223,11 @@ internal object ParcelText {
             ?.get(1)
             ?.trim()
             ?.takeIf { !NOT_AN_ITEM.containsMatchIn(it) }
+            ?: PASSPORT.find(text)?.let { "Passport" }
+
+    /** The passport office leaves "has been" out: "Passport dispatched vide Speed Post". */
+    const val PASSPORT_SENT = "\\bpassport\\b(?:(?!\\b(?:will|shall|not|yet|once|when|to\\s+be)\\b)[^!?\\n]){0,80}?\\bd[ie]spatched\\b"
+    private val PASSPORT = Regex("(?i)(?=$PASSPORT_SENT)(passport)")
 
     private val FAILED =
         Regex(
@@ -245,7 +250,8 @@ internal object ParcelText {
             DeliveryStep.OUT_FOR_DELIVERY to Regex("(?i)\\bout\\s+for\\s+delivery\\b"),
             DeliveryStep.SHIPPED to
                 Regex(
-                    "(?i)\\b(?:is|was|has\\s+been|have\\s+been)\\s+(?:shipped|dispatched)\\b|^\\s*(?:shipped|dispatched)\\b|" +
+                    "(?i)\\b(?:is|was|has\\s+been|have\\s+been)\\s+(?:shipped|d[ie]spatched)\\b|^\\s*(?:shipped|d[ie]spatched)\\b|" +
+                        "$PASSPORT_SENT|" +
                         "\\b(?:is|now)\\s+in\\s+transit\\b",
                 ),
             DeliveryStep.ORDERED to
