@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Periodically deletes OTP messages older than the user's retention policy
- * (24 hours / 3 days / 7 days / 1 month / 3 months / never).
+ * (24 hours / 3 days / 7 days / 1 month / 3 months / never). Starred ones stay.
  */
 @HiltWorker
 class OtpAutoDeleteWorker

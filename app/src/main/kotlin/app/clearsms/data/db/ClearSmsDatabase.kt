@@ -23,7 +23,7 @@ import androidx.room.TypeConverters
     exportSchema = true,
     // 1.0.0 shipped version 26, so nothing older exists.
     autoMigrations = [
-        // v26 -> v27: widens the deletedAt index (see [MessageEntity]).
+        // v26 -> v27: widens the deletedAt index and adds the star (see [MessageEntity]).
         AutoMigration(from = 26, to = 27),
     ],
 )

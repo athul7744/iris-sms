@@ -119,6 +119,7 @@ class SelectionActionOrderContractTest {
         val labels =
             mapOf(
                 MessageSelectionAction.COPY to "action_copy_message",
+                MessageSelectionAction.STAR to "action_star",
                 MessageSelectionAction.DELETE to "ui_action_delete",
                 MessageSelectionAction.MORE_DETAILS to "action_message_details",
                 MessageSelectionAction.FORWARD to "action_forward_message",

@@ -35,6 +35,9 @@ import app.clearsms.domain.model.SubCategory
         // Serves the thread-identity anchor lookup on every insert (see
         // [app.clearsms.data.repository.ThreadIdentity]).
         Index("providerThreadId"),
+        // Serves the Starred screen, newest first: few rows are starred, so
+        // a change to any message must not scan them all.
+        Index("starred", "timestamp"),
     ],
 )
 data class MessageEntity(
@@ -191,6 +194,8 @@ data class MessageEntity(
      * for. Device-local: deliberately NOT part of the backup format.
      */
     val providerThreadId: Long? = null,
+    /** True when the user starred the message: it shows on the Starred screen and old-code clean-ups skip it. */
+    @ColumnInfo(defaultValue = "0") val starred: Boolean = false,
 )
 
 /**

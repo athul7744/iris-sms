@@ -232,6 +232,13 @@
     <string name="archived_empty_title">Kuch bhi archived nahi</string>
     <string name="archived_empty_subtitle">Jo conversations aap archive karte hain, woh yahan dikhti hain.</string>
     <string name="action_unarchive">Unarchive karein</string>
+    <string name="action_star">Star karein</string>
+    <string name="action_unstar">Star hatayein</string>
+    <string name="message_starred">Starred</string>
+    <string name="starred_title">Starred messages</string>
+    <string name="starred_empty_title">Koi starred message nahi</string>
+    <string name="starred_empty_subtitle">Conversation me kisi message ko dabaye rakhein, phir use yahan rakhne ke liye star par tap karein.</string>
+    <string name="star_removed">Star hata diya gaya</string>
     <string name="finance_show_older">Purane dikhayein (%1$d)</string>
     <string name="finance_hide_older">Purane hide karein</string>
     <string name="rules_title">Sorting rules</string>

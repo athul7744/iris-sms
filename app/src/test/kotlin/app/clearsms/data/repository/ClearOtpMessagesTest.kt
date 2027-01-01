@@ -139,6 +139,21 @@ class ClearOtpMessagesTest {
         }
 
     @Test
+    fun `a starred code is neither counted nor deleted`() =
+        runBlocking<Unit> {
+            db.messageDao().insertAll(
+                listOf(
+                    message(1, Category.OTP, timestamp = 100),
+                    message(2, Category.OTP, timestamp = 100).copy(starred = true),
+                ),
+            )
+
+            assertThat(repository.countOtpOlderThan(cutoffMs = 500)).isEqualTo(1)
+            assertThat(repository.deleteOtpOlderThan(cutoffMs = 500)).isEqualTo(1)
+            assertThat(db.messageDao().getAll().map { it.id }).containsExactly(2L)
+        }
+
+    @Test
     fun `deletion beyond the sqlite variable limit runs in bounded chunks`() =
         runBlocking<Unit> {
             val count = 1_200

@@ -228,6 +228,13 @@
     <string name="archived_empty_title">Nada archivado</string>
     <string name="archived_empty_subtitle">Las conversaciones que archive aparecerán aquí.</string>
     <string name="action_unarchive">Desarchivar</string>
+    <string name="action_star">Destacar</string>
+    <string name="action_unstar">Quitar estrella</string>
+    <string name="message_starred">Destacado</string>
+    <string name="starred_title">Mensajes destacados</string>
+    <string name="starred_empty_title">No hay mensajes destacados</string>
+    <string name="starred_empty_subtitle">Mantenga pulsado un mensaje en una conversación y toque la estrella para guardarlo aquí.</string>
+    <string name="star_removed">Estrella quitada</string>
     <string name="finance_show_older">Mostrar anteriores (%1$d)</string>
     <string name="finance_hide_older">Ocultar anteriores</string>
     <string name="rules_title">Reglas de clasificación</string>

@@ -185,7 +185,7 @@ class PartialTextSelectionContractTest {
     @Test
     fun `in text mode the bar's Copy reads the field's LIVE selection, labelled truthfully, disabled when collapsed`() {
         val bar = screen.substringAfter("private fun ConversationSelectionBar(").substringBefore("private fun DateSeparator(")
-        val copy = bar.substringAfter("MessageSelectionAction.COPY -> {").substringBefore("MessageSelectionAction.DELETE -> {")
+        val copy = bar.substringAfter("MessageSelectionAction.COPY -> {").substringBefore("MessageSelectionAction.STAR -> {")
         // Derived from the field's current text + selection, never from the
         // message body alone; reading them in composition is what re-labels
         // the button as the handles move.
@@ -231,7 +231,17 @@ class PartialTextSelectionContractTest {
         val layout = File("src/main/kotlin/app/clearsms/ui/conversation/ConversationSelectionBarLayout.kt").readText()
         assertThat(layout).doesNotContain("SELECT_TEXT")
         assertThat(MessageSelectionAction.entries.map { it.name })
-            .containsExactly("COPY", "DELETE", "MORE_DETAILS", "FORWARD", "SHARE", "SELECT_ALL", "COPY_OTP", "ADD_RULE", "SAVE_ATTACHMENT")
-            .inOrder()
+            .containsExactly(
+                "COPY",
+                "STAR",
+                "DELETE",
+                "MORE_DETAILS",
+                "FORWARD",
+                "SHARE",
+                "SELECT_ALL",
+                "COPY_OTP",
+                "ADD_RULE",
+                "SAVE_ATTACHMENT",
+            ).inOrder()
     }
 }

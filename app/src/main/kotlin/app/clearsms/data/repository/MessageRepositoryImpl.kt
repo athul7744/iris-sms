@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import app.clearsms.data.db.AccountEntity
 import app.clearsms.data.db.AttachmentEntity
 import app.clearsms.data.db.CategoryUnreadCount
+import app.clearsms.data.db.ClassificationUpdate
 import app.clearsms.data.db.ClearSmsDatabase
 import app.clearsms.data.db.DeliveryStatus
 import app.clearsms.data.db.DraftEntity
@@ -277,6 +278,18 @@ class MessageRepositoryImpl(
     override suspend fun archivedThreadIds(): List<Long> = messageDao.archivedThreadIds()
 
     override fun observeArchivedCount(): Flow<Int> = messageDao.observeArchivedCount()
+
+    override fun observeStarred(): Flow<List<MessageEntity>> = messageDao.observeStarred()
+
+    override suspend fun setStarred(
+        ids: List<Long>,
+        starred: Boolean,
+    ) {
+        if (ids.isEmpty()) return
+        database.withTransaction {
+            SqliteChunker.chunk(ids).forEach { messageDao.setStarred(it, starred) }
+        }
+    }
 
     override suspend fun markRead(
         messageId: Long,
@@ -1086,7 +1099,19 @@ class MessageRepositoryImpl(
                     )
                 // Most messages sort as before; rewriting one also rewrites its
                 // indices and its search entry, and reloads the inbox.
-                if (sorted != message) messageDao.update(sorted)
+                // Only the sorted columns are written: [message] was read
+                // before sorting, and a star set since then must stay.
+                if (sorted != message) {
+                    messageDao.setClassification(
+                        ClassificationUpdate(
+                            id = sorted.id,
+                            category = sorted.category,
+                            subCategory = sorted.subCategory,
+                            extractedOtp = sorted.extractedOtp,
+                            extractedDataJson = sorted.extractedDataJson,
+                        ),
+                    )
+                }
                 // User-entered data survives: the transaction note is carried
                 // onto the re-derived row, account rows (which hold user-set
                 // card limits) are upserted rather than deleted, and a

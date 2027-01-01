@@ -82,6 +82,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -616,6 +617,30 @@ class ConversationViewModel
             modeState.map { it.selection }.stateIn(viewModelScope, SharingStarted.Eagerly, SelectionState())
 
         /**
+         * Whether every selected message is starred, so the bar offers to
+         * remove the star. Read from the stored stars, not the loaded pages:
+         * Select all also picks messages that are not loaded. The stars are
+         * read only while something is selected.
+         */
+        val selectionStarred: StateFlow<Boolean> =
+            combine(
+                selection,
+                selection
+                    .map { it.active }
+                    .distinctUntilChanged()
+                    .flatMapLatest { active ->
+                        if (active) {
+                            messageRepository.observeStarred().map { rows -> rows.mapTo(HashSet()) { it.id } }
+                        } else {
+                            flowOf(emptySet<Long>())
+                        }
+                    },
+            ) { selection, starred ->
+                selection.active && starred.containsAll(selection.selected)
+            }.flowOn(ioDispatcher)
+                .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+        /**
          * Paged thread messages, newest first (the screen renders them with
          * `reverseLayout`), so a 14k-message thread only ever materializes the
          * visible window. Replies appear here too: sending persists the row
@@ -1003,6 +1028,15 @@ class ConversationViewModel
                 val ids = messageRepository.messageIdsInThread(threadId)
                 modeState.update { it.withAll(ids) }
             }
+        }
+
+        /** Stars the selected messages, or takes their stars off, and ends the selection. */
+        fun setSelectedStarred(starred: Boolean) {
+            val ids =
+                modeState.value.selection.selected
+                    .toList()
+            exitSelection()
+            viewModelScope.launch(ioDispatcher) { messageRepository.setStarred(ids, starred) }
         }
 
         /** Deletes the selected messages undoably (staged; provider commit deferred). */

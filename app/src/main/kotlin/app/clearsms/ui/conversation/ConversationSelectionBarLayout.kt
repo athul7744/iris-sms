@@ -6,18 +6,19 @@ import app.clearsms.ui.navigation.PillConfig
  * Actions reachable from the conversation multi-select bar. DECLARATION
  * ORDER IS THE DEFAULT ORDER (issue #61): the first
  * [ConversationSelectionBarLayout.INLINE_SLOTS] that apply to the current
- * selection sit in the bar, the rest go under "More options". Copy and
- * delete are the bread-and-butter message actions; "More details" earns the
- * third slot because the sent / received / delivered times are what people
- * open a selected message for, and Forward - which many SMS users never
- * touch - moves to the overflow where Share already lives. The user can
- * rearrange all of this from Settings > Messages > Message action order.
+ * selection sit in the bar, the rest go under "More options": by default
+ * Copy, Star and Delete are in the bar, and "More details" comes first in
+ * the menu. The user can rearrange all of this from Settings > Messages >
+ * Message action order.
  *
  * The stored preference holds these NAMES, so renaming an entry is a
  * migration; adding one is not (it is appended in declaration order).
  */
 enum class MessageSelectionAction {
     COPY,
+
+    /** Stars the selected messages; removes the star when all of them have one. */
+    STAR,
     DELETE,
     MORE_DETAILS,
     FORWARD,
@@ -47,7 +48,7 @@ enum class MessageSelectionAction {
         hasAttachment: Boolean,
     ): Boolean =
         when (this) {
-            COPY, DELETE, FORWARD, SHARE, SELECT_ALL -> true
+            COPY, STAR, DELETE, FORWARD, SHARE, SELECT_ALL -> true
             MORE_DETAILS, ADD_RULE -> singleMessage
             COPY_OTP -> singleMessage && hasOtp
             SAVE_ATTACHMENT -> singleMessage && hasAttachment
@@ -82,7 +83,7 @@ data class SelectionBarActions(
  *   as the inbox bar ([app.clearsms.ui.inbox.SelectionBarLayout]). The
  *   count is capped by `take`, so however long the action list grows the
  *   bar cannot overflow on a narrow screen or at a large font scale.
- * - Five actions apply to EVERY selection and only three fit, so the
+ * - Six actions apply to EVERY selection and only three fit, so the
  *   overflow is never empty and the More button is always meaningful.
  *
  * The inbox selection bar is deliberately NOT covered: its action set
@@ -95,7 +96,7 @@ object ConversationSelectionBarLayout {
     /** How many icon actions fit beside the title. Never more than three. */
     const val INLINE_SLOTS = 3
 
-    /** The out-of-the-box order (issue #61): Copy, Delete, More details inline. */
+    /** The out-of-the-box order (issue #61): Copy, Star, Delete inline. */
     val defaultOrder: List<MessageSelectionAction> = MessageSelectionAction.entries.toList()
 
     /**

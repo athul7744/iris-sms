@@ -24,7 +24,7 @@ import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.previewText
 
 /**
- * A row in Archived and the Recycle bin: sender, message, then its category
+ * A row in Archived, Starred and the Recycle bin: sender, message, then its category
  * and time. [action] is one button at the end; two would squeeze the text.
  */
 @Composable
@@ -34,6 +34,8 @@ internal fun StoredRow(
     /** The row's own tap handling. */
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    /** How many lines of the message show. */
+    snippetLines: Int = 2,
     action: @Composable () -> Unit,
 ) {
     val message = item.message
@@ -72,7 +74,7 @@ internal fun StoredRow(
                     MmsSnippet.overrideRes(message)?.let { stringResource(it) } ?: remember(message.body) { previewText(message.body) },
                 // The snippet reads in its own direction (GitHub #139).
                 style = MaterialTheme.typography.bodyMedium.merge(MessageTextDirection.style),
-                maxLines = 2,
+                maxLines = snippetLines,
                 overflow = TextOverflow.Ellipsis,
                 color = colors.onSurfaceVariant,
             )

@@ -392,21 +392,42 @@ interface MessageDao {
     )
     suspend fun archivedThreadIds(): List<Long>
 
-    @Query("SELECT * FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL")
+    /** Starred messages, newest first; those in the recycle bin are left out. */
+    @Query("SELECT * FROM messages WHERE starred = 1 AND deletedAt IS NULL ORDER BY timestamp DESC, id DESC")
+    fun observeStarred(): Flow<List<MessageEntity>>
+
+    @Query("UPDATE messages SET starred = :starred WHERE id IN (:ids) AND starred != :starred")
+    suspend fun setStarred(
+        ids: List<Long>,
+        starred: Boolean,
+    )
+
+    // The three clean-up queries below leave starred messages out. They say
+    // `!= 1`, not `= 0`, so SQLite does not pick the star's index, which
+    // would walk nearly every message.
+
+    /** What the automatic clean-up of old codes deletes. */
+    @Query(
+        "SELECT * FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL AND starred != 1",
+    )
     suspend fun messagesOlderThan(
         category: Category,
         cutoffMs: Long,
     ): List<MessageEntity>
 
     /** Count for the confirm-before-delete step of the manual OTP cleanup. */
-    @Query("SELECT COUNT(*) FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL")
+    @Query(
+        "SELECT COUNT(*) FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL AND starred != 1",
+    )
     suspend fun countOlderThan(
         category: Category,
         cutoffMs: Long,
     ): Int
 
     /** Ids behind [countOlderThan], fed into the shared bulk-delete path. */
-    @Query("SELECT id FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL")
+    @Query(
+        "SELECT id FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL AND starred != 1",
+    )
     suspend fun idsOlderThan(
         category: Category,
         cutoffMs: Long,
@@ -853,6 +874,10 @@ interface MessageDao {
 
     @Update
     suspend fun update(message: MessageEntity)
+
+    /** Writes only what a re-sort works out; the rest of the row is untouched. */
+    @Update(entity = MessageEntity::class)
+    suspend fun setClassification(update: ClassificationUpdate)
 
     @Query("UPDATE messages SET mmsStatus = :status WHERE id = :id")
     suspend fun setMmsStatus(

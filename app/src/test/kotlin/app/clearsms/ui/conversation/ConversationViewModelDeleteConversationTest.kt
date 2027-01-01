@@ -73,6 +73,7 @@ import java.io.File
  * the shared [UndoManager] (so the recycle-bin setting picks bin or delete
  * forever at commit, and Undo reverts it) - and hand the Undo snackbar to
  * the inbox through [UndoNotices] before telling the screen to close.
+ * Also the selection's star action, which needs the same set-up.
  * Fixtures are synthetic.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -353,6 +354,25 @@ class ConversationViewModelDeleteConversationTest {
             assertThat(repository.undone).containsExactly(THREAD_MESSAGES)
             manager.commitPending()
             assertThat(repository.commits).isEmpty()
+        }
+
+    @Test
+    fun `the star action knows when every selected message is starred, and ends the selection`() =
+        runBlocking<Unit> {
+            val vm = viewModel(undoManager(recycleBin = true), UndoNotices())
+            repository.starred.value = listOf(checkNotNull(repository.firstInThread(THREAD_ID)).copy(id = 11L, starred = true))
+
+            vm.longPressMessage(11L, selectableText = false)
+            awaitUntil { vm.selectionStarred.value }
+            // One of the two has no star: the action offers to add it.
+            vm.toggleSelection(12L)
+            awaitUntil { !vm.selectionStarred.value }
+
+            vm.setSelectedStarred(true)
+
+            awaitUntil { repository.starWrites.isNotEmpty() }
+            assertThat(repository.starWrites).containsExactly(listOf(11L, 12L) to true)
+            assertThat(vm.selectionMode.value.selection.active).isFalse()
         }
 
     companion object {

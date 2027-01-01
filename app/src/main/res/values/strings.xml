@@ -262,6 +262,13 @@
     <string name="archived_empty_title">Nothing archived</string>
     <string name="archived_empty_subtitle">Conversations you archive appear here.</string>
     <string name="action_unarchive">Unarchive</string>
+    <string name="action_star">Star</string>
+    <string name="action_unstar">Remove star</string>
+    <string name="message_starred">Starred</string>
+    <string name="starred_title">Starred messages</string>
+    <string name="starred_empty_title">No starred messages</string>
+    <string name="starred_empty_subtitle">Hold a message in a conversation, then tap the star to keep it here.</string>
+    <string name="star_removed">Star removed</string>
     <string name="finance_show_older">Show older (%1$d)</string>
     <string name="finance_hide_older">Hide older</string>
 

@@ -51,6 +51,7 @@ class BackupManager(
      * @param otpCutoffMs when set, OTP messages older than this timestamp are
      * excluded - automatic backups pass the user's OTP auto-delete cutoff so
      * a backup can never resurrect OTPs the retention policy already deleted.
+     * Starred ones are kept there, so they are kept here too.
      */
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun exportTo(
@@ -63,7 +64,12 @@ class BackupManager(
                 // transient undo window nor recycle-bin residents belong in
                 // a backup - restoring one must not resurrect deletions.
                 message.deletedAt == null &&
-                    (otpCutoffMs == null || message.category != Category.OTP || message.timestamp >= otpCutoffMs)
+                    (
+                        otpCutoffMs == null ||
+                            message.category != Category.OTP ||
+                            message.timestamp >= otpCutoffMs ||
+                            message.starred
+                    )
             }
         val document =
             BackupDocument(

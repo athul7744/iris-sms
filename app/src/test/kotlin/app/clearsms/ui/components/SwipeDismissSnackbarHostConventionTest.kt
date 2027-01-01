@@ -107,6 +107,7 @@ class SwipeDismissSnackbarHostConventionTest {
                 "InboxScreen.kt",
                 "RulesScreen.kt",
                 "SettingsScreen.kt",
+                "StarredScreen.kt",
             )
     }
 

@@ -162,6 +162,15 @@ interface MessageRepository {
     /** How many conversations are archived. */
     fun observeArchivedCount(): Flow<Int>
 
+    /** Starred messages, newest first; those in the recycle bin are left out. */
+    fun observeStarred(): Flow<List<MessageEntity>>
+
+    /** Stars the messages [ids], or takes their stars off. */
+    suspend fun setStarred(
+        ids: List<Long>,
+        starred: Boolean,
+    )
+
     suspend fun markRead(
         messageId: Long,
         read: Boolean = true,
@@ -234,14 +243,14 @@ interface MessageRepository {
      * (strict `<`). Counted first so the manual "Clear older OTPs" action can
      * confirm before deleting. Only the OTP category is eligible: a message
      * that merely contains an OTP code but was categorized elsewhere is not
-     * counted.
+     * counted, nor is a starred one.
      */
     suspend fun countOtpOlderThan(cutoffMs: Long): Int
 
     /**
      * Deletes messages categorized [Category.OTP] older than [cutoffMs]
      * through the same batched path as [deleteMessages] (chunked single
-     * transaction + system-provider sync).
+     * transaction + system-provider sync). Starred messages stay.
      *
      * @return the number of messages deleted.
      */

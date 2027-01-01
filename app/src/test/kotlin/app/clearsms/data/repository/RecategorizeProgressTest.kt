@@ -12,6 +12,7 @@ import app.clearsms.data.rules.RuleEngine
 import app.clearsms.domain.categorizer.ContactLookup
 import app.clearsms.domain.categorizer.MessageCategorizer
 import app.clearsms.domain.categorizer.SenderIdLookup
+import app.clearsms.domain.model.Category
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -116,6 +117,21 @@ class RecategorizeProgressTest {
             assertThat(db.messageDao().getAll()).hasSize(messagesBefore)
             assertThat(db.transactionDao().getAll()).hasSize(transactionsBefore)
             assertThat(db.reminderDao().getAll()).hasSize(remindersBefore)
+        }
+
+    @Test
+    fun `a re-sort keeps the star`() =
+        runBlocking<Unit> {
+            seed(1)
+            val dao = db.messageDao()
+            val stored = dao.getAll().single()
+            // A wrong category, so the re-sort does write the row.
+            dao.update(stored.copy(category = Category.PROMOTIONAL))
+            repository.setStarred(listOf(stored.id), starred = true)
+
+            repository.recategorizeAll()
+
+            assertThat(dao.getAll().single()).isEqualTo(stored.copy(starred = true))
         }
 
     @Test
