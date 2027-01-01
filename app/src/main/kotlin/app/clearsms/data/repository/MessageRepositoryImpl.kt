@@ -363,6 +363,46 @@ class MessageRepositoryImpl(
         }
     }
 
+    /**
+     * A restored message has no provider id, as the file may come from another
+     * phone, so the import would store the phone's copy of it again. The
+     * stored row takes the id instead, and with it who wrote it, which files
+     * from 1.2.0 and before do not say.
+     *
+     * @return the provider ids that need no row of their own.
+     */
+    private suspend fun adoptRestored(imported: List<MessageEntity>): Set<Long> {
+        val stored =
+            SqliteChunker
+                .chunk(imported.map { it.timestamp }.distinct())
+                .flatMap { messageDao.withoutSystemId(it) }
+                .toMutableList()
+        if (stored.isEmpty()) return emptySet()
+        val adopted = HashSet<Long>()
+        for (message in imported) {
+            val id = message.systemSmsId ?: continue
+            if (messageDao.bySystemSmsId(id) != null) continue
+            val twin =
+                stored.firstOrNull {
+                    it.normalizedSender == message.normalizedSender && it.isSameMessageAs(message.body, message.timestamp)
+                } ?: continue
+            stored -= twin
+            messageDao.update(
+                twin.copy(
+                    systemSmsId = id,
+                    isOutgoing = message.isOutgoing,
+                    deliveryStatus = twin.deliveryStatus ?: message.deliveryStatus,
+                    category = if (message.isOutgoing) message.category else twin.category,
+                    subscriptionId = twin.subscriptionId ?: message.subscriptionId,
+                    dateSent = twin.dateSent ?: message.dateSent,
+                    providerThreadId = twin.providerThreadId ?: message.providerThreadId,
+                ),
+            )
+            adopted += id
+        }
+        return adopted
+    }
+
     /** Forwards provider ids to the platform deleter in bounded chunks. */
     private fun deleteFromProvider(systemIds: List<Long>) {
         val deleter = systemSmsDeleter ?: return
@@ -1403,9 +1443,12 @@ class MessageRepositoryImpl(
                 // insertAllIgnore would silently skip the newcomer (a
                 // permanently missing message in a catch-up import).
                 releaseReusedSystemIds(page)
+                val known = adoptRestored(entities)
                 val toInsert =
                     entities.map { entity ->
-                        if (entity.deletedAt != null && !binEnabled) {
+                        if (entity.systemSmsId in known) {
+                            null
+                        } else if (entity.deletedAt != null && !binEnabled) {
                             // Bin off: the row is dropped, never inserted.
                             entity.systemSmsId?.let { droppedSystemIds += it }
                             null

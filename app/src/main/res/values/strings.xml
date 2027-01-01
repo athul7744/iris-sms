@@ -251,7 +251,7 @@
     <string name="archived_title">Archived</string>
     <string name="settings_section_messages">Conversations</string>
     <string name="settings_archived">Archive</string>
-    <string name="settings_archived_summary_on">Swipe or select a conversation to archive it</string>
+    <string name="settings_archived_summary_on">Select a conversation to archive it</string>
     <string name="settings_archived_summary_off">Off</string>
     <string name="settings_archived_off_title">Turn off archiving?</string>
     <plurals name="settings_archived_off_text">
@@ -446,7 +446,7 @@
     <string name="settings_none">None</string>
     <string name="settings_block_list_summary_with_keywords">Senders: %1$d, keywords: %2$d</string>
     <string name="settings_blocked_senders_header">Blocked senders</string>
-    <string name="settings_blocked_senders_note">Their new messages go to the recycle bin without a notification, or are deleted if the bin is off.</string>
+    <string name="settings_blocked_senders_note">Their messages, old and new, go to the recycle bin without a notification, or are deleted if the bin is off.</string>
     <string name="settings_blocked_keywords_header">Blocked keywords</string>
     <string name="settings_blocked_keywords_note">The same happens to any message with one of these words.</string>
     <string name="settings_block_keyword_hint">Add keyword</string>
@@ -462,7 +462,7 @@
         <item quantity="one">%1$d muted sender</item>
         <item quantity="other">%1$d muted senders</item>
     </plurals>
-    <string name="settings_muted_senders_note">Their messages still arrive, but never notify you, codes included. Scam warnings still show.</string>
+    <string name="settings_muted_senders_note">Their messages still arrive, but never notify you, codes included. Scam warnings and due reminders still show.</string>
     <string name="settings_muted_senders_empty">No muted senders. Mute one from a conversation\'s menu, the inbox selection menu, or add it here.</string>
     <string name="settings_mute_add">Mute</string>
     <string name="settings_unmute">Unmute</string>
@@ -472,7 +472,7 @@
     <string name="settings_mute_refused_blocked">That sender is blocked - blocked senders are already silent, so there is nothing to mute.</string>
     <string name="settings_section_backup">Backup</string>
     <string name="settings_backup_now">Back up</string>
-    <string name="settings_backup_now_summary">Save everything to a file</string>
+    <string name="settings_backup_now_summary">Messages, money and dues in a file, without pictures</string>
     <string name="settings_restore">Restore</string>
     <string name="settings_restore_summary">Replaces what\'s in the app now</string>
     <string name="settings_backup_frequency">How often</string>
@@ -499,7 +499,7 @@
     <string name="settings_restore_settings_failed">That file is not a settings backup</string>
     <string name="settings_auto_backup_note">Backup files aren\'t encrypted. Anyone who can open the folder can read them.</string>
     <string name="settings_pill_order">Order</string>
-    <string name="pill_order_drag_hint">Drag a handle to reorder. Hidden pills keep their place.</string>
+    <string name="pill_order_drag_hint">Drag a handle to reorder. Hidden filters keep their place.</string>
     <!-- Content description of the drag handle: %1$s is the pill's name -->
     <string name="pill_order_drag_handle">Reorder %1$s</string>
     <!-- Announced position of a row: %1$d is 1-based, %2$d the row count -->
@@ -526,9 +526,9 @@
     <string name="settings_show_inbox_tab">Show Inbox tab</string>
     <string name="settings_show_finance_tab">Show Money tab</string>
     <string name="settings_show_alerts_tab">Show Due tab</string>
-    <string name="settings_show_inbox_tab_off">Messages are still sorted</string>
+    <string name="settings_show_inbox_tab_off">New messages and codes don\'t notify you</string>
     <string name="settings_show_finance_tab_off">Transactions are still saved</string>
-    <string name="settings_show_alerts_tab_off">Bills are still tracked</string>
+    <string name="settings_show_alerts_tab_off">No reminders. Bills are still tracked.</string>
     <string name="settings_last_section_kept">At least one tab must stay on - enable another tab first</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_logo_background">Logo background</string>
@@ -539,7 +539,7 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_heading_font">Heading font</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
-    <string name="settings_dynamic_color_summary">Replaces the tab colors. Android 12 and later.</string>
+    <string name="settings_dynamic_color_summary">Replaces the tab colors</string>
     <string name="settings_show_rich_avatars">Logos and photos</string>
     <string name="settings_show_rich_avatars_on">Beside each sender</string>
     <string name="settings_show_rich_avatars_off">Initials instead</string>
@@ -552,7 +552,7 @@
     <string name="time_format_system">Same as the phone</string>
     <string name="time_format_12_hour">12-hour (2:05 pm)</string>
     <string name="time_format_24_hour">24-hour (14:05)</string>
-    <string name="settings_show_transaction_details">Details under bank messages</string>
+    <string name="settings_show_transaction_details">Details on messages</string>
     <string name="settings_message_sort_order">Sort by</string>
     <string name="settings_message_sort_received">Time received</string>
     <string name="settings_message_sort_sent">Time sent, if known</string>
@@ -563,13 +563,13 @@
     <string name="settings_direct_call_denied">Phone permission not granted, so Direct call stays off. Calls open the dialer</string>
     <string name="settings_direct_call_revoked">Direct call was turned off because the phone permission was removed. Calls open the dialer</string>
     <string name="selection_action_order_drag_hint">Drag a handle to reorder. The first three sit in the bar; the rest go under More options. Actions for a single message hide when several are selected and the next one moves up.</string>
-    <string name="settings_show_transaction_details_summary">Amount, merchant and account</string>
+    <string name="settings_show_transaction_details_summary">Amount, shop or due date</string>
     <string name="settings_strip_accents">Plain letters</string>
     <string name="settings_strip_accents_summary">Swap č for c when that saves an SMS</string>
     <string name="settings_mms_sending">Picture messages</string>
     <string name="settings_mms_sending_summary">Send photos and files by MMS</string>
     <string name="settings_delayed_send">Delay before sending</string>
-    <string name="settings_delayed_send_summary">A few seconds to cancel after you press Send</string>
+    <string name="settings_delayed_send_summary">A few seconds to cancel a text. Pictures go at once.</string>
     <string name="settings_delayed_send_delay">Sending delay</string>
     <string name="settings_delayed_send_seconds">%1$d seconds</string>
     <string name="delayed_send_pending">Sending in %1$d seconds</string>
@@ -578,14 +578,14 @@
     <!-- Privacy: Show balance gate -->
     <string name="settings_show_balance">Show balances</string>
     <string name="settings_show_balance_on">Visible in Money</string>
-    <string name="settings_show_balance_off">Hidden until you unlock them</string>
+    <string name="settings_show_balance_off">Hidden in Money until you unlock them</string>
     <string name="balance_hidden">Balance hidden</string>
     <string name="balance_show_balances">Show balances</string>
     <string name="balance_hide_balances">Hide balances</string>
     <string name="balance_unlock_title">Unlock to show balances</string>
     <string name="balance_unlock_subtitle">Use your screen lock - fingerprint, face, PIN, pattern or password</string>
     <string name="balance_no_lock_title">No screen lock set</string>
-    <string name="balance_no_lock_text">Revealing hidden balances needs a device screen lock (PIN, pattern or password). Set one up in system settings, or turn “Show balance” back on to skip the lock.</string>
+    <string name="balance_no_lock_text">Revealing hidden balances needs a device screen lock (PIN, pattern or password). Set one up in system settings, or turn “Show balances” back on to skip the lock.</string>
     <string name="balance_no_lock_open_settings">Open security settings</string>
     <string name="balance_unavailable_title">Can’t verify right now</string>
     <string name="balance_unavailable_text">Device authentication is temporarily unavailable. Balances stay hidden - try again in a moment.</string>
@@ -601,7 +601,7 @@
     </plurals>
     <string name="settings_app_relock_screen_off">When the screen turns off</string>
     <string name="settings_hide_notification_text">Hide text in notifications</string>
-    <string name="settings_hide_notification_text_summary">Shows only who wrote. Codes still show. Needs Lock app.</string>
+    <string name="settings_hide_notification_text_summary">Shows only who wrote. Codes still show.</string>
     <string name="app_lock_no_lock_text">Locking the app needs a device screen lock (PIN, pattern or password). Set one up in system settings first.</string>
     <string name="app_lock_unavailable_text">Device authentication is temporarily unavailable. Iris SMS stays locked - try again in a moment.</string>
     <string name="app_lock_title">Iris SMS is locked</string>
@@ -621,7 +621,7 @@
     <string name="settings_delivery_reports_summary">Know when your message arrives</string>
     <string name="settings_notification_actions">Buttons</string>
     <string name="settings_notification_actions_none">None</string>
-    <string name="settings_notification_actions_hint">Pick up to 3</string>
+    <string name="settings_notification_actions_hint">Pick up to 3. Codes always have Copy and Delete.</string>
     <string name="settings_transaction_notifications">Show amounts</string>
     <string name="settings_transaction_notifications_summary">Bank alerts show the amount, not the whole text</string>
     <string name="settings_system_notifications">Sound and vibration</string>
@@ -661,7 +661,7 @@
     <string name="settings_otp_size">Code size</string>
     <string name="settings_clear_otp">Delete old codes</string>
     <string name="settings_clear_otp_summary">Once, right now</string>
-    <string name="settings_clear_otp_note">This runs once. To do it regularly, use Auto delete.</string>
+    <string name="settings_clear_otp_note">This runs once and keeps starred codes. To do it regularly, use Auto delete.</string>
     <string name="clear_otp_all">All</string>
     <string name="clear_otp_1_day">Older than 1 day</string>
     <string name="clear_otp_3_days">Older than 3 days</string>
@@ -766,7 +766,8 @@
     <string name="perm_send_body">Send SMS replies and new messages.</string>
     <string name="perm_contacts_body">Recognize senders in your address book so their messages land in Personal.</string>
     <string name="perm_phone_body">Required by Android for default SMS app duties.</string>
-    <string name="perm_notifications_body">Show new message and OTP notifications.</string>
+    <string name="perm_notifications_body">Show new messages, codes and due reminders.</string>
+    <string name="perm_alarm_body">Send scheduled messages and due reminders on time.</string>
     <string name="perm_boot_body">Reschedule background jobs (like OTP auto-delete) after a restart.</string>
     <string name="perm_call_body">Place a call from the Call button only when Direct call is turned on in Settings → Conversations. Asked for when you turn it on; never used while it is off - calls then open the dialer instead.</string>
 

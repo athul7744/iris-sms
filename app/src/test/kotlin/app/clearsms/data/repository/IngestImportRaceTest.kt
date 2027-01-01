@@ -6,9 +6,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import app.clearsms.data.backup.BackupManager
 import app.clearsms.data.db.ClearSmsDatabase
 import app.clearsms.data.rules.BundledRuleLoader
 import app.clearsms.data.rules.RuleEngine
+import app.clearsms.data.rules.RulesRevision
 import app.clearsms.domain.categorizer.ContactLookup
 import app.clearsms.domain.categorizer.MessageCategorizer
 import app.clearsms.domain.categorizer.SenderIdLookup
@@ -22,6 +24,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.ByteArrayOutputStream
 
 /**
  * The `systemSmsId` race between a live delivery and a concurrent catch-up
@@ -119,6 +122,44 @@ class IngestImportRaceTest {
             assertThat(inserted).isEmpty()
             assertThat(db.messageDao().getAll()).hasSize(1)
             assertThat(db.transactionDao().getAll()).isEqualTo(transactionsAfterIngest)
+        }
+
+    @Test
+    fun `a backup keeps who wrote a message, and the import after a restore stores nothing twice`() =
+        runBlocking<Unit> {
+            suspend fun row(
+                id: Long,
+                sent: Boolean,
+            ) = importedRow(id).copy(
+                body = if (sent) "On my way" else debitBody,
+                timestampMs = id * 1_000L,
+                enriched = importedRow(id).enriched.takeIf { !sent },
+            )
+            val rows = listOf(row(42L, sent = false), row(43L, sent = true))
+            repository.persistImportedPage(rows)
+            val backup =
+                BackupManager(db, Json { ignoreUnknownKeys = true }, RulesRevision())
+            val file =
+                ByteArrayOutputStream()
+                    .also { backup.exportTo(it) }
+                    .toByteArray()
+            val payments = db.transactionDao().getAll()
+            val accounts = db.accountDao().getAll()
+
+            backup.importFrom(file.inputStream())
+            assertThat(db.messageDao().getAll().map { it.isOutgoing }).containsExactly(false, true)
+            assertThat(db.messageDao().maxSystemSmsId()).isNull()
+            assertThat(db.accountDao().getAll()).isEqualTo(accounts)
+
+            assertThat(repository.persistImportedPage(rows)).isEmpty()
+            assertThat(db.messageDao().getAll().map { it.systemSmsId to it.isOutgoing }).containsExactly(42L to false, 43L to true)
+            assertThat(db.transactionDao().getAll()).isEqualTo(payments)
+
+            // A file from 1.2.0 says every message was received; the phone's copy knows better.
+            val old = String(file).replace("\"isOutgoing\":true", "\"isOutgoing\":false").replace("\"deliveryStatus\":\"SENT\"", "\"x\":1")
+            backup.importFrom(old.byteInputStream())
+            repository.persistImportedPage(rows)
+            assertThat(db.messageDao().getAll().map { it.systemSmsId to it.isOutgoing }).containsExactly(42L to false, 43L to true)
         }
 
     private object NoopDataStore : DataStore<Preferences> {

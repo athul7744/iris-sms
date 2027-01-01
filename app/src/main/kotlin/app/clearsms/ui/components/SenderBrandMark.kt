@@ -1,7 +1,6 @@
 package app.clearsms.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
@@ -28,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -59,7 +59,7 @@ fun SenderBrandMark(
     val brandColor = brand?.let { parseBrandColor(it.color) }
     val background =
         if (brandColor != null) {
-            brandTileColor(brandColor, darkTheme = isSystemInDarkTheme())
+            brandTileColor(brandColor, darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f)
         } else {
             Color.hsl(BRAND_HUES[Math.floorMod(name.hashCode(), BRAND_HUES.size)], 0.55f, 0.38f)
         }

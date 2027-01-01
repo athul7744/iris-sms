@@ -211,7 +211,7 @@
     <string name="archived_title">Archiviert</string>
     <string name="settings_section_messages">Unterhaltungen</string>
     <string name="settings_archived">Archiv</string>
-    <string name="settings_archived_summary_on">Zum Archivieren wischen oder auswählen</string>
+    <string name="settings_archived_summary_on">Zum Archivieren eine Unterhaltung auswählen</string>
     <string name="settings_archived_summary_off">Aus</string>
     <string name="settings_archived_off_title">Archivieren ausschalten?</string>
     <plurals name="settings_archived_off_text">
@@ -402,7 +402,7 @@
     <string name="settings_none">Keine</string>
     <string name="settings_block_list_summary_with_keywords">Absender: %1$d, Schlüsselwörter: %2$d</string>
     <string name="settings_blocked_senders_header">Blockierte Absender</string>
-    <string name="settings_blocked_senders_note">Neue Nachrichten landen ohne Benachrichtigung im Papierkorb oder werden gelöscht, wenn er aus ist.</string>
+    <string name="settings_blocked_senders_note">Ihre Nachrichten, alte und neue, landen ohne Benachrichtigung im Papierkorb oder werden gelöscht, wenn er aus ist.</string>
     <string name="settings_blocked_keywords_header">Blockierte Schlüsselwörter</string>
     <string name="settings_blocked_keywords_note">Dasselbe gilt für jede Nachricht mit einem dieser Wörter.</string>
     <string name="settings_block_keyword_hint">Schlüsselwort hinzufügen</string>
@@ -418,7 +418,7 @@
         <item quantity="one">%1$d stummgeschalteter Absender</item>
         <item quantity="other">%1$d stummgeschaltete Absender</item>
     </plurals>
-    <string name="settings_muted_senders_note">Ihre Nachrichten kommen weiter an, aber ohne Benachrichtigung, auch bei Codes. Betrugswarnungen erscheinen weiterhin.</string>
+    <string name="settings_muted_senders_note">Ihre Nachrichten kommen weiter an, aber ohne Benachrichtigung, auch bei Codes. Betrugswarnungen und Fälligkeiten erscheinen weiterhin.</string>
     <string name="settings_muted_senders_empty">Keine stummgeschalteten Absender. Schalten Sie einen über das Menü einer Unterhaltung oder das Auswahlmenü im Posteingang stumm, oder fügen Sie ihn hier hinzu.</string>
     <string name="settings_mute_add">Stummschalten</string>
     <string name="settings_unmute">Stummschaltung aufheben</string>
@@ -428,7 +428,7 @@
     <string name="settings_mute_refused_blocked">Dieser Absender ist blockiert - blockierte Absender sind bereits still, es gibt nichts stummzuschalten.</string>
     <string name="settings_section_backup">Backup</string>
     <string name="settings_backup_now">Sichern</string>
-    <string name="settings_backup_now_summary">Alles in einer Datei speichern</string>
+    <string name="settings_backup_now_summary">Nachrichten, Geld und Fälligkeiten in einer Datei, ohne Bilder</string>
     <string name="settings_restore">Wiederherstellen</string>
     <string name="settings_restore_summary">Ersetzt die aktuellen Daten der App</string>
     <string name="settings_backup_frequency">Wie oft</string>
@@ -477,9 +477,9 @@
     <string name="settings_show_inbox_tab">Posteingang-Tab anzeigen</string>
     <string name="settings_show_finance_tab">Geld-Tab anzeigen</string>
     <string name="settings_show_alerts_tab">Fällig-Tab anzeigen</string>
-    <string name="settings_show_inbox_tab_off">Nachrichten werden weiter sortiert</string>
+    <string name="settings_show_inbox_tab_off">Neue Nachrichten und Codes melden sich nicht</string>
     <string name="settings_show_finance_tab_off">Transaktionen werden weiter erfasst</string>
-    <string name="settings_show_alerts_tab_off">Rechnungen werden weiter erfasst</string>
+    <string name="settings_show_alerts_tab_off">Keine Erinnerungen. Rechnungen werden weiter erfasst.</string>
     <string name="settings_last_section_kept">Mindestens ein Tab muss aktiv bleiben - aktivieren Sie zuerst einen anderen</string>
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_logo_background">Logo-Hintergrund</string>
@@ -490,7 +490,7 @@
     <string name="settings_theme">Design</string>
     <string name="settings_heading_font">Schriftart für Überschriften</string>
     <string name="settings_dynamic_color">Farben des Hintergrunds</string>
-    <string name="settings_dynamic_color_summary">Ersetzt die Tab-Farben. Ab Android 12.</string>
+    <string name="settings_dynamic_color_summary">Ersetzt die Tab-Farben</string>
     <string name="settings_show_rich_avatars">Logos und Fotos</string>
     <string name="settings_show_rich_avatars_on">Neben jedem Absender</string>
     <string name="settings_show_rich_avatars_off">Stattdessen Initialen</string>
@@ -503,7 +503,7 @@
     <string name="time_format_system">Wie auf dem Handy</string>
     <string name="time_format_12_hour">12 Stunden (2:05 pm)</string>
     <string name="time_format_24_hour">24 Stunden (14:05)</string>
-    <string name="settings_show_transaction_details">Details unter Banknachrichten</string>
+    <string name="settings_show_transaction_details">Details zu Nachrichten</string>
     <string name="settings_message_sort_order">Sortieren nach</string>
     <string name="settings_message_sort_received">Empfangszeit</string>
     <string name="settings_message_sort_sent">Sendezeit, falls bekannt</string>
@@ -514,27 +514,27 @@
     <string name="settings_direct_call_denied">Telefonberechtigung nicht erteilt, Direktanruf bleibt aus. Anrufe öffnen die Telefon-App</string>
     <string name="settings_direct_call_revoked">Direktanruf wurde ausgeschaltet, weil die Telefonberechtigung entzogen wurde. Anrufe öffnen die Telefon-App</string>
     <string name="selection_action_order_drag_hint">Ziehen Sie einen Griff, um die Reihenfolge zu ändern. Die ersten drei stehen in der Leiste, der Rest unter Weitere Optionen. Aktionen für eine einzelne Nachricht werden ausgeblendet, wenn mehrere ausgewählt sind, und die nächste rückt auf.</string>
-    <string name="settings_show_transaction_details_summary">Betrag, Händler und Konto</string>
+    <string name="settings_show_transaction_details_summary">Betrag, Geschäft oder Fälligkeit</string>
     <string name="settings_strip_accents">Einfache Buchstaben</string>
     <string name="settings_strip_accents_summary">č durch c ersetzen, wenn das eine SMS spart</string>
     <string name="settings_mms_sending">Bildnachrichten</string>
     <string name="settings_mms_sending_summary">Fotos und Dateien per MMS senden</string>
     <string name="settings_delayed_send">Verzögerung vor dem Senden</string>
-    <string name="settings_delayed_send_summary">Ein paar Sekunden zum Abbrechen nach dem Senden</string>
+    <string name="settings_delayed_send_summary">Ein paar Sekunden, um eine SMS abzubrechen. Bilder gehen sofort raus.</string>
     <string name="settings_delayed_send_delay">Sendeverzögerung</string>
     <string name="settings_delayed_send_seconds">%1$d Sekunden</string>
     <string name="delayed_send_pending">Senden in %1$d Sekunden</string>
     <string name="delayed_send_cancel">Abbrechen</string>
     <string name="settings_show_balance">Kontostände zeigen</string>
     <string name="settings_show_balance_on">In Geld sichtbar</string>
-    <string name="settings_show_balance_off">Verborgen, bis du sie entsperrst</string>
+    <string name="settings_show_balance_off">In Geld verborgen, bis du sie entsperrst</string>
     <string name="balance_hidden">Kontostand verborgen</string>
     <string name="balance_show_balances">Kontostände anzeigen</string>
     <string name="balance_hide_balances">Kontostände verbergen</string>
     <string name="balance_unlock_title">Zum Anzeigen der Kontostände entsperren</string>
     <string name="balance_unlock_subtitle">Verwenden Sie Ihre Displaysperre - Fingerabdruck, Gesicht, PIN, Muster oder Passwort</string>
     <string name="balance_no_lock_title">Keine Displaysperre eingerichtet</string>
-    <string name="balance_no_lock_text">Zum Einblenden verborgener Kontostände ist eine Displaysperre (PIN, Muster oder Passwort) nötig. Richten Sie eine in den Systemeinstellungen ein oder schalten Sie „Kontostand anzeigen“ wieder ein, um die Sperre zu überspringen.</string>
+    <string name="balance_no_lock_text">Zum Einblenden verborgener Kontostände ist eine Displaysperre (PIN, Muster oder Passwort) nötig. Richten Sie eine in den Systemeinstellungen ein oder schalten Sie „Kontostände zeigen“ wieder ein, um die Sperre zu überspringen.</string>
     <string name="balance_no_lock_open_settings">Sicherheitseinstellungen öffnen</string>
     <string name="balance_unavailable_title">Prüfung derzeit nicht möglich</string>
     <string name="balance_unavailable_text">Die Geräteauthentifizierung ist vorübergehend nicht verfügbar. Kontostände bleiben verborgen - versuchen Sie es gleich noch einmal.</string>
@@ -550,7 +550,7 @@
     </plurals>
     <string name="settings_app_relock_screen_off">Wenn sich der Bildschirm ausschaltet</string>
     <string name="settings_hide_notification_text">Text in Benachrichtigungen verbergen</string>
-    <string name="settings_hide_notification_text_summary">Zeigt nur den Absender. Codes bleiben sichtbar. Benötigt die App-Sperre.</string>
+    <string name="settings_hide_notification_text_summary">Zeigt nur den Absender. Codes bleiben sichtbar.</string>
     <string name="app_lock_no_lock_text">Zum Sperren der App ist eine Displaysperre nötig (PIN, Muster oder Passwort). Richten Sie zuerst eine in den Systemeinstellungen ein.</string>
     <string name="app_lock_unavailable_text">Die Geräteauthentifizierung ist vorübergehend nicht verfügbar. Iris SMS bleibt gesperrt - versuchen Sie es gleich noch einmal.</string>
     <string name="app_lock_title">Iris SMS ist gesperrt</string>
@@ -570,7 +570,7 @@
     <string name="settings_delivery_reports_summary">Erfahren, wann deine Nachricht ankommt</string>
     <string name="settings_notification_actions">Schaltflächen</string>
     <string name="settings_notification_actions_none">Keine</string>
-    <string name="settings_notification_actions_hint">Bis zu 3 auswählen</string>
+    <string name="settings_notification_actions_hint">Bis zu 3 auswählen. Codes haben immer Kopieren und Löschen.</string>
     <string name="settings_transaction_notifications">Beträge zeigen</string>
     <string name="settings_transaction_notifications_summary">Bankhinweise zeigen den Betrag statt des ganzen Textes</string>
     <string name="settings_system_notifications">Ton und Vibration</string>
@@ -610,7 +610,7 @@
     <string name="settings_otp_size">Codegröße</string>
     <string name="settings_clear_otp">Alte Codes löschen</string>
     <string name="settings_clear_otp_summary">Einmal, sofort</string>
-    <string name="settings_clear_otp_note">Läuft einmal. Für regelmäßiges Löschen nutze „Automatisch löschen“.</string>
+    <string name="settings_clear_otp_note">Läuft einmal und behält Codes mit Stern. Für regelmäßiges Löschen nutze „Automatisch löschen“.</string>
     <string name="clear_otp_all">Alle</string>
     <string name="clear_otp_1_day">Älter als 1 Tag</string>
     <string name="clear_otp_3_days">Älter als 3 Tage</string>
@@ -707,7 +707,8 @@
     <string name="perm_send_body">SMS-Antworten und neue Nachrichten senden.</string>
     <string name="perm_contacts_body">Absender aus Ihrem Adressbuch erkennen, damit ihre Nachrichten unter Persönlich landen.</string>
     <string name="perm_phone_body">Von Android für die Aufgaben einer Standard-SMS-App verlangt.</string>
-    <string name="perm_notifications_body">Benachrichtigungen zu neuen Nachrichten und OTPs anzeigen.</string>
+    <string name="perm_notifications_body">Neue Nachrichten, Codes und Fälligkeiten anzeigen.</string>
+    <string name="perm_alarm_body">Geplante Nachrichten und Erinnerungen pünktlich senden.</string>
     <string name="perm_boot_body">Hintergrundaufgaben (z. B. OTP-Autolöschung) nach einem Neustart neu planen.</string>
     <string name="perm_call_body">Anruf über die Schaltfläche „Anrufen“ nur, wenn Direktanruf unter Einstellungen → Unterhaltungen eingeschaltet ist. Wird beim Einschalten abgefragt; solange es aus ist, nie verwendet - Anrufe öffnen dann stattdessen die Telefon-App.</string>
     <string name="finance_section_empty">Noch nichts hier.</string>

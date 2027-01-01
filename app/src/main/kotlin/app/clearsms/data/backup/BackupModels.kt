@@ -3,6 +3,7 @@ package app.clearsms.data.backup
 import app.clearsms.data.db.AccountEntity
 import app.clearsms.data.db.CashEntryEntity
 import app.clearsms.data.db.CashEntryKind
+import app.clearsms.data.db.DeliveryStatus
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.data.db.ReminderEntity
 import app.clearsms.data.db.RuleEntity
@@ -65,6 +66,10 @@ data class MessageBackup(
     val isBlockedSender: Boolean = false,
     /** Absent in files written before stars existed = false. */
     val starred: Boolean = false,
+    /** Absent in files written by 1.2.0 and before, which lost who wrote a message = false. */
+    val isOutgoing: Boolean = false,
+    val deliveryStatus: String? = null,
+    val dateSent: Long? = null,
 )
 
 @Serializable
@@ -78,6 +83,7 @@ data class AccountBackup(
     val lastUpdated: Long,
     /** ISO 4217 code; absent in files written before the currency column existed = rupees. */
     val currency: String = CurrencyCatalog.INR_CODE,
+    val availableLimit: Double? = null,
 )
 
 @Serializable
@@ -98,6 +104,8 @@ data class TransactionBackup(
     val currency: String = CurrencyCatalog.INR_CODE,
     /** Card-payment evidence; absent in files written before the column existed = false. */
     val cardPayment: Boolean = false,
+    /** The owning account's id in this file; absent in files written by 1.2.0 and before. */
+    val accountId: Long? = null,
 )
 
 @Serializable
@@ -110,6 +118,8 @@ data class RuleBackup(
     val isUserDefined: Boolean,
     val source: String,
     val createdAt: Long,
+    /** Absent in older files = true. */
+    val enabled: Boolean = true,
 )
 
 @Serializable
@@ -200,6 +210,9 @@ internal fun MessageEntity.toBackup() =
         extractedDataJson,
         isBlockedSender,
         starred,
+        isOutgoing,
+        deliveryStatus?.name,
+        dateSent,
     )
 
 internal fun MessageBackup.toEntity(issues: RestoreIssues) =
@@ -218,10 +231,17 @@ internal fun MessageBackup.toEntity(issues: RestoreIssues) =
         extractedDataJson = extractedDataJson,
         isBlockedSender = isBlockedSender,
         starred = starred,
+        isOutgoing = isOutgoing,
+        // What was waiting to be sent has lost its alarm: it shows as not sent, with Retry.
+        deliveryStatus =
+            issues.enumOrNull<DeliveryStatus>(deliveryStatus)?.let {
+                if (it == DeliveryStatus.SCHEDULED || it == DeliveryStatus.SENDING) DeliveryStatus.FAILED else it
+            },
+        dateSent = dateSent,
     )
 
 internal fun AccountEntity.toBackup() =
-    AccountBackup(id, accountNumber, bankName, type.name, lastKnownBalance, creditLimit, lastUpdated, currency)
+    AccountBackup(id, accountNumber, bankName, type.name, lastKnownBalance, creditLimit, lastUpdated, currency, availableLimit)
 
 internal fun AccountBackup.toEntity(issues: RestoreIssues) =
     AccountEntity(
@@ -233,6 +253,7 @@ internal fun AccountBackup.toEntity(issues: RestoreIssues) =
         creditLimit = creditLimit,
         lastUpdated = lastUpdated,
         currency = currency,
+        availableLimit = availableLimit,
     )
 
 internal fun TransactionEntity.toBackup() =
@@ -251,6 +272,7 @@ internal fun TransactionEntity.toBackup() =
         note,
         currency,
         cardPayment,
+        accountId,
     )
 
 /**
@@ -280,10 +302,11 @@ internal fun TransactionBackup.toEntityOrNull(issues: RestoreIssues): Transactio
         note = note,
         currency = currency,
         cardPayment = cardPayment,
+        accountId = accountId,
     )
 }
 
-internal fun RuleEntity.toBackup() = RuleBackup(id, name, priority, matchJson, actionJson, isUserDefined, source, createdAt)
+internal fun RuleEntity.toBackup() = RuleBackup(id, name, priority, matchJson, actionJson, isUserDefined, source, createdAt, enabled)
 
 /**
  * Maps a restored rule as a USER rule, regardless of what the file claims.
@@ -303,6 +326,7 @@ internal fun RuleBackup.toUserEntity() =
         isUserDefined = true,
         source = RuleSources.USER,
         createdAt = createdAt,
+        enabled = enabled,
     )
 
 internal fun ReminderEntity.toBackup() =

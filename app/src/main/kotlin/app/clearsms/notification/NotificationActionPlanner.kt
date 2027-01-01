@@ -64,14 +64,8 @@ object NotificationActionPlanner {
     ): List<NotificationAction> =
         (
             listOfNotNull(NotificationAction.COPY_OTP, NotificationAction.DELETE.takeIf { deletable }) +
-                NotificationAction.entries.filter {
-                    it in selected &&
-                        it != NotificationAction.COPY_OTP &&
-                        it != NotificationAction.DELETE &&
-                        it != NotificationAction.REPLY &&
-                        it != NotificationAction.CALL &&
-                        it != NotificationAction.SHARE
-                }
+                // One slot is left: Share OTP is for codes alone, so it goes before Mark read.
+                listOf(NotificationAction.SHARE_OTP, NotificationAction.MARK_READ).filter { it in selected }
         ).take(MAX_ACTIONS)
 
     /**

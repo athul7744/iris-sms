@@ -349,7 +349,8 @@ private fun AlertsPillRow(
             FilterPill(
                 label = label,
                 selected = state.filter == option,
-                onClick = { onSelect(option) },
+                // A second tap shows everything again, which "All" cannot do while it is hidden.
+                onClick = { onSelect(if (state.filter == option) AlertFilter.ALL else option) },
                 count = count,
                 modifier = Modifier.semantics { contentDescription = description },
             )

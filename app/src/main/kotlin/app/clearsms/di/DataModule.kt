@@ -370,6 +370,7 @@ object DataModule {
     @Singleton
     fun provideSettingsBackupManager(
         dataStore: DataStore<Preferences>,
+        @UiSettingsDataStore uiDataStore: DataStore<Preferences>,
         json: Json,
         database: ClearSmsDatabase,
         rulesRevision: RulesRevision,
@@ -380,6 +381,7 @@ object DataModule {
             BuildConfig.VERSION_NAME,
             RoomUserRuleStore(database, rulesRevision),
             RuleImporter(json),
+            uiDataStore,
         )
 
     /** Test seam for [hotGate] - the contract is pinned by HotGateTest. */

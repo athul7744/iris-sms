@@ -117,11 +117,12 @@ fun PermissionsInfoScreen(onBack: () -> Unit) {
         onBack = onBack,
         paragraphs =
             listOf(
-                "READ_SMS / RECEIVE_SMS" to stringResource(R.string.perm_sms_body),
+                "READ_SMS / RECEIVE_SMS / RECEIVE_MMS" to stringResource(R.string.perm_sms_body),
                 "SEND_SMS" to stringResource(R.string.perm_send_body),
                 "READ_CONTACTS" to stringResource(R.string.perm_contacts_body),
                 "READ_PHONE_STATE" to stringResource(R.string.perm_phone_body),
                 "POST_NOTIFICATIONS" to stringResource(R.string.perm_notifications_body),
+                "SCHEDULE_EXACT_ALARM" to stringResource(R.string.perm_alarm_body),
                 "RECEIVE_BOOT_COMPLETED" to stringResource(R.string.perm_boot_body),
                 "CALL_PHONE" to stringResource(R.string.perm_call_body),
                 "INTERNET" to stringResource(R.string.perm_internet_body),

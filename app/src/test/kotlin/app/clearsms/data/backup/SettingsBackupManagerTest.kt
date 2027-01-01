@@ -3,6 +3,9 @@ package app.clearsms.data.backup
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.clearsms.data.db.RuleEntity
 import app.clearsms.data.prefs.SettingsRepository
 import app.clearsms.data.prefs.SettingsRepositoryImpl
@@ -957,4 +960,29 @@ class SettingsBackupManagerTest {
     ): String =
         """{"type":"clearsms-settings","formatVersion":2,"settings":$settings,""" +
             """"rules":${json.encodeToString(RuleDocument.serializer(), rules)}}"""
+
+    @Test
+    fun `the settings kept in the second store travel too`() =
+        runBlocking<Unit> {
+            fun manager(
+                main: DataStore<Preferences>,
+                ui: DataStore<Preferences>,
+            ) = SettingsBackupManager(main, json, "test", ruleStore, RuleImporter(json), ui)
+            val check = booleanPreferencesKey("update_check")
+            val folder = stringPreferencesKey("backup_directory_uri")
+            val from = newDataStore("ui_from")
+            from.edit {
+                it[check] = false
+                it[folder] = "content://folder"
+            }
+            val file = ByteArrayOutputStream().also { manager(newDataStore("main_from"), from).exportTo(it) }.toByteArray()
+
+            val to = newDataStore("ui_to")
+            val result = manager(newDataStore("main_to"), to).importFrom(file.inputStream())
+
+            assertThat(result.applied).isEqualTo(1)
+            assertThat(result.skipped).isEqualTo(0)
+            assertThat(to.data.first()[check]).isFalse()
+            assertThat(to.data.first()[folder]).isNull()
+        }
 }

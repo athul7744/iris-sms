@@ -963,6 +963,16 @@ class SettingsViewModel
             }
         }
 
+        /** A restore swaps the dues, or turns the Due tab on or off: the alarms follow, also when it fails. */
+        private suspend fun <T> withDueAlarms(restore: suspend () -> T): T {
+            reminderAlarmScheduler.cancelUpcoming()
+            return try {
+                restore()
+            } finally {
+                reminderAlarmScheduler.rescheduleAll()
+            }
+        }
+
         fun restoreFrom(uri: Uri) {
             launchIo {
                 busy.value = true
@@ -973,7 +983,8 @@ class SettingsViewModel
                     // process death.
                     val (result, moved) =
                         withContext(NonCancellable) {
-                            val restored = context.contentResolver.openInputStream(uri)?.use { backupManager.importFrom(it) }
+                            val restored =
+                                withDueAlarms { context.contentResolver.openInputStream(uri)?.use { backupManager.importFrom(it) } }
                             restored to (if (restored != null) archivingReconciler.reconcile() else 0)
                         }
                     if (result != null) {
@@ -1022,7 +1033,8 @@ class SettingsViewModel
                     // As for the message restore: import and reconcile together.
                     val (result, moved) =
                         withContext(NonCancellable) {
-                            val restored = context.contentResolver.openInputStream(uri)?.use { settingsBackupManager.importFrom(it) }
+                            val restored =
+                                withDueAlarms { context.contentResolver.openInputStream(uri)?.use { settingsBackupManager.importFrom(it) } }
                             restored to (if (restored != null) archivingReconciler.reconcile() else 0)
                         }
                     if (result != null) {

@@ -28,7 +28,7 @@ class SettingsCatalogTest {
 
     private fun sectionTitle(section: SettingsSection) = context.getString(section.titleRes)
 
-    private val everythingOn = SettingsVisibility(EnabledSections(), delayedSendEnabled = true)
+    private val everythingOn = SettingsVisibility(EnabledSections(), delayedSendEnabled = true, wallpaperColors = true)
 
     @Test
     fun `the top-level screen lists exactly these entries, in titled groups`() {
@@ -126,7 +126,7 @@ class SettingsCatalogTest {
             .inOrder()
         assertThat(bySection["Conversations"])
             .containsExactly(
-                "Details under bank messages",
+                "Details on messages",
                 "Sort by",
                 "Message actions",
                 "Direct call",
@@ -380,14 +380,33 @@ class SettingsCatalogTest {
         // sub-screen stays listed and reachable, showing just that toggle.
         assertThat(visible.filter { it.section == SettingsSection.FINANCE })
             .containsExactly(SettingsItem.SHOW_FINANCE_TAB)
-        // ...and nothing outside Finance is affected, except Show balance:
-        // it moved to Privacy (#192) but still goes with the Finance tab.
+        // ...and nothing outside Finance is affected, except Show balances
+        // and Show amounts, which go with the Finance tab.
         assertThat(visible.filter { it.section != SettingsSection.FINANCE })
             .isEqualTo(
-                SettingsItem.entries.filter { it.section != SettingsSection.FINANCE && it != SettingsItem.SHOW_BALANCE },
+                SettingsItem.entries.filter {
+                    it.section != SettingsSection.FINANCE &&
+                        it != SettingsItem.SHOW_BALANCE &&
+                        it != SettingsItem.TRANSACTION_NOTIFICATIONS
+                },
             )
         // The section's top-level entry never disappears: the way back must stay a tap away.
         assertThat(settingsTopLevelEntries().map { it.section }).contains(SettingsSection.FINANCE)
+    }
+
+    @Test
+    fun `a row that another choice leaves with nothing to do is hidden, and only that row`() {
+        fun hidden(visibility: SettingsVisibility) = SettingsItem.entries - visibleSettingsItems(visibility).toSet()
+        assertThat(hidden(everythingOn.copy(appLock = false)))
+            .containsExactly(SettingsItem.APP_RELOCK_DELAY, SettingsItem.HIDE_NOTIFICATION_TEXT)
+        assertThat(hidden(everythingOn.copy(hideNotificationText = true))).containsExactly(SettingsItem.TRANSACTION_NOTIFICATIONS)
+        assertThat(hidden(everythingOn.copy(logos = false))).containsExactly(SettingsItem.LOGO_BACKGROUND)
+        assertThat(hidden(everythingOn.copy(accountsFilter = false))).containsExactly(SettingsItem.TRACK_CASH)
+        assertThat(hidden(everythingOn.copy(wallpaperColors = false))).containsExactly(SettingsItem.DYNAMIC_COLOR)
+        assertThat(hidden(everythingOn.copy(sections = EnabledSections(inbox = false)))).contains(SettingsItem.OTP_SIZE)
+        // With the lock off, hidden text is off too, so amounts can show.
+        assertThat(hidden(everythingOn.copy(appLock = false, hideNotificationText = true)))
+            .doesNotContain(SettingsItem.TRANSACTION_NOTIFICATIONS)
     }
 
     @Test

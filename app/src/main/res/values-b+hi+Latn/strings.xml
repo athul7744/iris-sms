@@ -221,7 +221,7 @@
     <string name="archived_title">Archived</string>
     <string name="settings_section_messages">Conversations</string>
     <string name="settings_archived">Archive</string>
-    <string name="settings_archived_summary_on">Archive karne ke liye swipe ya select karein</string>
+    <string name="settings_archived_summary_on">Archive karne ke liye conversation select karein</string>
     <string name="settings_archived_summary_off">Off</string>
     <string name="settings_archived_off_title">Archive karna band karein?</string>
     <plurals name="settings_archived_off_text">
@@ -412,7 +412,7 @@
     <string name="settings_none">Koi nahi</string>
     <string name="settings_block_list_summary_with_keywords">Senders: %1$d, keywords: %2$d</string>
     <string name="settings_blocked_senders_header">Blocked senders</string>
-    <string name="settings_blocked_senders_note">Inke naye messages bina notification ke recycle bin me jaate hain, ya bin off ho to delete ho jaate hain.</string>
+    <string name="settings_blocked_senders_note">Inke purane aur naye messages bina notification ke recycle bin me jaate hain, ya bin off ho to delete ho jaate hain.</string>
     <string name="settings_blocked_keywords_header">Blocked keywords</string>
     <string name="settings_blocked_keywords_note">In shabdon wale har message ke saath bhi yahi hota hai.</string>
     <string name="settings_block_keyword_hint">Keyword add karein</string>
@@ -428,7 +428,7 @@
         <item quantity="one">%1$d muted sender</item>
         <item quantity="other">%1$d muted senders</item>
     </plurals>
-    <string name="settings_muted_senders_note">Inke messages aate rahenge, par notification nahi aayega, OTP ka bhi nahi. Scam warnings phir bhi dikhengi.</string>
+    <string name="settings_muted_senders_note">Inke messages aate rahenge, par notification nahi aayega, OTP ka bhi nahi. Scam warnings aur due reminders phir bhi dikhenge.</string>
     <string name="settings_muted_senders_empty">Koi muted sender nahi. Conversation ke menu se, inbox selection menu se mute karein, ya yahan add karein.</string>
     <string name="settings_mute_add">Mute karein</string>
     <string name="settings_unmute">Unmute karein</string>
@@ -438,7 +438,7 @@
     <string name="settings_mute_refused_blocked">Yeh sender blocked hai - blocked senders pehle se silent hote hain, isliye mute karne ko kuch nahi hai.</string>
     <string name="settings_section_backup">Backup</string>
     <string name="settings_backup_now">Back up</string>
-    <string name="settings_backup_now_summary">Sab kuch file me save karein</string>
+    <string name="settings_backup_now_summary">Messages, money aur dues ek file me, pictures ke bina</string>
     <string name="settings_restore">Restore</string>
     <string name="settings_restore_summary">App ka current data badal jaata hai</string>
     <string name="settings_backup_frequency">Kitni baar</string>
@@ -465,7 +465,7 @@
     <string name="settings_restore_settings_failed">Yeh file settings backup nahi hai</string>
     <string name="settings_auto_backup_note">Backup files encrypted nahi hain. Jo folder khol sakta hai, woh inhe padh sakta hai.</string>
     <string name="settings_pill_order">Order</string>
-    <string name="pill_order_drag_hint">Reorder karne ke liye handle drag karein. Hidden pills apni jagah par rehte hain.</string>
+    <string name="pill_order_drag_hint">Reorder karne ke liye handle drag karein. Hidden filters apni jagah par rehte hain.</string>
     <string name="pill_order_drag_handle">%1$s reorder karein</string>
     <string name="pill_order_position">Position %1$d of %2$d</string>
     <string name="pill_order_move_up">%1$s upar le jaayein</string>
@@ -487,9 +487,9 @@
     <string name="settings_show_inbox_tab">Inbox tab dikhayein</string>
     <string name="settings_show_finance_tab">Money tab dikhayein</string>
     <string name="settings_show_alerts_tab">Due tab dikhayein</string>
-    <string name="settings_show_inbox_tab_off">Messages phir bhi sort hote hain</string>
+    <string name="settings_show_inbox_tab_off">Naye messages aur codes ka notification nahi aayega</string>
     <string name="settings_show_finance_tab_off">Transactions phir bhi save hote hain</string>
-    <string name="settings_show_alerts_tab_off">Bills phir bhi track hote hain</string>
+    <string name="settings_show_alerts_tab_off">Reminder nahi aayega. Bills phir bhi track hote hain.</string>
     <string name="settings_last_section_kept">Kam se kam ek tab on rehna chahiye - pehle koi doosra tab enable karein</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_logo_background">Logo background</string>
@@ -500,7 +500,7 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_heading_font">Heading ka font</string>
     <string name="settings_dynamic_color">Wallpaper ke colors</string>
-    <string name="settings_dynamic_color_summary">Tab ke colors ki jagah. Android 12 ya uske baad.</string>
+    <string name="settings_dynamic_color_summary">Tab ke colors ki jagah</string>
     <string name="settings_show_rich_avatars">Logo aur photo</string>
     <string name="settings_show_rich_avatars_on">Har sender ke saath</string>
     <string name="settings_show_rich_avatars_off">Iski jagah initials</string>
@@ -513,7 +513,7 @@
     <string name="time_format_system">Phone jaisa</string>
     <string name="time_format_12_hour">12-ghante (2:05 pm)</string>
     <string name="time_format_24_hour">24-ghante (14:05)</string>
-    <string name="settings_show_transaction_details">Bank messages ke neeche details</string>
+    <string name="settings_show_transaction_details">Messages par details</string>
     <string name="settings_message_sort_order">Sort by</string>
     <string name="settings_message_sort_received">Receive hone ke time se</string>
     <string name="settings_message_sort_sent">Bhejne ka samay, agar pata ho</string>
@@ -524,20 +524,20 @@
     <string name="settings_direct_call_denied">Phone permission nahi mili, isliye Direct call off hai. Call dialer me khulegi</string>
     <string name="settings_direct_call_revoked">Phone permission hata di gayi, isliye Direct call off ho gaya. Call dialer me khulegi</string>
     <string name="selection_action_order_drag_hint">Order badalne ke liye handle drag karein. Pehle teen bar me dikhte hain; baaki More options me jaate hain. Jab kai message select hon to single-message wale action hide ho jaate hain aur agla action upar aa jaata hai.</string>
-    <string name="settings_show_transaction_details_summary">Amount, merchant aur account</string>
+    <string name="settings_show_transaction_details_summary">Amount, dukaan ya due date</string>
     <string name="settings_strip_accents">Plain letters</string>
     <string name="settings_strip_accents_summary">SMS bachta ho to č ko c kar dein</string>
     <string name="settings_mms_sending">Picture messages</string>
     <string name="settings_mms_sending_summary">MMS se photo aur files bhejein</string>
     <string name="settings_delayed_send">Send karne se pehle delay</string>
-    <string name="settings_delayed_send_summary">Send dabane ke baad cancel karne ke kuch second</string>
+    <string name="settings_delayed_send_summary">Text cancel karne ke kuch second. Pictures turant jaati hain.</string>
     <string name="settings_delayed_send_delay">Sending delay</string>
     <string name="settings_delayed_send_seconds">%1$d second</string>
     <string name="delayed_send_pending">%1$d second me send hoga</string>
     <string name="delayed_send_cancel">Cancel</string>
     <string name="settings_show_balance">Balance dikhayein</string>
     <string name="settings_show_balance_on">Money me dikhte hain</string>
-    <string name="settings_show_balance_off">Unlock karne tak chhupe rahenge</string>
+    <string name="settings_show_balance_off">Money me unlock karne tak chhupe rahenge</string>
     <string name="balance_hidden">Balance hidden hai</string>
     <string name="balance_show_balances">Balance dikhayein</string>
     <string name="balance_hide_balances">Balance hide karein</string>
@@ -560,7 +560,7 @@
     </plurals>
     <string name="settings_app_relock_screen_off">Jab screen band ho</string>
     <string name="settings_hide_notification_text">Notification me text chhupayein</string>
-    <string name="settings_hide_notification_text_summary">Sirf bhejne wale ka naam dikhega. OTP phir bhi dikhega. Lock app zaroori hai.</string>
+    <string name="settings_hide_notification_text_summary">Sirf bhejne wale ka naam dikhega. OTP phir bhi dikhega.</string>
     <string name="app_lock_no_lock_text">App lock karne ke liye device screen lock (PIN, pattern ya password) chahiye. Pehle system settings me ek set karein.</string>
     <string name="app_lock_unavailable_text">Device authentication abhi available nahi hai. Iris SMS locked rahega - thodi der me phir se try karein.</string>
     <string name="app_lock_title">Iris SMS locked hai</string>
@@ -580,7 +580,7 @@
     <string name="settings_delivery_reports_summary">Pata chale ki message pahuncha</string>
     <string name="settings_notification_actions">Buttons</string>
     <string name="settings_notification_actions_none">Koi nahi</string>
-    <string name="settings_notification_actions_hint">3 tak chunein</string>
+    <string name="settings_notification_actions_hint">3 tak chunein. Codes me Copy aur Delete hamesha rehte hain.</string>
     <string name="settings_transaction_notifications">Amount dikhayein</string>
     <string name="settings_transaction_notifications_summary">Bank alert me poora text nahi, amount dikhega</string>
     <string name="settings_system_notifications">Sound aur vibration</string>
@@ -620,7 +620,7 @@
     <string name="settings_otp_size">OTP ka size</string>
     <string name="settings_clear_otp">Purane OTP delete karein</string>
     <string name="settings_clear_otp_summary">Ek baar, abhi</string>
-    <string name="settings_clear_otp_note">Yeh ek baar chalega. Roz ke liye Auto delete use karein.</string>
+    <string name="settings_clear_otp_note">Yeh ek baar chalega, star wale codes rahenge. Roz ke liye Auto delete use karein.</string>
     <string name="clear_otp_all">Sab</string>
     <string name="clear_otp_1_day">1 din se purane</string>
     <string name="clear_otp_3_days">3 din se purane</string>
@@ -717,7 +717,8 @@
     <string name="perm_send_body">SMS reply aur naye message bhejne ke liye.</string>
     <string name="perm_contacts_body">Aapki address book ke sender pehchanne ke liye, taaki unke message Personal me jaayein.</string>
     <string name="perm_phone_body">Default SMS app ke kaam ke liye Android ko yeh chahiye.</string>
-    <string name="perm_notifications_body">Naye message aur OTP ki notification dikhane ke liye.</string>
+    <string name="perm_notifications_body">Naye messages, codes aur due reminders dikhane ke liye.</string>
+    <string name="perm_alarm_body">Scheduled messages aur due reminders time par bhejne ke liye.</string>
     <string name="perm_boot_body">Restart ke baad background job (jaise OTP auto-delete) phir se schedule karne ke liye.</string>
     <string name="perm_call_body">Call button se call sirf tab lagti hai jab Settings → Conversations me Direct call on ho. Yeh permission tab maangi jaati hai jab aap ise on karte hain; off rehte hue kabhi use nahi hoti - tab call dialer me khulti hai.</string>
     <string name="finance_section_empty">Yahan abhi kuch nahi hai.</string>

@@ -994,6 +994,14 @@ interface MessageDao {
     @Query("UPDATE messages SET providerDeletePending = 0, systemSmsId = NULL WHERE id IN (:ids)")
     suspend fun clearProviderPendingAndSystemId(ids: List<Long>)
 
+    /** Live SMS rows that no provider row is tied to, received or sent at one of [timestamps]. */
+    @Query(
+        "SELECT * FROM messages WHERE timestamp IN (:timestamps) AND systemSmsId IS NULL AND systemMmsId IS NULL " +
+            "AND mmsStatus IS NULL AND attachmentKinds IS NULL AND deletedAt IS NULL " +
+            "AND (deliveryStatus IS NULL OR deliveryStatus IN ('SENT', 'DELIVERED'))",
+    )
+    suspend fun withoutSystemId(timestamps: List<Long>): List<MessageEntity>
+
     @Query("SELECT * FROM messages WHERE systemSmsId IN (:systemSmsIds)")
     suspend fun bySystemSmsIds(systemSmsIds: List<Long>): List<MessageEntity>
 

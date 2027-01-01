@@ -133,6 +133,7 @@ import app.clearsms.ui.finance.displayName
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
 import app.clearsms.ui.navigation.PillConfig
+import app.clearsms.ui.navigation.activePill
 import app.clearsms.ui.theme.AppSection
 import app.clearsms.ui.theme.BarLabel
 import app.clearsms.ui.theme.SectionTheme
@@ -1003,12 +1004,14 @@ private fun SettingsRowsHost(
         }
 
         SettingsDialog.DEFAULT_FINANCE_FILTER -> {
+            val financePills by viewModel.financePills.collectAsStateWithLifecycle()
             RadioDialog(
                 title = stringResource(R.string.settings_default_finance_filter),
-                options = FinanceTab.entries.map { it to it.displayName() },
-                selected = state.defaultFinanceFilter,
+                // Only the filters that show; the one marked is the one Money opens on.
+                options = financePills.visible.map<FinanceTab, Pair<FinanceTab?, String>> { it to it.displayName() },
+                selected = activePill(state.defaultFinanceFilter, financePills.visible, financePills.visible.firstOrNull()),
                 onSelect = {
-                    viewModel.setDefaultFinanceFilter(it)
+                    it?.let(viewModel::setDefaultFinanceFilter)
                     dialog = null
                 },
                 onDismiss = { dialog = null },
@@ -1335,10 +1338,19 @@ private fun settingsRowEntries(
         ToggleRow(title = title, subtitle = summary, checked = checked, onToggle = onToggle, leadingIcon = leadingIcon)
     }
 
-    // A disabled section contributes only its "Show … tab" toggle (the
-    // other rows configure a screen that is currently hidden), and the
-    // sending-delay picker only appears while delayed sending is on.
-    return visibleSettingsItems(SettingsVisibility(state.sections, state.delayedSendEnabled)).map { item ->
+    // A row that could do nothing is left out (see visibleSettingsItems).
+    val lock by viewModel.privacy.collectAsStateWithLifecycle()
+    val moneyFilters by viewModel.financePills.collectAsStateWithLifecycle()
+    val visibility =
+        SettingsVisibility(
+            sections = state.sections,
+            delayedSendEnabled = state.delayedSendEnabled,
+            appLock = lock.appLockEnabled,
+            hideNotificationText = lock.hideNotificationText,
+            logos = state.showRichAvatars,
+            accountsFilter = FinanceTab.ACCOUNTS in moneyFilters.visible,
+        )
+    return visibleSettingsItems(visibility).map { item ->
         val section = item.section
         val title = stringResource(item.titleRes)
         // Every row is tagged with the catalog entry it renders, so a highlight
@@ -1615,9 +1627,6 @@ private fun settingsRowEntries(
                     }
                 }
 
-                // TODO: deliveryReports is written here but not consumed yet - the
-                //  platform stage must read it in SmsSender to request delivery
-                //  status for outgoing messages.
                 SettingsItem.DELIVERY_REPORTS -> {
                     toggle(
                         section = section,
@@ -1875,8 +1884,10 @@ private fun settingsRowEntries(
                 }
 
                 SettingsItem.DEFAULT_FINANCE_FILTER -> {
-                    row(section, title, state.defaultFinanceFilter.displayName()) {
-                        openDialog(SettingsDialog.DEFAULT_FINANCE_FILTER)
+                    val opensOn = activePill(state.defaultFinanceFilter, moneyFilters.visible, moneyFilters.visible.firstOrNull())
+                    row(section, title, opensOn?.displayName() ?: stringResource(R.string.settings_inbox_visible_pills_summary_none)) {
+                        // With every filter hidden there is nothing to pick until one shows again.
+                        openDialog(if (opensOn == null) SettingsDialog.FINANCE_VISIBLE_PILLS else SettingsDialog.DEFAULT_FINANCE_FILTER)
                     }
                 }
 
@@ -2466,7 +2477,8 @@ private fun NotificationActionsDialog(
     onConfirm: (Set<NotificationAction>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var current by remember { mutableStateOf(selected) }
+    // Codes always have Copy, so it is no choice; one saved by an older version must not use up a pick.
+    var current by remember { mutableStateOf(selected - NotificationAction.COPY_OTP) }
     AppSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.settings_notification_actions),
@@ -2477,7 +2489,7 @@ private fun NotificationActionsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                NotificationAction.entries.forEach { action ->
+                NotificationAction.entries.filter { it != NotificationAction.COPY_OTP }.forEach { action ->
                     val checked = action in current
                     val enabled = checked || current.size < MAX_NOTIFICATION_ACTIONS
                     Row(
@@ -2911,11 +2923,11 @@ private fun notificationActionLabel(action: NotificationAction): String =
 
 @Composable
 private fun notificationActionsSummary(actions: Set<NotificationAction>): String =
-    if (actions.isEmpty()) {
+    if ((actions - NotificationAction.COPY_OTP).isEmpty()) {
         stringResource(R.string.settings_notification_actions_none)
     } else {
         NotificationAction.entries
-            .filter { it in actions }
+            .filter { it in actions && it != NotificationAction.COPY_OTP }
             .map { notificationActionLabel(it) }
             .joinToString(separator = ", ")
     }

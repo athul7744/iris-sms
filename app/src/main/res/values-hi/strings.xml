@@ -211,7 +211,7 @@
     <string name="archived_title">संग्रहित</string>
     <string name="settings_section_messages">बातचीत</string>
     <string name="settings_archived">संग्रह</string>
-    <string name="settings_archived_summary_on">संग्रहित करने के लिए स्वाइप करें या चुनें</string>
+    <string name="settings_archived_summary_on">संग्रहित करने के लिए बातचीत चुनें</string>
     <string name="settings_archived_summary_off">बंद</string>
     <string name="settings_archived_off_title">संग्रहित करना बंद करें?</string>
     <plurals name="settings_archived_off_text">
@@ -402,7 +402,7 @@
     <string name="settings_none">कोई नहीं</string>
     <string name="settings_block_list_summary_with_keywords">भेजने वाले: %1$d, कीवर्ड: %2$d</string>
     <string name="settings_blocked_senders_header">ब्लॉक किए गए भेजने वाले</string>
-    <string name="settings_blocked_senders_note">इनके नए संदेश बिना सूचना के रीसायकल बिन में जाते हैं, या बिन बंद होने पर हटा दिए जाते हैं।</string>
+    <string name="settings_blocked_senders_note">इनके पुराने और नए संदेश बिना सूचना के रीसायकल बिन में जाते हैं, या बिन बंद होने पर हटा दिए जाते हैं।</string>
     <string name="settings_blocked_keywords_header">ब्लॉक किए गए कीवर्ड</string>
     <string name="settings_blocked_keywords_note">इनमें से कोई शब्द होने पर संदेश के साथ भी यही होता है।</string>
     <string name="settings_block_keyword_hint">कीवर्ड जोड़ें</string>
@@ -418,7 +418,7 @@
         <item quantity="one">%1$d म्यूट किया गया भेजने वाला</item>
         <item quantity="other">%1$d म्यूट किए गए भेजने वाले</item>
     </plurals>
-    <string name="settings_muted_senders_note">इनके संदेश आते रहेंगे, पर सूचना नहीं आएगी, कोड की भी नहीं। धोखाधड़ी की चेतावनी फिर भी दिखेगी।</string>
+    <string name="settings_muted_senders_note">इनके संदेश आते रहेंगे, पर सूचना नहीं आएगी, कोड की भी नहीं। धोखाधड़ी की चेतावनी और देय की याद फिर भी दिखेगी।</string>
     <string name="settings_muted_senders_empty">कोई म्यूट किया गया भेजने वाला नहीं। बातचीत के मेनू या इनबॉक्स के चयन मेनू से म्यूट करें, या यहां जोड़ें।</string>
     <string name="settings_mute_add">म्यूट करें</string>
     <string name="settings_unmute">अनम्यूट करें</string>
@@ -428,7 +428,7 @@
     <string name="settings_mute_refused_blocked">वह भेजने वाला ब्लॉक है - ब्लॉक किए गए भेजने वाले पहले से ही शांत हैं, इसलिए म्यूट करने को कुछ नहीं।</string>
     <string name="settings_section_backup">बैकअप</string>
     <string name="settings_backup_now">बैक अप लें</string>
-    <string name="settings_backup_now_summary">सब कुछ फ़ाइल में सहेजें</string>
+    <string name="settings_backup_now_summary">संदेश, पैसे और देय एक फ़ाइल में, तस्वीरों के बिना</string>
     <string name="settings_restore">रीस्टोर करें</string>
     <string name="settings_restore_summary">ऐप का मौजूदा डेटा बदल जाएगा</string>
     <string name="settings_backup_frequency">कितनी बार</string>
@@ -455,7 +455,7 @@
     <string name="settings_restore_settings_failed">वह फ़ाइल सेटिंग बैकअप नहीं है</string>
     <string name="settings_auto_backup_note">बैकअप फ़ाइलें एन्क्रिप्ट नहीं हैं। जो फ़ोल्डर खोल सकता है, वह इन्हें पढ़ सकता है।</string>
     <string name="settings_pill_order">क्रम</string>
-    <string name="pill_order_drag_hint">क्रम बदलने के लिए हैंडल खींचें। छिपी पिल अपनी जगह पर रहती हैं।</string>
+    <string name="pill_order_drag_hint">क्रम बदलने के लिए हैंडल खींचें। छिपे फ़िल्टर अपनी जगह पर रहते हैं।</string>
     <string name="pill_order_drag_handle">%1$s का क्रम बदलें</string>
     <string name="pill_order_position">%2$d में से स्थान %1$d</string>
     <string name="pill_order_move_up">%1$s को ऊपर ले जाएं</string>
@@ -477,9 +477,9 @@
     <string name="settings_show_inbox_tab">इनबॉक्स टैब दिखाएं</string>
     <string name="settings_show_finance_tab">पैसे टैब दिखाएं</string>
     <string name="settings_show_alerts_tab">देय टैब दिखाएं</string>
-    <string name="settings_show_inbox_tab_off">संदेश फिर भी छाँटे जाते हैं</string>
+    <string name="settings_show_inbox_tab_off">नए संदेश और कोड की सूचना नहीं आएगी</string>
     <string name="settings_show_finance_tab_off">लेन-देन फिर भी सहेजे जाते हैं</string>
-    <string name="settings_show_alerts_tab_off">बिल फिर भी ट्रैक होते हैं</string>
+    <string name="settings_show_alerts_tab_off">याद नहीं दिलाया जाएगा। बिल फिर भी ट्रैक होते हैं।</string>
     <string name="settings_last_section_kept">कम से कम एक टैब चालू रहना चाहिए - पहले कोई दूसरा टैब चालू करें</string>
     <string name="settings_section_appearance">दिखावट</string>
     <string name="settings_logo_background">लोगो बैकग्राउंड</string>
@@ -490,7 +490,7 @@
     <string name="settings_theme">थीम</string>
     <string name="settings_heading_font">शीर्षक का फ़ॉन्ट</string>
     <string name="settings_dynamic_color">वॉलपेपर के रंग</string>
-    <string name="settings_dynamic_color_summary">टैब के रंगों की जगह। Android 12 या उसके बाद।</string>
+    <string name="settings_dynamic_color_summary">टैब के रंगों की जगह</string>
     <string name="settings_show_rich_avatars">लोगो और फ़ोटो</string>
     <string name="settings_show_rich_avatars_on">हर भेजने वाले के साथ</string>
     <string name="settings_show_rich_avatars_off">इसके बजाय नाम के पहले अक्षर</string>
@@ -503,7 +503,7 @@
     <string name="time_format_system">फ़ोन के अनुसार</string>
     <string name="time_format_12_hour">12 घंटे (2:05 pm)</string>
     <string name="time_format_24_hour">24 घंटे (14:05)</string>
-    <string name="settings_show_transaction_details">बैंक संदेशों के नीचे विवरण</string>
+    <string name="settings_show_transaction_details">संदेशों पर विवरण</string>
     <string name="settings_message_sort_order">क्रम</string>
     <string name="settings_message_sort_received">प्राप्ति समय</string>
     <string name="settings_message_sort_sent">भेजने का समय, यदि पता हो</string>
@@ -514,20 +514,20 @@
     <string name="settings_direct_call_denied">फ़ोन अनुमति नहीं मिली, इसलिए सीधे कॉल बंद ही रहेगा। कॉल डायलर में खुलेंगे</string>
     <string name="settings_direct_call_revoked">फ़ोन अनुमति हटा दी गई थी, इसलिए सीधे कॉल बंद कर दिया गया। कॉल डायलर में खुलेंगे</string>
     <string name="selection_action_order_drag_hint">क्रम बदलने के लिए हैंडल खींचें। पहले तीन बार में रहते हैं; बाकी अधिक विकल्प के नीचे जाते हैं। एक संदेश वाली कार्रवाइयां कई चुने जाने पर छिप जाती हैं और अगली ऊपर आ जाती है।</string>
-    <string name="settings_show_transaction_details_summary">राशि, व्यापारी और खाता</string>
+    <string name="settings_show_transaction_details_summary">राशि, दुकान या देय तारीख</string>
     <string name="settings_strip_accents">सादे अक्षर</string>
     <string name="settings_strip_accents_summary">SMS बचे तो č को c करें</string>
     <string name="settings_mms_sending">तस्वीर वाले संदेश</string>
     <string name="settings_mms_sending_summary">MMS से फ़ोटो और फ़ाइलें भेजें</string>
     <string name="settings_delayed_send">भेजने से पहले देरी</string>
-    <string name="settings_delayed_send_summary">भेजें दबाने के बाद रद्द करने के कुछ सेकंड</string>
+    <string name="settings_delayed_send_summary">टेक्स्ट रद्द करने के कुछ सेकंड। तस्वीरें तुरंत जाती हैं।</string>
     <string name="settings_delayed_send_delay">भेजने में देरी</string>
     <string name="settings_delayed_send_seconds">%1$d सेकंड</string>
     <string name="delayed_send_pending">%1$d सेकंड में भेजा जाएगा</string>
     <string name="delayed_send_cancel">रद्द करें</string>
     <string name="settings_show_balance">बैलेंस दिखाएं</string>
     <string name="settings_show_balance_on">पैसे में दिखते हैं</string>
-    <string name="settings_show_balance_off">अनलॉक करने तक छिपे रहेंगे</string>
+    <string name="settings_show_balance_off">पैसे में अनलॉक करने तक छिपे रहेंगे</string>
     <string name="balance_hidden">बैलेंस छिपा है</string>
     <string name="balance_show_balances">बैलेंस दिखाएं</string>
     <string name="balance_hide_balances">बैलेंस छिपाएं</string>
@@ -550,7 +550,7 @@
     </plurals>
     <string name="settings_app_relock_screen_off">जब स्क्रीन बंद हो</string>
     <string name="settings_hide_notification_text">सूचनाओं में टेक्स्ट छिपाएं</string>
-    <string name="settings_hide_notification_text_summary">सिर्फ़ भेजने वाला दिखेगा। कोड फिर भी दिखेंगे। ऐप लॉक ज़रूरी है।</string>
+    <string name="settings_hide_notification_text_summary">सिर्फ़ भेजने वाला दिखेगा। कोड फिर भी दिखेंगे।</string>
     <string name="app_lock_no_lock_text">ऐप लॉक करने के लिए डिवाइस स्क्रीन लॉक (PIN, पैटर्न या पासवर्ड) चाहिए। पहले सिस्टम सेटिंग में एक सेट करें।</string>
     <string name="app_lock_unavailable_text">डिवाइस प्रमाणीकरण अस्थायी रूप से उपलब्ध नहीं है। Iris SMS लॉक रहेगा - थोड़ी देर में पुनः प्रयास करें।</string>
     <string name="app_lock_title">Iris SMS लॉक है</string>
@@ -570,7 +570,7 @@
     <string name="settings_delivery_reports_summary">जानें कि संदेश कब पहुंचा</string>
     <string name="settings_notification_actions">बटन</string>
     <string name="settings_notification_actions_none">कोई नहीं</string>
-    <string name="settings_notification_actions_hint">3 तक चुनें</string>
+    <string name="settings_notification_actions_hint">3 तक चुनें। कोड में कॉपी और हटाएं हमेशा रहते हैं।</string>
     <string name="settings_transaction_notifications">राशि दिखाएं</string>
     <string name="settings_transaction_notifications_summary">बैंक अलर्ट में पूरा संदेश नहीं, राशि दिखेगी</string>
     <string name="settings_system_notifications">ध्वनि और कंपन</string>
@@ -610,7 +610,7 @@
     <string name="settings_otp_size">कोड का आकार</string>
     <string name="settings_clear_otp">पुराने कोड हटाएं</string>
     <string name="settings_clear_otp_summary">एक बार, अभी</string>
-    <string name="settings_clear_otp_note">यह एक बार चलता है। नियमित रूप से हटाने के लिए “अपने आप हटाएं” चुनें।</string>
+    <string name="settings_clear_otp_note">यह एक बार चलता है और तारांकित कोड रहने देता है। नियमित रूप से हटाने के लिए “अपने आप हटाएं” चुनें।</string>
     <string name="clear_otp_all">सभी</string>
     <string name="clear_otp_1_day">1 दिन से पुराने</string>
     <string name="clear_otp_3_days">3 दिन से पुराने</string>
@@ -707,7 +707,8 @@
     <string name="perm_send_body">SMS जवाब और नए संदेश भेजें।</string>
     <string name="perm_contacts_body">आपकी पता-पुस्तिका के भेजने वालों को पहचानें ताकि उनके संदेश व्यक्तिगत में जाएं।</string>
     <string name="perm_phone_body">डिफ़ॉल्ट SMS ऐप की ज़िम्मेदारियों के लिए Android को यह चाहिए।</string>
-    <string name="perm_notifications_body">नए संदेश और OTP की सूचनाएं दिखाएं।</string>
+    <string name="perm_notifications_body">नए संदेश, कोड और देय की याद दिखाएं।</string>
+    <string name="perm_alarm_body">शेड्यूल किए संदेश और देय की याद समय पर भेजें।</string>
     <string name="perm_boot_body">रीस्टार्ट के बाद बैकग्राउंड कार्य (जैसे OTP का अपने आप हटना) फिर से शेड्यूल करें।</string>
     <string name="perm_call_body">कॉल बटन से कॉल लगाना, केवल तब जब सेटिंग → बातचीत में सीधे कॉल चालू हो। इसे चालू करते समय मांगी जाती है; बंद रहते कभी इस्तेमाल नहीं होती - तब कॉल डायलर में खुलते हैं।</string>
     <string name="finance_section_empty">यहां अभी कुछ नहीं है।</string>

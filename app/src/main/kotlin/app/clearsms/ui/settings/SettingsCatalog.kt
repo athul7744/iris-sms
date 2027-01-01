@@ -1,5 +1,6 @@
 package app.clearsms.ui.settings
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
@@ -209,9 +210,8 @@ enum class SettingsItem(
     // An ACTION row, not a preference: nothing is stored or backed up.
     SYSTEM_NOTIFICATION_SETTINGS(SettingsSection.NOTIFICATIONS, R.string.settings_system_notifications, Icons.Outlined.Vibration),
 
-    // Privacy (GitHub #192). Lock app first; the two rows that tune it next
-    // (shown whether or not the lock is on, so they can be set up before
-    // switching it on); then the balance lock, moved here from Finance so
+    // Privacy (GitHub #192). Lock app first; the two rows that tune it next,
+    // while it is on; then the balance lock, moved here from Finance so
     // every lock sits together. It keeps its own meaning: unlocking the app
     // never reveals balances.
     APP_LOCK(SettingsSection.PRIVACY, R.string.settings_app_lock, Icons.Outlined.Lock),
@@ -351,13 +351,22 @@ val SettingsItem.searchRes: List<Int>
 
 /**
  * What the settings screens have to render with, beyond the catalog itself:
- * the two kinds of conditional visibility. Both follow the same pattern -
+ * what decides whether a row can do anything. All follow the same pattern -
  * a toggle row stays, the rows it gates disappear while it is off.
  */
 data class SettingsVisibility(
     val sections: EnabledSections,
     /** "Delay before sending" - gates the "Sending delay" picker. */
     val delayedSendEnabled: Boolean,
+    /** "Lock app" - gates "Lock again" and "Hide text in notifications". */
+    val appLock: Boolean = true,
+    val hideNotificationText: Boolean = false,
+    /** "Logos and photos" - gates "Logo background". */
+    val logos: Boolean = true,
+    /** Cash is a tile of Money's Accounts page, and is reached nowhere else. */
+    val accountsFilter: Boolean = true,
+    /** Android offers the wallpaper's colours from version 12. */
+    val wallpaperColors: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
 )
 
 /**
@@ -372,22 +381,57 @@ data class SettingsVisibility(
  * would strand a user who disabled the section from inside it.
  *
  * "Sending delay" is meaningless while "Delay before sending" is off, so it
- * is hidden the same way. Every other row is untouched.
+ * is hidden the same way, and so is every other row that another choice
+ * leaves with nothing to do. Every other row is untouched.
  */
 fun visibleSettingsItems(visibility: SettingsVisibility): List<SettingsItem> =
     SettingsItem.entries.filter { item ->
         when (item.section) {
-            SettingsSection.INBOX -> visibility.sections.inbox || item in setOf(SettingsItem.SHOW_INBOX_TAB, SettingsItem.DEFAULT_SCREEN)
+            SettingsSection.INBOX -> {
+                visibility.sections.inbox || item in setOf(SettingsItem.SHOW_INBOX_TAB, SettingsItem.DEFAULT_SCREEN)
+            }
 
-            SettingsSection.FINANCE -> visibility.sections.finance || item == SettingsItem.SHOW_FINANCE_TAB
+            SettingsSection.FINANCE -> {
+                item == SettingsItem.SHOW_FINANCE_TAB ||
+                    (visibility.sections.finance && (item != SettingsItem.TRACK_CASH || visibility.accountsFilter))
+            }
 
-            SettingsSection.ALERTS -> visibility.sections.alerts || item == SettingsItem.SHOW_ALERTS_TAB
+            SettingsSection.ALERTS -> {
+                visibility.sections.alerts || item == SettingsItem.SHOW_ALERTS_TAB
+            }
 
             // Show balance is about the Money tab's balances: it moved to
             // Privacy (#192) but still goes with that tab.
-            SettingsSection.PRIVACY -> item != SettingsItem.SHOW_BALANCE || visibility.sections.finance
+            SettingsSection.PRIVACY -> {
+                when (item) {
+                    SettingsItem.SHOW_BALANCE -> visibility.sections.finance
+                    SettingsItem.APP_RELOCK_DELAY, SettingsItem.HIDE_NOTIFICATION_TEXT -> visibility.appLock
+                    else -> true
+                }
+            }
 
-            else -> item != SettingsItem.DELAYED_SEND_DELAY || visibility.delayedSendEnabled
+            SettingsSection.APPEARANCE -> {
+                when (item) {
+                    SettingsItem.LOGO_BACKGROUND -> visibility.logos
+                    SettingsItem.DYNAMIC_COLOR -> visibility.wallpaperColors
+                    else -> true
+                }
+            }
+
+            // Amounts come from the Money side, and hidden text has none to show.
+            SettingsSection.NOTIFICATIONS -> {
+                item != SettingsItem.TRANSACTION_NOTIFICATIONS ||
+                    (visibility.sections.finance && !(visibility.appLock && visibility.hideNotificationText))
+            }
+
+            // The size is that of the code's notification and its card in the inbox.
+            SettingsSection.OTP -> {
+                item != SettingsItem.OTP_SIZE || visibility.sections.inbox
+            }
+
+            else -> {
+                item != SettingsItem.DELAYED_SEND_DELAY || visibility.delayedSendEnabled
+            }
         }
     }
 

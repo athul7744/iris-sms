@@ -214,7 +214,7 @@
     <string name="archived_title">Archivados</string>
     <string name="settings_section_messages">Conversaciones</string>
     <string name="settings_archived">Archivo</string>
-    <string name="settings_archived_summary_on">Desliza o selecciona para archivar</string>
+    <string name="settings_archived_summary_on">Selecciona una conversación para archivarla</string>
     <string name="settings_archived_summary_off">Desactivado</string>
     <string name="settings_archived_off_title">¿Desactivar el archivado?</string>
     <plurals name="settings_archived_off_text">
@@ -408,7 +408,7 @@
     <string name="settings_none">Ninguno</string>
     <string name="settings_block_list_summary_with_keywords">Remitentes: %1$d, palabras clave: %2$d</string>
     <string name="settings_blocked_senders_header">Remitentes bloqueados</string>
-    <string name="settings_blocked_senders_note">Sus mensajes nuevos van a la papelera sin notificación, o se eliminan si está desactivada.</string>
+    <string name="settings_blocked_senders_note">Sus mensajes, antiguos y nuevos, van a la papelera sin notificación, o se eliminan si está desactivada.</string>
     <string name="settings_blocked_keywords_header">Palabras clave bloqueadas</string>
     <string name="settings_blocked_keywords_note">Lo mismo ocurre con cualquier mensaje que contenga una de estas palabras.</string>
     <string name="settings_block_keyword_hint">Añadir palabra clave</string>
@@ -425,7 +425,7 @@
         <item quantity="many">%1$d remitentes silenciados</item>
         <item quantity="other">%1$d remitentes silenciados</item>
     </plurals>
-    <string name="settings_muted_senders_note">Sus mensajes siguen llegando, pero sin notificación, ni siquiera los códigos. Los avisos de estafa se siguen mostrando.</string>
+    <string name="settings_muted_senders_note">Sus mensajes siguen llegando, pero sin notificación, ni siquiera los códigos. Los avisos de estafa y los recordatorios de la agenda se siguen mostrando.</string>
     <string name="settings_muted_senders_empty">No hay remitentes silenciados. Silencie uno desde el menú de una conversación, el menú de selección de la bandeja de entrada, o añádalo aquí.</string>
     <string name="settings_mute_add">Silenciar</string>
     <string name="settings_unmute">Dejar de silenciar</string>
@@ -435,7 +435,7 @@
     <string name="settings_mute_refused_blocked">Ese remitente está bloqueado; los remitentes bloqueados ya están en silencio, así que no hay nada que silenciar.</string>
     <string name="settings_section_backup">Copia de seguridad</string>
     <string name="settings_backup_now">Hacer copia</string>
-    <string name="settings_backup_now_summary">Guarda todo en un archivo</string>
+    <string name="settings_backup_now_summary">Mensajes, dinero y agenda en un archivo, sin imágenes</string>
     <string name="settings_restore">Restaurar</string>
     <string name="settings_restore_summary">Sustituye lo que hay ahora en la app</string>
     <string name="settings_backup_frequency">Con qué frecuencia</string>
@@ -462,7 +462,7 @@
     <string name="settings_restore_settings_failed">Ese archivo no es una copia de seguridad de ajustes</string>
     <string name="settings_auto_backup_note">Las copias no están cifradas. Quien pueda abrir la carpeta puede leerlas.</string>
     <string name="settings_pill_order">Orden</string>
-    <string name="pill_order_drag_hint">Arrastre un tirador para reordenar. Las etiquetas ocultas conservan su lugar.</string>
+    <string name="pill_order_drag_hint">Arrastre un tirador para reordenar. Los filtros ocultos conservan su lugar.</string>
     <string name="pill_order_drag_handle">Reordenar %1$s</string>
     <string name="pill_order_position">Posición %1$d de %2$d</string>
     <string name="pill_order_move_up">Subir %1$s</string>
@@ -484,9 +484,9 @@
     <string name="settings_show_inbox_tab">Mostrar pestaña Bandeja de entrada</string>
     <string name="settings_show_finance_tab">Mostrar pestaña Dinero</string>
     <string name="settings_show_alerts_tab">Mostrar pestaña Agenda</string>
-    <string name="settings_show_inbox_tab_off">Los mensajes se siguen clasificando</string>
+    <string name="settings_show_inbox_tab_off">Los mensajes y códigos nuevos no te avisan</string>
     <string name="settings_show_finance_tab_off">Las transacciones se siguen guardando</string>
-    <string name="settings_show_alerts_tab_off">Las facturas se siguen registrando</string>
+    <string name="settings_show_alerts_tab_off">Sin recordatorios. Las facturas se siguen registrando.</string>
     <string name="settings_last_section_kept">Al menos una pestaña debe permanecer activa; active otra pestaña primero</string>
     <string name="settings_section_appearance">Apariencia</string>
     <string name="settings_logo_background">Fondo del logo</string>
@@ -497,7 +497,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_heading_font">Fuente de los títulos</string>
     <string name="settings_dynamic_color">Colores del fondo</string>
-    <string name="settings_dynamic_color_summary">Sustituye los colores de las pestañas. Android 12 o posterior.</string>
+    <string name="settings_dynamic_color_summary">Sustituye los colores de las pestañas</string>
     <string name="settings_show_rich_avatars">Logotipos y fotos</string>
     <string name="settings_show_rich_avatars_on">Junto a cada remitente</string>
     <string name="settings_show_rich_avatars_off">Iniciales en su lugar</string>
@@ -510,7 +510,7 @@
     <string name="time_format_system">Igual que el teléfono</string>
     <string name="time_format_12_hour">12 horas (2:05 pm)</string>
     <string name="time_format_24_hour">24 horas (14:05)</string>
-    <string name="settings_show_transaction_details">Detalles bajo los mensajes del banco</string>
+    <string name="settings_show_transaction_details">Detalles en los mensajes</string>
     <string name="settings_message_sort_order">Ordenar por</string>
     <string name="settings_message_sort_received">Hora de recepción</string>
     <string name="settings_message_sort_sent">Hora de envío, si se conoce</string>
@@ -521,27 +521,27 @@
     <string name="settings_direct_call_denied">Permiso de teléfono no concedido, así que Llamada directa sigue desactivada. Las llamadas abren el marcador</string>
     <string name="settings_direct_call_revoked">Llamada directa se desactivó porque se retiró el permiso de teléfono. Las llamadas abren el marcador</string>
     <string name="selection_action_order_drag_hint">Arrastre un controlador para reordenar. Las tres primeras van en la barra; el resto queda en Más opciones. Las acciones de un solo mensaje se ocultan al seleccionar varios y la siguiente sube de lugar.</string>
-    <string name="settings_show_transaction_details_summary">Importe, comercio y cuenta</string>
+    <string name="settings_show_transaction_details_summary">Importe, comercio o vencimiento</string>
     <string name="settings_strip_accents">Letras simples</string>
     <string name="settings_strip_accents_summary">Cambia č por c si así ahorras un SMS</string>
     <string name="settings_mms_sending">Mensajes con imágenes</string>
     <string name="settings_mms_sending_summary">Envía fotos y archivos por MMS</string>
     <string name="settings_delayed_send">Retraso antes de enviar</string>
-    <string name="settings_delayed_send_summary">Unos segundos para cancelar tras pulsar Enviar</string>
+    <string name="settings_delayed_send_summary">Unos segundos para cancelar un SMS. Las imágenes se envían al momento.</string>
     <string name="settings_delayed_send_delay">Retraso de envío</string>
     <string name="settings_delayed_send_seconds">%1$d segundos</string>
     <string name="delayed_send_pending">Enviando en %1$d segundos</string>
     <string name="delayed_send_cancel">Cancelar</string>
     <string name="settings_show_balance">Mostrar saldos</string>
     <string name="settings_show_balance_on">Visibles en Dinero</string>
-    <string name="settings_show_balance_off">Ocultos hasta que los desbloquees</string>
+    <string name="settings_show_balance_off">Ocultos en Dinero hasta que los desbloquees</string>
     <string name="balance_hidden">Saldo oculto</string>
     <string name="balance_show_balances">Mostrar saldos</string>
     <string name="balance_hide_balances">Ocultar saldos</string>
     <string name="balance_unlock_title">Desbloquee para mostrar los saldos</string>
     <string name="balance_unlock_subtitle">Use su bloqueo de pantalla: huella, rostro, PIN, patrón o contraseña</string>
     <string name="balance_no_lock_title">No hay bloqueo de pantalla</string>
-    <string name="balance_no_lock_text">Para revelar los saldos ocultos se necesita un bloqueo de pantalla (PIN, patrón o contraseña). Configure uno en los ajustes del sistema, o vuelva a activar “Mostrar saldo” para omitir el bloqueo.</string>
+    <string name="balance_no_lock_text">Para revelar los saldos ocultos se necesita un bloqueo de pantalla (PIN, patrón o contraseña). Configure uno en los ajustes del sistema, o vuelva a activar “Mostrar saldos” para omitir el bloqueo.</string>
     <string name="balance_no_lock_open_settings">Abrir ajustes de seguridad</string>
     <string name="balance_unavailable_title">No se puede verificar ahora</string>
     <string name="balance_unavailable_text">La autenticación del dispositivo no está disponible temporalmente. Los saldos permanecen ocultos; inténtelo de nuevo en un momento.</string>
@@ -558,7 +558,7 @@
     </plurals>
     <string name="settings_app_relock_screen_off">Cuando se apague la pantalla</string>
     <string name="settings_hide_notification_text">Ocultar el texto en notificaciones</string>
-    <string name="settings_hide_notification_text_summary">Solo muestra quién escribe. Los códigos se ven. Requiere bloquear la app.</string>
+    <string name="settings_hide_notification_text_summary">Solo muestra quién escribe. Los códigos se ven.</string>
     <string name="app_lock_no_lock_text">Para bloquear la app hace falta un bloqueo de pantalla (PIN, patrón o contraseña). Configure uno primero en los ajustes del sistema.</string>
     <string name="app_lock_unavailable_text">La autenticación del dispositivo no está disponible por ahora. Iris SMS sigue bloqueada: inténtelo de nuevo en un momento.</string>
     <string name="app_lock_title">Iris SMS está bloqueada</string>
@@ -578,7 +578,7 @@
     <string name="settings_delivery_reports_summary">Saber cuándo llega tu mensaje</string>
     <string name="settings_notification_actions">Botones</string>
     <string name="settings_notification_actions_none">Ninguno</string>
-    <string name="settings_notification_actions_hint">Elige hasta 3</string>
+    <string name="settings_notification_actions_hint">Elige hasta 3. Los códigos siempre tienen Copiar y Eliminar.</string>
     <string name="settings_transaction_notifications">Mostrar importes</string>
     <string name="settings_transaction_notifications_summary">Los avisos del banco muestran el importe, no todo el texto</string>
     <string name="settings_system_notifications">Sonido y vibración</string>
@@ -618,7 +618,7 @@
     <string name="settings_otp_size">Tamaño del código</string>
     <string name="settings_clear_otp">Eliminar códigos antiguos</string>
     <string name="settings_clear_otp_summary">Una vez, ahora</string>
-    <string name="settings_clear_otp_note">Se hace una vez. Para hacerlo siempre, usa Eliminar automáticamente.</string>
+    <string name="settings_clear_otp_note">Se hace una vez y conserva los códigos destacados. Para hacerlo siempre, usa Eliminar automáticamente.</string>
     <string name="clear_otp_all">Todos</string>
     <string name="clear_otp_1_day">Más de 1 día</string>
     <string name="clear_otp_3_days">Más de 3 días</string>
@@ -716,7 +716,8 @@
     <string name="perm_send_body">Enviar respuestas y mensajes nuevos por SMS.</string>
     <string name="perm_contacts_body">Reconocer a los remitentes de su libreta de contactos para que sus mensajes vayan a Personal.</string>
     <string name="perm_phone_body">Requerido por Android para las funciones de app de SMS predeterminada.</string>
-    <string name="perm_notifications_body">Mostrar notificaciones de mensajes nuevos y OTP.</string>
+    <string name="perm_notifications_body">Mostrar mensajes nuevos, códigos y recordatorios.</string>
+    <string name="perm_alarm_body">Enviar a tiempo los mensajes programados y los recordatorios.</string>
     <string name="perm_boot_body">Reprogramar tareas en segundo plano (como la eliminación automática de OTP) tras un reinicio.</string>
     <string name="perm_call_body">Realizar una llamada desde el botón Llamar solo cuando Llamada directa está activada en Ajustes → Conversaciones. Se solicita al activarla; nunca se usa mientras está desactivada: las llamadas abren entonces el marcador.</string>
     <string name="finance_section_empty">Aún no hay nada aquí.</string>

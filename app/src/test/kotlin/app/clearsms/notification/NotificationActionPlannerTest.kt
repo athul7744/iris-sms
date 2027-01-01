@@ -161,6 +161,14 @@ class NotificationActionPlannerTest {
     }
 
     @Test
+    fun `share otp takes the last slot before mark read`() {
+        val both = setOf(NotificationAction.MARK_READ, NotificationAction.SHARE_OTP)
+        assertThat(NotificationActionPlanner.forOtp(both))
+            .containsExactly(NotificationAction.COPY_OTP, NotificationAction.DELETE, NotificationAction.SHARE_OTP)
+            .inOrder()
+    }
+
+    @Test
     fun `otp notifications never offer call`() {
         // An OTP is a code to copy from a service, not a person to phone
         // back; CALL is withheld like REPLY regardless of the selection.

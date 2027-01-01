@@ -171,6 +171,12 @@ internal object SettingsBackupCatalog {
 
     val byName: Map<String, SettingsBackupEntry> = entries.associateBy { it.name }
 
+    /** The settings `UiPrefs` keeps in a store of its own. Its backup folder needs a grant only this phone has. */
+    val uiByName: Map<String, SettingsBackupEntry> =
+        listOf("dynamic_color", "delivery_reports", "strip_accents", "update_check")
+            .map { SettingsBackupEntry.BooleanEntry(it) }
+            .associateBy { it.name }
+
     /**
      * Keys deliberately NEVER backed up or restored:
      * - `show_balance` - security-sensitive: it gates financial balances
@@ -255,6 +261,7 @@ class SettingsBackupManager(
     private val appVersion: String,
     private val userRules: UserRuleStore,
     private val ruleImporter: RuleImporter,
+    private val uiDataStore: DataStore<Preferences>? = null,
 ) {
     /**
      * Serializes every set, non-excluded preference and every user rule to
@@ -270,10 +277,16 @@ class SettingsBackupManager(
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun exportTo(output: OutputStream) {
         val prefs = dataStore.data.first()
+        val uiPrefs = uiDataStore?.data?.first()
         val settings =
             buildJsonObject {
                 SettingsBackupCatalog.entries.forEach { entry ->
                     entry.export(prefs)?.let { put(entry.name, it) }
+                }
+                if (uiPrefs != null) {
+                    SettingsBackupCatalog.uiByName.values.forEach { entry ->
+                        entry.export(uiPrefs)?.let { put(entry.name, it) }
+                    }
                 }
             }
         val rules = userRules.userRules().filter { it.source == RuleSources.USER }
@@ -345,10 +358,15 @@ class SettingsBackupManager(
 
         var skipped = 0
         val writes = mutableListOf<(MutablePreferences) -> Unit>()
+        val uiWrites = mutableListOf<(MutablePreferences) -> Unit>()
         settings.forEach { (name, element) ->
-            val entry = SettingsBackupCatalog.byName[name]
-            val write = entry?.prepare(element)
-            if (write == null) skipped++ else writes += write
+            val uiEntry = SettingsBackupCatalog.uiByName[name].takeIf { uiDataStore != null }
+            val write = (uiEntry ?: SettingsBackupCatalog.byName[name])?.prepare(element)
+            when {
+                write == null -> skipped++
+                uiEntry != null -> uiWrites += write
+                else -> writes += write
+            }
         }
 
         // Validate the whole rules section before touching either store.
@@ -382,7 +400,10 @@ class SettingsBackupManager(
         if (writes.isNotEmpty()) {
             dataStore.edit { prefs -> writes.forEach { it(prefs) } }
         }
-        return SettingsRestoreResult(applied = writes.size, skipped = skipped, rules = rows.size)
+        if (uiWrites.isNotEmpty()) {
+            uiDataStore?.edit { prefs -> uiWrites.forEach { it(prefs) } }
+        }
+        return SettingsRestoreResult(applied = writes.size + uiWrites.size, skipped = skipped, rules = rows.size)
     }
 
     /**
