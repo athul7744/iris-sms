@@ -12,7 +12,7 @@ trips land on a timeline. It all happens on your phone: your messages never leav
 <p align="center">
   <img src="docs/screenshots/inbox.webp" width="30%" alt="The inbox: one row per sender, with amounts and dates beside them, and filters at the bottom">
   <img src="docs/screenshots/money.webp" width="30%" alt="Money: what December cost, each account and card, and where the money went">
-  <img src="docs/screenshots/due.webp" width="30%" alt="Due: a parcel, bills, an appointment and a train on one timeline">
+  <img src="docs/screenshots/due.webp" width="30%" alt="Due: a parcel, a picnic, bills, an appointment and a bus on one timeline">
 </p>
 
 It is named after Iris, the Greek messenger goddess of the rainbow, and each tab has its own colour.
@@ -29,15 +29,27 @@ your phone and open it. It needs Android 6 or later.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/conversation.webp" width="30%" alt="A conversation about a trip to Svalbard">
+  <img src="docs/screenshots/conversation.webp" width="30%" alt="A conversation about a trip to Svalbard, with two messages starred">
+  <img src="docs/screenshots/starred.webp" width="30%" alt="Starred messages: the ones you kept, newest first">
+  <img src="docs/screenshots/add-to-due.webp" width="30%" alt="Add to Due: a picnic message with its date, time and amount filled in">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/account.webp" width="30%" alt="A bank account's balance and its payments, day by day">
-  <img src="docs/screenshots/due-trips.webp" width="30%" alt="A train and a flight, each on its own ticket card">
+  <img src="docs/screenshots/due-trips.webp" width="30%" alt="A bus, a train and a flight, each on its own ticket card">
 </p>
 
 <p align="center">
   <img src="docs/screenshots/light-inbox.webp" width="30%" alt="The inbox in light mode">
   <img src="docs/screenshots/light-money.webp" width="30%" alt="Money in light mode">
   <img src="docs/screenshots/light-due.webp" width="30%" alt="Due in light mode">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/welcome.webp" width="22%" alt="The welcome page: Hi, welcome to Iris">
+  <img src="docs/screenshots/welcome-people.webp" width="22%" alt="The tour: your people come first">
+  <img src="docs/screenshots/welcome-money.webp" width="22%" alt="The tour: see where your money goes">
+  <img src="docs/screenshots/welcome-due.webp" width="22%" alt="The tour: never miss a date">
 </p>
 
 ## Features
