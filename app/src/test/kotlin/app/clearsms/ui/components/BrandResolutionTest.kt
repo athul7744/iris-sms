@@ -117,4 +117,10 @@ class BrandResolutionTest {
 
         fun bundledBrandsJson(): String = repoFile("app/src/main/assets/brands.json").readText()
     }
+
+    @Test
+    fun `a payment handle is its payee, not the bank app after the at sign`() {
+        assertThat(index.resolve("zomato@paytm")?.key).isEqualTo("zomato")
+        assertThat(index.resolve("sample.shop@paytm")).isNull()
+    }
 }

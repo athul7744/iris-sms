@@ -90,9 +90,11 @@ class BrandIndex(
     fun nameOfSender(sender: String): String? = bySender[normalizeSenderId(sender)]?.name
 
     private fun find(senderOrName: String): Brand? {
-        val normalized = normalizeSenderId(senderOrName)
+        // "zomato@paytm" paid Zomato; what follows the @ is the payee's bank app.
+        val payee = senderOrName.substringBefore('@')
+        val normalized = normalizeSenderId(payee)
         bySender[normalized]?.let { return it }
-        val upper = senderOrName.uppercase()
+        val upper = payee.uppercase()
         aliasPairs
             .firstOrNull { (regex, _) -> regex.containsMatchIn(upper) || regex.containsMatchIn(normalized) }
             ?.let { return it.second }

@@ -23,7 +23,8 @@ internal fun alertText(
     kind: DueKind = DueReader.kindOf(reminder.type, reminder.label),
 ): AlertText {
     val label = reminder.label?.trim()?.takeIf { it.isNotEmpty() }
-    val from = reminder.bankName?.trim()?.takeIf { it.isNotEmpty() }
+    // A bare sender code ("ACTALT") says nothing the title does not.
+    val from = reminder.bankName?.trim()?.takeIf { it.isNotEmpty() && !SENDER_CODE.matches(it) }
     return when (reminder.type) {
         ReminderType.DELIVERY -> {
             AlertText(title = from ?: typeName, type = typeName.takeIf { from != null }, reference = label)
@@ -50,3 +51,5 @@ internal fun alertText(
         }
     }
 }
+
+private val SENDER_CODE = Regex("[A-Z]{6}")
