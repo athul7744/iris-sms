@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 27,
-    "identityHash": "f59556c4e48c9fdaa72d08719e15df9f",
+    "identityHash": "50ccd19544cbd147f5b614d73b0c91f1",
     "entities": [
       {
         "tableName": "messages",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `threadId` INTEGER NOT NULL, `sender` TEXT NOT NULL, `normalizedSender` TEXT NOT NULL, `body` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `isRead` INTEGER NOT NULL DEFAULT 0, `isArchived` INTEGER NOT NULL DEFAULT 0, `category` TEXT NOT NULL, `subCategory` TEXT, `extractedOtp` TEXT, `extractedDataJson` TEXT, `isBlockedSender` INTEGER NOT NULL DEFAULT 0, `systemSmsId` INTEGER, `systemMmsId` INTEGER, `isOutgoing` INTEGER NOT NULL DEFAULT 0, `deliveryStatus` TEXT, `partCount` INTEGER NOT NULL DEFAULT 1, `deliveredParts` INTEGER NOT NULL DEFAULT 0, `deletedAt` INTEGER, `providerDeletePending` INTEGER NOT NULL DEFAULT 0, `subscriptionId` INTEGER, `scheduledAt` INTEGER, `mmsStatus` TEXT, `mmsTransactionId` TEXT, `mmsContentLocation` TEXT, `mmsRecipients` TEXT, `attachmentKinds` TEXT, `sendFailureReason` TEXT, `dateSent` INTEGER, `deliveredAt` INTEGER, `providerThreadId` INTEGER, `starred` INTEGER NOT NULL DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `threadId` INTEGER NOT NULL, `sender` TEXT NOT NULL, `normalizedSender` TEXT NOT NULL, `body` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `isRead` INTEGER NOT NULL DEFAULT 0, `isArchived` INTEGER NOT NULL DEFAULT 0, `category` TEXT NOT NULL, `subCategory` TEXT, `extractedOtp` TEXT, `extractedDataJson` TEXT, `isBlockedSender` INTEGER NOT NULL DEFAULT 0, `systemSmsId` INTEGER, `systemMmsId` INTEGER, `isOutgoing` INTEGER NOT NULL DEFAULT 0, `deliveryStatus` TEXT, `partCount` INTEGER NOT NULL DEFAULT 1, `deliveredParts` INTEGER NOT NULL DEFAULT 0, `deletedAt` INTEGER, `providerDeletePending` INTEGER NOT NULL DEFAULT 0, `subscriptionId` INTEGER, `scheduledAt` INTEGER, `mmsStatus` TEXT, `mmsTransactionId` TEXT, `mmsContentLocation` TEXT, `mmsRecipients` TEXT, `attachmentKinds` TEXT, `sendFailureReason` TEXT, `dateSent` INTEGER, `deliveredAt` INTEGER, `providerThreadId` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -188,13 +188,6 @@
             "fieldPath": "providerThreadId",
             "columnName": "providerThreadId",
             "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "starred",
-            "columnName": "starred",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -288,16 +281,6 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_providerThreadId` ON `${TABLE_NAME}` (`providerThreadId`)"
-          },
-          {
-            "name": "index_messages_starred_timestamp",
-            "unique": false,
-            "columnNames": [
-              "starred",
-              "timestamp"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_starred_timestamp` ON `${TABLE_NAME}` (`starred`, `timestamp`)"
           }
         ]
       },
@@ -651,7 +634,7 @@
       },
       {
         "tableName": "reminders",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` TEXT NOT NULL, `dueDate` INTEGER, `totalDue` REAL, `minDue` REAL, `accountLast4` TEXT, `bankName` TEXT, `label` TEXT, `rawSmsId` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `dismissedAt` INTEGER, `addedByUser` INTEGER NOT NULL DEFAULT 0, `dueMinutes` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` TEXT NOT NULL, `dueDate` INTEGER, `totalDue` REAL, `minDue` REAL, `accountLast4` TEXT, `bankName` TEXT, `label` TEXT, `rawSmsId` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `dismissedAt` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -710,18 +693,6 @@
           {
             "fieldPath": "dismissedAt",
             "columnName": "dismissedAt",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "addedByUser",
-            "columnName": "addedByUser",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "dueMinutes",
-            "columnName": "dueMinutes",
             "affinity": "INTEGER"
           }
         ],
@@ -941,7 +912,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f59556c4e48c9fdaa72d08719e15df9f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '50ccd19544cbd147f5b614d73b0c91f1')"
     ]
   }
 }

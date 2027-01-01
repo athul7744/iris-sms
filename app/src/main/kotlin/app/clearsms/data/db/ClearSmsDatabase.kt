@@ -19,12 +19,14 @@ import androidx.room.TypeConverters
         AttachmentEntity::class,
         CashEntryEntity::class,
     ],
-    version = 27,
+    version = 28,
     exportSchema = true,
     // 1.0.0 shipped version 26, so nothing older exists.
     autoMigrations = [
-        // v26 -> v27: widens the deletedAt index and adds the star (see [MessageEntity]).
+        // v26 -> v27 (1.1.0): widens the deletedAt index (see [MessageEntity]).
         AutoMigration(from = 26, to = 27),
+        // v27 -> v28 (1.2.0): adds the star, and the user's own entries in Due.
+        AutoMigration(from = 27, to = 28),
     ],
 )
 @TypeConverters(Converters::class)
