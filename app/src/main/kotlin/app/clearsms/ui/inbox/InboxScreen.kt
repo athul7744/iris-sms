@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MarkEmailRead
+import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notifications
@@ -108,6 +109,7 @@ import app.clearsms.ui.components.EmptyState
 import app.clearsms.ui.components.GroupHeader
 import app.clearsms.ui.components.GroupedRow
 import app.clearsms.ui.components.MenuAction
+import app.clearsms.ui.components.MenuGroups
 import app.clearsms.ui.components.Motion
 import app.clearsms.ui.components.OtpBanner
 import app.clearsms.ui.components.PagedRowPlaceholder
@@ -330,6 +332,15 @@ fun InboxScreen(
     val selectionActions: @Composable (closeMenu: (() -> Unit)?) -> Unit = { closeMenu ->
         InboxSelectionBar(
             closeMenu = closeMenu,
+            onSelectMore =
+                if (menuOnly) {
+                    {
+                        menuFor = null
+                        menuOnly = false
+                    }
+                } else {
+                    null
+                },
             selection = selection,
             allSelectedPinned = allSelectedPinned,
             // Single-item-only actions from the old long-press sheet
@@ -426,7 +437,7 @@ fun InboxScreen(
             Box {
                 // Every pill hidden = no row at all (see InboxPillConfig).
                 if (state.pills.showsRow) {
-                    if (state.loaded && importing == null && !inboxAndArchiveEmpty && !selection.active) {
+                    if (state.loaded && importing == null && !inboxAndArchiveEmpty && (!selection.active || menuOnly)) {
                         FilterChipRow(
                             filter = state.filter,
                             unreadCounts = state.unreadCounts,
@@ -702,14 +713,6 @@ fun InboxScreen(
                                     onDismiss = { menuFor = null },
                                     menu = {
                                         selectionActions { menuFor = null }
-                                        if (menuOnly) {
-                                            SelectMoreAction(
-                                                onClick = {
-                                                    menuFor = null
-                                                    menuOnly = false
-                                                },
-                                            )
-                                        }
                                     },
                                 ) {
                                     InboxRow(
@@ -802,6 +805,8 @@ private fun InboxSelectionBar(
     onAlwaysSortAs: (sender: String, body: String) -> Unit,
     /** Set when the actions are a menu at the finger: closes it. Null draws the bar. */
     closeMenu: (() -> Unit)? = null,
+    /** Stands in the menu for Select all while the row is marked for its menu alone. */
+    onSelectMore: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
@@ -810,7 +815,12 @@ private fun InboxSelectionBar(
     fun specFor(action: SelectionAction): Triple<String, ImageVector, () -> Unit> =
         when (action) {
             SelectionAction.TOGGLE_READ -> {
-                Triple(stringResource(R.string.action_mark_read_unread), Icons.Outlined.MarkEmailRead, onToggleRead)
+                // One row names what will happen; several can hold both kinds.
+                when (singleItem?.message?.isRead) {
+                    null -> Triple(stringResource(R.string.action_mark_read_unread), Icons.Outlined.MarkEmailRead, onToggleRead)
+                    true -> Triple(stringResource(R.string.action_mark_unread), Icons.Outlined.MarkEmailUnread, onToggleRead)
+                    false -> Triple(stringResource(R.string.action_mark_read), Icons.Outlined.MarkEmailRead, onToggleRead)
+                }
             }
 
             SelectionAction.ARCHIVE -> {
@@ -873,14 +883,15 @@ private fun InboxSelectionBar(
         )
 
     @Composable
-    fun Entries(
-        actions: List<SelectionAction>,
+    fun Entry(
+        action: SelectionAction,
         close: () -> Unit,
-    ) = actions.forEach { action ->
+    ) {
         val (label, icon, act) = specFor(action)
         MenuAction(
             label = label,
             icon = icon,
+            danger = action == SelectionAction.DELETE,
             onClick = {
                 close()
                 act()
@@ -889,8 +900,13 @@ private fun InboxSelectionBar(
     }
 
     if (closeMenu != null) {
-        // "Select more" stands in for Select all while one row is marked.
-        Entries((inline + overflow).filter { it != SelectionAction.SELECT_ALL || selection.count > 1 }, closeMenu)
+        MenuGroups(SelectionBarLayout.menuGroups(inline + overflow)) { action ->
+            if (action == SelectionAction.SELECT_ALL && onSelectMore != null) {
+                SelectMoreAction(onClick = onSelectMore)
+            } else {
+                Entry(action, closeMenu)
+            }
+        }
         return
     }
     TopAppBar(
@@ -922,7 +938,7 @@ private fun InboxSelectionBar(
                 icon = Icons.Outlined.MoreVert,
             )
             AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                Entries(overflow) { menuOpen = false }
+                overflow.forEach { action -> Entry(action) { menuOpen = false } }
             }
         },
     )

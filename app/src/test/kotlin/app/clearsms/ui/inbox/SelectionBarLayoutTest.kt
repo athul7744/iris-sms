@@ -107,4 +107,16 @@ class SelectionBarLayoutTest {
     }
 
     // endregion
+
+    @Test
+    fun `the menu on a held row keeps every action, with Delete last`() {
+        for (pinned in listOf(false, true)) {
+            val offered =
+                SelectionBarLayout.inlineActions(archivingEnabled = true) +
+                    SelectionBarLayout.overflowActions(allSelectedPinned = pinned, singleThread = true, singleThreadMuted = pinned)
+            val groups = SelectionBarLayout.menuGroups(offered)
+            assertThat(groups.flatten()).containsExactlyElementsIn(offered)
+            assertThat(groups.last().last()).isEqualTo(SelectionAction.DELETE)
+        }
+    }
 }

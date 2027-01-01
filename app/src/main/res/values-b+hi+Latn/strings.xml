@@ -25,6 +25,7 @@
     <string name="action_archive">Archive</string>
     <string name="ui_action_delete">Delete</string>
     <string name="action_mark_read">Read mark karein</string>
+    <string name="action_mark_unread">Unread mark karein</string>
     <string name="action_block_sender">Sender block karein</string>
     <string name="action_mute_sender">Notifications mute karein</string>
     <string name="action_unmute_sender">Notifications unmute karein</string>
@@ -517,13 +518,13 @@
     <string name="settings_message_sort_order">Sort by</string>
     <string name="settings_message_sort_received">Receive hone ke time se</string>
     <string name="settings_message_sort_sent">Bhejne ka samay, agar pata ho</string>
-    <string name="settings_selection_action_order">Long-press menu</string>
+    <string name="settings_selection_action_order">Selection bar</string>
     <string name="settings_direct_call">Direct call</string>
     <string name="settings_direct_call_summary">Turant call lagta hai, bina confirmation ke</string>
     <string name="settings_direct_call_short_summary">Dialer kholne ke bajaye turant call lagayein, bina confirmation ke</string>
     <string name="settings_direct_call_denied">Phone permission nahi mili, isliye Direct call off hai. Call dialer me khulegi</string>
     <string name="settings_direct_call_revoked">Phone permission hata di gayi, isliye Direct call off ho gaya. Call dialer me khulegi</string>
-    <string name="selection_action_order_drag_hint">Message ko hold karne par menu ka order. Badalne ke liye handle drag karein. Kai select hon to pehle teen bar me rehte hain.</string>
+    <string name="selection_action_order_drag_hint">Kai messages select karne par upar dikhne wala bar. Order badalne ke liye handle drag karein: pehle teen bar me rehte hain, baaki More options me.</string>
     <string name="settings_show_transaction_details_summary">Amount, dukaan ya due date</string>
     <string name="settings_strip_accents">Plain letters</string>
     <string name="settings_strip_accents_summary">SMS bachta ho to č ko c kar dein</string>

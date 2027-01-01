@@ -183,14 +183,6 @@ fun ArchivedScreen(
                                 viewModel.unarchiveSelected()
                             },
                         )
-                        MenuAction(
-                            label = stringResource(R.string.ui_action_delete),
-                            icon = Icons.Outlined.Delete,
-                            onClick = {
-                                menuFor = null
-                                confirmDelete = true
-                            },
-                        )
                         if (menuOnly) {
                             SelectMoreAction(
                                 onClick = {
@@ -199,6 +191,15 @@ fun ArchivedScreen(
                                 },
                             )
                         }
+                        MenuAction(
+                            label = stringResource(R.string.ui_action_delete),
+                            icon = Icons.Outlined.Delete,
+                            danger = true,
+                            onClick = {
+                                menuFor = null
+                                confirmDelete = true
+                            },
+                        )
                     },
                 ) {
                     ArchivedRow(

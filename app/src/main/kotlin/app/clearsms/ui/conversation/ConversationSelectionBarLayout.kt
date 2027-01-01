@@ -9,7 +9,8 @@ import app.clearsms.ui.navigation.PillConfig
  * selection sit in the bar, the rest go under "More options": by default
  * Copy, Star and Delete are in the bar, and "Copy part" comes first in
  * the menu. The user can rearrange all of this from Settings > Messages >
- * Message action order.
+ * Selection bar. The menu on a held message keeps groups of its own
+ * ([ConversationSelectionBarLayout.menuGroups]).
  *
  * The stored preference holds these NAMES, so renaming an entry is a
  * migration; adding one is not (it is appended in declaration order).
@@ -138,6 +139,26 @@ object ConversationSelectionBarLayout {
             inline = applicable.take(INLINE_SLOTS),
             overflow = applicable.drop(INLINE_SLOTS),
         )
+    }
+
+    /**
+     * The menu on a held message: the same actions, grouped by purpose so
+     * the eye finds the group first. Copy, keep, send, look into, and last
+     * the way to select more and Delete. The user's order is for the bar.
+     */
+    private val MENU_GROUPS =
+        listOf(
+            listOf(MessageSelectionAction.COPY_OTP, MessageSelectionAction.COPY, MessageSelectionAction.COPY_PART),
+            listOf(MessageSelectionAction.STAR, MessageSelectionAction.ADD_TO_DUE),
+            listOf(MessageSelectionAction.FORWARD, MessageSelectionAction.SHARE, MessageSelectionAction.SAVE_ATTACHMENT),
+            listOf(MessageSelectionAction.MORE_DETAILS, MessageSelectionAction.ADD_RULE),
+            listOf(MessageSelectionAction.SELECT_ALL, MessageSelectionAction.DELETE),
+        )
+
+    /** [actions] in the menu's groups; a group with nothing to offer is left out. */
+    fun menuGroups(actions: SelectionBarActions): List<List<MessageSelectionAction>> {
+        val offered = actions.inline + actions.overflow
+        return MENU_GROUPS.map { group -> group.filter { it in offered } }.filter { it.isNotEmpty() }
     }
 
     /** The default bar for one selection - what a fresh install shows. */

@@ -145,6 +145,7 @@ import app.clearsms.ui.components.FactTag
 import app.clearsms.ui.components.LinkifiedBodyText
 import app.clearsms.ui.components.LocalMessageTextScale
 import app.clearsms.ui.components.MenuAction
+import app.clearsms.ui.components.MenuGroups
 import app.clearsms.ui.components.MessageComposerBar
 import app.clearsms.ui.components.MessageTextDirection
 import app.clearsms.ui.components.Motion
@@ -500,6 +501,15 @@ fun ConversationScreen(
             }
         ConversationSelectionBar(
             closeMenu = closeMenu,
+            onSelectMore =
+                if (menuOnly) {
+                    {
+                        menuFor = null
+                        menuOnly = false
+                    }
+                } else {
+                    null
+                },
             selection = selection,
             textSelecting = selectionMode.textSelecting,
             textSelectionField = textSelectionField,
@@ -903,14 +913,6 @@ fun ConversationScreen(
                         onMenuDismiss = { menuFor = null },
                         menu = {
                             selectionActions { menuFor = null }
-                            if (menuOnly) {
-                                SelectMoreAction(
-                                    onClick = {
-                                        menuFor = null
-                                        menuOnly = false
-                                    },
-                                )
-                            }
                         },
                         onCopyOtp = copyOtp,
                         selectionActive = selection.active,
@@ -1246,6 +1248,8 @@ private fun ConversationSelectionBar(
     onSaveAttachments: (List<AttachmentEntity>) -> Unit,
     /** Set when the actions are a menu at the finger: closes it. Null draws the bar. */
     closeMenu: (() -> Unit)? = null,
+    /** Stands in the menu for Select all while the message is marked for its menu alone. */
+    onSelectMore: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val actions =
@@ -1351,19 +1355,22 @@ private fun ConversationSelectionBar(
         }
 
     if (closeMenu != null) {
-        (actions.inline + actions.overflow).forEach { action ->
-            // "Select more" stands in for it while one message is marked.
-            if (action == MessageSelectionAction.SELECT_ALL && selection.count == 1) return@forEach
-            val spec = specFor(action)
-            MenuAction(
-                label = spec.label,
-                icon = spec.icon,
-                enabled = spec.enabled,
-                onClick = {
-                    closeMenu()
-                    spec.onClick()
-                },
-            )
+        MenuGroups(ConversationSelectionBarLayout.menuGroups(actions)) { action ->
+            if (action == MessageSelectionAction.SELECT_ALL && onSelectMore != null) {
+                SelectMoreAction(onClick = onSelectMore)
+            } else {
+                val spec = specFor(action)
+                MenuAction(
+                    label = spec.label,
+                    icon = spec.icon,
+                    enabled = spec.enabled,
+                    danger = action == MessageSelectionAction.DELETE,
+                    onClick = {
+                        closeMenu()
+                        spec.onClick()
+                    },
+                )
+            }
         }
         return
     }

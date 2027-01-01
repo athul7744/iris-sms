@@ -60,6 +60,18 @@ object SelectionBarLayout {
             add(SelectionAction.DELETE)
         }
 
+    /**
+     * The menu on a held row, in groups by purpose: the row itself, its
+     * sender, and last the way to select more and Delete. [actions] are the
+     * ones on offer; a group with none of them is left out.
+     */
+    fun menuGroups(actions: List<SelectionAction>): List<List<SelectionAction>> =
+        listOf(
+            listOf(SelectionAction.TOGGLE_READ, SelectionAction.PIN, SelectionAction.UNPIN, SelectionAction.ARCHIVE),
+            listOf(SelectionAction.MUTE, SelectionAction.UNMUTE, SelectionAction.ALWAYS_SORT_AS, SelectionAction.BLOCK),
+            listOf(SelectionAction.SELECT_ALL, SelectionAction.DELETE),
+        ).map { group -> group.filter { it in actions } }.filter { it.isNotEmpty() }
+
     /** The mute menu entry for the selected thread: [SelectionAction.UNMUTE] when it is already muted. */
     fun muteAction(singleThreadMuted: Boolean): SelectionAction = if (singleThreadMuted) SelectionAction.UNMUTE else SelectionAction.MUTE
 

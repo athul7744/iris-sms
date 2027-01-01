@@ -15,6 +15,7 @@
     <string name="action_archive">Archivar</string>
     <string name="ui_action_delete">Eliminar</string>
     <string name="action_mark_read">Marcar como leído</string>
+    <string name="action_mark_unread">Marcar como no leído</string>
     <string name="action_block_sender">Bloquear remitente</string>
     <string name="action_mute_sender">Silenciar notificaciones</string>
     <string name="action_unmute_sender">Reactivar notificaciones</string>
@@ -514,13 +515,13 @@
     <string name="settings_message_sort_order">Ordenar por</string>
     <string name="settings_message_sort_received">Hora de recepción</string>
     <string name="settings_message_sort_sent">Hora de envío, si se conoce</string>
-    <string name="settings_selection_action_order">Menú al mantener pulsado</string>
+    <string name="settings_selection_action_order">Barra de selección</string>
     <string name="settings_direct_call">Llamada directa</string>
     <string name="settings_direct_call_summary">Llama al instante, sin confirmación</string>
     <string name="settings_direct_call_short_summary">Realizar la llamada de inmediato, sin confirmación, en lugar de abrir el marcador</string>
     <string name="settings_direct_call_denied">Permiso de teléfono no concedido, así que Llamada directa sigue desactivada. Las llamadas abren el marcador</string>
     <string name="settings_direct_call_revoked">Llamada directa se desactivó porque se retiró el permiso de teléfono. Las llamadas abren el marcador</string>
-    <string name="selection_action_order_drag_hint">El orden del menú al mantener pulsado un mensaje. Arrastre un tirador para cambiarlo. Con varios seleccionados, los tres primeros van en la barra.</string>
+    <string name="selection_action_order_drag_hint">La barra superior al seleccionar varios mensajes. Arrastre un tirador para cambiar el orden: los tres primeros van en la barra; el resto, en Más opciones.</string>
     <string name="settings_show_transaction_details_summary">Importe, comercio o vencimiento</string>
     <string name="settings_strip_accents">Letras simples</string>
     <string name="settings_strip_accents_summary">Cambia č por c si así ahorras un SMS</string>

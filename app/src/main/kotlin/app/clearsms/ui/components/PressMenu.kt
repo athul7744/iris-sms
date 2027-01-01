@@ -3,10 +3,14 @@ package app.clearsms.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +24,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import app.clearsms.R
 
@@ -66,18 +71,41 @@ fun PressMenuBox(
     }
 }
 
-/** One action of a menu: a picture and its name. */
+/**
+ * The entries of a menu, in groups that each serve one purpose, with a thin
+ * line between two groups. An empty group leaves no line.
+ */
+@Composable
+fun <T> MenuGroups(
+    groups: List<List<T>>,
+    entry: @Composable (T) -> Unit,
+) {
+    groups.filter { it.isNotEmpty() }.forEachIndexed { index, group ->
+        if (index > 0) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+        }
+        group.forEach { entry(it) }
+    }
+}
+
+/** One action of a menu: a picture and its name. [danger] draws it red: what it does cannot be taken for another action. */
 @Composable
 fun MenuAction(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    danger: Boolean = false,
 ) {
+    val red = MaterialTheme.colorScheme.error
     DropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         enabled = enabled,
+        colors = if (danger) MenuDefaults.itemColors(textColor = red, leadingIconColor = red) else MenuDefaults.itemColors(),
         onClick = onClick,
     )
 }

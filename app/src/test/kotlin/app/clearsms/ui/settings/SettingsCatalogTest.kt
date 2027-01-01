@@ -128,7 +128,7 @@ class SettingsCatalogTest {
             .containsExactly(
                 "Details on messages",
                 "Sort by",
-                "Long-press menu",
+                "Selection bar",
                 "Direct call",
                 "Show in shortcuts and sharing",
                 "Signature",
@@ -148,18 +148,18 @@ class SettingsCatalogTest {
             .containsExactly(
                 "Show Inbox tab",
                 "Start screen",
-                "Order",
-                "Shown",
+                "Filter order",
+                "Filters shown",
                 "Unread switch",
                 "Swipe right",
                 "Swipe left",
                 "No-swipe area",
             ).inOrder()
         assertThat(bySection["Money"])
-            .containsExactly("Show Money tab", "Opens on", "Order", "Shown", "Track cash", "Currency")
+            .containsExactly("Show Money tab", "Opens on", "Filter order", "Filters shown", "Track cash", "Currency")
             .inOrder()
         assertThat(bySection["Due"])
-            .containsExactly("Show Due tab", "Order", "Shown")
+            .containsExactly("Show Due tab", "Filter order", "Filters shown")
             .inOrder()
         assertThat(bySection["Sorting rules"])
             .containsExactly("Rules", "Sort messages again")

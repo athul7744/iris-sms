@@ -15,6 +15,7 @@
     <string name="action_archive">Archivieren</string>
     <string name="ui_action_delete">Löschen</string>
     <string name="action_mark_read">Als gelesen markieren</string>
+    <string name="action_mark_unread">Als ungelesen markieren</string>
     <string name="action_block_sender">Absender blockieren</string>
     <string name="action_mute_sender">Benachrichtigungen stummschalten</string>
     <string name="action_unmute_sender">Stummschaltung aufheben</string>
@@ -507,13 +508,13 @@
     <string name="settings_message_sort_order">Sortieren nach</string>
     <string name="settings_message_sort_received">Empfangszeit</string>
     <string name="settings_message_sort_sent">Sendezeit, falls bekannt</string>
-    <string name="settings_selection_action_order">Menü beim Gedrückthalten</string>
+    <string name="settings_selection_action_order">Auswahlleiste</string>
     <string name="settings_direct_call">Direktanruf</string>
     <string name="settings_direct_call_summary">Ruft sofort an, ohne Rückfrage</string>
     <string name="settings_direct_call_short_summary">Sofort anrufen, ohne Rückfrage, statt die Telefon-App zu öffnen</string>
     <string name="settings_direct_call_denied">Telefonberechtigung nicht erteilt, Direktanruf bleibt aus. Anrufe öffnen die Telefon-App</string>
     <string name="settings_direct_call_revoked">Direktanruf wurde ausgeschaltet, weil die Telefonberechtigung entzogen wurde. Anrufe öffnen die Telefon-App</string>
-    <string name="selection_action_order_drag_hint">Die Reihenfolge im Menü, wenn Sie eine Nachricht gedrückt halten. Zum Ändern einen Griff ziehen. Bei mehreren Nachrichten stehen die ersten drei in der Leiste.</string>
+    <string name="selection_action_order_drag_hint">Die Leiste oben, wenn Sie mehrere Nachrichten auswählen. Zum Ändern der Reihenfolge einen Griff ziehen: Die ersten drei stehen in der Leiste, der Rest unter Weitere Optionen.</string>
     <string name="settings_show_transaction_details_summary">Betrag, Geschäft oder Fälligkeit</string>
     <string name="settings_strip_accents">Einfache Buchstaben</string>
     <string name="settings_strip_accents_summary">č durch c ersetzen, wenn das eine SMS spart</string>

@@ -29,7 +29,7 @@ class PartialTextSelectionContractTest {
         assertThat(screen).contains("menuFor = item.id")
         // The menu lists what the bar lists, from the same specs.
         assertThat(screen).contains("selectionActions { menuFor = null }")
-        assertThat(screen).contains("(actions.inline + actions.overflow).forEach")
+        assertThat(screen).contains("MenuGroups(ConversationSelectionBarLayout.menuGroups(actions))")
         // A message marked only for its menu is unmarked when the menu and what it opened are closed.
         assertThat(screen).contains("if (menuOnly && !open) viewModel.exitSelection()")
         assertThat(screen.split("selectableText = true").size - 1).isEqualTo(1)

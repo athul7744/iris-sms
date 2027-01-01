@@ -15,6 +15,7 @@
     <string name="action_archive">संग्रहित करें</string>
     <string name="ui_action_delete">हटाएं</string>
     <string name="action_mark_read">पढ़ा हुआ चिह्नित करें</string>
+    <string name="action_mark_unread">अपठित चिह्नित करें</string>
     <string name="action_block_sender">भेजने वाले को ब्लॉक करें</string>
     <string name="action_mute_sender">सूचनाएं म्यूट करें</string>
     <string name="action_unmute_sender">सूचनाएं अनम्यूट करें</string>
@@ -507,13 +508,13 @@
     <string name="settings_message_sort_order">क्रम</string>
     <string name="settings_message_sort_received">प्राप्ति समय</string>
     <string name="settings_message_sort_sent">भेजने का समय, यदि पता हो</string>
-    <string name="settings_selection_action_order">देर तक दबाने का मेन्यू</string>
+    <string name="settings_selection_action_order">चयन बार</string>
     <string name="settings_direct_call">सीधे कॉल</string>
     <string name="settings_direct_call_summary">बिना पुष्टि के तुरंत कॉल करता है</string>
     <string name="settings_direct_call_short_summary">डायलर खोलने के बजाय, बिना किसी पुष्टि के तुरंत कॉल लगाएं</string>
     <string name="settings_direct_call_denied">फ़ोन अनुमति नहीं मिली, इसलिए सीधे कॉल बंद ही रहेगा। कॉल डायलर में खुलेंगे</string>
     <string name="settings_direct_call_revoked">फ़ोन अनुमति हटा दी गई थी, इसलिए सीधे कॉल बंद कर दिया गया। कॉल डायलर में खुलेंगे</string>
-    <string name="selection_action_order_drag_hint">संदेश को देर तक दबाने पर मेन्यू का क्रम। बदलने के लिए हैंडल खींचें। कई चुने होने पर पहले तीन बार में रहते हैं।</string>
+    <string name="selection_action_order_drag_hint">कई संदेश चुनने पर ऊपर दिखने वाला बार। क्रम बदलने के लिए हैंडल खींचें: पहले तीन बार में रहते हैं, बाकी अधिक विकल्प में।</string>
     <string name="settings_show_transaction_details_summary">राशि, दुकान या देय तारीख</string>
     <string name="settings_strip_accents">सादे अक्षर</string>
     <string name="settings_strip_accents_summary">SMS बचे तो č को c करें</string>

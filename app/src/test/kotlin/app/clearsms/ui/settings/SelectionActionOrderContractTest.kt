@@ -71,7 +71,7 @@ class SelectionActionOrderContractTest {
         assertThat(dialog).contains("text = hint,")
         val strings = DefaultStrings.ui
         assertThat(strings).contains("<string name=\"selection_action_order_drag_hint\">")
-        assertThat(strings).contains("<string name=\"settings_selection_action_order\">Long-press menu</string>")
+        assertThat(strings).contains("<string name=\"settings_selection_action_order\">Selection bar</string>")
     }
 
     @Test

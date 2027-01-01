@@ -223,4 +223,29 @@ class ConversationSelectionBarLayoutTest {
             }
         }
     }
+
+    @Test
+    fun `the menu groups every action by purpose, with Delete last, whatever the bar's order`() {
+        val actions =
+            ConversationSelectionBarLayout.resolve(
+                order = ConversationSelectionBarLayout.defaultOrder.reversed(),
+                singleMessage = true,
+                hasOtp = true,
+                hasAttachment = true,
+            )
+        val groups = ConversationSelectionBarLayout.menuGroups(actions)
+        assertThat(groups.flatten()).containsExactlyElementsIn(MessageSelectionAction.entries)
+        assertThat(groups.first())
+            .containsExactly(MessageSelectionAction.COPY_OTP, MessageSelectionAction.COPY, MessageSelectionAction.COPY_PART)
+            .inOrder()
+        assertThat(groups.last().last()).isEqualTo(MessageSelectionAction.DELETE)
+    }
+
+    @Test
+    fun `the menu for several messages leaves out a group with nothing to offer`() {
+        val actions = ConversationSelectionBarLayout.resolveDefault(singleMessage = false, hasOtp = false, hasAttachment = false)
+        val groups = ConversationSelectionBarLayout.menuGroups(actions)
+        assertThat(groups).hasSize(4)
+        assertThat(groups.flatten()).containsExactlyElementsIn(actions.inline + actions.overflow)
+    }
 }
