@@ -12,6 +12,8 @@ import app.clearsms.domain.model.CurrencyCatalog
 import app.clearsms.domain.model.MoneyFormat
 import app.clearsms.domain.model.ReminderType
 import app.clearsms.domain.parser.DeliveryStep
+import app.clearsms.domain.parser.DueDetails
+import app.clearsms.domain.parser.DueInfo
 import app.clearsms.domain.parser.DueKind
 import app.clearsms.testing.FakeSettingsRepository
 import app.clearsms.ui.finance.MessageLookup
@@ -30,6 +32,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -351,6 +354,16 @@ class AlertsViewModelTest {
 
         assertThat(entries.map { it.reminder.id }).containsExactly(1L, 2L, 3L).inOrder()
         assertThat(entries.map { it.opensDay }).containsExactly(true, true, false).inOrder()
+    }
+
+    @Test
+    fun `within a day, cards follow the clock after those with no time`() {
+        fun at(hour: Int) = DueInfo(DueKind.APPOINTMENT, DueDetails(time = LocalTime.of(hour, 15)))
+        val reminders = listOf(bill(1, 4, 10.0), bill(2, 4, 10.0), bill(3, 4, 10.0), bill(4, 2, 10.0))
+
+        val entries = dueTimeline(reminders, mapOf(1L to at(18), 2L to at(16), 4L to at(20)))
+
+        assertThat(entries.map { it.reminder.id }).containsExactly(4L, 3L, 2L, 1L).inOrder()
     }
 
     @Test

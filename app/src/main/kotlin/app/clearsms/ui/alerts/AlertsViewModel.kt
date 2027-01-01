@@ -65,7 +65,7 @@ data class AlertsUiState(
     // Worked out once, with the state, not on every read.
 
     /** The dated cards, late ones first, then day by day. */
-    val timeline: List<DueEntry> = dueTimeline(overdue + upcoming)
+    val timeline: List<DueEntry> = dueTimeline(overdue + upcoming, info)
 
     /** Still to come, on a day the message did not give. */
     val undated: List<ReminderEntity> = upcoming.filter { it.dueDate == null }
@@ -90,11 +90,15 @@ data class ToPay(
     val by: LocalDate?,
 )
 
-internal fun dueTimeline(reminders: List<ReminderEntity>): List<DueEntry> {
+/** Day by day; within a day, what has no time first and then by the clock. */
+internal fun dueTimeline(
+    reminders: List<ReminderEntity>,
+    info: Map<Long, DueInfo> = emptyMap(),
+): List<DueEntry> {
     var previous: LocalDate? = null
     return reminders
         .mapNotNull { reminder -> reminder.dueDay()?.let { reminder to it } }
-        .sortedBy { (_, day) -> day }
+        .sortedWith(compareBy({ (_, day) -> day }, { (reminder, _) -> info[reminder.id]?.details?.time }))
         .map { (reminder, day) ->
             DueEntry(reminder, day, opensDay = day != previous).also { previous = day }
         }
