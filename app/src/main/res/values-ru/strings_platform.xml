@@ -69,6 +69,8 @@
     <string name="share_only_images">В Iris SMS можно передавать только изображения</string>
     <string name="conversation_mms_failed_dialog_title">Ошибка загрузки</string>
     <string name="conversation_mms_failed_dialog_message">Не удалось загрузить это мультимедийное сообщение. Повторите загрузку или удалите сообщение.</string>
+    <string name="dated_due_tomorrow">%1$s завтра</string>
+    <string name="dated_due_at">%1$s в %2$s</string>
     <string name="bill_due_title">Счёт к оплате завтра</string>
     <string name="bill_due_account">…%1$s</string>
     <string name="bill_due_text">%1$s - платёж нужно внести завтра</string>

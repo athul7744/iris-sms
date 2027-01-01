@@ -26,6 +26,18 @@ class CategoryLabelsTest {
     }
 
     @Test
+    fun `a message is named after the inbox tab it shows under`() {
+        val tabs = listOf(InboxPill.PERSONAL, InboxPill.TRANSACTIONAL, InboxPill.PROMOTIONAL, InboxPill.SPAM)
+        for (category in Category.entries - Category.OTP) {
+            for ((sender, fromPhone) in listOf("VM-SAMPLE" to false, "+910000000000" to true)) {
+                val tab = tabs.single { it.shows(category, fromPhone) }
+                assertThat(category.labelRes(sender)).isEqualTo(tab.labelRes())
+            }
+        }
+        assertThat(Category.OTP.labelRes("VM-SAMPLE")).isEqualTo(R.string.category_otp)
+    }
+
+    @Test
     fun `every sub-category has its own label resource`() {
         val ids = SubCategory.entries.map { it.labelRes() }
         assertThat(ids).containsNoDuplicates()
@@ -39,7 +51,8 @@ class CategoryLabelsTest {
         assertThat(InboxPill.TRANSACTIONAL.labelRes()).isEqualTo(R.string.inbox_pill_transactional)
         assertThat(InboxPill.PROMOTIONAL.labelRes()).isEqualTo(R.string.inbox_pill_offers)
         val groups = setOf(InboxPill.PERSONAL, InboxPill.TRANSACTIONAL, InboxPill.PROMOTIONAL)
-        for (pill in InboxPill.entries - groups) {
+        assertThat(InboxPill.IMPORTANT.labelRes()).isEqualTo(R.string.category_important)
+        for (pill in InboxPill.entries - groups - InboxPill.IMPORTANT) {
             assertThat(pill.labelRes()).isEqualTo(pill.category!!.labelRes())
         }
     }

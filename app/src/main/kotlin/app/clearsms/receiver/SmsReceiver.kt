@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import app.clearsms.data.db.MessageDao
+import app.clearsms.data.repository.CardDueSettler
 import app.clearsms.data.repository.MessageRepository
 import app.clearsms.di.ApplicationScope
 import app.clearsms.diagnostics.Diag
@@ -49,6 +50,9 @@ class SmsReceiver : BroadcastReceiver() {
 
     @Inject
     lateinit var reminderAlarmScheduler: ReminderAlarmScheduler
+
+    @Inject
+    lateinit var cardDueSettler: CardDueSettler
 
     @Inject
     @ApplicationScope
@@ -158,6 +162,7 @@ class SmsReceiver : BroadcastReceiver() {
         // arrived) and notifies it; notifying here too would double-post.
         if (ingest.duplicate) return
         incomingMessageRouter.route(entity)
+        cardDueSettler.onMessage(entity.body)
     }
 
     /**

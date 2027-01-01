@@ -24,7 +24,7 @@ class CategoryTagSurfacesTest {
         // badge itself must never be - and the inbox-only visibility flag
         // may not leak in.
         val lines = search.lines()
-        val badgeIndex = lines.indexOfFirst { "CategoryBadge(category = message.category)" in it }
+        val badgeIndex = lines.indexOfFirst { "CategoryBadge(category = message.category, sender = message.sender)" in it }
         assertThat(badgeIndex).isAtLeast(1)
         assertThat(lines[badgeIndex - 1].trim()).doesNotContain("if ")
         assertThat(search).doesNotContain("showsCategoryTags")
@@ -34,7 +34,7 @@ class CategoryTagSurfacesTest {
     fun `archived rows always carry the category tag`() {
         assertThat(source("ui/inbox/ArchivedScreen.kt")).contains("StoredRow(")
         val archived = source("ui/inbox/StoredRow.kt")
-        assertThat(archived).contains("CategoryBadge(category = message.category)")
+        assertThat(archived).contains("CategoryBadge(category = message.category, sender = message.sender)")
         // Archived has no category pills, so nothing may gate its badge.
         assertThat(archived).doesNotContain("showsCategoryTags")
     }

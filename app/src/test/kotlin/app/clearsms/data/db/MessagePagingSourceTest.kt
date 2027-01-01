@@ -203,7 +203,7 @@ class MessagePagingSourceTest {
             )
 
             val results =
-                load(dao.pagingSearch(match = "body*", category = null, cutoffMs = null), loadSize = 10)
+                load(dao.pagingSearch(match = "body*", pill = null, cutoffMs = null), loadSize = 10)
 
             assertThat(results.map { it.id }).isEqualTo(listOf(2L, 1L))
         }

@@ -28,6 +28,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE rawSmsId = :rawSmsId LIMIT 1")
     suspend fun findByRawSmsId(rawSmsId: Long): ReminderEntity?
 
+    @Query("SELECT * FROM reminders WHERE id = :id")
+    suspend fun getById(id: Long): ReminderEntity?
+
     @Query("SELECT * FROM reminders ORDER BY id ASC")
     suspend fun getAll(): List<ReminderEntity>
 

@@ -14,11 +14,16 @@ import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.NotificationAction
 import app.clearsms.domain.model.OtpDisplaySize
 import app.clearsms.domain.model.SubCategory
+import app.clearsms.domain.model.TimeFormat
+import app.clearsms.domain.parser.DueDetails
+import app.clearsms.domain.parser.DueInfo
+import app.clearsms.domain.parser.DueKind
 import app.clearsms.testing.FakeSettingsRepository
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.LocalTime
 
 /**
  * Settings > Privacy > Hide message text in notifications (GitHub #192):
@@ -160,6 +165,22 @@ class HiddenNotificationTextTest {
         assertThat(allText(hidden)).doesNotContain("Synthetic Bank")
         val shown = reminders.build(1L, "Synthetic Bank", "4242", 1234.0)
         assertThat(allText(shown)).contains("Synthetic Bank")
+    }
+
+    @Test
+    fun `a dated reminder says what and when, and only what while the text is hidden`() {
+        val reminders = ReminderNotifier(context, NotificationSectionGate(FakeSettingsRepository()))
+        val visit = DueInfo(DueKind.APPOINTMENT, DueDetails(time = LocalTime.of(14, 15), place = "Sample Clinic"))
+
+        fun title(notification: Notification) = notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString()
+        val shown = reminders.buildDated(1L, visit, TimeFormat.HOUR_24)
+        assertThat(title(shown)).isEqualTo("Appointment at 14:15")
+        assertThat(allText(shown)).contains("Sample Clinic")
+        assertThat(title(reminders.buildDated(1L, visit, TimeFormat.HOUR_12))).isEqualTo("Appointment at 2:15 pm")
+        assertThat(title(reminders.buildDated(1L, DueInfo(DueKind.DELIVERY)))).isEqualTo("Delivery tomorrow")
+        val hidden = reminders.buildDated(1L, visit, TimeFormat.HOUR_24, hideDetails = true)
+        assertThat(title(hidden)).isEqualTo("Appointment")
+        assertThat(allText(hidden)).doesNotContain("Sample Clinic")
     }
 
     @Test

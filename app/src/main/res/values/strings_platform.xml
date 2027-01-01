@@ -85,6 +85,9 @@
 
 
     <!-- Bill reminders -->
+    <!-- Reminder titles: what it is, then when. Appointment at 10:15, Delivery tomorrow. -->
+    <string name="dated_due_tomorrow">%1$s tomorrow</string>
+    <string name="dated_due_at">%1$s at %2$s</string>
     <string name="bill_due_title">Bill due tomorrow</string>
     <string name="bill_due_account">ending %1$s</string>
     <string name="bill_due_text">%1$s payment is due tomorrow</string>

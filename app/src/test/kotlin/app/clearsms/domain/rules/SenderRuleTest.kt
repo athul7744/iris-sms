@@ -39,27 +39,15 @@ class SenderRuleTest {
     }
 
     @Test
-    fun `categories offered are exactly the app's primary categories`() {
-        assertThat(SenderRule.CATEGORIES.map { RuleEngine.categoryOf(it) })
-            .containsExactlyElementsIn(Category.entries)
-    }
-
-    @Test
-    fun `the category list is derived from the enum, so a new category appears without editing the rule`() {
-        // Same entries, same order as the enum: this is what makes SPAM (and
-        // whatever comes next) reach SenderRuleDialog's chips automatically.
-        assertThat(SenderRule.CATEGORIES).containsExactlyElementsIn(Category.entries.map { it.name.lowercase() }).inOrder()
-        assertThat(SenderRule.CATEGORIES).contains("spam")
-        // And every key the list emits reads back as the SAME enum entry - a
-        // category whose key fell through to the UNKNOWN default would be
-        // offered but silently mis-filed.
+    fun `a sender can be sorted into each inbox tab, in tab order`() {
+        val offered = SenderRule.CATEGORIES.map { RuleEngine.categoryOf(it) }
+        assertThat(offered)
+            .containsExactly(Category.PERSONAL, Category.IMPORTANT, Category.PROMOTIONAL, Category.SPAM)
+            .inOrder()
+        // A key that fell through to UNKNOWN would be offered but mis-filed.
         for (category in Category.entries) {
             assertThat(RuleEngine.categoryOf(category.name.lowercase())).isEqualTo(category)
         }
-        // Source contract: no hand-maintained literal list to forget.
-        val source = File("src/main/kotlin/app/clearsms/domain/rules/SenderRule.kt").readText()
-        assertThat(source).contains("Category.entries.map { it.name.lowercase() }")
-        assertThat(source).doesNotContain("listOf(\"important\"")
     }
 
     @Test
@@ -137,7 +125,7 @@ class SenderRuleTest {
 
     @Test
     fun `isSenderOnly recognises the shape this object builds and nothing richer`() {
-        val plain = SenderRule.definition("VM-HDFCBK", "otp", id = "user_a")
+        val plain = SenderRule.definition("VM-HDFCBK", "important", id = "user_a")
         assertThat(SenderRule.isSenderOnly(plain)).isTrue()
         val withBody = plain.copy(match = plain.match.copy(bodyPattern = "OTP is (\\d{6})"))
         assertThat(SenderRule.isSenderOnly(withBody)).isFalse()

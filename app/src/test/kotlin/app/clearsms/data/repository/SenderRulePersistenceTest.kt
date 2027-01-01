@@ -100,7 +100,7 @@ class SenderRulePersistenceTest {
     @Test
     fun `deleting the sender rule from the rule manager path removes it like any user rule`() =
         runBlocking {
-            val rule = SenderRule.definition("VM-HDFCBK", "otp", id = "user_gone")
+            val rule = SenderRule.definition("VM-HDFCBK", "personal", id = "user_gone")
             repository.addUserRule(rule)
             repository.deleteRule(rule.id)
             assertThat(db.ruleDao().getBySource(RuleSources.USER)).isEmpty()

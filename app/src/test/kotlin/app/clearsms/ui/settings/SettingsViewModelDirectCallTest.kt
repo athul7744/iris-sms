@@ -116,7 +116,7 @@ class SettingsViewModelDirectCallTest {
                     ),
                 workManager = WorkManager.getInstance(context),
                 balanceVisibility = BalanceVisibility(),
-                reminderAlarmScheduler = ReminderAlarmScheduler(context, db.reminderDao(), settings),
+                reminderAlarmScheduler = ReminderAlarmScheduler(context, db.reminderDao(), settings, { null }),
                 archivingReconciler = ArchivingReconciler(settings, messages, scope),
                 ioDispatcher = dispatcher,
             )

@@ -52,6 +52,8 @@ class ReminderSchedulingGateTest {
 
             override suspend fun findByRawSmsId(rawSmsId: Long): ReminderEntity? = upcoming.value.firstOrNull { it.rawSmsId == rawSmsId }
 
+            override suspend fun getById(id: Long): ReminderEntity? = upcoming.value.firstOrNull { it.id == id }
+
             override suspend fun getAll(): List<ReminderEntity> = upcoming.value
 
             override suspend fun insert(reminder: ReminderEntity): Long = reminder.id
@@ -70,7 +72,7 @@ class ReminderSchedulingGateTest {
             override suspend fun deleteAll() = Unit
         }
 
-    private val scheduler = ReminderAlarmScheduler(context, dao, settings)
+    private val scheduler = ReminderAlarmScheduler(context, dao, settings, { null })
 
     private fun scheduledAlarmCount(): Int = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.size
 

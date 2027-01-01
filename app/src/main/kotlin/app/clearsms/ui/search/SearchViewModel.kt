@@ -17,7 +17,7 @@ import app.clearsms.data.repository.SenderMatchReason
 import app.clearsms.data.repository.SenderQueryResolver
 import app.clearsms.di.IoDispatcher
 import app.clearsms.domain.categorizer.SenderIdLookup
-import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.sms.ContactsSource
 import app.clearsms.ui.components.BrandGlyph
 import app.clearsms.ui.components.SenderDisplay
@@ -70,7 +70,8 @@ data class SearchResultItem(
  * so a keystroke never waits on result mapping before echoing in the field.
  */
 data class SearchUiState(
-    val category: Category? = null,
+    /** The inbox tab the results are narrowed to. */
+    val pill: InboxPill? = null,
     val dateFilter: DateFilter = DateFilter.ANY,
     /** True once the (debounced) query is long enough to run. */
     val searched: Boolean = false,
@@ -101,7 +102,7 @@ class SearchViewModel
         private val queryState = MutableStateFlow("")
         val query: StateFlow<String> = queryState.asStateFlow()
 
-        private val category = MutableStateFlow<Category?>(null)
+        private val pill = MutableStateFlow<InboxPill?>(null)
         private val dateFilter = MutableStateFlow(DateFilter.ANY)
 
         /** Sender → display cache so paged rows never repeat provider lookups. */
@@ -123,7 +124,7 @@ class SearchViewModel
 
         private data class Request(
             val query: String,
-            val category: Category?,
+            val pill: InboxPill?,
             val cutoffMs: Long?,
         )
 
@@ -137,9 +138,9 @@ class SearchViewModel
         val pagedResults: Flow<PagingData<SearchResultItem>> =
             combine(
                 queryState.map { it.trim() }.debounce(DEBOUNCE_MS).distinctUntilChanged(),
-                category,
+                pill,
                 dateFilter,
-            ) { text, cat, date -> Request(text, cat, cutoffMs(date)) }
+            ) { text, tab, date -> Request(text, tab, cutoffMs(date)) }
                 .distinctUntilChanged()
                 .flatMapLatest { request ->
                     if (!SearchQueryFormat.isSearchable(request.query)) {
@@ -175,7 +176,7 @@ class SearchViewModel
                             pagingSourceFactory = {
                                 messageRepository.pagedSearch(
                                     request.query,
-                                    request.category,
+                                    request.pill,
                                     request.cutoffMs,
                                     matches.addresses,
                                 )
@@ -187,10 +188,10 @@ class SearchViewModel
                 .cachedIn(viewModelScope)
 
         val uiState: StateFlow<SearchUiState> =
-            combine(queryState, category, dateFilter, settings.showRichAvatars) { text, cat, date, richAvatars ->
+            combine(queryState, pill, dateFilter, settings.showRichAvatars) { text, tab, date, richAvatars ->
                 val trimmed = text.trim()
                 SearchUiState(
-                    category = cat,
+                    pill = tab,
                     dateFilter = date,
                     searched = SearchQueryFormat.isSearchable(trimmed),
                     belowMinLength = trimmed.isNotEmpty() && !SearchQueryFormat.isSearchable(trimmed),
@@ -202,8 +203,8 @@ class SearchViewModel
             queryState.value = value
         }
 
-        fun toggleCategory(value: Category) {
-            category.value = if (category.value == value) null else value
+        fun togglePill(value: InboxPill) {
+            pill.value = if (pill.value == value) null else value
         }
 
         fun setDateFilter(value: DateFilter) {

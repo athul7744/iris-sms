@@ -23,15 +23,12 @@ object SenderRule {
     const val USER_BAND_PRIORITY = 1001
 
     /**
-     * Categories a sender rule can assign - the rule-action key of every
-     * primary [Category], in enum order. Derived, not listed: a category
-     * added to the enum (SPAM was) shows up in the chips of
-     * [app.clearsms.ui.rules.SenderRuleDialog] without anyone touching this
-     * file. The key is the lower-cased enum name, which is what
-     * [app.clearsms.data.rules.RuleEngine.categoryOf] reads back
-     * (`SenderRuleTest` pins the round trip for every entry).
+     * The categories a sender can be sorted as, in the order of the inbox
+     * tabs they land in: People, Updates, Offers, Spam. A code is a kind of
+     * message, not a kind of sender, and nobody files a sender as unknown.
      */
-    val CATEGORIES: List<String> = Category.entries.map { it.name.lowercase() }
+    val CATEGORIES: List<String> =
+        listOf(Category.PERSONAL, Category.IMPORTANT, Category.PROMOTIONAL, Category.SPAM).map { it.name.lowercase() }
 
     /**
      * The sender core the rule is about: TRAI route prefix/suffix stripped

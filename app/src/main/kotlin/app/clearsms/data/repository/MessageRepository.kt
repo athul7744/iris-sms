@@ -127,13 +127,13 @@ interface MessageRepository {
     fun search(query: String): Flow<List<MessageEntity>>
 
     /**
-     * Paged full-text search with the category / date filters composed into
+     * Paged full-text search with the tab / date filters composed into
      * the SQL. [query] is raw user input - sanitized here; an unsearchable
      * query yields an empty page source.
      */
     fun pagedSearch(
         query: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
     ): PagingSource<Int, MessageEntity>
 
@@ -145,10 +145,10 @@ interface MessageRepository {
      */
     fun pagedSearch(
         query: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
         senderAddresses: List<String>,
-    ): PagingSource<Int, MessageEntity> = pagedSearch(query, category, cutoffMs)
+    ): PagingSource<Int, MessageEntity> = pagedSearch(query, pill, cutoffMs)
 
     /** Every distinct sender address in the live corpus (search-by-name join). */
     suspend fun distinctSenders(): List<String> = emptyList()

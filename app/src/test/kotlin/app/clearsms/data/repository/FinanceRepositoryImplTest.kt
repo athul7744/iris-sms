@@ -2,6 +2,7 @@ package app.clearsms.data.repository
 
 import app.clearsms.data.db.AccountDao
 import app.clearsms.data.db.AccountEntity
+import app.clearsms.data.db.CreditMessage
 import app.clearsms.data.db.ReminderDao
 import app.clearsms.data.db.ReminderEntity
 import app.clearsms.data.db.TransactionDao
@@ -284,6 +285,8 @@ private class FakeTransactionDao(
 
     override suspend fun update(transaction: TransactionEntity) = Unit
 
+    override suspend fun creditsSince(sinceMs: Long): List<CreditMessage> = emptyList()
+
     override suspend fun getAll(): List<TransactionEntity> = transactions
 
     override suspend fun insert(transaction: TransactionEntity): Long = transaction.id
@@ -343,6 +346,8 @@ private class FakeReminderDao(
         flowOf(rows.filter { it.dismissedAt == null && it.dueDate != null && it.dueDate!! >= nowMs })
 
     override suspend fun findByRawSmsId(rawSmsId: Long): ReminderEntity? = rows.find { it.rawSmsId == rawSmsId }
+
+    override suspend fun getById(id: Long): ReminderEntity? = rows.firstOrNull { it.id == id }
 
     override suspend fun getAll(): List<ReminderEntity> = rows.toList()
 

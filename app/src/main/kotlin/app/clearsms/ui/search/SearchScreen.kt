@@ -40,7 +40,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import app.clearsms.R
 import app.clearsms.data.repository.SearchQueryFormat
-import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.mms.MmsSnippet
 import app.clearsms.ui.common.RelativeTime
 import app.clearsms.ui.common.rememberRelativeTimeStrings
@@ -52,6 +52,7 @@ import app.clearsms.ui.components.PagedRowPlaceholder
 import app.clearsms.ui.components.SearchField
 import app.clearsms.ui.components.SenderAvatar
 import app.clearsms.ui.components.awaitingFirstPage
+import app.clearsms.ui.components.defaultLabel
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.movingItem
 import app.clearsms.ui.components.previewText
@@ -100,11 +101,11 @@ fun SearchScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(Category.entries.toList(), key = { it.name }) { cat ->
+                    items(InboxPill.SEARCHABLE, key = { it.name }) { pill ->
                         FilterPill(
-                            selected = state.category == cat,
-                            onClick = { viewModel.toggleCategory(cat) },
-                            label = cat.displayName(),
+                            selected = state.pill == pill,
+                            onClick = { viewModel.togglePill(pill) },
+                            label = pill.defaultLabel(),
                         )
                     }
                 }
@@ -247,7 +248,7 @@ private fun SearchRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CategoryBadge(category = message.category)
+                CategoryBadge(category = message.category, sender = message.sender)
                 if (item.matchedOnSenderOnly) {
                     // The body says nothing about the query - say out
                     // loud that the sender matched, so the row never

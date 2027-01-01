@@ -81,7 +81,7 @@ internal fun StoredRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CategoryBadge(category = message.category)
+                CategoryBadge(category = message.category, sender = message.sender)
                 Text(
                     text = item.timeLabel,
                     style = MaterialTheme.typography.labelMedium,

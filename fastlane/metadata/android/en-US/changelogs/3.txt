@@ -1,0 +1,7 @@
+- Reminders an hour before an appointment, a ticket or a booking, when the message gives the time
+- Due now finds passport visits, interviews and slots, and tickets from senders filed under Offers
+- A credit card bill closes by itself when the payment message arrives
+- Change category offers People, Updates, Offers and Spam, and Search and the tags use the same names
+- UPI payments to people and small shops count as spending
+- Logos for Swiggy, Zomato, Uber, Netflix, BookMyShow and 20 more
+- The Undo bar is solid and easy to read

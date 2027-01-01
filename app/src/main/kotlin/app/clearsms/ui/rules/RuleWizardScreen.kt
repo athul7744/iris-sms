@@ -79,7 +79,7 @@ import app.clearsms.ui.theme.PillLabel
  * `subCategoryOf`). Never shown: each chip's label is the id's category
  * resolved to its string resource, see `CategoryLabels.kt`.
  */
-private val CATEGORY_OPTIONS = listOf("important", "promotional", "personal", "otp", "unknown", "spam")
+private val CATEGORY_OPTIONS = listOf("personal", "important", "promotional", "otp", "spam", "unknown")
 private val SUB_CATEGORY_OPTIONS =
     listOf(
         "transaction",

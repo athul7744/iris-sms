@@ -415,7 +415,7 @@ class UndoManagerTest {
 
         override fun pagedSearch(
             query: String,
-            category: Category?,
+            pill: InboxPill?,
             cutoffMs: Long?,
         ): PagingSource<Int, MessageEntity> = error("unused")
 

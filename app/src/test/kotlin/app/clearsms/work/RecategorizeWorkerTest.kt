@@ -134,7 +134,7 @@ class RecategorizeWorkerTest {
 
             override fun pagedSearch(
                 query: String,
-                category: Category?,
+                pill: InboxPill?,
                 cutoffMs: Long?,
             ): PagingSource<Int, MessageEntity> = throw UnsupportedOperationException()
 
@@ -231,7 +231,8 @@ class RecategorizeWorkerTest {
                             appContext: Context,
                             workerClassName: String,
                             workerParameters: WorkerParameters,
-                        ): ListenableWorker = RecategorizeWorker(appContext, workerParameters, fakeRepository, fakeSettings, checkpoints)
+                        ): ListenableWorker =
+                            RecategorizeWorker(appContext, workerParameters, fakeRepository, fakeSettings, checkpoints, DueUpkeep {})
                     },
                 ).build()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
@@ -320,7 +321,8 @@ class RecategorizeWorkerTest {
                             appContext: Context,
                             workerClassName: String,
                             workerParameters: WorkerParameters,
-                        ): ListenableWorker = RecategorizeWorker(appContext, workerParameters, fakeRepository, fakeSettings, checkpoints)
+                        ): ListenableWorker =
+                            RecategorizeWorker(appContext, workerParameters, fakeRepository, fakeSettings, checkpoints, DueUpkeep {})
                     },
                 ).build()
         return runBlocking { worker.doWork() }

@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.clearsms.R
+import app.clearsms.data.repository.SenderNormalizer
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.SubCategory
@@ -24,16 +25,28 @@ import app.clearsms.domain.model.SubCategory
  * never shown to the user.
  */
 
-/** The string resource naming a primary category - the one place its label lives. */
+/** The string resource naming a primary category: the name of the inbox tab it is under. */
 @StringRes
 fun Category.labelRes(): Int =
     when (this) {
-        Category.IMPORTANT -> R.string.category_important
+        Category.IMPORTANT -> R.string.inbox_pill_transactional
         Category.PROMOTIONAL -> R.string.inbox_pill_offers
         Category.PERSONAL -> R.string.inbox_pill_people
         Category.UNKNOWN -> R.string.category_unknown
         Category.OTP -> R.string.category_otp
         Category.SPAM -> R.string.category_spam
+    }
+
+/**
+ * The label of a message in this category from [sender]. A message no rule
+ * could place goes by its sender, as in the inbox (see [InboxPill.shows]).
+ */
+@StringRes
+fun Category.labelRes(sender: String): Int =
+    when {
+        this != Category.UNKNOWN -> labelRes()
+        SenderNormalizer.isPhoneNumber(sender) -> Category.PERSONAL.labelRes()
+        else -> Category.IMPORTANT.labelRes()
     }
 
 /** Human-readable label for a primary category, in the app's language. */
@@ -70,8 +83,8 @@ fun SubCategory.displayName(): String = stringResource(labelRes())
 
 /**
  * Built-in label of an Inbox pill. The three groups have names of their own;
- * any other pill reuses its category's label, so the two agree by
- * construction.
+ * any other pill reuses its category's label, except Important, which
+ * is one part of Updates.
  */
 @StringRes
 fun InboxPill.labelRes(): Int =
@@ -80,7 +93,7 @@ fun InboxPill.labelRes(): Int =
         InboxPill.TRANSACTIONAL -> R.string.inbox_pill_transactional
         InboxPill.PROMOTIONAL -> R.string.inbox_pill_offers
         InboxPill.SPAM -> Category.SPAM.labelRes()
-        InboxPill.IMPORTANT -> Category.IMPORTANT.labelRes()
+        InboxPill.IMPORTANT -> R.string.category_important
         InboxPill.OTP -> Category.OTP.labelRes()
         InboxPill.UNKNOWN -> Category.UNKNOWN.labelRes()
     }

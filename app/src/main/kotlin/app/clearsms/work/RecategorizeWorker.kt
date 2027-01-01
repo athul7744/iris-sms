@@ -69,6 +69,7 @@ class RecategorizeWorker
         private val messageRepository: MessageRepository,
         private val settings: SettingsRepository,
         private val checkpoints: RecategorizeCheckpointPrefs,
+        private val dueUpkeep: DueUpkeep,
     ) : CoroutineWorker(appContext, params) {
         override suspend fun doWork(): Result {
             Channels.ensureCreated(applicationContext)
@@ -87,6 +88,7 @@ class RecategorizeWorker
                         )
                         postProgressNotification(manager, processed, total)
                     }
+                dueUpkeep.refresh()
                 // Both trigger paths (manual tap AND the automatic
                 // post-update run) record the version as fully sorted, so
                 // the auto re-sort never re-fires for a version whose full

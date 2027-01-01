@@ -154,7 +154,7 @@ class TransactionParser(
                 REFERENCE_REGEX.find(effectiveBody)?.let { match ->
                     match.groupValues[1].ifEmpty { match.groupValues[2] }.ifEmpty { null }
                 },
-            merchantCategory = categorize(title, effectiveBody),
+            merchantCategory = categorize(title, effectiveBody, type),
             accountType = detectAccountType(effectiveBody),
         )
     }
@@ -733,13 +733,17 @@ class TransactionParser(
     private fun categorize(
         merchant: String?,
         body: String,
+        type: TransactionType,
     ): MerchantCategory {
         val haystack = "${merchant.orEmpty()} $body".lowercase()
         for ((regex, category) in ParserTables.merchantCategories) {
             if (regex.containsMatchIn(haystack)) return category
         }
         val looksLikeP2p = merchant?.contains('@') == true || Regex("(?i)\\b(?:upi|vpa)\\b").containsMatchIn(body)
-        return if (looksLikeP2p) MerchantCategory.TRANSFER else MerchantCategory.OTHER
+        // Money sent over UPI to someone no list knows is spending: rent, a
+        // small shop. Only a card bill or the user's own account is not.
+        val movesMoney = type == TransactionType.CREDIT || OWN_MONEY_REGEX.containsMatchIn(body)
+        return if (looksLikeP2p && movesMoney) MerchantCategory.TRANSFER else MerchantCategory.OTHER
     }
 
     /** Reads a captured figure under [currency]'s separator convention (see [AmountParser]). */
@@ -772,6 +776,8 @@ class TransactionParser(
     ): Figure? = Figure.of(raw, CurrencyCatalog.of(CurrencyDetector.detect(markedSpan, context)))
 
     private companion object {
+        val OWN_MONEY_REGEX = Regex("(?i)\\bcred\\b|cred\\.club|\\bcredit\\s*card\\b|\\bself\\b|\\bown\\s+(?:a/?c|account)\\b")
+
         val AMOUNT_REGEX = Regex("(?i)(?:INR|Rs\\.?|\\u20b9)\\s*([\\d,]+(?:\\.\\d{1,2})?)")
 
         /**

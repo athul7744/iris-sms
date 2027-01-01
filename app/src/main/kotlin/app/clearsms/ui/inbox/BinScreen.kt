@@ -188,7 +188,7 @@ fun BinScreen(
                 // or delete decision, and a stray tap opening a link (in what
                 // may well be a blocked sender's message) would be a surprise.
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    CategoryBadge(category = message.category)
+                    CategoryBadge(category = message.category, sender = message.sender)
                     Spacer(Modifier.height(8.dp))
                     // A picture message with no text still says what it is.
                     MmsSnippet.overrideRes(message)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }

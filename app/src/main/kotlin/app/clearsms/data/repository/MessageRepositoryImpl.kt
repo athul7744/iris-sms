@@ -47,6 +47,8 @@ import app.clearsms.domain.model.transactionType
 import app.clearsms.domain.parser.BalanceStatement
 import app.clearsms.domain.parser.BookingParser
 import app.clearsms.domain.parser.DeliveryParser
+import app.clearsms.domain.parser.DueKind
+import app.clearsms.domain.parser.DueReader
 import app.clearsms.domain.parser.OtpParser
 import app.clearsms.domain.parser.ReminderParser
 import app.clearsms.domain.parser.ReminderTypeClassifier
@@ -236,27 +238,27 @@ class MessageRepositoryImpl(
 
     override fun pagedSearch(
         query: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
     ): PagingSource<Int, MessageEntity> =
         when (val match = SearchQueryFormat.toFtsMatch(query)) {
             null -> EmptyPagingSource()
-            else -> messageDao.pagingSearch(match, category, cutoffMs)
+            else -> messageDao.pagingSearch(match, pill, cutoffMs)
         }
 
     override fun pagedSearch(
         query: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
         senderAddresses: List<String>,
     ): PagingSource<Int, MessageEntity> {
-        if (senderAddresses.isEmpty()) return pagedSearch(query, category, cutoffMs)
+        if (senderAddresses.isEmpty()) return pagedSearch(query, pill, cutoffMs)
         return when (val match = SearchQueryFormat.toFtsMatch(query)) {
             // Addresses are resolved from the same tokens the MATCH is built
             // from, so a tokenless query never carries addresses in practice.
             null -> EmptyPagingSource()
 
-            else -> messageDao.pagingSearchWithSenders(match, senderAddresses, category, cutoffMs)
+            else -> messageDao.pagingSearchWithSenders(match, senderAddresses, pill, cutoffMs)
         }
     }
 
@@ -1082,7 +1084,8 @@ class MessageRepositoryImpl(
                 // card limits) are upserted rather than deleted, and a
                 // reminder's dismissal flag is preserved - a re-sort must never
                 // resurrect a dismissed alert.
-                val previousDismissedAt = reminderDao.findByRawSmsId(message.id)?.dismissedAt
+                // It keeps its id too, which its alarm is set under.
+                val previousReminder = reminderDao.findByRawSmsId(message.id)
                 reminderDao.deleteByRawSmsId(message.id)
                 val previousNote = transactionDao.findByRawSmsId(message.id)?.note
                 transactionDao.deleteByRawSmsId(message.id)
@@ -1091,7 +1094,8 @@ class MessageRepositoryImpl(
                     message.timestamp,
                     enriched,
                     preservedNote = previousNote,
-                    preservedDismissedAt = previousDismissedAt,
+                    preservedDismissedAt = previousReminder?.dismissedAt,
+                    preservedReminderId = previousReminder?.id ?: 0L,
                     touchedAccounts = touchedAccounts,
                 )
             }
@@ -1522,8 +1526,10 @@ class MessageRepositoryImpl(
 
         val parsedReminder = if (delivery == null) reminderParser.parse(sender, evalBody, messageDate) else null
 
-        // Tickets and appointments no rule knows. Never from an offer, a
-        // code or spam, and never beside a payment or a parcel.
+        // Tickets and appointments no rule knows, whatever group the message
+        // was sorted into: the sender list calls most firms promotional, and
+        // the parser turns offers away itself. Never from a code or spam, and
+        // never beside a payment or a parcel.
         fun booking() =
             if (delivery == null && transaction == null && result.category !in NEVER_BOOKINGS) {
                 bookingParser.parse(sender, evalBody, messageDate)
@@ -1645,8 +1651,22 @@ class MessageRepositoryImpl(
             merged.remove("type")
         }
 
+        // A ticket or an appointment is an update, not an offer, unless the
+        // user said otherwise about its sender.
+        val filed =
+            if (result.category == Category.PROMOTIONAL && reminder?.type == ReminderType.TRAVEL &&
+                userRules.none { it.id == result.matchedRuleId }
+            ) {
+                val appointment = DueReader.readLabel(reminder.label).kind == DueKind.APPOINTMENT
+                result.copy(
+                    category = Category.IMPORTANT,
+                    subCategory = if (appointment) SubCategory.APPOINTMENT else SubCategory.TRAVEL,
+                )
+            } else {
+                result
+            }
         return Enriched(
-            result = result,
+            result = filed,
             extracted = merged,
             otpCode = otpCode,
             transaction = transaction,
@@ -1671,6 +1691,7 @@ class MessageRepositoryImpl(
          * message: a re-sort refresh must not resurrect a dismissed alert.
          */
         preservedDismissedAt: Long? = null,
+        preservedReminderId: Long = 0L,
         /**
          * Collector for the ids of every account this derivation touched -
          * a transaction attached, a balance/limit upserted, a digit-less
@@ -1791,6 +1812,7 @@ class MessageRepositoryImpl(
         enriched.reminder?.let { reminder ->
             reminderDao.insert(
                 ReminderEntity(
+                    id = preservedReminderId,
                     type = reminder.type,
                     dueDate = reminder.dueDate?.toEpochMs(),
                     totalDue = reminder.totalDue,
@@ -1814,6 +1836,7 @@ class MessageRepositoryImpl(
                     .toLocalDate()
             reminderDao.insert(
                 ReminderEntity(
+                    id = if (enriched.reminder == null) preservedReminderId else 0L,
                     type = ReminderType.DELIVERY,
                     // Null for a dispatch notice with no stated arrival: the
                     // card shows as an undated upcoming delivery.
@@ -2444,7 +2467,7 @@ class MessageRepositoryImpl(
         /** Room table name the rules observer watches (see ensureRulesObserver). */
         private const val RULES_TABLE = "rules"
 
-        private val NEVER_BOOKINGS = setOf(Category.PROMOTIONAL, Category.SPAM, Category.OTP)
+        private val NEVER_BOOKINGS = setOf(Category.SPAM, Category.OTP)
 
         /**
          * Sub-categories whose rule extracts may derive a transaction on

@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.clearsms.domain.model.Category
@@ -17,10 +18,11 @@ import app.clearsms.ui.theme.ClearSmsTheme
 @Composable
 fun CategoryBadge(
     category: Category,
+    sender: String,
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = category.displayName(),
+        text = stringResource(category.labelRes(sender)),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
@@ -35,6 +37,6 @@ fun CategoryBadge(
 @Composable
 private fun CategoryBadgePreview() {
     ClearSmsTheme {
-        CategoryBadge(category = Category.IMPORTANT)
+        CategoryBadge(category = Category.IMPORTANT, sender = "VM-SAMPLE")
     }
 }

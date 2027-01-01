@@ -135,7 +135,7 @@ class InboxPagerContractTest {
         assertThat(
             pager,
         ).contains(
-            "{ text, cat, date -> Request(text, cat, cutoffMs(date)) }\n                .distinctUntilChanged()\n                .flatMapLatest",
+            "{ text, tab, date -> Request(text, tab, cutoffMs(date)) }\n                .distinctUntilChanged()\n                .flatMapLatest",
         )
     }
 }

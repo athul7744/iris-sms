@@ -7,9 +7,15 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.os.ConfigurationCompat
 import app.clearsms.R
 import app.clearsms.domain.model.StartDestination
+import app.clearsms.domain.model.TimeFormat
+import app.clearsms.domain.parser.DueInfo
+import app.clearsms.ui.alerts.labelRes
+import app.clearsms.ui.common.ClockFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,9 +40,23 @@ class ReminderNotifier
             accountLast4: String?,
             totalDue: Double?,
         ) {
+            post(reminderId) { hide -> build(reminderId, bankName, accountLast4, totalDue, hideDetails = hide) }
+        }
+
+        /** A journey, a booking, an appointment or a parcel: a date to keep, with nothing to pay. */
+        suspend fun notifyDated(
+            reminderId: Long,
+            info: DueInfo,
+            timeFormat: TimeFormat,
+        ) = post(reminderId) { hide -> buildDated(reminderId, info, timeFormat, hideDetails = hide) }
+
+        private suspend fun post(
+            reminderId: Long,
+            build: (hideDetails: Boolean) -> android.app.Notification,
+        ) {
             if (!sectionGate.allows(StartDestination.ALERTS)) return
             Channels.ensureCreated(context)
-            val notification = build(reminderId, bankName, accountLast4, totalDue, hideDetails = textPrivacy.hideMessageText())
+            val notification = build(textPrivacy.hideMessageText())
             try {
                 NotificationManagerCompat.from(context).notify(REMINDER_NOTIFICATION_ID_BASE + (reminderId % 1000).toInt(), notification)
             } catch (_: SecurityException) {
@@ -69,6 +89,42 @@ class ReminderNotifier
                 } else {
                     context.getString(R.string.bill_due_text, source)
                 }
+            return base(reminderId, title, text.takeUnless { hideDetails })
+        }
+
+        /** "Appointment at 10:15", or "Delivery tomorrow" when the message gives no time. */
+        internal fun buildDated(
+            reminderId: Long,
+            info: DueInfo,
+            timeFormat: TimeFormat = TimeFormat.SYSTEM,
+            hideDetails: Boolean = false,
+        ): android.app.Notification {
+            val kind = context.getString(info.kind.labelRes())
+            val details = info.details
+            val time =
+                details.time?.let {
+                    val locale = ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
+                    ClockFormat.clock(it, ClockFormat.is24Hour(context, timeFormat), locale)
+                }
+            val title =
+                when {
+                    hideDetails -> kind
+                    time == null -> context.getString(R.string.dated_due_tomorrow, kind)
+                    else -> context.getString(R.string.dated_due_at, kind, time)
+                }
+            val route = if (details.from != null && details.to != null) "${details.from} \u2192 ${details.to}" else null
+            val text =
+                listOfNotNull(route, details.vehicle, details.name, details.person, details.place, details.boarding, details.seat)
+                    .joinToString(" \u00b7 ")
+                    .ifEmpty { null }
+            return base(reminderId, title, text.takeUnless { hideDetails })
+        }
+
+        private fun base(
+            reminderId: Long,
+            title: String,
+            text: String?,
+        ): android.app.Notification {
             val contentIntent =
                 PendingIntent.getActivity(
                     context,
@@ -83,7 +139,7 @@ class ReminderNotifier
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(ContextCompat.getColor(context, R.color.notif_accent_due))
                 .setContentTitle(title)
-                .apply { if (!hideDetails) setContentText(text) }
+                .setContentText(text)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true)

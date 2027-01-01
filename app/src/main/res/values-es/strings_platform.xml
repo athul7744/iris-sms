@@ -69,6 +69,8 @@
     <string name="share_only_images">Solo se pueden compartir imágenes en Iris SMS</string>
     <string name="conversation_mms_failed_dialog_title">Descarga fallida</string>
     <string name="conversation_mms_failed_dialog_message">No se pudo descargar este mensaje multimedia. Reintente la descarga o elimine el mensaje.</string>
+    <string name="dated_due_tomorrow">%1$s mañana</string>
+    <string name="dated_due_at">%1$s a las %2$s</string>
     <string name="bill_due_title">La factura vence mañana</string>
     <string name="bill_due_account">terminada en %1$s</string>
     <string name="bill_due_text">El pago de %1$s vence mañana</string>

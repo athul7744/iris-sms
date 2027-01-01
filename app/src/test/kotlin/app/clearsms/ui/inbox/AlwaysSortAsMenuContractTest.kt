@@ -108,7 +108,6 @@ class AlwaysSortAsMenuContractTest {
         val dialog = source("ui/rules/SenderRuleDialog.kt")
         assertThat(dialog).contains("SenderRule.CATEGORIES.forEach { option ->")
         assertThat(dialog).doesNotContain("listOf(\"important\"")
-        assertThat(SenderRule.CATEGORIES).containsExactlyElementsIn(Category.entries.map { it.name.lowercase() }).inOrder()
         assertThat(SenderRule.CATEGORIES).contains("spam")
         // The menu itself knows no category at all.
         assertThat(source("ui/inbox/InboxScreen.kt")).doesNotContain("\"spam\"")

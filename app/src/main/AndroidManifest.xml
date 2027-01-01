@@ -21,8 +21,12 @@
     <!-- Required by WorkManager: the expedited InitialSyncWorker runs as a
          foreground service on API < 31 (see getForegroundInfo). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Optional: exact alarms for bill payment reminders -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- A reminder an hour before an appointment must not come an hour late.
+         Android 13 and later grant this one without asking. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
     <!-- Opt-in "Direct call" (Settings → Messages, default OFF): lets the
          Call button place the call (ACTION_CALL) instead of opening the
          dialer prefilled. A dangerous runtime permission that cannot be

@@ -112,7 +112,7 @@ class TransactionParserTest {
         assertThat(result.type).isEqualTo(TransactionType.DEBIT)
         assertThat(result.accountLast4).isEqualTo("823")
         assertThat(result.bankName).isEqualTo("ICICI Bank")
-        assertThat(result.merchantCategory).isEqualTo(MerchantCategory.TRANSFER)
+        assertThat(result.merchantCategory).isEqualTo(MerchantCategory.OTHER)
     }
 
     @Test
@@ -162,7 +162,7 @@ class TransactionParserTest {
         assertThat(result.merchantName).isEqualTo("merchant@okicici")
         assertThat(result.accountLast4).isEqualTo("9805")
         assertThat(result.balance).isEqualTo(5000.25)
-        assertThat(result.merchantCategory).isEqualTo(MerchantCategory.TRANSFER)
+        assertThat(result.merchantCategory).isEqualTo(MerchantCategory.OTHER)
     }
 
     @Test
@@ -504,6 +504,17 @@ class TransactionParserTest {
         assertThat(category("bigbasket@ybl")).isEqualTo(MerchantCategory.FOOD)
         assertThat(category("rapido@axl")).isEqualTo(MerchantCategory.TRANSPORTATION)
         assertThat(category("croma@icici")).isEqualTo(MerchantCategory.SHOPPING)
-        assertThat(category("someone@okaxis")).isEqualTo(MerchantCategory.TRANSFER)
+        assertThat(category("someone@okaxis")).isEqualTo(MerchantCategory.OTHER)
+    }
+
+    @Test
+    fun `a card bill, the user's own account and money received over UPI are not spending`() {
+        fun category(body: String) = parser.parse("HDFCBK", body)!!.merchantCategory
+        listOf(
+            "Rs.860.00 debited from A/c XX4321 on 29-12-26 to VPA cred.club@axisb via UPI.",
+            "Rs.860.00 debited from A/c XX4321 on 29-12-26 via UPI for credit card bill.",
+            "Rs.860.00 debited from A/c XX4321 on 29-12-26 via UPI to own account.",
+            "Rs.860.00 credited to A/c XX4321 on 29-12-26 from VPA someone@okaxis via UPI.",
+        ).forEach { assertWithMessage(it).that(category(it)).isEqualTo(MerchantCategory.TRANSFER) }
     }
 }

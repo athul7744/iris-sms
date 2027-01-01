@@ -53,6 +53,9 @@ enum class InboxPill(
             }
 
     companion object {
+        /** The tabs Search narrows to, and codes, which are worth finding on their own. */
+        val SEARCHABLE: List<InboxPill> = listOf(PERSONAL, TRANSACTIONAL, PROMOTIONAL, OTP, SPAM)
+
         /** Pills whose conversations the groups already show. */
         val HIDDEN_BY_DEFAULT: Set<InboxPill> = setOf(IMPORTANT, OTP, UNKNOWN)
 

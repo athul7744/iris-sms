@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.clearsms.data.repository.SearchQueryFormat
 import app.clearsms.domain.categorizer.SenderIdLookup
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import app.clearsms.sms.ContactsSource
 import app.clearsms.testing.FakeMessageRepository
 import app.clearsms.testing.FakeSettingsRepository
@@ -109,14 +110,14 @@ class SearchViewModelTest {
             val viewModel = viewModel()
             val job = collectResults(viewModel)
 
-            viewModel.toggleCategory(Category.IMPORTANT)
+            viewModel.togglePill(InboxPill.TRANSACTIONAL)
             viewModel.setDateFilter(DateFilter.LAST_30_DAYS)
             viewModel.onQueryChange("salary")
             advanceTimeBy(SearchViewModel.DEBOUNCE_MS + 100)
 
             val call = repository.pagedSearchCalls.last()
             assertThat(call.first).isEqualTo("salary")
-            assertThat(call.second).isEqualTo(Category.IMPORTANT)
+            assertThat(call.second).isEqualTo(InboxPill.TRANSACTIONAL)
             val expectedCutoff = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000
             assertThat(call.third).isAtLeast(expectedCutoff - 60_000)
             assertThat(call.third).isAtMost(expectedCutoff + 60_000)

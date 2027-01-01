@@ -105,6 +105,41 @@ class BookingParserTest {
     }
 
     @Test
+    fun `passport visits, interviews and slots`() {
+        assertBooking(
+            "VM-SAMPLE",
+            "Dear Applicant, appointment for ARN 20-0000000000 is confirmed at PSK Sampletown on 12/01/2027, Reporting Time: 10:15 AM. " +
+                "Carry original documents. Appointment can be rescheduled or cancelled only three times.",
+            LocalDate.of(2027, 1, 12),
+            "Appointment \u00b7 PSK Sampletown \u00b7 10:15",
+        )
+        assertBooking(
+            "VM-SAMPLE",
+            "Passport Seva: ARN 20-0000000000, Appointment Date: 12/01/2027, Reporting Time: 10:15:00. Do not share your OTP with anyone.",
+            LocalDate.of(2027, 1, 12),
+            "Appointment \u00b7 10:15",
+        )
+        assertBooking(
+            "VM-SAMPLE",
+            "Your interview is scheduled on 12-Jan-2027 at 2:30 PM.",
+            LocalDate.of(2027, 1, 12),
+            "Appointment \u00b7 14:30",
+        )
+        assertBooking(
+            "VM-SAMPLE",
+            "Your slot is booked on 12 Jan 2027 at 4 PM.",
+            LocalDate.of(2027, 1, 12),
+            "Appointment \u00b7 16:00",
+        )
+        assertBooking(
+            "VM-SAMPLE",
+            "Your table for 4 is confirmed for 12 Jan 2027 at 8 PM.",
+            LocalDate.of(2027, 1, 12),
+            "Booking \u00b7 20:00",
+        )
+    }
+
+    @Test
     fun `news about buses and trains is not a ticket`() {
         assertThat(parse("Bus strike scheduled for 12 Jan 2027. Plan ahead.")).isNull()
         assertThat(parse("Train services on NDLS-PNBE are affected, maintenance scheduled for 12 Jan 2027")).isNull()
@@ -148,6 +183,9 @@ class BookingParserTest {
             "123456 is the OTP to confirm your bus ticket for 12 Jan 2027 at 21:30. Booked via Sample.",
             "Your bus ticket PNR T12345678 for DOJ: 12-01-2027 has been cancelled.",
             "Your appointment on 12 Jan 2027 at 10:30 AM is rescheduled to 14 Jan 2027 at 11 AM.",
+            "Your appointment on 12 Jan 2027 at 10:30 AM has been cancelled. New slots can be booked online.",
+            "Your bus ticket PNR T12345678 for DOJ: 12 May 2027 has been cancelled.",
+            "Scheduled maintenance on 12 Jan 2027 at 10 PM. Passport Seva will be down.",
             "Rs 850 debited at a bus counter on 12 Jan 2027 10:30, booking no 77.",
         ).forEach { assertWithMessage(it).that(parse(it)).isNull() }
     }

@@ -75,6 +75,8 @@
     <string name="conversation_mms_failed_dialog_title">下载失败</string>
     <string name="conversation_mms_failed_dialog_message">无法下载此多媒体消息。请重试下载或删除该消息。</string>
 
+    <string name="dated_due_tomorrow">%1$s：明天</string>
+    <string name="dated_due_at">%1$s：%2$s</string>
     <string name="bill_due_title">账单明天到期</string>
     <string name="bill_due_account">尾号 %1$s</string>
     <string name="bill_due_text">%1$s 的还款明天到期</string>

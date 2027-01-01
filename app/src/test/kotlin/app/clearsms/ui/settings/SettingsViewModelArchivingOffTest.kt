@@ -156,7 +156,7 @@ class SettingsViewModelArchivingOffTest {
                     ),
                 workManager = WorkManager.getInstance(context),
                 balanceVisibility = BalanceVisibility(),
-                reminderAlarmScheduler = ReminderAlarmScheduler(context, db.reminderDao(), repo),
+                reminderAlarmScheduler = ReminderAlarmScheduler(context, db.reminderDao(), repo, { null }),
                 archivingReconciler = ArchivingReconciler(repo, messages, scope),
                 ioDispatcher = dispatcher,
             )

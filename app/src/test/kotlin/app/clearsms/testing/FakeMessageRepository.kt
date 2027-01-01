@@ -21,8 +21,8 @@ open class FakeMessageRepository : MessageRepository {
     val archived = MutableStateFlow<List<MessageEntity>>(emptyList())
     val unreadCounts = MutableStateFlow<List<CategoryUnreadCount>>(emptyList())
 
-    /** Every pagedSearch invocation: (query, category, cutoffMs). */
-    val pagedSearchCalls = mutableListOf<Triple<String, Category?, Long?>>()
+    /** Every pagedSearch invocation: (query, pill, cutoffMs). */
+    val pagedSearchCalls = mutableListOf<Triple<String, InboxPill?, Long?>>()
 
     override fun observeInbox(
         category: Category?,
@@ -99,10 +99,10 @@ open class FakeMessageRepository : MessageRepository {
 
     override fun pagedSearch(
         query: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
     ): PagingSource<Int, MessageEntity> {
-        pagedSearchCalls += Triple(query, category, cutoffMs)
+        pagedSearchCalls += Triple(query, pill, cutoffMs)
         return ListPagingSource(emptyList())
     }
 
@@ -116,12 +116,12 @@ open class FakeMessageRepository : MessageRepository {
 
     override fun pagedSearch(
         query: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
         senderAddresses: List<String>,
     ): PagingSource<Int, MessageEntity> {
         pagedSearchSenders += senderAddresses
-        return pagedSearch(query, category, cutoffMs)
+        return pagedSearch(query, pill, cutoffMs)
     }
 
     override fun observeArchived(): Flow<List<MessageEntity>> = archived

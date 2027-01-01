@@ -154,6 +154,7 @@ import app.clearsms.ui.components.amountKindOf
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.extractKeyLabel
 import app.clearsms.ui.components.extractValueLabel
+import app.clearsms.ui.components.labelRes
 import app.clearsms.ui.components.parsedAmount
 import app.clearsms.ui.components.rememberAttachmentLaunchers
 import app.clearsms.ui.components.rememberComposerInsertions
@@ -1795,7 +1796,7 @@ private fun MessageMetadataLine(item: ConversationItem) {
             stringResource(deliveryStatusLabelRes(item.deliveryStatus))
         } else {
             item.message?.let { message ->
-                message.subCategory?.displayName() ?: message.category.displayName()
+                message.subCategory?.displayName() ?: stringResource(message.category.labelRes(message.sender))
             }
         }
     Text(

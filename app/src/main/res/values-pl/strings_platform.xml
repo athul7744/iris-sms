@@ -69,6 +69,8 @@
     <string name="share_only_images">Do Iris SMS można udostępniać tylko obrazy</string>
     <string name="conversation_mms_failed_dialog_title">Pobieranie nie powiodło się</string>
     <string name="conversation_mms_failed_dialog_message">Nie udało się pobrać tej wiadomości multimedialnej. Ponów pobieranie lub usuń wiadomość.</string>
+    <string name="dated_due_tomorrow">%1$s jutro</string>
+    <string name="dated_due_at">%1$s o %2$s</string>
     <string name="bill_due_title">Rachunek do zapłaty jutro</string>
     <string name="bill_due_account">o końcówce %1$s</string>
     <string name="bill_due_text">%1$s: płatność przypada jutro</string>

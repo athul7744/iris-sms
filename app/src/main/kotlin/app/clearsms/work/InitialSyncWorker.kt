@@ -57,6 +57,7 @@ class InitialSyncWorker
         private val settings: SettingsRepository,
         private val simBackfill: SimBackfill,
         private val sentTimeBackfill: SentTimeBackfill,
+        private val dueUpkeep: DueUpkeep,
     ) : CoroutineWorker(appContext, params) {
         override suspend fun doWork(): Result {
             Channels.ensureCreated(applicationContext)
@@ -97,6 +98,7 @@ class InitialSyncWorker
                 // invisible (issue #94). Deliberately NOT notified: these are
                 // messages the user has already seen in another app, and the
                 // SMS pass above has already decided what counts as fresh.
+                if (result.inserted > 0) dueUpkeep.refresh()
                 val mmsResult = systemMmsImporter.importAll()
                 Diag.i(
                     TAG,

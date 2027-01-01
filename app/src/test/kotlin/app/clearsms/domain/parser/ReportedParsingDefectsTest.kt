@@ -59,8 +59,8 @@ class ReportedParsingDefectsTest {
         assertThat(result).isNotNull()
         assertThat(result!!.merchantName).isEqualTo("paytm-79015682@ptybl")
         assertThat(result.referenceNumber).isEqualTo("657735305495")
-        // A VPA payment is a P2P/transfer, not a store purchase.
-        assertThat(result.merchantCategory).isEqualTo(MerchantCategory.TRANSFER)
+        // Money paid to someone no list knows still counts as spent.
+        assertThat(result.merchantCategory).isEqualTo(MerchantCategory.OTHER)
     }
 
     @Test

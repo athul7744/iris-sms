@@ -8,6 +8,15 @@ import androidx.room.Update
 import app.clearsms.domain.model.TransactionType
 import kotlinx.coroutines.flow.Flow
 
+/** Money that came into an account, with the message that said so. */
+data class CreditMessage(
+    val amount: Double,
+    val timestamp: Long,
+    val accountNumber: String,
+    val bankName: String,
+    val body: String,
+)
+
 @Dao
 interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY timestamp DESC")
@@ -162,6 +171,16 @@ interface TransactionDao {
         transactionId: Long,
         note: String?,
     )
+
+    @Query(
+        """
+        SELECT t.amount, t.timestamp, t.accountNumber, t.bankName, m.body
+        FROM transactions t JOIN messages m ON m.id = t.rawSmsId
+        WHERE t.type = 'CREDIT' AND t.timestamp >= :sinceMs
+        ORDER BY t.timestamp
+        """,
+    )
+    suspend fun creditsSince(sinceMs: Long): List<CreditMessage>
 
     @Query("DELETE FROM transactions WHERE rawSmsId = :rawSmsId")
     suspend fun deleteByRawSmsId(rawSmsId: Long)

@@ -24,7 +24,7 @@ class BookingParser {
     ): ParsedReminder? {
         // A person writing about plans is not a ticket.
         if (PHONE_NUMBER.matches(sender)) return null
-        val text = BookingText.withoutLinks(body.take(MAX_BODY))
+        val text = BookingText.withoutLinks(body.take(MAX_BODY)).replace(ADVICE, " ")
         if (NOT_A_BOOKING.containsMatchIn(text)) return null
         if (VETOES.any { GuardLibrary.matches(it, text) }) return null
         val kind = BookingText.kindOf(sender, text) ?: return null
@@ -49,8 +49,11 @@ class BookingParser {
                 pattern
                     .findAll(text)
                     .mapNotNull { it.groups[1] }
-                    .firstOrNull { !OTHER_DATE_LEAD.containsMatchIn(text.substring(0, it.range.first).takeLast(LEAD)) }
-                    ?.value
+                    .firstOrNull {
+                        val lead = text.substring(0, it.range.first).takeLast(LEAD)
+                        // "Your slot is booked on 12 Jan" is the day itself; a ticket's is the day it was bought.
+                        !OTHER_DATE_LEAD.containsMatchIn(lead) && (kind == DueKind.APPOINTMENT || !BOUGHT_LEAD.containsMatchIn(lead))
+                    }?.value
             }
         if (raw == null) {
             if (kind != DueKind.APPOINTMENT) return null
@@ -111,15 +114,28 @@ class BookingParser {
             )
 
         /** Enough for a visit or a ride. "Bus strike scheduled for 12 Jan" is not a ticket. */
-        val ARRANGED = Regex("(?i)\\b(?:scheduled|registered|your\\s+appointment|have\\s+an\\s+appointment)\\b")
+        val ARRANGED =
+            Regex(
+                "(?i)\\b(?:scheduled|registered|your\\s+appointment|have\\s+an\\s+appointment|" +
+                    "appointment\\s+(?:date|time|is|on|at|for)|reporting\\s+time)\\b",
+            )
         val ARRANGED_KINDS = setOf(DueKind.APPOINTMENT, DueKind.CAB, DueKind.HOTEL)
 
         val NOT_A_BOOKING =
             Regex(
                 "(?i)\\b(?:otp|one[- ]time\\s+pass\\w*|verification\\s+code|cancell?ed|rescheduled|postponed|refund(?:ed)?|" +
                     "not\\s+(?:been\\s+)?(?:confirmed|booked)|failed|unsuccessful|missed|feedback|debited|credited|spent|" +
-                    "offers?|discount|cashback|coupon|promo|sale|voucher)\\b|\\d\\s?%\\s?off|" +
+                    "offers?|discount|cashback|coupon|promo|sale|voucher|maintenance|outage|shutdown)\\b|\\d\\s?%\\s?off|" +
                     "\\bbook\\s+(?:your|now|an?|at|today|bus|flight|train|tickets?)\\b",
+            )
+
+        /** "Can be rescheduled" and "never share your OTP" say nothing of this booking. The month May is not "may". */
+        val ADVICE =
+            Regex(
+                "(?i)\\b(?:" +
+                    "(?:can|(?<!\\d[ -])may(?!\\s*\\d)|cannot|could|if)\\b[^.\\n]{0,50}?\\b(?:cancell?ed|rescheduled|postponed|missed)" +
+                    "(?:\\s*(?:or|and|/|,)\\s*\\w+)*|" +
+                    "(?:never|not|don'?t)\\s+(?:share|disclose)\\b[^.\\n]{0,40})",
             )
 
         const val MONTHS = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}"
@@ -148,8 +164,9 @@ class BookingParser {
                 "\\b(?:doj|dt|date\\s+of\\s+(?:journey|travel)|(?:journey|travel|departure|appointment|show|event)\\s+date|date)" +
                     "\\s*(?:is|on|:|-)*\\s*$DATE",
                 "\\b(?:confirmed|scheduled|fixed|registered|booked|reserved)\\s+for\\s+(?:$TIME\\s*(?:,|on)?\\s+)?$DATE",
+                "\\bslot\\s+(?:is\\s+|has\\s+been\\s+)?booked\\s+on\\s+$DATE",
                 "\\b(?:confirmed|scheduled|fixed)\\s+(?:on|at)\\s+(?:$TIME\\s*(?:,|on)?\\s+)?$DATE",
-                "\\b(?:(?:your|an)\\s+appointment|departs|departing|leaves|leaving)\\b[^\\n]{0,80}?\\b(?:on|for)\\s+$DATE",
+                "\\b(?:appointment|slot|visit|interview|departs|departing|leaves|leaving)\\b[^\\n]{0,80}?\\b(?:on|for)\\s+$DATE",
                 "\\bon\\s+$DATE\\s*(?:,|at|@|\\|)?\\s*\\d{1,2}(?:[:.]\\d{2}|\\s?[ap]\\.?m)",
                 "\\d{1,2}(?:[:.]\\d{2}|\\s?[ap]\\.?m\\b)(?:\\s?[ap]\\.?m)?\\s*(?:,|on|,\\s*on)\\s+$DATE",
                 "\\b[A-Z]{3}\\s?-\\s?[A-Z]{3}\\b[,\\s]+$DATE",
@@ -158,11 +175,13 @@ class BookingParser {
         /** The date a ticket was bought, runs out or opens for check-in is not the day itself. */
         val OTHER_DATE_LEAD =
             Regex(
-                "(?i)\\b(?:(?:booking|issue|issued|order|payment|expiry|due|return|check-?\\s?out)\\s+date|booked\\s+on|issued\\s+on|" +
+                "(?i)\\b(?:(?:booking|issue|issued|order|payment|expiry|due|return|check-?\\s?out)\\s+date|issued\\s+on|" +
                     "paid\\s+on|created\\s+on|registered\\s+on|valid|validity|expir\\w*|till|until|before|by|opens?|closes?|" +
                     "check-?\\s?out|" +
                     "web\\s+check-?\\s?in)\\b[^.\\n]{0,14}$",
             )
+
+        val BOUGHT_LEAD = Regex("(?i)\\bbooked\\s+on\\b[^.\\n]{0,14}$")
 
         val APPOINTMENT_DAY =
             Regex("(?i)\\bappointment\\b[^.\\n]{0,80}?\\b(?:is|scheduled|confirmed)\\s+(?:for\\s+|on\\s+)?(today|tomorrow)\\b")

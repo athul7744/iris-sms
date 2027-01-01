@@ -5,6 +5,7 @@ import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.clearsms.domain.model.Category
+import app.clearsms.domain.model.InboxPill
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -70,7 +71,7 @@ class MessageSearchDaoTest {
             dao.insert(message(2, "Recharge successful"))
             dao.insert(message(3, "hello", sender = "VM-SALDEP"))
 
-            val hits = load(dao.pagingSearch("sal*", category = null, cutoffMs = null))
+            val hits = load(dao.pagingSearch("sal*", pill = null, cutoffMs = null))
 
             assertThat(hits.map { it.id }).containsExactly(1L, 3L)
         }
@@ -90,7 +91,7 @@ class MessageSearchDaoTest {
             dao.insert(message(2, "Salary credited", category = Category.PROMOTIONAL, timestamp = 100))
             dao.insert(message(3, "Salary credited", category = Category.IMPORTANT, timestamp = 10))
 
-            val hits = load(dao.pagingSearch("salary*", Category.IMPORTANT, cutoffMs = 50))
+            val hits = load(dao.pagingSearch("salary*", InboxPill.IMPORTANT, cutoffMs = 50))
 
             assertThat(hits.map { it.id }).containsExactly(1L)
         }
@@ -168,7 +169,7 @@ class MessageSearchDaoTest {
             dao.insert(message(4, "smpbnk in body", category = Category.IMPORTANT, timestamp = 200))
 
             val hits =
-                load(dao.pagingSearchWithSenders("smpbnk*", listOf("VM-SMPBNK"), Category.IMPORTANT, cutoffMs = 50))
+                load(dao.pagingSearchWithSenders("smpbnk*", listOf("VM-SMPBNK"), InboxPill.TRANSACTIONAL, cutoffMs = 50))
 
             assertThat(hits.map { it.id }).containsExactly(4L, 1L).inOrder()
         }

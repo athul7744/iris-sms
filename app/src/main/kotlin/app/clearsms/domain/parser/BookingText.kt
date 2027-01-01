@@ -97,7 +97,8 @@ internal object BookingText {
         return if (hour24 in 0..23 && min in 0..59) LocalTime.of(hour24, min) else null
     }
 
-    fun withoutLinks(body: String): String = body.replace(LINK, " ").replace(BLANKS, " ")
+    /** [body] without links, and with "10:15:00" as "10:15". */
+    fun withoutLinks(body: String): String = body.replace(LINK, " ").replace(BLANKS, " ").replace(SECONDS, "$1")
 
     private fun time(text: String): LocalTime? =
         TIMES.firstNotNullOfOrNull { pattern ->
@@ -176,6 +177,7 @@ internal object BookingText {
             "confirmed|scheduled|booked|dep|doj|cls|class|pnr|seat|seats|time|date|trip)\\b|\\s+\\d)"
 
     private val LINK = Regex("(?i)\\bhttps?://\\S+")
+    private val SECONDS = Regex("(?<![\\d:])(\\d{1,2}:\\d{2}):\\d{2}(?![\\d:])")
     private val BLANKS = Regex("[ \\t\\r\\u00a0]+")
     private val SPACES = Regex("\\s+")
     private val TO = Regex("(?i)\\s+to\\s+")
@@ -211,8 +213,16 @@ internal object BookingText {
             DueKind.BUS to Regex("(?i)\\bbus\\b|\\bredbus\\b|\\babhibus\\b|\\b(?:ks|tns|ms|aps|tgs|ts|ups|rs|gs)rtc\\b|\\btnstc\\b"),
             DueKind.CAB to Regex("(?i)\\b(?:cab|taxi)\\b"),
             DueKind.HOTEL to Regex("(?i)\\b(?:hotel|resort|homestay)\\b"),
-            DueKind.EVENT to Regex("(?i)\\b(?:movie|film|cinema|concert|bookmyshow)\\b|\\bshow\\s*(?:time|:)"),
-            DueKind.APPOINTMENT to Regex("(?i)\\bappointment\\b"),
+            DueKind.EVENT to
+                Regex(
+                    "(?i)\\b(?:movie|film|cinema|concert|bookmyshow|webinar|workshop)\\b|\\bshow\\s*(?:time|:)|\\btable\\s+(?:for|is|at)\\b",
+                ),
+            DueKind.APPOINTMENT to
+                Regex(
+                    "(?i)\\bappointment\\b|\\bpassport\\s+seva\\b|\\binterview\\b|\\btest\\s+drive\\b|" +
+                        "\\b(?:home|sample)\\s+collection\\b|\\b(?:hall\\s+ticket|admit\\s+card)\\b|" +
+                        "\\bslot\\s+(?:is\\s+|has\\s+been\\s+)?(?:booked|confirmed|scheduled)\\b",
+                ),
         )
 
     private val TIMES =
@@ -221,7 +231,7 @@ internal object BookingText {
             "\\bdep(?:arts?|arture)?\\.?(?:\\s*time)?\\s*(?:at|is|:|-)?\\s*$TIME",
             "\\bleaves\\s+at\\s+$TIME",
             "(?<![\\d:.])$TIME\\s*dep",
-            "\\b(?:show|appointment|pick-?\\s?up|slot)?\\s*time\\s*(?:is|:|-)?\\s*$TIME",
+            "\\b(?:show|appointment|pick-?\\s?up|slot|reporting)?\\s*time\\s*(?:is|:|-)?\\s*$TIME",
             "\\bcheck-?\\s?in\\b[^\\n]{0,30}?(?<![\\d:.-])$TIME",
             // Right after a date, or right before one.
             "\\d(?:st|nd|rd|th)?[-/ ]?(?:[A-Za-z]{3,9}|\\d{1,2})[-/ ,']{0,2}\\d{0,4}\\s*(?:,|at|@|\\|)?\\s*(?<![\\d:.-])$TIME",

@@ -1,6 +1,7 @@
 package app.clearsms.ui.alerts
 
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -482,29 +483,30 @@ private fun DueKind.icon(details: DueDetails?): ImageVector =
         DueKind.OTHER_DATE -> Icons.Outlined.Event
     }
 
+@StringRes
+internal fun DueKind.labelRes(): Int =
+    when (this) {
+        DueKind.FLIGHT -> R.string.alerts_type_flight
+        DueKind.TRAIN -> R.string.alerts_type_train
+        DueKind.BUS -> R.string.alerts_type_bus
+        DueKind.CAB -> R.string.alerts_type_cab
+        DueKind.TRIP -> R.string.alerts_type_travel
+        DueKind.HOTEL -> R.string.alerts_type_hotel
+        DueKind.EVENT -> R.string.alerts_type_booking
+        DueKind.APPOINTMENT -> R.string.subcategory_appointment
+        DueKind.DELIVERY -> R.string.alerts_type_delivery
+        DueKind.CARD_BILL -> R.string.alerts_type_credit_card
+        DueKind.BILL -> R.string.alerts_type_other
+        DueKind.RECHARGE -> R.string.alerts_type_recharge
+        DueKind.SUBSCRIPTION -> R.string.alerts_type_subscription
+        DueKind.POLICY -> R.string.alerts_type_insurance
+        DueKind.EMI -> R.string.alerts_type_emi
+        DueKind.DEPOSIT -> R.string.alerts_type_deposit
+        DueKind.OTHER_DATE -> R.string.alerts_type_date
+    }
+
 @Composable
-private fun DueKind.displayName(): String =
-    stringResource(
-        when (this) {
-            DueKind.FLIGHT -> R.string.alerts_type_flight
-            DueKind.TRAIN -> R.string.alerts_type_train
-            DueKind.BUS -> R.string.alerts_type_bus
-            DueKind.CAB -> R.string.alerts_type_cab
-            DueKind.TRIP -> R.string.alerts_type_travel
-            DueKind.HOTEL -> R.string.alerts_type_hotel
-            DueKind.EVENT -> R.string.alerts_type_booking
-            DueKind.APPOINTMENT -> R.string.subcategory_appointment
-            DueKind.DELIVERY -> R.string.alerts_type_delivery
-            DueKind.CARD_BILL -> R.string.alerts_type_credit_card
-            DueKind.BILL -> R.string.alerts_type_other
-            DueKind.RECHARGE -> R.string.alerts_type_recharge
-            DueKind.SUBSCRIPTION -> R.string.alerts_type_subscription
-            DueKind.POLICY -> R.string.alerts_type_insurance
-            DueKind.EMI -> R.string.alerts_type_emi
-            DueKind.DEPOSIT -> R.string.alerts_type_deposit
-            DueKind.OTHER_DATE -> R.string.alerts_type_date
-        },
-    )
+private fun DueKind.displayName(): String = stringResource(labelRes())
 
 @Composable
 private fun DeliveryStep.displayName(): String =

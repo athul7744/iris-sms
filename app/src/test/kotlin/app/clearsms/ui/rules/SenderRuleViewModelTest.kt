@@ -87,7 +87,7 @@ class SenderRuleViewModelTest {
     fun `consuming the saved outcome clears it so a snackbar shows once`() =
         runTest(dispatcher) {
             val vm = viewModel()
-            vm.save("VM-HDFCBK", "otp")
+            vm.save("VM-HDFCBK", "important")
             advanceUntilIdle()
             assertThat(vm.saved.value).isNotNull()
 

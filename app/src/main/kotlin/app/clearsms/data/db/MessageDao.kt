@@ -299,7 +299,7 @@ interface MessageDao {
 
     /**
      * Paged full-text search over the [MessageFtsEntity] index, composed
-     * with the optional category and date-range filters in SQL so filtering
+     * with the optional inbox tab and date-range filters in SQL so filtering
      * never materializes the full match set. [match] is an FTS4 MATCH
      * expression (see `SearchQueryFormat.toFtsMatch`), not raw user input.
      */
@@ -309,14 +309,14 @@ interface MessageDao {
         JOIN messages_fts ON m.id = messages_fts.rowid
         WHERE messages_fts MATCH :match
           AND m.deletedAt IS NULL
-          AND (:category IS NULL OR m.category = :category)
+          AND ${InboxPillSql.SHOWS}
           AND (:cutoffMs IS NULL OR m.timestamp >= :cutoffMs)
         ORDER BY m.timestamp DESC
         """,
     )
     fun pagingSearch(
         match: String,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
     ): PagingSource<Int, MessageEntity>
 
@@ -333,7 +333,7 @@ interface MessageDao {
         WHERE (m.id IN (SELECT rowid FROM messages_fts WHERE messages_fts MATCH :match)
                OR m.sender IN (:senders))
           AND m.deletedAt IS NULL
-          AND (:category IS NULL OR m.category = :category)
+          AND ${InboxPillSql.SHOWS}
           AND (:cutoffMs IS NULL OR m.timestamp >= :cutoffMs)
         ORDER BY m.timestamp DESC
         """,
@@ -341,7 +341,7 @@ interface MessageDao {
     fun pagingSearchWithSenders(
         match: String,
         senders: List<String>,
-        category: Category?,
+        pill: InboxPill?,
         cutoffMs: Long?,
     ): PagingSource<Int, MessageEntity>
 
