@@ -35,6 +35,11 @@ your phone and open it. It needs Android 6 or later.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/message-menu.webp" width="30%" alt="The menu on a held message: copy, star, add to Due, forward, share, and Delete last">
+  <img src="docs/screenshots/copy-part.webp" width="30%" alt="Copy part: the amounts, account, UPI ID and number in a bank message, each with a copy button">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/account.webp" width="30%" alt="A bank account's balance and its payments, day by day">
   <img src="docs/screenshots/due-trips.webp" width="30%" alt="A bus, a train and a flight, each on its own ticket card">
 </p>
