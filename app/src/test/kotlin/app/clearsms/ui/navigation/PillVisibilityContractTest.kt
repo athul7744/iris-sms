@@ -19,7 +19,7 @@ class PillVisibilityContractTest {
         val inbox = source("ui/inbox/InboxPillConfig.kt")
         val finance = source("ui/finance/FinanceViewModel.kt")
         val alerts = source("ui/alerts/AlertsViewModel.kt")
-        assertThat(inbox).contains("PillConfig(InboxPill.entries.toList(), order, hidden)")
+        assertThat(inbox).contains("PillConfig(InboxPill.OFFERED, order, hidden)")
         assertThat(finance).contains("PillConfig(FinanceTab.entries.toList(), order, hidden)")
         assertThat(alerts).contains("PillConfig(AlertFilter.entries.toList(), order, hidden)")
         // No second implementation of the hidden-set filter anywhere.

@@ -157,7 +157,9 @@ open class FakeMessageRepository : MessageRepository {
 
     override suspend fun stageDeleteMessages(ids: List<Long>): List<Long> = ids
 
-    override suspend fun stageDeleteThreads(threadIds: List<Long>): List<Long> = threadIds
+    val stagedThreadDeletes = mutableListOf<Long>()
+
+    override suspend fun stageDeleteThreads(threadIds: List<Long>): List<Long> = threadIds.also { stagedThreadDeletes += it }
 
     override suspend fun undoStagedDelete(ids: List<Long>) = Unit
 

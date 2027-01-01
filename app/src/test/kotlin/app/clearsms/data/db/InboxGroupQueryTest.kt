@@ -76,7 +76,7 @@ class InboxGroupQueryTest {
 
     @Test
     fun `the default pills hold every message exactly once`() {
-        val shown = InboxPill.entries - InboxPill.HIDDEN_BY_DEFAULT
+        val shown = InboxPill.OFFERED - InboxPill.HIDDEN_BY_DEFAULT
         for (category in Category.entries) {
             for (fromPhone in listOf(true, false)) {
                 assertWithMessage("$category $fromPhone").that(shown.count { it.shows(category, fromPhone) }).isEqualTo(1)
@@ -89,6 +89,9 @@ class InboxGroupQueryTest {
         val hidden = InboxPill.HIDDEN_BY_DEFAULT
         assertThat(InboxPill.startingWith(InboxPill.IMPORTANT, hidden)).isEqualTo(InboxPill.TRANSACTIONAL)
         assertThat(InboxPill.startingWith(InboxPill.OTP, emptySet())).isEqualTo(InboxPill.OTP)
+        // No longer offered, even to someone who had it showing.
+        assertThat(InboxPill.startingWith(InboxPill.IMPORTANT, emptySet())).isEqualTo(InboxPill.TRANSACTIONAL)
+        assertThat(InboxPill.startingWith(InboxPill.UNKNOWN, emptySet())).isNull()
         assertThat(InboxPill.startingWith(null, hidden)).isNull()
     }
 }

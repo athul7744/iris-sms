@@ -25,6 +25,7 @@ import app.clearsms.testing.FakeMessageRepository
 import app.clearsms.testing.FakeSettingsRepository
 import app.clearsms.testing.InMemoryPreferencesDataStore
 import app.clearsms.testing.ViewModelDatabaseFixture
+import app.clearsms.ui.common.UndoUiEvent
 import app.clearsms.work.CatchUpSyncScheduler
 import app.clearsms.work.SyncCheckpointStore
 import com.google.common.truth.Truth.assertThat
@@ -293,6 +294,18 @@ class InboxViewModelPagerTest {
         }
 
     @Test
+    fun `the swipe deletes the whole conversation`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            viewModel.undoEventFlow.test {
+                viewModel.deleteConversation(2)
+                advanceUntilIdle()
+                assertThat(awaitItem()).isEqualTo(UndoUiEvent.Deleted(1))
+            }
+            assertThat(repository.stagedThreadDeletes).containsExactly(2L)
+        }
+
+    @Test
     fun `a real query change rebuilds the pager exactly once`() =
         runTest(dispatcher) {
             val viewModel = viewModel()
@@ -301,15 +314,15 @@ class InboxViewModelPagerTest {
                 advanceUntilIdle()
                 awaitItem()
 
-                viewModel.selectPill(InboxPill.of(Category.IMPORTANT))
+                viewModel.selectPill(InboxPill.PROMOTIONAL)
                 advanceUntilIdle()
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.IMPORTANT, false, MessageSortOrder.RECEIVED))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.PROMOTIONAL, false, MessageSortOrder.RECEIVED))
                 assertThat(repository.pagedInboxCalls).hasSize(2)
-                assertThat(repository.pagedInboxCalls.last()).isEqualTo(Triple(InboxPill.IMPORTANT, false, MessageSortOrder.RECEIVED))
+                assertThat(repository.pagedInboxCalls.last()).isEqualTo(Triple(InboxPill.PROMOTIONAL, false, MessageSortOrder.RECEIVED))
 
                 sortOrders.emit(MessageSortOrder.SENT)
                 advanceUntilIdle()
-                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.IMPORTANT, false, MessageSortOrder.SENT))
+                assertThat(awaitItem()).isEqualTo(InboxPagerKey(InboxPill.PROMOTIONAL, false, MessageSortOrder.SENT))
                 assertThat(repository.pagedInboxCalls).hasSize(3)
             }
             job.cancel()

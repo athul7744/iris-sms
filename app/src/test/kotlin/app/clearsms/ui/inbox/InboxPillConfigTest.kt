@@ -12,7 +12,7 @@ import org.junit.Test
  * their built-in names: renaming was dropped before it ever shipped.
  */
 class InboxPillConfigTest {
-    private val all = InboxPill.entries.toList()
+    private val all = InboxPill.OFFERED
 
     @Test
     fun `defaults show every pill in declaration order`() {
@@ -28,9 +28,9 @@ class InboxPillConfigTest {
 
     @Test
     fun `hiding removes exactly the hidden pills and keeps the rest in order`() {
-        val config = InboxPillConfig(hidden = setOf(InboxPill.PROMOTIONAL, InboxPill.UNKNOWN))
+        val config = InboxPillConfig(hidden = setOf(InboxPill.PROMOTIONAL))
         assertThat(config.visible)
-            .containsExactly(InboxPill.PERSONAL, InboxPill.TRANSACTIONAL, InboxPill.SPAM, InboxPill.IMPORTANT, InboxPill.OTP)
+            .containsExactly(InboxPill.PERSONAL, InboxPill.TRANSACTIONAL, InboxPill.SPAM, InboxPill.OTP)
             .inOrder()
         // The Settings view still lists every pill, hidden ones included.
         assertThat(config.ordered).isEqualTo(all)
@@ -38,7 +38,7 @@ class InboxPillConfigTest {
 
     @Test
     fun `every subset of hidden pills resolves to its complement`() {
-        // 2^7 combinations, including the reporter's "only Personal and OTP".
+        // Every combination, including the reporter's "only Personal and OTP".
         for (mask in 0 until (1 shl all.size)) {
             val hidden = all.filterIndexed { index, _ -> mask and (1 shl index) != 0 }.toSet()
             val config = InboxPillConfig(hidden = hidden)
@@ -69,10 +69,8 @@ class InboxPillConfigTest {
             .containsExactly(
                 InboxPill.OTP,
                 InboxPill.PERSONAL,
-                InboxPill.IMPORTANT,
                 InboxPill.TRANSACTIONAL,
                 InboxPill.PROMOTIONAL,
-                InboxPill.UNKNOWN,
             ).inOrder()
         // Hiding never rewrote the order: un-hiding puts SCAM back in place.
         assertThat(shownAgain.visible).isEqualTo(shown.visible)
@@ -81,9 +79,9 @@ class InboxPillConfigTest {
 
     @Test
     fun `stale or partial stored order still yields every pill once`() {
-        // A list saved before the spam pill existed, plus a name no pill has.
-        val config = InboxPillConfig(order = listOf(InboxPill.OTP, InboxPill.IMPORTANT))
-        assertThat(config.ordered.take(2)).containsExactly(InboxPill.OTP, InboxPill.IMPORTANT).inOrder()
+        // A list saved before the spam pill existed, with one that is no longer offered.
+        val config = InboxPillConfig(order = listOf(InboxPill.OTP, InboxPill.IMPORTANT, InboxPill.PROMOTIONAL))
+        assertThat(config.ordered.take(2)).containsExactly(InboxPill.OTP, InboxPill.PROMOTIONAL).inOrder()
         assertThat(config.ordered).containsExactlyElementsIn(all)
         assertThat(config.ordered).containsNoDuplicates()
     }
@@ -133,7 +131,7 @@ class InboxPillConfigTest {
     fun `every category has exactly one pill, the spam pill included`() {
         Category.entries.forEach { category ->
             assertThat(InboxPill.of(category).category).isEqualTo(category)
-            assertThat(all.count { it.category == category }).isEqualTo(1)
+            assertThat(InboxPill.entries.count { it.category == category }).isEqualTo(1)
         }
         assertThat(InboxPill.SPAM.category).isEqualTo(Category.SPAM)
         assertThat(InboxPill.of(Category.SPAM)).isEqualTo(InboxPill.SPAM)

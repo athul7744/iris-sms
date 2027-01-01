@@ -165,7 +165,7 @@ class InboxColdStartTest {
         val seed = InboxUiState()
         assertThat(seed.loaded).isFalse()
         // Frame 1 exactly: every built-in pill, Unread switch on, no count.
-        assertThat(seed.pills.visible).isEqualTo(InboxPill.entries.toList())
+        assertThat(seed.pills.visible).isEqualTo(InboxPill.OFFERED)
         assertThat(seed.showUnreadToggle).isTrue()
         assertThat(seed.totalUnread).isEqualTo(0)
         assertThat(seed.filter).isEqualTo(InboxFilterState())
@@ -216,7 +216,7 @@ class InboxColdStartTest {
                 expectNoEvents()
             }
             seen.filter { it.loaded }.forEach { state ->
-                assertThat(state.pills.visible).isNotEqualTo(InboxPill.entries.toList())
+                assertThat(state.pills.visible).isNotEqualTo(InboxPill.OFFERED)
                 assertThat(state.pills.visible).containsExactly(InboxPill.PERSONAL, InboxPill.OTP).inOrder()
             }
             assertThat(seen.filter { it.loaded }).isNotEmpty()

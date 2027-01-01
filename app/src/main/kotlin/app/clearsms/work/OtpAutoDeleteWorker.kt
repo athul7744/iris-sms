@@ -4,9 +4,8 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import app.clearsms.data.db.MessageDao
 import app.clearsms.data.prefs.SettingsRepository
-import app.clearsms.domain.model.Category
+import app.clearsms.data.repository.MessageRepository
 import app.clearsms.domain.model.OtpAutoDeletePolicy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -15,7 +14,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Periodically deletes OTP messages older than the user's retention policy
- * (24 hours / 3 days / 7 days / 1 month / 3 months / never). Starred ones stay.
+ * (24 hours / 3 days / 7 days / 1 month / 3 months / never), from the phone's own storage too, or the next import
+ * would bring them back. Starred ones stay.
  */
 @HiltWorker
 class OtpAutoDeleteWorker
@@ -23,16 +23,13 @@ class OtpAutoDeleteWorker
     constructor(
         @Assisted appContext: Context,
         @Assisted params: WorkerParameters,
-        private val messageDao: MessageDao,
+        private val messages: MessageRepository,
         private val settingsRepository: SettingsRepository,
     ) : CoroutineWorker(appContext, params) {
         override suspend fun doWork(): Result {
             val policy = settingsRepository.otpAutoDeletePolicy.first()
             val cutoff = cutoffFor(policy, System.currentTimeMillis()) ?: return Result.success()
-            val stale = messageDao.messagesOlderThan(Category.OTP, cutoff)
-            if (stale.isNotEmpty()) {
-                messageDao.deleteByIds(stale.map { it.id })
-            }
+            messages.deleteOtpOlderThan(cutoff)
             return Result.success()
         }
 

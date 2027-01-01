@@ -686,7 +686,7 @@
     <string name="settings_manage_rules_summary">Create, import and share</string>
     <string name="settings_signature">Signature</string>
     <string name="settings_signature_disabled">None</string>
-    <string name="settings_signature_hint">Appended to outgoing messages</string>
+    <string name="settings_signature_hint">Added to new messages you start, not to replies</string>
     <string name="settings_section_about">Help and about</string>
     <string name="settings_version">Version</string>
     <string name="settings_permissions">Permissions</string>

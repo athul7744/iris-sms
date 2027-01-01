@@ -406,15 +406,6 @@ interface MessageDao {
     // `!= 1`, not `= 0`, so SQLite does not pick the star's index, which
     // would walk nearly every message.
 
-    /** What the automatic clean-up of old codes deletes. */
-    @Query(
-        "SELECT * FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL AND starred != 1",
-    )
-    suspend fun messagesOlderThan(
-        category: Category,
-        cutoffMs: Long,
-    ): List<MessageEntity>
-
     /** Count for the confirm-before-delete step of the manual OTP cleanup. */
     @Query(
         "SELECT COUNT(*) FROM messages WHERE category = :category AND timestamp < :cutoffMs AND deletedAt IS NULL AND starred != 1",

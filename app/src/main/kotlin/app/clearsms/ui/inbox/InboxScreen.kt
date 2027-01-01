@@ -664,7 +664,7 @@ fun InboxScreen(
                                         }
 
                                         SwipeAction.DELETE -> {
-                                            viewModel.delete(item.message.id)
+                                            viewModel.deleteConversation(item.message.threadId)
                                         }
 
                                         SwipeAction.TOGGLE_READ -> {

@@ -644,7 +644,7 @@
     <string name="settings_manage_rules_summary">Crear, importar y compartir</string>
     <string name="settings_signature">Firma</string>
     <string name="settings_signature_disabled">Ninguna</string>
-    <string name="settings_signature_hint">Se añade al final de los mensajes salientes</string>
+    <string name="settings_signature_hint">Se añade a los mensajes nuevos, no a las respuestas</string>
     <string name="settings_section_about">Ayuda e información</string>
     <string name="settings_version">Versión</string>
     <string name="settings_permissions">Permisos</string>

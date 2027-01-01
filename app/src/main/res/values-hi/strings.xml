@@ -635,7 +635,7 @@
     <string name="settings_manage_rules_summary">बनाएं, इंपोर्ट और शेयर करें</string>
     <string name="settings_signature">हस्ताक्षर</string>
     <string name="settings_signature_disabled">कोई नहीं</string>
-    <string name="settings_signature_hint">भेजे जाने वाले संदेशों के अंत में जोड़ा जाता है</string>
+    <string name="settings_signature_hint">नए संदेशों में जुड़ता है, जवाबों में नहीं</string>
     <string name="settings_section_about">सहायता और जानकारी</string>
     <string name="settings_version">संस्करण</string>
     <string name="settings_permissions">अनुमतियां</string>

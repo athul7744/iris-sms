@@ -704,7 +704,7 @@ class SettingsViewModel
 
         fun setAlertsHiddenPills(value: Set<AlertFilter>) = launchIo { settings.setAlertsHiddenPills(value) }
 
-        fun resetInboxPillOrder() = setInboxPillOrder(InboxPill.entries.toList())
+        fun resetInboxPillOrder() = setInboxPillOrder(InboxPill.OFFERED)
 
         fun resetFinancePillOrder() = setFinancePillOrder(FinanceTab.entries.toList())
 

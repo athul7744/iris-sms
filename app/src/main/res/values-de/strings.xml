@@ -635,7 +635,7 @@
     <string name="settings_manage_rules_summary">Erstellen, importieren und teilen</string>
     <string name="settings_signature">Signatur</string>
     <string name="settings_signature_disabled">Keine</string>
-    <string name="settings_signature_hint">Wird an ausgehende Nachrichten angehängt</string>
+    <string name="settings_signature_hint">Kommt unter neue Nachrichten, nicht unter Antworten</string>
     <string name="settings_section_about">Hilfe und Info</string>
     <string name="settings_version">Version</string>
     <string name="settings_permissions">Berechtigungen</string>

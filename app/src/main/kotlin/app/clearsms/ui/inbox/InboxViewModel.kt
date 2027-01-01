@@ -597,6 +597,15 @@ class InboxViewModel
             }
         }
 
+        /** The swipe: a row stands for a whole conversation, so all of it goes. */
+        fun deleteConversation(threadId: Long) {
+            viewModelScope.launch(ioDispatcher) {
+                val count = undoManager.stageDeleteThreads(listOf(threadId))
+                if (count > 0) undoEvents.send(UndoUiEvent.Deleted(count))
+            }
+        }
+
+        /** One message: the code whose card the user is done with. */
         fun delete(messageId: Long) {
             viewModelScope.launch(ioDispatcher) {
                 val staged = undoManager.stageDeleteMessages(listOf(messageId))

@@ -28,7 +28,7 @@ data class InboxPillConfig(
     val hidden: Set<InboxPill> = emptySet(),
 ) {
     /** Order and visibility, resolved by the shared mechanism. */
-    val pills: PillConfig<InboxPill> = PillConfig(InboxPill.entries.toList(), order, hidden)
+    val pills: PillConfig<InboxPill> = PillConfig(InboxPill.OFFERED, order, hidden)
 
     /** Every pill in display order, hidden ones included (the Settings view). */
     val ordered: List<InboxPill> get() = pills.ordered

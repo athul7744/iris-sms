@@ -645,7 +645,7 @@
     <string name="settings_manage_rules_summary">Banayein, import aur share karein</string>
     <string name="settings_signature">Signature</string>
     <string name="settings_signature_disabled">Koi nahi</string>
-    <string name="settings_signature_hint">Bhejne wale messages ke end me jud jaata hai</string>
+    <string name="settings_signature_hint">Naye messages me judta hai, replies me nahi</string>
     <string name="settings_section_about">Help aur about</string>
     <string name="settings_version">Version</string>
     <string name="settings_permissions">Permissions</string>
