@@ -139,16 +139,14 @@ class ClockFormatContractTest {
         }
         // The view models re-map loaded rows when the preference changes, so a
         // change repaints without a restart (merged into the language hook).
-        for (vm in listOf("ui/inbox/InboxViewModel.kt", "ui/conversation/ConversationViewModel.kt")) {
+        for (vm in listOf("ui/inbox/InboxViewModel.kt", "ui/inbox/ArchivedViewModel.kt", "ui/conversation/ConversationViewModel.kt")) {
             val text = source(vm)
             assertThat(text).contains("merge(")
             assertThat(text).contains("timeFormat.drop(1)")
             assertThat(text).contains(".collect { activePagingSource?.invalidate() }")
             assertThat(text).contains("settings.timeFormat.stateIn(viewModelScope, SharingStarted.Eagerly, TimeFormat.SYSTEM)")
         }
-        for (vm in listOf("ui/inbox/BinViewModel.kt", "ui/inbox/ArchivedViewModel.kt")) {
-            assertThat(source(vm)).contains("settings.timeFormat,")
-        }
+        assertThat(source("ui/inbox/BinViewModel.kt")).contains("settings.timeFormat,")
     }
 
     @Test

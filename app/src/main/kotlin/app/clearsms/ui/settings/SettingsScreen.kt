@@ -1349,7 +1349,7 @@ private fun settingsRowEntries(
                 // while off, so anything a restore brought back archived stays
                 // reachable); the trailing switch turns archiving itself on or
                 // off: the inbox's swipe and selection-bar Archive, and its
-                // pull-down Archived row (issue #184). Turning it off with
+                // menu's Archived entry. Turning it off with
                 // conversations archived asks first (pendingArchivingOff).
                 SettingsItem.ARCHIVED -> {
                     val archivedSummary =

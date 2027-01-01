@@ -40,10 +40,10 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Settings -> Messages -> Archived messages switches ARCHIVING itself, not
- * just the inbox's pull-down row: with it off the inbox offers no way to
+ * just the inbox's menu entry: with it off the inbox offers no way to
  * archive (no swipe, no selection-bar action) and the ViewModel refuses an
- * archive request that reaches it anyway. With it on and nothing archived,
- * the pull-down row still exists, saying nothing is archived.
+ * archive request that reaches it anyway. With it on, the
+ * inbox's menu counts what is archived.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -205,46 +205,43 @@ class InboxArchiveOffTest {
         }
 
     @Test
-    fun `with archiving on and nothing archived the pull-down row still exists, empty`() =
+    fun `the archived count follows the archive`() =
         runTest(dispatcher) {
             val vm = viewModel()
             backgroundScope.launch { vm.uiState.collect {} }
             advanceUntilIdle()
-
-            val row = vm.uiState.value.archivedRow
             assertThat(vm.uiState.value.loaded).isTrue()
-            assertThat(row).isNotNull()
-            assertThat(row!!.count).isEqualTo(0)
-            assertThat(row.newestNames).isEmpty()
+            assertThat(vm.uiState.value.archivedCount).isEqualTo(0)
 
-            // Archiving something fills the same row in.
-            repository.archived.value = listOf(archived(1))
+            repository.archived.value = listOf(archived(2), archived(1))
             advanceUntilIdle()
-            assertThat(
-                vm.uiState.value.archivedRow
-                    ?.count,
-            ).isEqualTo(1)
+            assertThat(vm.uiState.value.archivedCount).isEqualTo(2)
+
+            repository.archived.value = emptyList()
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.archivedCount).isEqualTo(0)
         }
 
     @Test
-    fun `with archiving off there is no row, archived or not`() =
+    fun `with archiving off nothing is counted`() =
         runTest(dispatcher) {
             settings.archivingEnabled.value = false
+            repository.archived.value = listOf(archived(1))
             val vm = viewModel()
             backgroundScope.launch { vm.uiState.collect {} }
             advanceUntilIdle()
-            assertThat(vm.uiState.value.archivedRow).isNull()
+            assertThat(vm.uiState.value.archivedCount).isEqualTo(0)
 
-            repository.archived.value = listOf(archived(1))
+            settings.archivingEnabled.value = true
             advanceUntilIdle()
-            assertThat(vm.uiState.value.archivedRow).isNull()
+            assertThat(vm.uiState.value.archivedCount).isEqualTo(1)
         }
 }
 
 /**
  * Source contracts for the UI wiring a unit test cannot drive: the
  * selection bar renders FROM [SelectionBarLayout.inlineActions] with the
- * archiving switch, the empty row says nothing is archived, and Settings
+ * archiving switch, the menu holds Archived, and Settings
  * asks before turning archiving off.
  */
 class ArchiveOffContractTest {
@@ -261,27 +258,43 @@ class ArchiveOffContractTest {
     }
 
     @Test
-    fun `the empty Archived row says nothing is archived and shows no count badge`() {
-        val row = source("ui/inbox/ArchivedReveal.kt")
-        assertThat(row).contains("summary.isEmpty -> stringResource(R.string.archived_empty_title)")
-        assertThat(row).contains("if (summary.isEmpty) {\n                    null")
-    }
-
-    @Test
-    fun `the empty row is spoken as what it shows`() {
-        val row = source("ui/inbox/ArchivedReveal.kt")
-        assertThat(row).contains("stringResource(R.string.inbox_archived_row_empty_description)")
-        // The title's "Show archived" action and the row share one description.
-        assertThat(source("ui/inbox/InboxScreen.kt")).contains("archivedRow?.let { archivedRowDescription(it) }")
-    }
-
-    @Test
-    fun `an inbox with no conversation anywhere keeps its empty state and offers no row`() {
+    fun `Archived is in the menu while archiving is on, with its count`() {
         val screen = source("ui/inbox/InboxScreen.kt")
-        assertThat(
-            screen,
-        ).contains("val archivedRow = state.archivedRow.takeIf { state.loaded && importing == null && !inboxAndArchiveEmpty }")
+        val menu = screen.substringAfter("onSettings = onSettings) { closeMenu ->").substringBefore("scrollBehavior = scrollBehavior,")
+        assertThat(menu).contains("if (state.loaded && state.archivingEnabled) {")
+        assertThat(menu).contains("label = stringResource(R.string.archived_title),")
+        assertThat(menu).contains("count = state.archivedCount,")
+        assertThat(menu).contains("spokenCount = R.plurals.inbox_archived_row_description,")
+        assertThat(menu).contains("onOpenArchived()")
+        // An empty list shows no number, and a number is never read on its own.
+        val item = source("ui/components/CountedMenuItem.kt")
+        assertThat(item).contains("if (count > 0) pluralStringResource(spokenCount, count, count) else label")
+        assertThat(item).contains("modifier = Modifier.clearAndSetSemantics { },")
+    }
+
+    @Test
+    fun `an inbox with no conversation anywhere keeps its empty state`() {
+        val screen = source("ui/inbox/InboxScreen.kt")
+        assertThat(screen).contains("state.archivedCount == 0")
         assertThat(screen).contains("} else if (inboxAndArchiveEmpty) {")
+    }
+
+    @Test
+    fun `pulling the list down does nothing`() {
+        val screen = source("ui/inbox/InboxScreen.kt")
+        assertThat(screen.lowercase()).doesNotContain("pulltorefresh")
+        assertThat(screen.lowercase()).doesNotContain("recategorize(")
+        assertThat(screen).doesNotContain("pointerInput")
+    }
+
+    @Test
+    fun `Settings carries the switch on the Archived messages row`() {
+        val settings = source("ui/settings/SettingsScreen.kt")
+        val archived = settings.substringAfter("SettingsItem.ARCHIVED -> {").substringBefore("SettingsItem.RECYCLE_BIN ->")
+        assertThat(archived).contains("NavigableToggleRow(")
+        assertThat(archived).contains("checked = state.archivingEnabled")
+        assertThat(archived).contains("onClick = onArchived")
+        assertThat(archived).contains("onToggle = viewModel::setArchivingEnabled")
     }
 
     @Test

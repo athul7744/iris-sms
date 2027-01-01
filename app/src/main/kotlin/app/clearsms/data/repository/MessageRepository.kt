@@ -154,13 +154,10 @@ interface MessageRepository {
     suspend fun distinctSenders(): List<String> = emptyList()
 
     /** Latest message per archived thread, newest first. */
-    fun observeArchived(): Flow<List<MessageEntity>>
+    fun pagedArchived(): PagingSource<Int, MessageEntity>
 
     /** Thread ids of the archived view, for select-all. */
     suspend fun archivedThreadIds(): List<Long>
-
-    /** Sender of the newest [limit] archived conversations, newest first. */
-    fun observeArchivedSenders(limit: Int): Flow<List<String>>
 
     /** How many conversations are archived. */
     fun observeArchivedCount(): Flow<Int>

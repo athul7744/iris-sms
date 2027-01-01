@@ -272,11 +272,9 @@ class MessageRepositoryImpl(
 
     override suspend fun distinctSenders(): List<String> = messageDao.distinctSenders()
 
-    override fun observeArchived(): Flow<List<MessageEntity>> = messageDao.observeArchived()
+    override fun pagedArchived(): PagingSource<Int, MessageEntity> = messageDao.pagingArchived()
 
     override suspend fun archivedThreadIds(): List<Long> = messageDao.archivedThreadIds()
-
-    override fun observeArchivedSenders(limit: Int): Flow<List<String>> = messageDao.observeArchivedSenders(limit)
 
     override fun observeArchivedCount(): Flow<Int> = messageDao.observeArchivedCount()
 

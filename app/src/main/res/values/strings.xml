@@ -41,7 +41,7 @@
     <string name="inbox_empty_title">No messages yet</string>
     <string name="inbox_empty_subtitle">Incoming SMS will appear here, automatically organized into categories.</string>
     <string name="inbox_empty_filtered">Nothing here for this filter.</string>
-    <string name="inbox_empty_all_archived">Every conversation is archived. Pull down to show them.</string>
+    <string name="inbox_empty_all_archived">Every conversation is archived. To see them, open More options, then Archived.</string>
     <string name="inbox_row_actions">Message actions</string>
     <string name="inbox_draft_preview">Draft: %1$s</string>
     <string name="inbox_pinned">Pinned</string>
@@ -255,18 +255,10 @@
         <item quantity="one">%d archived conversation moved to the inbox</item>
         <item quantity="other">%d archived conversations moved to the inbox</item>
     </plurals>
-    <string name="action_show_archived">Show archived</string>
-    <string name="inbox_archived_pull_hint">Keep pulling to show Archived</string>
-    <string name="inbox_archived_release_hint">Release to show Archived</string>
-    <plurals name="inbox_archived_row_more">
-        <item quantity="one">%1$s and %2$d more</item>
-        <item quantity="other">%1$s and %2$d more</item>
-    </plurals>
     <plurals name="inbox_archived_row_description">
         <item quantity="one">Archived, %d conversation</item>
         <item quantity="other">Archived, %d conversations</item>
     </plurals>
-    <string name="inbox_archived_row_empty_description">Archived, nothing archived</string>
     <string name="archived_empty_title">Nothing archived</string>
     <string name="archived_empty_subtitle">Conversations you archive appear here.</string>
     <string name="action_unarchive">Unarchive</string>

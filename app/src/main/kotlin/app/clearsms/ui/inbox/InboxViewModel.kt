@@ -206,13 +206,8 @@ data class InboxUiState(
      * permanent.
      */
     val recycleBinEnabled: Boolean = true,
-    /**
-     * What the inbox's hidden Archived row shows (issue #184), or null when
-     * the row must not exist at all: archiving is off. With archiving on and
-     * nothing archived the row still exists, empty ([ArchivedRowSummary.isEmpty]).
-     * Null also means no pull gesture.
-     */
-    val archivedRow: ArchivedRowSummary? = null,
+    /** How many conversations are archived, for the menu; 0 while archiving is off. */
+    val archivedCount: Int = 0,
     /**
      * Settings -> Messages -> Archived messages. Off means the inbox offers
      * no way to archive: no Archive in the selection bar, and [swipeStart]
@@ -460,33 +455,12 @@ class InboxViewModel
                 .map(ImportProgress::select)
                 .distinctUntilChanged()
 
-        /** Bumped when contacts become readable, so the Archived row re-resolves its names. */
-        private val contactsVersion = MutableStateFlow(0)
-
-        /**
-         * The Archived row's count and newest names (issue #184). With
-         * archiving off the archive is not even queried, so the row and its
-         * gesture cost nothing; with it on, a count and the sender column of
-         * the newest few archived threads are read - never the full rows the
-         * Archived screen loads. A count of 0 still makes a row: it says
-         * nothing is archived.
-         */
-        private val archivedRow: Flow<ArchivedRowSummary?> =
+        /** With archiving off the archive is not even queried. */
+        private val archivedCount: Flow<Int> =
             settings.archivingEnabled
                 .distinctUntilChanged()
-                .flatMapLatest { enabled ->
-                    if (!enabled) {
-                        flowOf(null)
-                    } else {
-                        combine(
-                            pace.spaced(messageRepository.observeArchivedCount()),
-                            pace.spaced(messageRepository.observeArchivedSenders(ArchivedRowSummary.NAME_SCAN_LIMIT)),
-                            contactsVersion,
-                        ) { count, senders, _ ->
-                            ArchivedRowSummary.from(count, senders) { resolveDisplay(it).name }
-                        }
-                    }
-                }.distinctUntilChanged()
+                .flatMapLatest { enabled -> if (enabled) pace.spaced(messageRepository.observeArchivedCount()) else flowOf(0) }
+                .distinctUntilChanged()
                 .flowOn(ioDispatcher)
 
         private data class Chrome(
@@ -500,7 +474,7 @@ class InboxViewModel
             val showUnreadToggle: Boolean = true,
             val mutedSenders: Set<String> = emptySet(),
             val recycleBinEnabled: Boolean = true,
-            val archivedRow: ArchivedRowSummary? = null,
+            val archivedCount: Int = 0,
             val archivingEnabled: Boolean = true,
         )
 
@@ -516,7 +490,7 @@ class InboxViewModel
                 .combine(settings.inboxUnreadToggle) { chrome, shown -> chrome.copy(showUnreadToggle = shown) }
                 .combine(settings.mutedSenders) { chrome, muted -> chrome.copy(mutedSenders = muted) }
                 .combine(settings.recycleBinEnabled) { chrome, bin -> chrome.copy(recycleBinEnabled = bin) }
-                .combine(archivedRow) { chrome, archived -> chrome.copy(archivedRow = archived) }
+                .combine(archivedCount) { chrome, count -> chrome.copy(archivedCount = count) }
                 .combine(settings.archivingEnabled) { chrome, archiving ->
                     // With archiving off an Archive swipe does nothing; the
                     // stored choice is kept for when it is turned back on.
@@ -550,7 +524,7 @@ class InboxViewModel
                     sortingBanner = sorting,
                     mutedSenders = chromeState.mutedSenders,
                     recycleBinEnabled = chromeState.recycleBinEnabled,
-                    archivedRow = chromeState.archivedRow,
+                    archivedCount = chromeState.archivedCount,
                     archivingEnabled = chromeState.archivingEnabled,
                     // Every input above has emitted at least once, so these
                     // are the user's values, not the defaults (issue #63).
@@ -596,7 +570,6 @@ class InboxViewModel
             contactsSource.invalidate()
             displayCache.clear()
             activePagingSource?.invalidate()
-            contactsVersion.update { it + 1 }
         }
 
         // Deliberately no refresh()/recategorize entry point here: the inbox

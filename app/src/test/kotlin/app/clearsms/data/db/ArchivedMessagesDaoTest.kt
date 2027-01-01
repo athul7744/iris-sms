@@ -1,6 +1,7 @@
 package app.clearsms.data.db
 
 import android.content.Context
+import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.clearsms.domain.model.Category
@@ -55,6 +56,12 @@ class ArchivedMessagesDaoTest {
         category = Category.PERSONAL,
     )
 
+    private fun archivedView(): List<MessageEntity> =
+        runBlocking {
+            val params = PagingSource.LoadParams.Refresh<Int>(key = null, loadSize = 500, placeholdersEnabled = false)
+            (dao.pagingArchived().load(params) as PagingSource.LoadResult.Page).data
+        }
+
     @Test
     fun `archived threads are excluded from the inbox`() =
         runBlocking<Unit> {
@@ -84,7 +91,7 @@ class ArchivedMessagesDaoTest {
             dao.insert(message(2, threadId = 1, archived = true))
             dao.insert(message(3, threadId = 2))
 
-            val archived = dao.observeArchived().first()
+            val archived = archivedView()
 
             assertThat(archived.map { it.id }).containsExactly(2L)
         }
@@ -96,7 +103,7 @@ class ArchivedMessagesDaoTest {
 
             dao.setArchivedForThreads(listOf(1L), archived = false)
 
-            assertThat(dao.observeArchived().first()).isEmpty()
+            assertThat(archivedView()).isEmpty()
             assertThat(dao.observeInbox(null, false).first().map { it.threadId }).containsExactly(1L)
         }
 
@@ -105,7 +112,7 @@ class ArchivedMessagesDaoTest {
         runBlocking<Unit> {
             dao.insert(message(1, threadId = 1))
 
-            assertThat(dao.observeArchived().first()).isEmpty()
+            assertThat(archivedView()).isEmpty()
             assertThat(dao.archivedThreadIds()).isEmpty()
         }
 

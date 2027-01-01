@@ -72,12 +72,13 @@ class InboxPagerContractTest {
         (path, name) in
         listOf(
             "ui/inbox/InboxViewModel.kt" to "pagedItems",
+            "ui/inbox/ArchivedViewModel.kt" to "pagedItems",
             "ui/search/SearchViewModel.kt" to "pagedResults",
         )
         ) {
             assertThat(pagerDeclaration(source(path), name)).contains("enablePlaceholders = true")
         }
-        for (screen in listOf("ui/inbox/InboxScreen.kt", "ui/search/SearchScreen.kt")) {
+        for (screen in listOf("ui/inbox/InboxScreen.kt", "ui/inbox/ArchivedScreen.kt", "ui/search/SearchScreen.kt")) {
             val src = source(screen)
             // Null rows keep a row's height, never collapse to zero.
             assertThat(src).doesNotContain("[index] ?: return@items")
@@ -112,6 +113,7 @@ class InboxPagerContractTest {
         (path, name) in
         listOf(
             "ui/inbox/InboxViewModel.kt" to "pagedItems",
+            "ui/inbox/ArchivedViewModel.kt" to "pagedItems",
             "ui/conversation/ConversationViewModel.kt" to "pagedItems",
             "ui/search/SearchViewModel.kt" to "pagedResults",
         )

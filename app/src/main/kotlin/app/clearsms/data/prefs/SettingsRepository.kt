@@ -68,9 +68,8 @@ interface SettingsRepository {
     /**
      * Settings -> Messages -> Archived messages: whether ARCHIVING is on.
      * Default ON. On, the inbox offers Archive (swipe and selection bar)
-     * and the hidden Archived row a pull at the top of the list unfolds
-     * (issue #184), empty or not. Off, the inbox offers no way to archive
-     * and no row; the Settings switch unarchives everything before it
+     * and its menu an Archived entry, empty or not. Off, the inbox offers
+     * neither; the Settings switch unarchives everything before it
      * stores OFF. The Archived screen itself stays reachable from Settings
      * either way. Stored as `archiving_enabled`, a NEW key: the old
      * `archived_inbox_row` (v0.27.0) meant only "hide the pull-down row",
