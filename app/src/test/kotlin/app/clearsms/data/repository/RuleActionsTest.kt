@@ -452,4 +452,20 @@ class RuleActionsTest {
         directory = promotional
         `everyday messages go into Due on the right day, time and amount, and the rest stay out`()
     }
+
+    @Test
+    fun `the title says what it is, without the amount and the day`() =
+        runBlocking<Unit> {
+            changes.save(rule(sender = "(?i)GRNSCH", then = RuleThen(addToDue = true)))
+            val titles =
+                mapOf(
+                    "Maintenance of Rs 3,500 for Jan-2027 is pending. Kindly pay by 10 Jan to avoid late fee." to "Maintenance",
+                    "AGM will be held on Sunday 17 Jan 2027 at 11 AM." to "AGM will be held on Sunday 17 Jan 2027…",
+                    "Meeting on 12 January at 6 pm" to "Meeting",
+                    "Dear Parent, PTM for Class 4B is scheduled on 12 January at 6:30 PM." to "PTM for Class 4B",
+                    "Your yoga class is booked for Wed, 6 Jan at 7:00 AM." to "Your yoga class",
+                    "See you Saturday at 5 pm for your haircut! Reply C to cancel." to "See you Saturday at 5 pm for your…",
+                )
+            assertThat(titles.keys.associateWith { dueOf(receive(it).id)?.label }).isEqualTo(titles)
+        }
 }

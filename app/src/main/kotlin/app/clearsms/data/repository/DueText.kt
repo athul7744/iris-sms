@@ -167,7 +167,15 @@ object DueText {
     fun titleFor(
         draft: DueDraft,
         body: String,
-    ): String? = draft.title?.takeIf { it.count(Char::isWhitespace) > 0 && !VAGUE.containsMatchIn(it) } ?: opening(body) ?: draft.title
+    ): String? = draft.title?.let(::withoutMoney)?.takeIf { !VAGUE.containsMatchIn(it) } ?: opening(body) ?: draft.title
+
+    /** "Maintenance" from "Maintenance of Rs 3,500 for January": Due shows the amount and the day beside it. */
+    private fun withoutMoney(title: String): String =
+        title
+            .replace(MONEY_ON, "")
+            .replace(LEAD_IN, "")
+            .trim(' ', ',', ':', '-')
+            .takeIf { it.count(Char::isLetter) >= TITLE_LENGTH.first } ?: title
 
     /** The start of the message, for an entry nothing better names. */
     fun opening(body: String): String? {
@@ -177,12 +185,14 @@ object DueText {
                 .split(SENTENCE_END)
                 .firstOrNull { it.count(Char::isLetter) >= TITLE_LENGTH.first }
                 ?.trim() ?: return null
-        if (line.length <= OPENING) return line
-        return line.take(OPENING).substringBeforeLast(' ').trimEnd(' ', ',', ':', '-') + "\u2026"
+        val short = withoutMoney(line)
+        if (short.length <= OPENING) return short
+        return short.take(OPENING).substringBeforeLast(' ').trimEnd(' ', ',', ':', '-') + "\u2026"
     }
 
     private const val OPENING = 40
-    private val VAGUE = Regex("(?i)^(?:see you|thank you|thanks|please|kindly)\\b")
+    private val MONEY_ON = Regex("(?i)\\s+(?:of\\s+|for\\s+|is\\s+)?(?:rs\\.?|inr|\u20b9)\\s*\\d.*$")
+    private val VAGUE = Regex("(?i)^(?:see you|thank you|thanks|please|kindly|(?:bhai|register|reminder|notice|update|valid|expires)$)")
     private const val MAX_BODY = 2_000
     private val TITLE_LENGTH = 4..50
     private val parser = BookingParser()
