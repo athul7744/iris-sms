@@ -447,7 +447,7 @@ private fun RuleCount(count: Int) {
 private fun ruleTitle(rule: RuleItem): String {
     val condition = rule.condition ?: return rule.name
     return when {
-        condition.sender != null -> stringResource(R.string.rules_from_sender, condition.sender)
+        condition.sender != null -> stringResource(R.string.rules_from_sender, condition.senderName ?: condition.sender)
         condition.words.isNotEmpty() -> stringResource(R.string.rules_says, condition.words.joinToString(", "))
         condition.groups.isNotEmpty() -> groupNames(condition.groups)
         else -> rule.name

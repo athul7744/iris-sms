@@ -85,6 +85,7 @@ class RulesViewModelDetailTest {
             settings = FakeSettingsRepository(),
             uiPrefs = uiPrefs,
             json = json,
+            senderNames = { if (it == "2025550115") "Dev" else it },
             ioDispatcher = dispatcher,
             appScope = CoroutineScope(dispatcher),
         )
@@ -113,6 +114,21 @@ class RulesViewModelDetailTest {
 
             vm.dismissDetail()
             assertThat(vm.ruleDetail.value).isNull()
+        }
+
+    @Test
+    fun `a rule goes by the name the inbox shows, and is found by it`() =
+        runTest(dispatcher) {
+            val mine =
+                RuleDefinition(id = "user_1", match = RuleMatch(senderPattern = "(?i)2025550115"), action = RuleAction(category = "keep"))
+            repository = FakeRuleRepository(initial = listOf(mine.toEntity(json, RuleSources.USER)))
+            val vm = viewModel()
+            val collector = launch { vm.uiState.collect {} }
+            val rules = vm.uiState.first { it.loaded }.userRules
+            assertThat(rules.single().condition?.sender).isEqualTo("2025550115")
+            assertThat(rules.single().condition?.senderName).isEqualTo("Dev")
+            assertThat(filterRules(rules, "dev")).hasSize(1)
+            collector.cancel()
         }
 
     @Test

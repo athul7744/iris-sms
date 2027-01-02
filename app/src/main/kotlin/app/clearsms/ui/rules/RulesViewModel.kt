@@ -13,6 +13,7 @@ import app.clearsms.di.IoDispatcher
 import app.clearsms.domain.model.OtpAutoDeletePolicy
 import app.clearsms.domain.rules.ReadyRules
 import app.clearsms.ui.common.UiPrefs
+import app.clearsms.ui.components.SenderNames
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +76,8 @@ data class RuleCondition(
     val ownName: String?,
     /** The groups it is about; empty for any. */
     val groups: List<String> = emptyList(),
+    /** [sender] as the inbox names it; null until looked up. */
+    val senderName: String? = null,
 )
 
 /** A rule of [ReadyRules] as its row shows it: off until the user has switched it on. */
@@ -155,6 +158,7 @@ class RulesViewModel
         settings: SettingsRepository,
         private val uiPrefs: UiPrefs,
         private val json: Json,
+        private val senderNames: SenderNames,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
         /** Changes run here: sorting after one must finish when the page is left. */
         @ApplicationScope private val appScope: CoroutineScope,
@@ -179,9 +183,18 @@ class RulesViewModel
                 ruleRepository.observeRules(),
                 uiPrefs.disabledRules,
             ) { rules, disabled ->
-                RulesUiStateBuilder.build(rules, disabled, json)
+                RulesUiStateBuilder.build(rules, disabled, json).withNames()
             }.flowOn(ioDispatcher)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RulesUiState())
+
+        private fun RulesUiState.withNames() =
+            copy(
+                userRules =
+                    userRules.map { rule ->
+                        val sender = rule.condition?.sender ?: return@map rule
+                        rule.copy(condition = rule.condition.copy(senderName = senderNames.nameOf(sender)))
+                    },
+            )
 
         val automatic: StateFlow<AutomaticSettings> =
             combine(
@@ -352,7 +365,7 @@ fun filterRules(
     val q = query.trim()
     if (q.isEmpty()) return rules
     return rules.filter { rule ->
-        val shown = listOfNotNull(rule.name, rule.id, rule.condition?.sender) + rule.condition?.words.orEmpty()
+        val shown = listOfNotNull(rule.name, rule.id, rule.condition?.sender, rule.condition?.senderName) + rule.condition?.words.orEmpty()
         shown.any { it.contains(q, ignoreCase = true) }
     }
 }
