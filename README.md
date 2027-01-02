@@ -40,6 +40,12 @@ your phone and open it. It needs Android 6 or later.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/rule-offer.webp" width="30%" alt="After a picnic is saved in Due, Iris offers to add the next ones like it too">
+  <img src="docs/screenshots/rule-editor.webp" width="30%" alt="A new rule: messages from Dev that say Picnic go into Due">
+  <img src="docs/screenshots/rules.webp" width="30%" alt="Rules: your own, each tagged with what it does, and what Iris does by itself">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/account.webp" width="30%" alt="A bank account's balance and its payments, day by day">
   <img src="docs/screenshots/due-trips.webp" width="30%" alt="A bus, a train and a flight, each on its own ticket card">
 </p>
