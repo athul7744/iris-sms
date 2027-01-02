@@ -196,6 +196,11 @@ Commit both the JSON and the regenerated `.db`. For one wrong entry, add the rig
 `rules/sender_ids/corrections.json` and copy it to `app/src/main/assets/sender_id_corrections.json`:
 corrections win over the directory.
 
+The directory files nearly every sender under offers, schools and clinics too. So for a sender
+it calls promotional, a message goes to Offers only when its header ends in `-P`, it comes from
+a bare short code, or it reads like an advert: the `advert` guard in `rules/guards.json`.
+Anything else goes to Updates.
+
 ## Parser lookup tables
 
 Beyond the message rules, the parsers consult small community-editable lookup
