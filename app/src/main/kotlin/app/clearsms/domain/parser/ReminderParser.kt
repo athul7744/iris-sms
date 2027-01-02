@@ -55,7 +55,7 @@ class ReminderParser(
          * Reference date for yearless-date inference - the date the MESSAGE
          * was received, never "now": a flight/due notice refers to the near
          * future relative to when it was sent. Defaults to [today] only for
-         * callers with no message context (e.g. rule-wizard previews).
+         * callers with no message context (e.g. rule previews).
          */
         anchor: LocalDate = today(),
     ): ParsedReminder? {

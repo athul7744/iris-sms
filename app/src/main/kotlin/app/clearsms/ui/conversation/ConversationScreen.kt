@@ -194,6 +194,8 @@ private val OutgoingShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp,
 fun ConversationScreen(
     onBack: () -> Unit,
     onCreateRule: (sender: String, body: String) -> Unit,
+    /** As [onCreateRule], for a rule that adds messages like this one to Due. */
+    onCreateDueRule: (sender: String, body: String) -> Unit,
     onForward: (text: String) -> Unit,
     /**
      * The whole conversation was just deleted from the overflow menu: leave
@@ -211,6 +213,9 @@ fun ConversationScreen(
     val selectionStarred by viewModel.selectionStarred.collectAsStateWithLifecycle()
     val dueShown by viewModel.dueShown.collectAsStateWithLifecycle()
     var dueMessageId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    // What the message being added says, for a rule about the next ones; null for one the user wrote.
+    var dueText by rememberSaveable { mutableStateOf<String?>(null) }
     var copyPartOf by remember { mutableStateOf<ConversationItem?>(null) }
     // The message whose menu is open, and whether it is selected only for that
     // menu: closing it then leaves nothing selected, and no bar shows.
@@ -518,7 +523,10 @@ fun ConversationScreen(
             order = state.selectionActionOrder,
             allStarred = selectionStarred,
             dueShown = dueShown,
-            onAddToDue = { dueMessageId = singleSelected?.message?.id },
+            onAddToDue = {
+                dueText = singleSelected?.message?.takeIf { !it.isOutgoing }?.body
+                dueMessageId = singleSelected?.message?.id
+            },
             onCopyPart = { copyPartOf = singleSelected },
             onClose = viewModel::exitSelection,
             onExitTextSelection = viewModel::exitTextSelection,
@@ -944,14 +952,26 @@ fun ConversationScreen(
 
     dueMessageId?.let { messageId ->
         val saved = stringResource(R.string.due_form_saved)
+        val offer = stringResource(R.string.due_rule_offer)
+        val makeRule = stringResource(R.string.due_rule_make)
         DueFormSheet(
             messageId = messageId,
             senderName = state.title,
             onDismiss = { dueMessageId = null },
-            onSaved = {
+            onSaved = { added ->
+                // The next message like it can go to Due by itself.
+                val like = dueText.takeIf { added }
                 dueMessageId = null
                 viewModel.exitSelection()
-                linkScope.launch { snackbarHostState.showSnackbar(saved) }
+                linkScope.launch {
+                    if (like == null) {
+                        snackbarHostState.showSnackbar(saved)
+                    } else if (snackbarHostState.showSnackbar(offer, makeRule, duration = SnackbarDuration.Long) ==
+                        SnackbarResult.ActionPerformed
+                    ) {
+                        onCreateDueRule(state.address, like)
+                    }
+                }
             },
         )
     }

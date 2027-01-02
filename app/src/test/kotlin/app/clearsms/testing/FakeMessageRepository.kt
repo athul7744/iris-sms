@@ -242,6 +242,28 @@ open class FakeMessageRepository : MessageRepository {
         return 0
     }
 
+    /** The rules each re-sort was for. */
+    val resortedFor = mutableListOf<List<app.clearsms.data.rules.RuleDefinition>>()
+
+    override suspend fun recategorizeMatching(rules: List<app.clearsms.data.rules.RuleDefinition>): Int {
+        resortedFor += rules
+        return rules.size
+    }
+
+    var preview =
+        app.clearsms.data.repository
+            .RulePreview(0, emptyList())
+
+    override suspend fun previewRule(rule: app.clearsms.data.rules.RuleDefinition) = preview
+
+    override suspend fun ruleThen(
+        sender: String,
+        body: String,
+        category: app.clearsms.domain.model.Category,
+    ): app.clearsms.data.rules.RuleThen? = null
+
+    override suspend fun deleteByRules(nowMs: Long): Int = 0
+
     override suspend fun setBlocked(
         sender: String,
         blocked: Boolean,

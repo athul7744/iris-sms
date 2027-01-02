@@ -187,9 +187,9 @@
     },
     {
       "id": "future_tense",
-      "description": "Future / conditional tense directly before a debit/credit keyword ('will be deducted') - money that has NOT moved yet. Consulted against the short window preceding a keyword match, hence the trailing anchor.",
+      "description": "Future / conditional tense directly before a debit/credit keyword ('will be deducted', 'must be paid') - money that has NOT moved yet. Consulted against the short window preceding a keyword match, hence the trailing anchor.",
       "patterns": [
-        "(?i)\\b(?:will|shall|would)\\s+be\\s*$"
+        "(?i)\\b(?:(?:will|shall|would|must|should)\\s+be|(?:has|have|needs?|is|are)\\s+to\\s+be)\\s*$"
       ]
     },
     {

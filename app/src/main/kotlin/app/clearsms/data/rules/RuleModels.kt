@@ -47,6 +47,11 @@ data class RuleMatch(
      * a rule that files Spam or flags a scam is never skipped.
      */
     val regions: List<String> = emptyList(),
+    /**
+     * The groups the message was sorted into ("promotional"); empty for any. Known only once it
+     * is sorted, so a rule with one cannot sort, only do what its [RuleAction.then] says.
+     */
+    val groups: List<String> = emptyList(),
 )
 
 /** Effect of a matching rule: target category and values to extract. */
@@ -65,4 +70,61 @@ data class RuleAction(
      */
     @SerialName("extract_types") val extractTypes: Map<String, String> = emptyMap(),
     val notification: String? = null,
-)
+    /** What else happens to the message; null for a rule that only sorts, as every rule before 1.4.0 did. */
+    val then: RuleThen? = null,
+) {
+    /** False for a rule that leaves the message in the group it would be in anyway. */
+    val sorts: Boolean get() = category != KEEP
+
+    companion object {
+        /** The [category] of a rule that does not sort. */
+        const val KEEP = "keep"
+    }
+}
+
+/**
+ * What a user's rule does besides sorting. Several rules can match one
+ * message: each adds its own, and where two disagree the first one wins.
+ */
+@Serializable
+data class RuleThen(
+    /** Puts the day the message names into Due. */
+    @SerialName("add_to_due") val addToDue: Boolean = false,
+    /** The entry's title; null takes it from the message. */
+    @SerialName("due_title") val dueTitle: String? = null,
+    /** [NOTIFY_ALWAYS] or [NOTIFY_NEVER]; null leaves it to the message's group. */
+    val notify: String? = null,
+    val star: Boolean = false,
+    @SerialName("mark_read") val markRead: Boolean = false,
+    val archive: Boolean = false,
+    @SerialName("delete_after_days") val deleteAfterDays: Int? = null,
+    /** Only messages from this moment on are deleted: when the user asked for it. */
+    @SerialName("delete_from") val deleteFrom: Long? = null,
+    /** The name of a [app.clearsms.domain.model.MerchantCategory] its payment is counted under. */
+    @SerialName("spend_category") val spendCategory: String? = null,
+    /** Its payment is no spending or income of the user's. */
+    @SerialName("not_counted") val notCounted: Boolean = false,
+) {
+    /** Nothing but sorting is asked for. */
+    val isEmpty: Boolean get() = this.copy(dueTitle = null, deleteFrom = null) == RuleThen()
+
+    /** Both rules' doings; this one's where they disagree. */
+    operator fun plus(lower: RuleThen): RuleThen =
+        RuleThen(
+            addToDue = addToDue || lower.addToDue,
+            dueTitle = dueTitle ?: lower.dueTitle,
+            notify = notify ?: lower.notify,
+            star = star || lower.star,
+            markRead = markRead || lower.markRead,
+            archive = archive || lower.archive,
+            deleteAfterDays = deleteAfterDays ?: lower.deleteAfterDays,
+            deleteFrom = if (deleteAfterDays != null) deleteFrom else lower.deleteFrom,
+            spendCategory = spendCategory ?: lower.spendCategory,
+            notCounted = notCounted || lower.notCounted,
+        )
+
+    companion object {
+        const val NOTIFY_ALWAYS = "always"
+        const val NOTIFY_NEVER = "never"
+    }
+}

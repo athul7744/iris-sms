@@ -4,6 +4,8 @@ import androidx.paging.PagingSource
 import app.clearsms.data.db.CategoryUnreadCount
 import app.clearsms.data.db.InboxThreadRow
 import app.clearsms.data.db.MessageEntity
+import app.clearsms.data.rules.RuleDefinition
+import app.clearsms.data.rules.RuleThen
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.InboxPill
 import app.clearsms.domain.model.MessageSortOrder
@@ -449,6 +451,26 @@ interface MessageRepository {
      * expected to tell the user so rather than silently doing nothing.
      */
     suspend fun recategorizeSenderCore(senderCore: String): Int
+
+    /**
+     * Re-sorts only the messages [rules] are about, and returns how many:
+     * what changes when they are saved, switched or deleted. Starring,
+     * marking read, archiving and deleting are for messages yet to come.
+     */
+    suspend fun recategorizeMatching(rules: List<RuleDefinition>): Int
+
+    /** The messages [rule] is about, as if it were saved already. */
+    suspend fun previewRule(rule: RuleDefinition): RulePreview
+
+    /** What the user's rules do with a message besides sorting it; null when nothing. */
+    suspend fun ruleThen(
+        sender: String,
+        body: String,
+        category: Category,
+    ): RuleThen?
+
+    /** Deletes what the user's rules delete after some days; starred messages stay. Returns how many went. */
+    suspend fun deleteByRules(nowMs: Long): Int
 
     /**
      * Updates the derived per-row `isBlockedSender` cache for [sender]'s

@@ -92,18 +92,20 @@ object Routes {
         bank: String,
     ): String = "account/${Uri.encode(accountNumber)}?bank=${Uri.encode(bank)}"
 
-    const val RULE_WIZARD = "ruleWizard?sender={sender}&body={body}&ruleId={ruleId}&duplicate={duplicate}"
+    const val RULE_EDITOR = "ruleEditor?sender={sender}&body={body}&ruleId={ruleId}&duplicate={duplicate}&due={due}"
 
-    fun ruleWizard(
+    /** A new rule, from a message when [sender] and [body] are given; [due] has it add to Due from the start. */
+    fun ruleEditor(
         sender: String? = null,
         body: String? = null,
-    ): String = "ruleWizard?sender=${Uri.encode(sender.orEmpty())}&body=${Uri.encode(body.orEmpty())}&ruleId=&duplicate=false"
+        due: Boolean = false,
+    ): String = "ruleEditor?sender=${Uri.encode(sender.orEmpty())}&body=${Uri.encode(body.orEmpty())}&ruleId=&duplicate=false&due=$due"
 
     /** Opens the rule editor pre-filled with [ruleId]; saving updates the rule in place. */
-    fun ruleWizardEdit(ruleId: String): String = "ruleWizard?sender=&body=&ruleId=${Uri.encode(ruleId)}&duplicate=false"
+    fun ruleEdit(ruleId: String): String = "ruleEditor?sender=&body=&ruleId=${Uri.encode(ruleId)}&duplicate=false"
 
     /** Opens the rule editor on a copy of [ruleId]; saving creates a new user rule. */
-    fun ruleWizardDuplicate(ruleId: String): String = "ruleWizard?sender=&body=&ruleId=${Uri.encode(ruleId)}&duplicate=true"
+    fun ruleDuplicate(ruleId: String): String = "ruleEditor?sender=&body=&ruleId=${Uri.encode(ruleId)}&duplicate=true"
 
     /** Routes on which the bottom navigation bar is visible. */
     val topLevel = setOf(INBOX, FINANCE, ALERTS)

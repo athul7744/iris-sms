@@ -2,12 +2,20 @@ package app.clearsms.ui.rules
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.clearsms.data.db.RuleEntity
+import app.clearsms.data.prefs.SettingsRepository
+import app.clearsms.data.repository.RuleChanges
 import app.clearsms.data.repository.RuleRepository
+import app.clearsms.data.rules.RuleThen
 import app.clearsms.data.rules.toDefinition
+import app.clearsms.di.ApplicationScope
 import app.clearsms.di.IoDispatcher
+import app.clearsms.domain.model.OtpAutoDeletePolicy
+import app.clearsms.domain.rules.ReadyRules
 import app.clearsms.ui.common.UiPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -45,6 +53,8 @@ data class RuleItem(
     val category: String? = null,
     /** What the user's own rule looks for, for its plain sentence; null for a bundled or unreadable rule. */
     val condition: RuleCondition? = null,
+    /** What the user's rule does besides sorting. */
+    val then: RuleThen? = null,
 ) {
     /** Whether tapping the row can show anything: enabled, in the table, and decodable. */
     val canOpen: Boolean get() = enabled && parkedEntry == null && !malformed
@@ -63,6 +73,27 @@ data class RuleCondition(
     val words: List<String>,
     val simple: Boolean,
     val ownName: String?,
+    /** The groups it is about; empty for any. */
+    val groups: List<String> = emptyList(),
+)
+
+/** A rule of [ReadyRules] as its row shows it: off until the user has switched it on. */
+data class ReadyRule(
+    val id: String,
+    val group: String,
+    val days: Int,
+    val item: RuleItem?,
+) {
+    val enabled: Boolean get() = item?.enabled == true
+}
+
+/** What Iris does by itself through a setting of its own. */
+data class AutomaticSettings(
+    val deleteCodes: OtpAutoDeletePolicy = OtpAutoDeletePolicy.NEVER,
+    val copyCodes: Boolean = false,
+    val blocked: Int = 0,
+    val muted: Int = 0,
+    val binEmptied: Boolean = true,
 )
 
 /**
@@ -89,6 +120,7 @@ data class RuleDetail(
 data class RulesUiState(
     val builtinRules: List<RuleItem> = emptyList(),
     val userRules: List<RuleItem> = emptyList(),
+    val readyRules: List<ReadyRule> = emptyList(),
     val loaded: Boolean = false,
     /** Legacy parked entries that could not be decoded and were skipped. */
     val unreadable: Int = 0,
@@ -107,6 +139,11 @@ sealed interface RulesEvent {
     data class ImportFinished(
         val success: Boolean,
     ) : RulesEvent
+
+    /** [rule] is gone, and can be had back. */
+    data class Deleted(
+        val rule: RuleEntity,
+    ) : RulesEvent
 }
 
 @HiltViewModel
@@ -114,9 +151,13 @@ class RulesViewModel
     @Inject
     constructor(
         private val ruleRepository: RuleRepository,
+        private val changes: RuleChanges,
+        settings: SettingsRepository,
         private val uiPrefs: UiPrefs,
         private val json: Json,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+        /** Changes run here: sorting after one must finish when the page is left. */
+        @ApplicationScope private val appScope: CoroutineScope,
     ) : ViewModel() {
         private val events = MutableSharedFlow<RulesEvent>()
         val eventFlow: SharedFlow<RulesEvent> = events
@@ -142,6 +183,33 @@ class RulesViewModel
             }.flowOn(ioDispatcher)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RulesUiState())
 
+        val automatic: StateFlow<AutomaticSettings> =
+            combine(
+                settings.otpAutoDeletePolicy,
+                settings.otpAutoCopy,
+                combine(settings.blockedSenders, settings.blockedKeywords) { senders, words -> senders.size + words.size },
+                settings.mutedSenders,
+                settings.recycleBinEnabled,
+            ) { codes, copy, blocked, muted, bin ->
+                AutomaticSettings(codes, copy, blocked, muted.size, bin)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AutomaticSettings())
+
+        /** Switches a ready-made rule; the first time, it becomes a rule of the user's. */
+        fun setReady(
+            rule: ReadyRule,
+            on: Boolean,
+        ) {
+            appScope.launch(ioDispatcher) {
+                if (rule.item != null) {
+                    changes.setEnabled(rule.id, on)
+                } else if (on) {
+                    val ready = ReadyRules.byId(rule.id) ?: return@launch
+                    val then = ready.action.then?.copy(deleteFrom = System.currentTimeMillis())
+                    changes.save(ready.copy(action = ready.action.copy(then = then)))
+                }
+            }
+        }
+
         /**
          * Enabling/disabling flips the row's `enabled` flag in place (the
          * engine reads only enabled rows). One write to one store: the old
@@ -155,7 +223,7 @@ class RulesViewModel
             item: RuleItem,
             enabled: Boolean,
         ) {
-            viewModelScope.launch(ioDispatcher) {
+            appScope.launch(ioDispatcher) {
                 val entry = item.parkedEntry
                 if (entry != null) {
                     // Legacy parked rule not yet folded into the table: fold
@@ -164,7 +232,7 @@ class RulesViewModel
                     ruleRepository.restoreParkedRule(definition, source, enabled)
                     uiPrefs.removeDisabledRule(entry)
                 } else {
-                    ruleRepository.setRuleEnabled(item.id, enabled)
+                    changes.setEnabled(item.id, enabled)
                 }
             }
         }
@@ -174,13 +242,17 @@ class RulesViewModel
          * shows can always be removed whichever store it lives in.
          */
         fun deleteUserRule(id: String) {
-            viewModelScope.launch(ioDispatcher) {
-                ruleRepository.deleteRule(id)
+            appScope.launch(ioDispatcher) {
                 uiPrefs.disabledRules
                     .first()
                     .filter { RulesUiStateBuilder.parkedDefinition(it, json)?.second?.id == id }
                     .forEach { uiPrefs.removeDisabledRule(it) }
+                changes.delete(id) { events.emit(RulesEvent.Deleted(it)) }
             }
+        }
+
+        fun undoDelete(rule: RuleEntity) {
+            appScope.launch(ioDispatcher) { changes.restore(rule) }
         }
 
         /**
@@ -257,15 +329,12 @@ class RulesViewModel
         }
 
         fun import(text: String) {
-            viewModelScope.launch(ioDispatcher) {
-                val success =
-                    try {
-                        ruleRepository.importRules(text)
-                        true
-                    } catch (_: IllegalArgumentException) {
-                        false
-                    }
-                events.emit(RulesEvent.ImportFinished(success))
+            appScope.launch(ioDispatcher) {
+                try {
+                    changes.import(text) { events.emit(RulesEvent.ImportFinished(true)) }
+                } catch (_: IllegalArgumentException) {
+                    events.emit(RulesEvent.ImportFinished(false))
+                }
             }
         }
     }

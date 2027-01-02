@@ -164,11 +164,11 @@ class SwipeDismissSnackbarHostConventionTest {
                 .filter { it.readText().contains("floatingActionButton = {") }
                 .toList()
 
-        // RuleWizardScreen also has a FAB but shows no snackbars, so the loop
+        // RuleEditorScreen also has a FAB but shows no snackbars, so the loop
         // below skips it; listing both keeps this honest about the sweep.
         assertWithMessage("the FAB-bearing screens changed - check whether the new one shows snackbars")
             .that(fabScreens.map { it.name }.sorted())
-            .containsExactly("RuleWizardScreen.kt", "RulesScreen.kt")
+            .containsExactly("RuleEditorScreen.kt", "RulesScreen.kt")
 
         for (screen in fabScreens) {
             val source = screen.readText()

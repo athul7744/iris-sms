@@ -465,6 +465,16 @@ interface MessageDao {
     )
     suspend fun liveMessagesBySenderCore(core: String): List<MessageEntity>
 
+    /** Received messages a rule may delete. */
+    @Query(
+        "SELECT * FROM messages WHERE timestamp >= :fromMs AND timestamp < :beforeMs " +
+            "AND starred = 0 AND isOutgoing = 0 AND deletedAt IS NULL",
+    )
+    suspend fun unstarredBetween(
+        fromMs: Long,
+        beforeMs: Long,
+    ): List<MessageEntity>
+
     @Query("SELECT threadId FROM messages WHERE normalizedSender = :normalizedSender LIMIT 1")
     suspend fun threadIdFor(normalizedSender: String): Long?
 

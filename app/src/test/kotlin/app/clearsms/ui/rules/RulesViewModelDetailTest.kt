@@ -1,14 +1,18 @@
 package app.clearsms.ui.rules
 
+import app.clearsms.data.repository.RuleChanges
 import app.clearsms.data.rules.RuleAction
 import app.clearsms.data.rules.RuleDefinition
 import app.clearsms.data.rules.RuleMatch
 import app.clearsms.data.rules.RuleSources
 import app.clearsms.data.rules.toEntity
+import app.clearsms.testing.FakeMessageRepository
 import app.clearsms.testing.FakeRuleRepository
+import app.clearsms.testing.FakeSettingsRepository
 import app.clearsms.testing.InMemoryPreferencesDataStore
 import app.clearsms.ui.common.UiPrefs
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -55,6 +59,7 @@ class RulesViewModelDetailTest {
         )
 
     private lateinit var repository: FakeRuleRepository
+    private val messages = FakeMessageRepository()
     private lateinit var uiPrefs: UiPrefs
 
     @Before
@@ -76,9 +81,12 @@ class RulesViewModelDetailTest {
     private fun viewModel() =
         RulesViewModel(
             ruleRepository = repository,
+            changes = RuleChanges(repository, messages, {}, json),
+            settings = FakeSettingsRepository(),
             uiPrefs = uiPrefs,
             json = json,
             ioDispatcher = dispatcher,
+            appScope = CoroutineScope(dispatcher),
         )
 
     @Test

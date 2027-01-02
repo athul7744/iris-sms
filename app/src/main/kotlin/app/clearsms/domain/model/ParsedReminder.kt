@@ -12,4 +12,6 @@ data class ParsedReminder(
     val bankName: String? = null,
     /** Short human description of what the reminder is for (<=40 chars). */
     val label: String? = null,
+    /** The time of day a rule of the user's read from the message, in minutes. */
+    val dueMinutes: Int? = null,
 )

@@ -27,7 +27,10 @@ class RuleImporter(
      * @throws IllegalArgumentException when the document cannot be parsed or
      * fails validation.
      */
-    fun import(text: String): List<RuleEntity> {
+    fun import(
+        text: String,
+        nowMs: Long = System.currentTimeMillis(),
+    ): List<RuleEntity> {
         val document =
             try {
                 json.decodeFromString(RuleDocument.serializer(), text)
@@ -44,6 +47,8 @@ class RuleImporter(
         }
         return document.rules
             .map { it.copy(match = it.match.copy(regions = it.match.regions.map(String::uppercase))) }
+            // A rule from elsewhere deletes nothing that is here already.
+            .map { it.copy(action = it.action.copy(then = it.action.then?.copy(deleteFrom = nowMs))) }
             .map { it.toEntity(json, RuleSources.USER) }
     }
 

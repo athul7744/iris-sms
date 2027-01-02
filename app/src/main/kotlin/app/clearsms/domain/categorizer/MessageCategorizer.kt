@@ -3,6 +3,7 @@ package app.clearsms.domain.categorizer
 import app.clearsms.data.repository.SenderNormalizer
 import app.clearsms.data.rules.RuleDefinition
 import app.clearsms.data.rules.RuleEngine
+import app.clearsms.data.rules.RuleThen
 import app.clearsms.domain.model.CategorizationResult
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.SubCategory
@@ -12,13 +13,12 @@ import app.clearsms.domain.parser.OtpParser
 import app.clearsms.domain.parser.ReminderParser
 import app.clearsms.domain.parser.ScamDetector
 import app.clearsms.domain.parser.TransactionParser
-import app.clearsms.domain.rules.SenderRule
 import java.time.LocalDate
 
 /**
  * Assigns a category to an incoming message using the priority chain:
  *
- * 1. user-defined rules (a sender-only user rule picks the category, and the
+ * 1. user-defined rules (one without a sub-category picks the category, and the
  *    matching bundled rule can still supply its details, see [withContentDetails]),
  * 2. bundled (builtin) rules,
  * 3. sender ID directory,
@@ -43,7 +43,7 @@ class MessageCategorizer(
         /**
          * Reference date for yearless-date inference - the MESSAGE date
          * wherever the caller has one. Defaults to the current clock only
-         * for contexts without a message timestamp (rule-wizard previews).
+         * for contexts without a message timestamp (rule previews).
          */
         anchor: LocalDate = LocalDate.now(),
     ): CategorizationResult {
@@ -54,8 +54,24 @@ class MessageCategorizer(
         val evalBody = body.take(MAX_EVAL_BODY_LENGTH)
         return normalizeInformational(
             enforceInvariants(sender, evalBody, anchor, rawCategorize(sender, evalBody, userRules, builtinRules, anchor)),
-        )
+        ).let { it.copy(then = then(userRules, sender, evalBody, it.category)) }
     }
+
+    /** What [userRules] do with the message besides sorting it. */
+    fun then(
+        userRules: List<RuleDefinition>,
+        sender: String,
+        body: String,
+        category: Category,
+    ): RuleThen? = ruleEngine.then(userRules, sender, body.take(MAX_EVAL_BODY_LENGTH), category)
+
+    /** Whether [rule] is about this message. */
+    fun matches(
+        rule: RuleDefinition,
+        sender: String,
+        body: String,
+        category: Category,
+    ): Boolean = ruleEngine.matches(rule, sender, body.take(MAX_EVAL_BODY_LENGTH), category)
 
     /**
      * Final post-condition: no result ever leaves the categorizer as
@@ -77,8 +93,10 @@ class MessageCategorizer(
         builtinRules: List<RuleDefinition>,
         anchor: LocalDate,
     ): CategorizationResult {
-        ruleEngine.evaluate(userRules, sender, evalBody, anchor)?.let { userResult ->
-            val userRule = userRules.firstOrNull { it.id == userResult.matchedRuleId }
+        // A rule that leaves the sorting alone must not end the search.
+        val sorting = userRules.filter { it.action.sorts && it.match.groups.isEmpty() }
+        ruleEngine.evaluate(sorting, sender, evalBody, anchor)?.let { userResult ->
+            val userRule = sorting.firstOrNull { it.id == userResult.matchedRuleId }
             if (userRule == null || !isCategoryOnly(userRule)) return userResult
             return withContentDetails(userResult, sender, evalBody, builtinRules, anchor)
         }
@@ -303,13 +321,13 @@ class MessageCategorizer(
     }
 
     /**
-     * A user rule that only names a sender and a category - the shape
-     * "Always sort as..." creates - says WHERE the sender's messages go,
-     * not what they contain. It sets no sub-category and extracts nothing.
+     * A user rule without a sub-category says WHERE messages go, not what
+     * they contain, however it picks them: by sender ("Always sort as..."),
+     * by words, or both. What the message contains is then the bundled
+     * rules' to say, or a word in the rule would keep a payment out of Money.
      */
     private fun isCategoryOnly(rule: RuleDefinition): Boolean =
-        SenderRule.isSenderOnly(rule) &&
-            rule.action.subCategory == null &&
+        rule.action.subCategory == null &&
             rule.match.guardsNone.isEmpty() &&
             rule.action.notification == null
 
@@ -355,8 +373,9 @@ class MessageCategorizer(
         return userResult.copy(
             category = if (junk) Category.IMPORTANT else userResult.category,
             subCategory = sub,
-            extracted = detail.extracted,
-            typed = detail.typed,
+            // The rule's own values win over the borrowed ones.
+            extracted = detail.extracted + userResult.extracted,
+            typed = detail.typed + userResult.typed,
             detailRuleId = detail.matchedRuleId,
         )
     }

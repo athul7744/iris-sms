@@ -38,6 +38,6 @@ data class ReminderEntity(
      * sorting messages again leaves the row alone.
      */
     @ColumnInfo(defaultValue = "0") val addedByUser: Boolean = false,
-    /** The time of day the user set, in minutes; for the rest it is read from the message. */
+    /** The time of day the user or a rule of theirs set, in minutes; for the rest it is read from the message. */
     val dueMinutes: Int? = null,
 )

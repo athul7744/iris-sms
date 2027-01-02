@@ -10,8 +10,8 @@ import app.clearsms.R
  * "account_last4" …) and of the enum-ish VALUES some of them carry.
  *
  * ONE definition per concept: this is the only place an extract key's label
- * lives. The parsed-detail card under a bubble and the rule wizard's
- * field selector both read it, so the same key can never be spelt two ways.
+ * lives. The parsed-detail card under a bubble and Due's
+ * cards both read it, so the same key can never be spelt two ways.
  *
  * None of this touches the key itself: it is what the rule JSON, the
  * `extractedDataJson` column and backups store, and it is never rewritten.

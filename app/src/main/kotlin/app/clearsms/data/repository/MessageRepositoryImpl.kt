@@ -22,6 +22,7 @@ import app.clearsms.data.prefs.BlockedKeywords
 import app.clearsms.data.rules.BundledRuleLoader
 import app.clearsms.data.rules.RuleDefinition
 import app.clearsms.data.rules.RuleSources
+import app.clearsms.data.rules.RuleThen
 import app.clearsms.data.rules.toDefinition
 import app.clearsms.diagnostics.Diag
 import app.clearsms.diagnostics.DiagField
@@ -72,6 +73,7 @@ import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Default [MessageRepository] backed by Room and the domain pipeline. */
@@ -124,6 +126,8 @@ class MessageRepositoryImpl(
      * files, never dangling rows).
      */
     private val attachmentFileCleaner: ((Long) -> Unit)? = null,
+    /** Whether the user archives at all: with it off an archived message would be nowhere to be found. */
+    private val archivingEnabled: suspend () -> Boolean = { true },
 ) : MessageRepository {
     /** Types rule-extract reminders from body evidence (see [reminderFromExtracts]). */
     private val reminderTypeClassifier by lazy { ReminderTypeClassifier() }
@@ -673,58 +677,82 @@ class MessageRepositoryImpl(
             DiagField.label("category", enriched.result.category),
             DiagField.label("sub", enriched.result.subCategory),
         )
+        val archiving = enriched.result.then?.archive == true && archivingEnabled()
         // Message + derived transaction/account/reminder rows commit together:
         // a failure mid-derivation must never leave a message without its
         // finance rows (or vice versa). Retrying the delivery then re-runs the
         // whole unit; the import path gets the same guarantee from
         // persistImportedPage, whose unique systemSmsId index makes retries
         // no-ops.
-        return database.withTransaction {
-            val threadId = ThreadIdentity.resolve(messageDao, sender, normalized, providerThreadId)
+        val ingest =
+            database.withTransaction {
+                val threadId = ThreadIdentity.resolve(messageDao, sender, normalized, providerThreadId)
 
-            val entity =
-                MessageEntity(
-                    threadId = threadId,
-                    sender = sender,
-                    normalizedSender = normalized,
-                    body = body,
-                    timestamp = timestampMs,
-                    systemSmsId = systemSmsId,
-                    category = enriched.result.category,
-                    subCategory = enriched.result.subCategory,
-                    extractedOtp = enriched.otpCode,
-                    extractedDataJson = encodeExtracted(enriched.extracted),
-                    dateSent = dateSent,
-                    providerThreadId = ThreadIdentity.anchorFor(sender, providerThreadId),
-                )
-            // IGNORE (not REPLACE) on the unique systemSmsId index: a
-            // concurrent catch-up import may have committed this provider row
-            // first. Replacing would delete the import's row (new id, lost
-            // read-state, orphaned derived rows); instead the existing row is
-            // returned marked duplicate, and the import path - which by
-            // definition sees this just-arrived row as post-watermark -
-            // carries the notification.
-            val id = messageDao.insertIgnore(entity)
-            if (id == -1L && systemSmsId != null) {
-                val existing = messageDao.bySystemSmsId(systemSmsId)
-                if (existing != null && existing.isSameMessageAs(body, timestampMs)) {
-                    return@withTransaction MessageRepository.IncomingIngest(existing, duplicate = true)
+                val entity =
+                    MessageEntity(
+                        threadId = threadId,
+                        sender = sender,
+                        normalizedSender = normalized,
+                        body = body,
+                        timestamp = timestampMs,
+                        systemSmsId = systemSmsId,
+                        category = enriched.result.category,
+                        subCategory = enriched.result.subCategory,
+                        extractedOtp = enriched.otpCode,
+                        extractedDataJson = encodeExtracted(enriched.extracted),
+                        dateSent = dateSent,
+                        providerThreadId = ThreadIdentity.anchorFor(sender, providerThreadId),
+                    ).handledBy(enriched, archiving)
+                // IGNORE (not REPLACE) on the unique systemSmsId index: a
+                // concurrent catch-up import may have committed this provider row
+                // first. Replacing would delete the import's row (new id, lost
+                // read-state, orphaned derived rows); instead the existing row is
+                // returned marked duplicate, and the import path - which by
+                // definition sees this just-arrived row as post-watermark -
+                // carries the notification.
+                val id = messageDao.insertIgnore(entity)
+                if (id == -1L && systemSmsId != null) {
+                    val existing = messageDao.bySystemSmsId(systemSmsId)
+                    if (existing != null && existing.isSameMessageAs(body, timestampMs)) {
+                        return@withTransaction MessageRepository.IncomingIngest(existing, duplicate = true)
+                    }
+                    // Same provider id, DIFFERENT message: the provider reused a
+                    // freed id (its `_id` is a plain INTEGER PRIMARY KEY). The old
+                    // row's provider copy is long gone, so it releases the id
+                    // rather than swallowing this message.
+                    existing?.let { messageDao.clearSystemSmsId(it.id) }
                 }
-                // Same provider id, DIFFERENT message: the provider reused a
-                // freed id (its `_id` is a plain INTEGER PRIMARY KEY). The old
-                // row's provider copy is long gone, so it releases the id
-                // rather than swallowing this message.
-                existing?.let { messageDao.clearSystemSmsId(it.id) }
+                // A -1 without a surviving row cannot happen inside this write
+                // transaction (nulls are exempt from the unique index), but a
+                // plain insert guarantees the message is never dropped either way.
+                val rowId = if (id == -1L) messageDao.insert(entity) else id
+                persistDerived(rowId, timestampMs, enriched)
+                ingestionFailpointForTest?.invoke()
+                MessageRepository.IncomingIngest(entity.copy(id = rowId), duplicate = false)
             }
-            // A -1 without a surviving row cannot happen inside this write
-            // transaction (nulls are exempt from the unique index), but a
-            // plain insert guarantees the message is never dropped either way.
-            val rowId = if (id == -1L) messageDao.insert(entity) else id
-            persistDerived(rowId, timestampMs, enriched)
-            ingestionFailpointForTest?.invoke()
-            MessageRepository.IncomingIngest(entity.copy(id = rowId), duplicate = false)
-        }
+        if (!ingest.duplicate && ingest.entity.isRead) syncReadToProvider(listOfNotNull(systemSmsId), read = true)
+        return ingest
     }
+
+    /** [this] with what the user's rules do to a message as it arrives. A code or a scam warning is never tidied away unseen. */
+    private fun MessageEntity.handledBy(
+        enriched: Enriched,
+        archiving: Boolean,
+    ): MessageEntity {
+        val then = enriched.result.then ?: return this
+        val tidy = category != Category.OTP && subCategory != SubCategory.SCAM
+        return copy(
+            starred = starred || then.star,
+            isRead = isRead || (then.markRead && tidy),
+            isArchived = isArchived || (archiving && tidy),
+        )
+    }
+
+    override suspend fun ruleThen(
+        sender: String,
+        body: String,
+        category: Category,
+    ): RuleThen? = categorizer.then(rulesSnapshot().userRules, sender, body, category)
 
     // region MMS
 
@@ -779,6 +807,7 @@ class MessageRepositoryImpl(
         // UI - there is no group-thread UI this wave.
         val effectiveSender = sender?.takeIf { it.isNotBlank() && existing.sender.isBlank() } ?: existing.sender
         val enriched = classify(rulesSnapshot(), effectiveSender, body, existing.timestamp)
+        val archiving = enriched.result.then?.archive == true && archivingEnabled()
         val normalized = SenderNormalizer.normalize(effectiveSender)
         // A blocked sender's MMS is born soft-deleted like a blocked SMS:
         // it completes (so the download machinery finishes cleanly), then
@@ -806,22 +835,23 @@ class MessageRepositoryImpl(
                         )
                     }
                 val updated =
-                    row.copy(
-                        sender = effectiveSender,
-                        normalizedSender = normalized,
-                        threadId = threadId,
-                        body = body,
-                        isRead = if (blocked) true else row.isRead,
-                        category = enriched.result.category,
-                        subCategory = enriched.result.subCategory,
-                        extractedOtp = enriched.otpCode,
-                        extractedDataJson = encodeExtracted(enriched.extracted),
-                        isBlockedSender = blocked,
-                        deletedAt = if (blocked) row.timestamp else row.deletedAt,
-                        mmsStatus = MmsStatus.DOWNLOADED,
-                        mmsRecipients = encodeRecipients(recipients),
-                        attachmentKinds = attachmentKinds(attachments),
-                    )
+                    row
+                        .copy(
+                            sender = effectiveSender,
+                            normalizedSender = normalized,
+                            threadId = threadId,
+                            body = body,
+                            isRead = if (blocked) true else row.isRead,
+                            category = enriched.result.category,
+                            subCategory = enriched.result.subCategory,
+                            extractedOtp = enriched.otpCode,
+                            extractedDataJson = encodeExtracted(enriched.extracted),
+                            isBlockedSender = blocked,
+                            deletedAt = if (blocked) row.timestamp else row.deletedAt,
+                            mmsStatus = MmsStatus.DOWNLOADED,
+                            mmsRecipients = encodeRecipients(recipients),
+                            attachmentKinds = attachmentKinds(attachments),
+                        ).let { if (blocked) it else it.handledBy(enriched, archiving) }
                 messageDao.update(updated)
                 if (attachments.isNotEmpty()) {
                     attachmentDao.insertAll(
@@ -1085,7 +1115,7 @@ class MessageRepositoryImpl(
                         page
                             .map { message ->
                                 async(threads) {
-                                    message to classify(snapshot, message.sender, message.body, message.timestamp)
+                                    message to classify(snapshot, message)
                                 }
                             }.awaitAll()
                     }
@@ -1196,10 +1226,93 @@ class MessageRepositoryImpl(
         val touchedAccounts = mutableSetOf<Long>()
         val classified =
             messages.map { message ->
-                message to classify(snapshot, message.sender, message.body, message.timestamp)
+                message to classify(snapshot, message)
             }
         refreshClassifiedPage(classified, touchedAccounts)
         return messages.size
+    }
+
+    /**
+     * Re-sorts the messages [rules] are about, whoever sent them: after a
+     * rule is saved, switched or deleted, so the inbox, Money and Due are at
+     * once as if it had always been so. Only their conditions are tested on
+     * every message, which is quick; the few that match are sorted afresh.
+     */
+    override suspend fun recategorizeMatching(rules: List<RuleDefinition>): Int {
+        if (rules.isEmpty()) return 0
+        val snapshot = rulesSnapshot()
+        var done = 0
+        eachMatch(rules) { matched ->
+            matched.chunked(recategorizePageSize).forEach { page ->
+                refreshClassifiedPage(page.map { it to classify(snapshot, it) }, mutableSetOf())
+                yield()
+            }
+            done += matched.size
+        }
+        return done
+    }
+
+    /** Hands over the live messages any of [rules] is about, a page at a time, oldest first. */
+    private suspend fun eachMatch(
+        rules: List<RuleDefinition>,
+        onPage: suspend (List<MessageEntity>) -> Unit,
+    ) {
+        var afterId = 0L
+        while (true) {
+            val page = messageDao.pageAfter(afterId, MATCH_PAGE_SIZE)
+            if (page.isEmpty()) return
+            val matched = page.filter { m -> m.deletedAt == null && rules.any { categorizer.matches(it, m.sender, m.body, m.category) } }
+            if (matched.isNotEmpty()) onPage(matched)
+            afterId = page.last().id
+            yield()
+        }
+    }
+
+    override suspend fun previewRule(rule: RuleDefinition): RulePreview {
+        val newest = ArrayDeque<MessageEntity>()
+        var count = 0
+        eachMatch(listOf(rule)) { matched ->
+            val received = matched.filter { !it.isOutgoing }
+            count += received.size
+            newest += received
+            newest.sortByDescending { it.timestamp }
+            while (newest.size > PREVIEW_SAMPLES) newest.removeLast()
+        }
+        return RulePreview(
+            count = count,
+            newest =
+                newest.map { message ->
+                    val due =
+                        if (rule.action.then?.addToDue ==
+                            true
+                        ) {
+                            dueByRule(message.sender, message.body, message.timestamp, rule.action.then)
+                        } else {
+                            null
+                        }
+                    RulePreview.Sample(message, due?.dueDate, due?.label, due?.totalDue)
+                },
+        )
+    }
+
+    override suspend fun deleteByRules(nowMs: Long): Int {
+        var deleted = 0
+        for (rule in rulesSnapshot().userRules) {
+            val days =
+                rule.action.then
+                    ?.deleteAfterDays
+                    ?.takeIf { it > 0 } ?: continue
+            val from = rule.action.then.deleteFrom ?: continue
+            val ids =
+                messageDao
+                    .unstarredBetween(from, nowMs - TimeUnit.DAYS.toMillis(days.toLong()))
+                    .filter { categorizer.matches(rule, it.sender, it.body, it.category) }
+                    .map { it.id }
+            val staged = stageDeleteMessages(ids)
+            commitStagedDelete(staged, toBin = recycleBinEnabled())
+            deleted += staged.size
+        }
+        return deleted
     }
 
     /**
@@ -1337,6 +1450,13 @@ class MessageRepositoryImpl(
          */
         timestampMs: Long,
     ): Enriched = enrich(sender, body, snapshot.userRules, snapshot.builtinRules, timestampMs)
+
+    /** As above for a stored message. Rules do nothing but sort what the user wrote themselves. */
+    private fun classify(
+        snapshot: RulesSnapshot,
+        message: MessageEntity,
+    ): Enriched =
+        enrich(message.sender, message.body, snapshot.userRules, snapshot.builtinRules, message.timestamp, own = message.isOutgoing)
 
     /**
      * Persists one import page in a single transaction using batch inserts.
@@ -1506,6 +1626,7 @@ class MessageRepositoryImpl(
         userRules: List<RuleDefinition>,
         builtinRules: List<RuleDefinition>,
         timestampMs: Long,
+        own: Boolean = false,
     ): Enriched {
         // All yearless-date inference below anchors on the MESSAGE date -
         // the same rule DeliveryParser's "today"/"tomorrow" resolution
@@ -1521,7 +1642,9 @@ class MessageRepositoryImpl(
         // an unbounded body. Only evaluation is capped - the stored row keeps
         // the full text.
         val evalBody = body.take(MessageCategorizer.MAX_EVAL_BODY_LENGTH)
-        val result = categorizer.categorize(sender, body, userRules, builtinRules, messageDate)
+        val sorted = categorizer.categorize(sender, body, userRules, builtinRules, messageDate)
+        val result = if (own) sorted.copy(then = null) else sorted
+        val then = result.then
         val extracts = result.extracted
 
         val otpCode =
@@ -1529,7 +1652,7 @@ class MessageRepositoryImpl(
                 ?: if (result.category == Category.OTP) otpParser.parse(evalBody)?.code else null
 
         val parsedTx = transactionParser.parse(sender, evalBody)
-        val transaction =
+        val movement =
             when {
                 // Statement/bill notices ("Statement is sent...", "Total of Rs X
                 // ... is due") describe money OWED - they must never become a
@@ -1591,6 +1714,18 @@ class MessageRepositoryImpl(
                     null
                 }
             }?.let { it.copy(cardPayment = transactionParser.recordsCardPayment(it, evalBody)) }
+        // The user's rules have the last word on what a payment counts as.
+        val spend = then?.spendCategory?.let { name -> MerchantCategory.entries.firstOrNull { it.name == name } }
+        val transaction =
+            movement?.takeIf { then?.notCounted != true }?.let {
+                if (spend ==
+                    null
+                ) {
+                    it
+                } else {
+                    it.copy(merchantCategory = spend)
+                }
+            }
 
         // Delivery expectations only come from messages the categorizer
         // already recognized as deliveries - the parser is not allowed to
@@ -1614,7 +1749,7 @@ class MessageRepositoryImpl(
             } else {
                 null
             }
-        val reminder =
+        val readReminder =
             when {
                 parsedReminder != null -> mergeReminder(parsedReminder, result.typed, extracts)
 
@@ -1636,6 +1771,29 @@ class MessageRepositoryImpl(
             }?.takeIf {
                 it.dueDate != null || (it.totalDue != null && reminderParser.isGeneratedBillNotice(evalBody))
             }
+        val asked = then?.addToDue == true && result.category != Category.OTP && result.subCategory != SubCategory.SCAM
+        val reminder =
+            when {
+                !asked || delivery != null -> {
+                    readReminder
+                }
+
+                readReminder == null -> {
+                    dueByRule(sender, body, timestampMs, then)
+                }
+
+                // Iris found it anyway; the rule adds what it left out. A trip's label holds its details.
+                readReminder.type == ReminderType.TRAVEL -> {
+                    readReminder
+                }
+
+                else -> {
+                    readReminder.copy(
+                        label = then?.dueTitle ?: readReminder.label,
+                        totalDue = readReminder.totalDue ?: dueByRule(sender, body, timestampMs, then)?.totalDue,
+                    )
+                }
+            }
 
         // A balance statement reports STATE, not movement: derived only when
         // no transaction exists (a debit quoting "Avl Bal" keeps its balance
@@ -1647,6 +1805,8 @@ class MessageRepositoryImpl(
             if (transaction == null) {
                 balanceFromExtracts(sender, evalBody, extracts, result.typed)
                     ?: transactionParser.parseBalanceStatement(sender, evalBody)
+                    // A payment the user does not count still tells what is left in the account.
+                    ?: movement?.balance?.let { BalanceStatement(it, movement.accountLast4, movement.bankName, movement.accountType) }
             } else {
                 null
             }
@@ -1752,6 +1912,29 @@ class MessageRepositoryImpl(
             delivery = delivery,
             balanceStatement = balanceStatement,
             totalLimit = totalLimit,
+        )
+    }
+
+    /** What a rule adds to Due: the day the message names, from the day it was sent on. Null when it names none. */
+    private fun dueByRule(
+        sender: String,
+        body: String,
+        timestampMs: Long,
+        then: RuleThen?,
+    ): ParsedReminder? {
+        val sent = Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()).toLocalDate()
+        val draft = DueText.read(sender, body, timestampMs, from = sent)
+        val date = draft.date ?: return null
+        val type = DueText.typeOf(sender, body)
+        return ParsedReminder(
+            type = type,
+            dueDate = date,
+            totalDue = draft.amount,
+            bankName = SenderNameResolver.brandNameFor(sender, body),
+            label =
+                then?.dueTitle?.takeIf { it.isNotBlank() }
+                    ?: if (type == ReminderType.TRAVEL) null else draft.title ?: DueText.opening(body),
+            dueMinutes = draft.time?.let { it.hour * 60 + it.minute }.takeIf { type != ReminderType.TRAVEL },
         )
     }
 
@@ -1901,6 +2084,7 @@ class MessageRepositoryImpl(
                     rawSmsId = messageId,
                     createdAt = timestampMs,
                     dismissedAt = preservedDismissedAt,
+                    dueMinutes = reminder.dueMinutes,
                 ),
             )
         }
@@ -2541,6 +2725,12 @@ class MessageRepositoryImpl(
          * while still amortising the commit over a 14k-message inbox.
          */
         const val RECATEGORIZE_PAGE_SIZE = 50
+
+        /** Messages a rule's conditions are tested on at a time. */
+        private const val MATCH_PAGE_SIZE = 500
+
+        /** How many of a rule's messages its page shows. */
+        private const val PREVIEW_SAMPLES = 3
 
         /** Room table name the rules observer watches (see ensureRulesObserver). */
         private const val RULES_TABLE = "rules"

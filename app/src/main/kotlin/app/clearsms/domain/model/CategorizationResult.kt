@@ -1,5 +1,7 @@
 package app.clearsms.domain.model
 
+import app.clearsms.data.rules.RuleThen
+
 /** Outcome of running the categorization priority chain on a message. */
 data class CategorizationResult(
     val category: Category,
@@ -19,4 +21,6 @@ data class CategorizationResult(
      * MessageCategorizer.withContentDetails).
      */
     val detailRuleId: String? = null,
+    /** What the user's rules do with the message besides sorting it. */
+    val then: RuleThen? = null,
 )

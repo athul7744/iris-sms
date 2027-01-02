@@ -72,11 +72,10 @@ class PartialTextSelectionContractTest {
         assertThat(field).doesNotContain("KeyboardOptions")
         assertThat(field).doesNotContain("SoftwareKeyboardController")
         // The screen no longer uses SelectionContainer at all; the details
-        // dialog and the rule wizard keep it - their text has no handles problem.
+        // dialog keeps it - its text has no handles problem.
         assertThat(screen).doesNotContain("SelectionContainer")
-        for (path in listOf("ui/conversation/MessageDetailsDialog.kt", "ui/rules/RuleWizardScreen.kt")) {
-            assertThat(File("src/main/kotlin/app/clearsms/$path").readText()).contains("SelectionContainer {")
-        }
+        assertThat(File("src/main/kotlin/app/clearsms/ui/conversation/MessageDetailsDialog.kt").readText())
+            .contains("SelectionContainer {")
     }
 
     @Test

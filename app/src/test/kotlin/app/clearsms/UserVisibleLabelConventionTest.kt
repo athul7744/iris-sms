@@ -36,7 +36,7 @@ import java.io.File
  * package is skipped because the shareable report is deliberately English
  * (see [DiagnosticLogConventionTest]). Verified against planted literals in
  * the self-test below, against the real `CategoryBadge.kt` before the BO1
- * fix, and against `RuleWizardScreen.kt` / `ConversationScreen.kt` before
+ * fix, and against `RuleEditorScreen.kt` / `ConversationScreen.kt` before
  * the BO3 fix.
  */
 class UserVisibleLabelConventionTest {

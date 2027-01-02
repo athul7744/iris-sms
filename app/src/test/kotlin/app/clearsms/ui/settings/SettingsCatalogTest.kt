@@ -51,7 +51,7 @@ class SettingsCatalogTest {
                 "Messages" to "Blocked and deleted",
                 "Money and due" to "Money",
                 "Money and due" to "Due",
-                "Your data" to "Sorting rules",
+                "Your data" to "Rules",
                 "Your data" to "Backup",
                 "Your data" to "Help and about",
             ).inOrder()
@@ -161,7 +161,7 @@ class SettingsCatalogTest {
         assertThat(bySection["Due"])
             .containsExactly("Show Due tab", "Filter order", "Filters shown")
             .inOrder()
-        assertThat(bySection["Sorting rules"])
+        assertThat(bySection["Rules"])
             .containsExactly("Rules", "Sort messages again")
             .inOrder()
         assertThat(bySection["Backup"])

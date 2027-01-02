@@ -63,12 +63,12 @@ class SettingsNestedSearchTest {
     @Test
     fun `a term matching a nested row finds it, with the section it belongs to`() {
         // "Sort messages again" (ex "Sort inbox again") moved from the long
-        // root list onto a sub-screen, now Sorting rules. The search must
+        // root list onto a sub-screen, now Rules. The search must
         // still surface it under its new title, and say where it is.
         val hits = search("sort messages again")
         assertThat(hits).containsExactly(SettingsItem.SORT_AGAIN)
         assertThat(hits.single().section).isEqualTo(SettingsSection.RULES)
-        assertThat(sectionTitle(hits.single().section)).isEqualTo("Sorting rules")
+        assertThat(sectionTitle(hits.single().section)).isEqualTo("Rules")
         assertThat(hits.single().nested).isTrue()
         // The old title no longer matches anything: no ghost "inbox" hit.
         assertThat(search("sort inbox")).isEmpty()

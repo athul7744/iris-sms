@@ -74,7 +74,8 @@ fun DueFormSheet(
     /** Who sent it, for a message that names nothing better. */
     senderName: String,
     onDismiss: () -> Unit,
-    onSaved: () -> Unit,
+    /** True when it is new in Due, false when an entry changed. */
+    onSaved: (added: Boolean) -> Unit,
     viewModel: DueFormViewModel = hiltViewModel(key = "due_form_$messageId"),
 ) {
     LaunchedEffect(messageId) { viewModel.load(messageId) }
@@ -87,7 +88,7 @@ fun DueFormSheet(
             onDismiss = onDismiss,
             onSave = { title, date, time, amount ->
                 viewModel.save(messageId, title, date, time, amount)
-                onSaved()
+                onSaved(!loaded.inDue)
             },
         )
     }

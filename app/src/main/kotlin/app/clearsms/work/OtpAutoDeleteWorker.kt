@@ -15,7 +15,8 @@ import java.util.concurrent.TimeUnit
 /**
  * Periodically deletes OTP messages older than the user's retention policy
  * (24 hours / 3 days / 7 days / 1 month / 3 months / never), from the phone's own storage too, or the next import
- * would bring them back. Starred ones stay.
+ * would bring them back. Starred ones stay. Then the messages the user's own
+ * rules delete after some days.
  */
 @HiltWorker
 class OtpAutoDeleteWorker
@@ -27,9 +28,9 @@ class OtpAutoDeleteWorker
         private val settingsRepository: SettingsRepository,
     ) : CoroutineWorker(appContext, params) {
         override suspend fun doWork(): Result {
-            val policy = settingsRepository.otpAutoDeletePolicy.first()
-            val cutoff = cutoffFor(policy, System.currentTimeMillis()) ?: return Result.success()
-            messages.deleteOtpOlderThan(cutoff)
+            val now = System.currentTimeMillis()
+            cutoffFor(settingsRepository.otpAutoDeletePolicy.first(), now)?.let { messages.deleteOtpOlderThan(it) }
+            messages.deleteByRules(now)
             return Result.success()
         }
 

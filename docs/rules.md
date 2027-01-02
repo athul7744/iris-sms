@@ -63,12 +63,19 @@ Each file is a document with a `version` and a list of `rules`:
 | `priority` | yes | Higher wins when multiple rules match (built-in generic rules use ≤ 50) |
 | `match.sender_pattern` | no | Regex matched against the normalized sender ID |
 | `match.body_pattern` | no | Regex matched against the message body; capture groups feed `extract` |
-| `match.body_must_contain` | no | All strings must be present (case-sensitive) |
-| `match.body_must_not_contain` | no | None of these strings may be present |
+| `match.body_must_contain` | no | All strings must be present, in any case |
+| `match.body_must_not_contain` | no | None of these strings may be present, in any case |
 | `match.guards_none` | no | Named guards that must NOT match the body - the rule does not apply if any listed guard fires. Ids come from `rules/guards.json` or `rules/rule_guards.json` (e.g. `otp_mention`, `settled_payment`); a rule naming an unknown id is skipped with a logged warning |
 | `match.regions` | no | Upper-case ISO 3166-1 alpha-2 codes of the countries the rule is written for (e.g. `["PK"]`). Left out, the rule runs for everyone. Set, it is skipped when the sender shows another country - see *Regional rules* below. |
-| `action.category` | yes | `important` \| `promotional` \| `personal` \| `otp` \| `unknown` \| `spam` |
+| `match.groups` | no | In a user's rule: the groups the message was sorted into, as in `action.category`. A rule with groups acts through `action.then` and cannot sort |
+| `action.category` | yes | `important` \| `promotional` \| `personal` \| `otp` \| `unknown` \| `spam`, or `keep` in a user's rule that does not sort |
 | `action.sub_category` | no | e.g. `transaction`, `otp`, `bill`, `bank_alert`, `delivery`, `offer`, `scam`, `recharge`, `government`, `investment` |
+| `action.extract` | no | Map of extracted keys to `$n` capture-group references or literals (`amount`, `account_last4`, `type`, `bank`, `otp_code`, `due_date`, `merchant`, …) |
+| `action.extract_types` | no | Explicit types for extract keys where inference is wrong (see below) |
+| `action.notification` | no | Kept for older files; the app does not use it |
+| `action.then` | no | What else a user's rule does (see *What a user's rule can do*) |
+| `contributed_by` | no | Who wrote the rule |
+| `created_at` | no | ISO-8601 timestamp |
 
 `spam` is the category for junk the rules recognise (prize bait, phishing);
 it is a sorting decision. The `scam` **sub-category** is the fraud flag:
@@ -78,13 +85,37 @@ suspicious message impersonating a bank you actually use can stay
 `important` + `scam` so the warning shows without hiding it. Neither can
 hide a verification code or a money movement: the app lifts an OTP or an
 extracted transaction out of `spam` exactly as it does out of `promotional`.
-| `action.extract` | no | Map of extracted keys to `$n` capture-group references or literals (`amount`, `account_last4`, `type`, `bank`, `otp_code`, `due_date`, `merchant`, …) |
-| `action.extract_types` | no | Explicit types for extract keys where inference is wrong (see below) |
-| `action.notification` | no | e.g. `otp_popup` |
-| `contributed_by` | no | Who wrote the rule |
-| `created_at` | no | ISO-8601 timestamp |
 
 Keys are **snake_case**, exactly as shown.
+
+### What a user's rule can do
+
+Rules made in the app can do more than sort. `action.then` holds it; the app ignores it in
+the bundled rules.
+
+```json
+"action": {
+  "category": "keep",
+  "then": { "add_to_due": true, "due_title": "Yoga class", "notify": "always" }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `add_to_due` | Puts the day the message names into Due, with its time and amount. A message that names no day adds nothing |
+| `due_title` | The title in Due; left out, it comes from the message |
+| `notify` | `always` or `never`. Codes and scam warnings always notify |
+| `star`, `mark_read`, `archive` | For messages that arrive after the rule. Codes and scam warnings are never marked read or archived |
+| `delete_after_days` | Deletes messages that came after the rule, once they are this old. Starred ones stay |
+| `delete_from` | When the user asked for that, in milliseconds. An import sets it to the time of the import |
+| `spend_category` | What its payment counts as in Money, e.g. `FOOD` |
+| `not_counted` | Its payment is left out of Money; the account's balance is still read |
+
+The first matching rule decides the group, but **every** matching rule does what its `then`
+says. Where two disagree, the one with the higher priority wins.
+
+A rule without a `sub_category` only says where a message goes: what the message contains,
+such as a payment, still comes from the bundled rules.
 
 ### Regional rules
 

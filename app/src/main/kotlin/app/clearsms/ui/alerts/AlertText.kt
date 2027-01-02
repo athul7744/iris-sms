@@ -51,7 +51,11 @@ internal fun alertText(
             AlertText(
                 title = title,
                 // A labelled bill reads as one without the word "Bill".
-                type = typeName.takeIf { label != null && kind != DueKind.BILL && !title.contains(it, ignoreCase = true) },
+                type =
+                    typeName.takeIf {
+                        label != null && reminder.type != ReminderType.EVENT && kind != DueKind.BILL &&
+                            !title.contains(it, ignoreCase = true)
+                    },
                 detail = from?.takeIf { !title.contains(it, ignoreCase = true) },
                 last4 = reminder.accountLast4?.takeIf { it !in title },
             )

@@ -25,13 +25,14 @@ import app.clearsms.R
 import app.clearsms.data.rules.RuleEngine
 import app.clearsms.domain.rules.SenderRule
 import app.clearsms.ui.components.AppSheet
+import app.clearsms.ui.components.ChoicePill
 import app.clearsms.ui.components.DialogButton
 import app.clearsms.ui.components.displayName
 
 /**
  * The one-step rule: "messages from this sender are always <category>".
  * Pick a category, tap Save, done - no pattern, no body matching, nothing
- * that can be rejected. A "Detailed rule" link hands off to the full wizard
+ * that can be rejected. A "Detailed rule" link hands off to the rule page
  * for the rare case that needs keyword or body conditions.
  */
 @OptIn(ExperimentalLayoutApi::class)

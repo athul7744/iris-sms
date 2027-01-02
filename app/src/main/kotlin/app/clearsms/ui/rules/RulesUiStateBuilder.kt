@@ -5,6 +5,7 @@ import app.clearsms.data.rules.RuleAction
 import app.clearsms.data.rules.RuleDefinition
 import app.clearsms.data.rules.RuleMatch
 import app.clearsms.data.rules.RuleSources
+import app.clearsms.domain.rules.ReadyRules
 import kotlinx.serialization.json.Json
 
 /**
@@ -54,6 +55,7 @@ object RulesUiStateBuilder {
                     malformed = decoded == null,
                     category = decoded?.second?.category,
                     condition = decoded?.takeIf { rule.isUserDefined }?.let { (match, action) -> condition(rule.name, match, action) },
+                    then = decoded?.second?.then?.takeIf { rule.isUserDefined },
                 ),
             )
         }
@@ -71,7 +73,8 @@ object RulesUiStateBuilder {
         val all = items.values
         return RulesUiState(
             builtinRules = all.filter { !it.isUserDefined }.sortedBy { it.name },
-            userRules = all.filter { it.isUserDefined }.sortedBy { it.name },
+            userRules = all.filter { it.isUserDefined && ReadyRules.byId(it.id) == null }.sortedBy { it.name },
+            readyRules = ReadyRules.ALL.map { ready(it, items[it.id]) },
             loaded = true,
             unreadable = unreadable,
         )
@@ -94,6 +97,16 @@ object RulesUiStateBuilder {
             null
         }
 
+    private fun ready(
+        rule: RuleDefinition,
+        item: RuleItem?,
+    ) = ReadyRule(
+        id = rule.id,
+        group = rule.match.groups.single(),
+        days = item?.then?.deleteAfterDays ?: rule.action.then?.deleteAfterDays ?: 0,
+        item = item,
+    )
+
     private fun condition(
         name: String,
         match: RuleMatch,
@@ -108,8 +121,9 @@ object RulesUiStateBuilder {
                     match.bodyPattern == null &&
                     match.bodyMustNotContain.isEmpty() &&
                     match.guardsNone.isEmpty(),
-            // The names SenderRule and the wizard give a rule nobody named.
-            ownName = name.takeUnless { it.isBlank() || it == "My rule" || it.startsWith("Always ${action.category}: ") },
+            // The names SenderRule and the rule page give a rule nobody named.
+            ownName = name.takeUnless { it.isBlank() || it == ReadyRules.UNNAMED || it.startsWith("Always ${action.category}: ") },
+            groups = match.groups,
         )
     }
 

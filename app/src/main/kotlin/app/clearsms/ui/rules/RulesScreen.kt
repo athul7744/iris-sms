@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,7 +33,9 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,7 +64,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clearsms.R
+import app.clearsms.data.rules.RuleAction
 import app.clearsms.data.rules.RuleEngine
+import app.clearsms.data.rules.RuleThen
+import app.clearsms.domain.model.MerchantCategory
+import app.clearsms.domain.rules.ReadyRules
 import app.clearsms.ui.applock.LocalAppLockHandoff
 import app.clearsms.ui.components.AppSheet
 import app.clearsms.ui.components.AppSwitch
@@ -77,8 +85,11 @@ import app.clearsms.ui.components.WIDE_PRESS
 import app.clearsms.ui.components.displayName
 import app.clearsms.ui.components.movingItem
 import app.clearsms.ui.components.pressScale
+import app.clearsms.ui.finance.label
 import app.clearsms.ui.navigation.DetailTitle
 import app.clearsms.ui.navigation.DetailTopBar
+import app.clearsms.ui.settings.SettingsItem
+import app.clearsms.ui.settings.otpDeleteLabel
 import app.clearsms.ui.theme.AppSection
 import app.clearsms.ui.theme.BarLabel
 
@@ -89,9 +100,12 @@ fun RulesScreen(
     onCreateRule: () -> Unit,
     onEditRule: (String) -> Unit,
     onDuplicateRule: (String) -> Unit,
+    /** The page of a setting listed here. */
+    onOpenSetting: (SettingsItem) -> Unit,
     viewModel: RulesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val automatic by viewModel.automatic.collectAsStateWithLifecycle()
     val detail by viewModel.ruleDetail.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -99,6 +113,8 @@ fun RulesScreen(
     val importFailed = stringResource(R.string.rules_import_failed)
     val importSucceeded = stringResource(R.string.rules_import_success)
     val shareSubject = stringResource(R.string.rules_share_subject)
+    val deleted = stringResource(R.string.rules_deleted)
+    val undo = stringResource(R.string.undo_action)
 
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -141,6 +157,11 @@ fun RulesScreen(
 
                 is RulesEvent.ImportFinished -> {
                     snackbarHostState.showSnackbar(if (event.success) importSucceeded else importFailed)
+                }
+
+                is RulesEvent.Deleted -> {
+                    val result = snackbarHostState.showSnackbar(deleted, undo, duration = SnackbarDuration.Long)
+                    if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.rule)
                 }
             }
         }
@@ -263,6 +284,23 @@ fun RulesScreen(
                         }
                     }
                 }
+                if (query.isBlank() && state.loaded) {
+                    item(key = "automatic_header") {
+                        GroupHeader(stringResource(R.string.rules_automatic), movingItem()) {}
+                    }
+                    val settings = automaticRows
+                    val count = state.readyRules.size + settings.size
+                    itemsIndexed(state.readyRules, key = { _, it -> "ready_${it.id}" }) { index, rule ->
+                        GroupedRow(index, count, movingItem()) {
+                            ReadyRuleRow(rule, onClick = { onEditRule(rule.id) }, onToggle = { viewModel.setReady(rule, it) })
+                        }
+                    }
+                    itemsIndexed(settings, key = { _, it -> "setting_${it.first.name}" }) { index, (item, title) ->
+                        GroupedRow(state.readyRules.size + index, count, movingItem()) {
+                            SettingRow(title, automaticValue(item, automatic), onClick = { onOpenSetting(item) })
+                        }
+                    }
+                }
                 if (shownBuiltinRules.isNotEmpty()) {
                     item(key = "builtin_header") {
                         GroupHeader(stringResource(R.string.rules_builtin_section), movingItem()) { RuleCount(shownBuiltinRules.size) }
@@ -295,6 +333,70 @@ fun RulesScreen(
             },
         )
     }
+}
+
+/** What Iris does by itself through a setting, in the order the page lists them. */
+private val automaticRows =
+    listOf(
+        SettingsItem.OTP_AUTO_DELETE to R.string.rules_auto_delete_codes,
+        SettingsItem.OTP_AUTO_COPY to R.string.rules_auto_copy_codes,
+        SettingsItem.BLOCK_LIST to R.string.rules_auto_block,
+        SettingsItem.MUTED_SENDERS to R.string.settings_muted_senders,
+        SettingsItem.RECYCLE_BIN to R.string.rules_auto_bin,
+    )
+
+@Composable
+private fun automaticValue(
+    item: SettingsItem,
+    now: AutomaticSettings,
+): String =
+    when (item) {
+        SettingsItem.OTP_AUTO_DELETE -> otpDeleteLabel(now.deleteCodes)
+        SettingsItem.OTP_AUTO_COPY -> stringResource(if (now.copyCodes) R.string.rules_on else R.string.rules_off)
+        SettingsItem.BLOCK_LIST -> now.blocked.toString()
+        SettingsItem.MUTED_SENDERS -> now.muted.toString()
+        else -> if (now.binEmptied) pluralStringResource(R.plurals.rule_days, BIN_DAYS, BIN_DAYS) else stringResource(R.string.rules_off)
+    }
+
+private const val BIN_DAYS = 30
+
+@Composable
+private fun SettingRow(
+    title: Int,
+    value: String,
+    onClick: () -> Unit,
+) {
+    CompactRow(
+        modifier = Modifier.clickable(onClick = onClick),
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = null,
+        trailingContent = {
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+    )
+}
+
+@Composable
+private fun ReadyRuleRow(
+    rule: ReadyRule,
+    onClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+) {
+    val title = stringResource(if (rule.id == ReadyRules.OLD_SPAM) R.string.rules_old_spam else R.string.rules_old_offers)
+    CompactRow(
+        modifier = Modifier.clickable(onClick = onClick),
+        headlineContent = { Text(title) },
+        supportingContent = {
+            Text(
+                text = pluralStringResource(R.plurals.rules_old_hint, rule.days, rule.days),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        trailingContent = {
+            AppSwitch(checked = rule.enabled, onCheckedChange = onToggle, modifier = Modifier.semantics { contentDescription = title })
+        },
+    )
 }
 
 /** A screen's main action, the full width of the page, at the bottom. */
@@ -347,9 +449,14 @@ private fun ruleTitle(rule: RuleItem): String {
     return when {
         condition.sender != null -> stringResource(R.string.rules_from_sender, condition.sender)
         condition.words.isNotEmpty() -> stringResource(R.string.rules_says, condition.words.joinToString(", "))
+        condition.groups.isNotEmpty() -> groupNames(condition.groups)
         else -> rule.name
     }
 }
+
+/** "Offers, Spam" */
+@Composable
+private fun groupNames(groups: List<String>): String = groups.map { RuleEngine.categoryOf(it).displayName() }.joinToString(", ")
 
 /** The rest of the rule under its [ruleTitle]; null when there is no more to say. */
 @Composable
@@ -377,11 +484,36 @@ private fun ruleHint(rule: RuleItem): String? {
                 null
             }
         }
-    // The title already is the name when there is neither a sender nor a word.
-    val name = condition.ownName?.takeIf { condition.sender != null || condition.words.isNotEmpty() }
-    return listOfNotNull(rest, name).joinToString(" · ").ifEmpty { null }
+    // The title already is the name when there is nothing else to call it by.
+    val named = condition.sender != null || condition.words.isNotEmpty()
+    val group = condition.groups.takeIf { it.isNotEmpty() && named }?.let { groupNames(it) }
+    val name = condition.ownName?.takeIf { named || condition.groups.isNotEmpty() }
+    return listOfNotNull(rest, group, name).joinToString(" · ").ifEmpty { null }
 }
 
+/** What the rule does, each in the colour of the tab it shows up on. */
+@Composable
+private fun ruleTags(rule: RuleItem): List<Pair<String, AppSection>> {
+    val then = rule.then ?: RuleThen()
+    val spend = MerchantCategory.entries.firstOrNull { it.name == then.spendCategory }
+    return buildList {
+        rule.category?.takeIf { it != RuleAction.KEEP }?.let { add(RuleEngine.categoryOf(it).displayName() to AppSection.INBOX) }
+        if (then.addToDue) add(stringResource(R.string.action_add_to_due) to AppSection.ALERTS)
+        if (then.notCounted) {
+            add(stringResource(R.string.rule_not_counted) to AppSection.FINANCE)
+        } else if (spend != null) {
+            add(stringResource(spend.label()) to AppSection.FINANCE)
+        }
+        if (then.notify == RuleThen.NOTIFY_ALWAYS) add(stringResource(R.string.rule_tag_notify) to AppSection.SETTINGS)
+        if (then.notify == RuleThen.NOTIFY_NEVER) add(stringResource(R.string.rule_tag_silent) to AppSection.SETTINGS)
+        if (then.star) add(stringResource(R.string.action_star) to AppSection.SETTINGS)
+        if (then.markRead) add(stringResource(R.string.action_mark_read) to AppSection.SETTINGS)
+        if (then.archive) add(stringResource(R.string.action_archive) to AppSection.SETTINGS)
+        then.deleteAfterDays?.let { add(pluralStringResource(R.plurals.rule_tag_delete, it, it) to AppSection.SETTINGS) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RuleRow(
     rule: RuleItem,
@@ -400,8 +532,13 @@ private fun RuleRow(
                 ruleHint(rule)?.let {
                     Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                rule.category?.let {
-                    FactTag(RuleEngine.categoryOf(it).displayName(), home = AppSection.INBOX, modifier = Modifier.padding(top = 6.dp))
+                val does = ruleTags(rule)
+                if (does.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) { does.forEach { (text, home) -> FactTag(text, home = home) } }
                 }
                 if (rule.malformed) {
                     Text(

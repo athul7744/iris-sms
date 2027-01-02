@@ -3067,7 +3067,7 @@ private fun relockDelayLabel(delay: AppRelockDelay): String {
 private fun delayedSendDelayLabel(delay: DelayedSendDelay): String = stringResource(R.string.settings_delayed_send_seconds, delay.seconds)
 
 @Composable
-private fun otpDeleteLabel(policy: OtpAutoDeletePolicy): String =
+internal fun otpDeleteLabel(policy: OtpAutoDeletePolicy): String =
     when (policy) {
         OtpAutoDeletePolicy.NEVER -> stringResource(R.string.otp_delete_never)
         OtpAutoDeletePolicy.HOURS_24 -> stringResource(R.string.otp_delete_24h)

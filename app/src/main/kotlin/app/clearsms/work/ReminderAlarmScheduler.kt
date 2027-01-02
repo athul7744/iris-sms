@@ -161,7 +161,8 @@ class ReminderAlarmScheduler
 internal suspend fun ReminderEntity.dueInfo(messages: MessageLookup): DueInfo {
     val message = if (DueReader.needsMessage(type)) messages.byId(rawSmsId) else null
     val info = DueReader.read(type, label, totalDue, message?.sender, message?.body)
-    if (!addedByUser) return info
+    val time = dueMinutes?.let { LocalTime.of(it / 60, it % 60) }
+    if (!addedByUser) return if (time == null) info else info.copy(details = info.details.copy(time = time))
     // Their title stands for the name, and their time for the message's, even when they left it out.
-    return info.copy(details = info.details.copy(name = null, time = dueMinutes?.let { LocalTime.of(it / 60, it % 60) }))
+    return info.copy(details = info.details.copy(name = null, time = time))
 }

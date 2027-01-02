@@ -482,6 +482,18 @@ class UndoManagerTest {
         /** Sender-scoped re-sort: records the request, does no work. */
         var recategorizedSenderCores = mutableListOf<String>()
 
+        override suspend fun recategorizeMatching(rules: List<app.clearsms.data.rules.RuleDefinition>): Int = 0
+
+        override suspend fun previewRule(rule: app.clearsms.data.rules.RuleDefinition) = RulePreview(0, emptyList())
+
+        override suspend fun ruleThen(
+            sender: String,
+            body: String,
+            category: app.clearsms.domain.model.Category,
+        ): app.clearsms.data.rules.RuleThen? = null
+
+        override suspend fun deleteByRules(nowMs: Long): Int = 0
+
         override suspend fun recategorizeSenderCore(senderCore: String): Int {
             recategorizedSenderCores += senderCore
             return 0

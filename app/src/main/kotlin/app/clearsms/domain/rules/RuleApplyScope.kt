@@ -31,18 +31,18 @@ object RuleScopeResolver {
     /**
      * A pattern that is nothing but the case-insensitive flag and a literal,
      * where the literal is plain letters/digits/spaces and backslash-escaped
-     * metacharacters - the shape [RuleComposer.escapeLiteral] emits, so a
+     * metacharacters - the shape [RulePatterns.escapeLiteral] emits, so a
      * sender id like `AB.CD` (`(?i)AB\.CD`) or `A+B` still counts as one
      * sender rather than being kicked to the full re-sort.
      */
     private val literalSenderPattern = Regex("""^\(\?i\)(?:[A-Za-z0-9 _]|\\[^A-Za-z0-9])+$""")
 
     /**
-     * Decides the scope of a rule saved from the wizard.
+     * Decides the scope of a rule saved for a sender.
      *
      * Narrow only when all three hold:
      * - the rule is bound to the sender (an unbound rule matches everyone);
-     * - the sender pattern is the literal the wizard derived, not a hand-edited
+     * - the sender pattern is the literal the app derived, not a hand-edited
      *   regex - an edited pattern like `(?i).*BANK` deliberately reaches other
      *   senders, and quietly re-sorting one of them would under-apply it;
      * - a source sender exists, which rules out editing an existing rule with no

@@ -28,7 +28,7 @@ data class SenderRuleSaved(
 
 /**
  * Saves "always sort this sender as <category>" - the dead-simple rule for
- * users who found the wizard confusing (issue #38). The rule is an ordinary
+ * users who found the full rule page confusing (issue #38). The rule is an ordinary
  * sender-bound user rule ([SenderRule.definition]), and because its pattern
  * is a literal the app composed, [RuleScopeResolver] always resolves it to
  * the sender scope: that sender's existing messages are re-sorted at once,

@@ -3,6 +3,7 @@ package app.clearsms.notification
 import android.content.Context
 import app.clearsms.data.db.MessageEntity
 import app.clearsms.data.prefs.SettingsRepository
+import app.clearsms.data.rules.RuleThen
 import app.clearsms.di.ApplicationScope
 import app.clearsms.diagnostics.Diag
 import app.clearsms.diagnostics.DiagField.Companion.flag
@@ -56,6 +57,8 @@ class IncomingMessageRouter
          * speaks instead. "Never hide" by default.
          */
         private val textPrivacy: NotificationTextPrivacy = NotificationTextPrivacy { false },
+        /** What the user's rules do with a message: one can silence it, or have it always speak. */
+        private val ruleAlerts: RuleAlerts = RuleAlerts { _, _, _ -> null },
     ) {
         /** Routes [entity] to its notification (or to silence). */
         suspend fun route(entity: MessageEntity) {
@@ -87,6 +90,11 @@ class IncomingMessageRouter
                 if (entity.subCategory == SubCategory.SCAM) messageNotifier.notifyScam(entity)
                 return
             }
+            val then = ruleAlerts.thenFor(entity.sender, entity.body, entity.category)
+            val always = then?.notify == RuleThen.NOTIFY_ALWAYS
+            // What a rule has read or put away already needs no notification either.
+            val handled = (then?.markRead == true && entity.isRead) || (then?.archive == true && entity.isArchived)
+            val quiet = then?.notify == RuleThen.NOTIFY_NEVER || (handled && !always)
             val selectedActions = settingsRepository.notificationActions.first()
             when {
                 entity.category == Category.OTP && entity.extractedOtp != null -> {
@@ -95,6 +103,17 @@ class IncomingMessageRouter
 
                 entity.subCategory == SubCategory.SCAM -> {
                     messageNotifier.notifyScam(entity)
+                }
+
+                // After codes and scam warnings, which no rule silences.
+                quiet -> {
+                    Unit
+                }
+
+                // The groups below speak on channels of their own, off for
+                // offers and spam; the user wants this one heard.
+                always && entity.category in QUIET_GROUPS -> {
+                    messageNotifier.notify(entity, selectedActions)
                 }
 
                 // Parsed transaction/balance/bill notification (opt-out via
@@ -187,5 +206,6 @@ class IncomingMessageRouter
 
         private companion object {
             const val TAG = "Router"
+            val QUIET_GROUPS = setOf(Category.PROMOTIONAL, Category.SPAM, Category.UNKNOWN)
         }
     }

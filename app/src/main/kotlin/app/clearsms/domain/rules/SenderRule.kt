@@ -14,9 +14,8 @@ import java.util.UUID
  * pattern field, no body matching, nothing to type. It is an ordinary
  * sender-bound [RuleDefinition] (same JSON, same table, same export/import,
  * same rule manager row), so nothing downstream learns a new rule type; and
- * because the app composes the pattern from a literal, none of the wizard's
- * pattern validation (compile, catch-all wrapper, capture groups, source
- * match) has anything to reject: a sender rule cannot fail to save.
+ * because the app composes the pattern from a literal, a sender rule cannot
+ * fail to save.
  */
 object SenderRule {
     /** Priority of every user-made rule: outranks every bundled rule (all < 1000). */
@@ -57,7 +56,7 @@ object SenderRule {
      * itself and nothing else. Digits and letters need no escaping, so the
      * common case stays as readable as `(?i)HDFCBK`.
      */
-    fun pattern(sender: String): String = "(?i)" + RuleComposer.escapeLiteral(senderCore(sender))
+    fun pattern(sender: String): String = "(?i)" + RulePatterns.escapeLiteral(senderCore(sender))
 
     /** True when the app-generated pattern for [sender] is a usable rule pattern. */
     fun canBuild(sender: String): Boolean = senderCore(sender).isNotBlank()

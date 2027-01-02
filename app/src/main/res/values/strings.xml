@@ -294,7 +294,7 @@
     <string name="finance_hide_older">Hide older</string>
 
     <!-- Rules -->
-    <string name="rules_title">Sorting rules</string>
+    <string name="rules_title">Rules</string>
     <string name="rules_empty_title">No rules yet</string>
     <string name="rules_empty_subtitle">Rules decide how messages are categorized. Create one from any message.</string>
     <string name="rules_user_section">Yours</string>
@@ -306,17 +306,6 @@
     <string name="rules_share_subject">Iris SMS rules</string>
     <string name="rules_import_success">Rules imported</string>
     <string name="rules_import_failed">That file is not a valid rules document</string>
-
-    <!-- Rule wizard -->
-    <string name="rule_wizard_title">Create rule</string>
-    <string name="rule_wizard_name">Rule name</string>
-    <string name="rule_wizard_body_pattern">Body pattern (regex)</string>
-    <string name="rule_wizard_category">Category</string>
-    <string name="rule_wizard_sub_category">Sub-category</string>
-    <string name="rule_wizard_test_sender">Test sender</string>
-    <string name="rule_wizard_test_body">Test message</string>
-    <string name="rule_wizard_test_match">Matches → %1$s %2$s</string>
-    <string name="rule_wizard_test_no_match">No match</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Hi, welcome to Iris</string>
@@ -613,10 +602,7 @@
     <string name="app_lock_paused_banner">App lock is paused because this phone has no screen lock.</string>
     <string name="notification_text_hidden">New message</string>
     <string name="action_ok">OK</string>
-    <string name="rule_saved_needs_resort_title">Rule saved</string>
-    <string name="rule_saved_show_me">Take me there</string>
     <string name="action_not_now">Not now</string>
-    <string name="rule_saved_needs_resort_body">This rule matches on the message text rather than a specific sender, so it could apply to any message. To apply it to messages you already have, go to Settings and tap "Sort messages again". New messages use it right away.</string>
     <string name="settings_section_notification">Notifications</string>
     <string name="settings_delivery_reports">Delivery reports</string>
     <string name="settings_delivery_reports_summary">Know when your message arrives</string>
@@ -674,7 +660,7 @@
     <string name="settings_clear_otp_done">%1$d OTP message(s) deleted</string>
     <string name="settings_clear_otp_empty">No OTP messages to clear</string>
     <string name="action_continue">Continue</string>
-    <string name="settings_section_rules">Sorting rules</string>
+    <string name="settings_section_rules">Rules</string>
     <string name="rules_search_hint">Search rules</string>
     <string name="rules_search_clear">Clear rules search</string>
     <string name="rules_search_empty">No rules match \"%1$s\"</string>
@@ -802,67 +788,83 @@
     <string name="alerts_clear_older">Clear older</string>
     <string name="alerts_clear_older_title">Clear older?</string>
     <string name="alerts_clear_older_message">This deletes all %1$d older items for good. The messages stay in your inbox. You can\'t undo this.</string>
-    <!-- Guided rule wizard (token suggestions) -->
-    <string name="rule_wizard_step_source">1. Source message</string>
-    <string name="rule_wizard_step_source_hint">Tap a highlighted value to include it in the rule.</string>
-    <string name="rule_wizard_sample_sender">Sender</string>
-    <string name="rule_wizard_sample_body">Paste a sample message</string>
-    <string name="rule_wizard_analyze">Analyze message</string>
-    <string name="rule_wizard_step_category">2. What is this message?</string>
-    <string name="rule_wizard_step_extract">3. What should we extract?</string>
-    <string name="rule_wizard_extract_empty">No values detected - this rule will only categorize messages.</string>
-    <string name="rule_wizard_field_ignore">Ignore</string>
-    <string name="rule_wizard_step_conditions">4. When should this rule apply?</string>
-    <string name="rule_wizard_keywords_hint">Message must contain</string>
-    <string name="rule_wizard_must_not">Must NOT contain (comma separated)</string>
-    <string name="rule_wizard_bind_sender">Only from this sender</string>
-    <string name="rule_wizard_step_test">5. Test</string>
-    <string name="rule_wizard_show_pattern">Show generated pattern</string>
-    <string name="rule_wizard_hide_pattern">Hide generated pattern</string>
-    <string name="rule_wizard_source_match">Matches the source message</string>
-    <string name="rule_wizard_source_no_match">Does not match the source message</string>
-    <string name="rule_wizard_extracted_values">Extracted values</string>
-    <string name="rule_wizard_try_another">Try another message</string>
-    <string name="rule_wizard_advanced">Advanced: edit pattern</string>
-    <string name="rule_wizard_advanced_reset">Reset to suggested pattern</string>
-    <string name="rule_wizard_step_save">6. Save</string>
-    <string name="rule_wizard_priority">Priority</string>
-    <string name="rule_wizard_priority_hint">User rules above 1000 outrank bundled rules.</string>
-    <string name="rule_token_amount">Amount</string>
-    <string name="rule_token_balance">Balance</string>
-    <string name="rule_token_account">Account / card last digits</string>
-    <string name="rule_token_otp">OTP code</string>
-    <string name="rule_token_date">Date</string>
-    <string name="rule_token_reference">Reference / transaction id</string>
-    <string name="rule_token_percent">Percentage</string>
-    <string name="rule_token_number">Number</string>
-    <string name="rule_token_vendor">Vendor / merchant</string>
-    <string name="rule_token_keyword">Keyword</string>
-    <!-- Rule wizard validation. Each message names what is wrong and how to fix it, and is shown inside the step it belongs to. -->
-    <string name="rule_error_not_saved_title">Not saved yet</string>
-    <string name="rule_error_cannot_save">Can\'t save yet: %1$s</string>
-    <string name="rule_error_needs_sample">Paste a sample message and tap Analyze first. The rule is built from that message.</string>
-    <string name="rule_error_no_conditions">This rule has no conditions, so it would apply to every message. Turn on \"Only from this sender\" (step 4), or add a text pattern under Advanced (step 5).</string>
-    <string name="rule_error_invalid_pattern">The text pattern under Advanced (step 5) is not a valid pattern: %1$s. Fix it there, or tap \"Reset to suggested pattern\".</string>
-    <string name="rule_error_invalid_sender_pattern">This rule\'s stored sender pattern is not a valid pattern: %1$s. Turn off \"Only from this sender\" (step 4), or fix the sender pattern in the rule\'s JSON and import it again.</string>
-    <string name="rule_error_catch_all">The text pattern under Advanced (step 5) starts or ends with a catch-all such as .* or [\\s\\S]*. Delete that part: the rule already matches anywhere in the message, and catch-alls can make matching extremely slow.</string>
-    <string name="rule_error_capture_mismatch">The rule extracts values up to $%1$s, but the text pattern under Advanced (step 5) has only %2$s capture group(s). Add parentheses around each value to capture, or set the extra values to Ignore in step 3.</string>
-    <string name="rule_error_duplicate_field">Two detected values are both mapped to \"%1$s\" in step 3. A field can hold one value: set one of them to Ignore.</string>
-    <string name="rule_error_sender_not_matching">\"Only from this sender\" is on, but the sender pattern does not match %1$s, the sender of the sample message. Turn it off in step 4, or fix the sender pattern.</string>
-    <string name="rule_error_body_not_matching">The text pattern under Advanced (step 5) does not match the sample message. Edit it so it does, or tap \"Reset to suggested pattern\".</string>
-    <string name="rule_error_must_contain_missing">The sample message does not contain \"%1$s\", which the rule requires. Deselect that keyword in step 4.</string>
-    <string name="rule_error_must_not_present">The sample message contains \"%1$s\", which the rule excludes. Remove that word from \"Must NOT contain\" in step 4.</string>
-    <string name="rule_error_no_source_match">The rule does not match the sample message. Loosen the conditions in step 4 or reset the pattern in step 5.</string>
+    <!-- The rule page: when a message is like this, then do that -->
+    <string name="rule_edit_title">Edit rule</string>
+    <string name="rule_when">When a message is</string>
+    <string name="rule_then">Then</string>
+    <string name="rule_tap_words">Tap the words that every message like this has. Leave out what changes, such as amounts and dates.</string>
+    <string name="rule_from_message_hint">It is easier from a message: hold one and choose Add rule.</string>
+    <string name="rule_sender">From</string>
+    <string name="rule_sender_hint">A name or number. Leave it empty for anyone.</string>
+    <string name="rule_words">Says</string>
+    <string name="rule_words_hint">Separate words with commas</string>
+    <string name="rule_not_words">Does not say</string>
+    <string name="rule_as_usual">As usual</string>
+    <string name="rule_due_hint">On the day the message names</string>
+    <string name="rule_due_title">Title (optional)</string>
+    <string name="rule_sort">Sort into</string>
+    <string name="rule_notify">Notification</string>
+    <string name="rule_notify_always">Always</string>
+    <string name="rule_notify_never">Never</string>
+    <string name="rule_notify_hint">Codes and scam warnings always notify.</string>
+    <string name="rule_spend">Count in Money as</string>
+    <string name="rule_not_counted">Not counted</string>
+    <string name="rule_delete">Delete after</string>
+    <string name="rule_delete_never">Never</string>
+    <string name="rule_delete_hint">Starred messages stay.</string>
+    <string name="rule_new_only">Star, mark as read, archive and delete act on new messages only.</string>
+    <string name="rule_matches_none">No messages like this yet</string>
+    <string name="rule_matches_none_hint">The rule starts with the next one. If you expected some, choose fewer words.</string>
+    <string name="rule_match_due">In Due: %1$s</string>
+    <string name="rule_match_no_day">Names no day, so it does not go into Due</string>
+    <string name="rule_more">More options</string>
+    <string name="rule_name">Name (optional)</string>
+    <string name="rule_sender_pattern">Sender pattern (regex)</string>
+    <string name="rule_body_pattern">Message pattern (regex)</string>
+    <string name="rule_reads_values">This rule also reads values from the message. They stay as they are.</string>
+    <string name="rule_need_when">Choose a sender or a word first, or the rule would act on every message.</string>
+    <string name="rule_need_then">Choose what should happen under Then.</string>
+    <string name="rule_bad_pattern">The pattern under More options is not valid.</string>
+    <string name="rule_catch_all">The message pattern starts or ends with a catch-all such as .*. Delete that part: it matches anywhere in the message already.</string>
+    <string name="rule_tag_silent">Silent</string>
+    <string name="rule_tag_notify">Always notify</string>
+    <string name="rule_group">Sorted into</string>
+    <string name="rule_group_any">Any</string>
+    <string name="rules_automatic">Automatic</string>
+    <string name="rules_old_offers">Delete old offers</string>
+    <string name="rules_old_spam">Delete old spam</string>
+    <string name="rules_auto_delete_codes">Delete old codes</string>
+    <string name="rules_auto_copy_codes">Copy new codes</string>
+    <string name="rules_auto_block">Blocked senders and words</string>
+    <string name="rules_auto_bin">Empty the recycle bin after</string>
+    <string name="rules_on">On</string>
+    <string name="rules_off">Off</string>
+    <string name="rules_deleted">Rule deleted</string>
+    <string name="due_rule_offer">Saved in Due. Add the next ones like it too?</string>
+    <string name="due_rule_make">Make a rule</string>
+    <plurals name="rules_old_hint">
+        <item quantity="one">After %1$d day. New ones only, and starred ones stay.</item>
+        <item quantity="other">After %1$d days. New ones only, and starred ones stay.</item>
+    </plurals>
+    <plurals name="rule_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="rule_matches">
+        <item quantity="one">%1$d message like this</item>
+        <item quantity="other">%1$d messages like this</item>
+    </plurals>
+    <plurals name="rule_tag_delete">
+        <item quantity="one">Delete after %1$d day</item>
+        <item quantity="other">Delete after %1$d days</item>
+    </plurals>
     <!-- One-step sender rule ("always sort this sender as ...") -->
     <string name="sender_rule_title">Always sort as…</string>
     <string name="sender_rule_body">Every message from %1$s - the ones you already have and the ones still to come - will be sorted as the category you pick. Nothing to type: the app builds the rule.</string>
-    <string name="sender_rule_hint">You can find, edit or delete this rule later under Settings → Sorting rules.</string>
+    <string name="sender_rule_hint">You can find, edit or delete this rule later under Settings → Rules.</string>
     <string name="sender_rule_detailed">Detailed rule</string>
     <string name="sender_rule_saved">%1$d messages from %2$s sorted as %3$s.</string>
     <string name="sender_rule_saved_none">Rule saved: new messages from %1$s will be sorted as %2$s.</string>
-    <string name="rule_wizard_quick_title">Just want to sort this sender?</string>
-    <string name="rule_wizard_quick_body">Everything from %1$s, always the same category - no pattern needed.</string>
-    <string name="rule_wizard_quick_action">Pick category</string>
     <!-- Alerts: delivery reminders -->
     <string name="alerts_filter_delivery">Delivery</string>
     <string name="alerts_type_delivery">Delivery</string>
@@ -890,8 +892,7 @@
     <string name="inbox_default_sms_banner">Iris SMS is not your default SMS app - new messages won\'t arrive here</string>
     <string name="inbox_default_sms_dismiss">Dismiss</string>
 
-    <!-- Rule editing -->
-    <string name="rule_wizard_title_edit">Edit rule</string>
+    <!-- A built-in rule's details -->
     <string name="rule_detail_id">Rule ID</string>
     <string name="rule_detail_priority">Priority</string>
     <string name="rule_detail_category">Category</string>
@@ -1027,7 +1028,7 @@
     <!-- Relative dates in inbox rows and conversation date separators (RelativeTime.kt). -->
     <string name="date_today">Today</string>
     <string name="date_yesterday">Yesterday</string>
-    <!-- Extract keys and enum-ish values shown on the parsed-detail card and in the rule wizard
+    <!-- Extract keys and enum-ish values shown on the parsed-detail card and in Due
          (ExtractKeyLabels.kt). The keys themselves are STORED in rules and extractedDataJson. -->
     <string name="extract_key_amount">Amount</string>
     <string name="extract_key_type">Type</string>

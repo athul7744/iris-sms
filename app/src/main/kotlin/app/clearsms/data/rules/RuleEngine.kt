@@ -95,7 +95,7 @@ class RuleEngine(
         /**
          * Reference date for yearless typed-date extracts - the MESSAGE date
          * wherever the caller has one. Defaults to the current clock only
-         * for contexts without a message timestamp (rule-wizard previews).
+         * for contexts without a message timestamp (rule previews).
          */
         anchor: LocalDate = LocalDate.now(),
     ): CategorizationResult? {
@@ -118,12 +118,51 @@ class RuleEngine(
         return null
     }
 
-    private fun evaluateRule(
+    /** Whether [rule] is about this message: every condition [evaluate] tests, and the group it was sorted into. */
+    fun matches(
         rule: RuleDefinition,
         sender: String,
         body: String,
-        anchor: LocalDate,
-    ): CategorizationResult? {
+        category: Category,
+    ): Boolean {
+        val groups = rule.match.groups
+        if (groups.isNotEmpty() && groups.none { it.equals(category.name, ignoreCase = true) }) return false
+        if (SenderCountry.isGated(rule) && !SenderCountry.allows(rule.match.regions, senderCountriesOf(sender))) return false
+        return match(rule, sender, body) != null
+    }
+
+    /**
+     * What the matching [rules] do besides sorting, together: unlike the
+     * group, which one rule decides, every rule's doings count. Null when
+     * none asks for anything.
+     */
+    fun then(
+        rules: List<RuleDefinition>,
+        sender: String,
+        body: String,
+        category: Category,
+    ): RuleThen? {
+        var all: RuleThen? = null
+        val start = nanoTime()
+        for (rule in rules) {
+            val own = rule.action.then?.takeUnless { it.isEmpty } ?: continue
+            if (matches(rule, sender, body, category)) all = all?.plus(own) ?: own
+            if (nanoTime() - start > evaluationBudgetNanos) break
+        }
+        return all
+    }
+
+    /** The body pattern's match, for the values it captures; [body] is null for a rule without one. */
+    private class Matched(
+        val body: MatchResult?,
+    )
+
+    /** The conditions alone; null when one does not hold or the rule is malformed. */
+    private fun match(
+        rule: RuleDefinition,
+        sender: String,
+        body: String,
+    ): Matched? {
         val match = rule.match
 
         // A rule declaring an unknown extract type is malformed: skipped and
@@ -158,8 +197,17 @@ class RuleEngine(
         // Declarative reference into the named-guard library: the rule does
         // not apply when any listed guard matches the body.
         if (match.guardsNone.any { guardMatches(it, body) }) return null
+        return Matched(bodyMatch)
+    }
 
-        val (raw, typed) = resolveExtracts(rule, bodyMatch, anchor, body)
+    private fun evaluateRule(
+        rule: RuleDefinition,
+        sender: String,
+        body: String,
+        anchor: LocalDate,
+    ): CategorizationResult? {
+        val matched = match(rule, sender, body) ?: return null
+        val (raw, typed) = resolveExtracts(rule, matched.body, anchor, body)
         return CategorizationResult(
             category = categoryOf(rule.action.category),
             subCategory = subCategoryOf(rule.action.subCategory),

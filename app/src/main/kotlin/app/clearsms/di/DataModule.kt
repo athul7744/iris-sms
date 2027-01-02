@@ -315,6 +315,7 @@ object DataModule {
             blockedSenders = hotGate(appScope, settingsRepository.blockedSenders, emptySet()),
             recycleBinEnabled = hotGate(appScope, settingsRepository.recycleBinEnabled, true),
             attachmentFileCleaner = attachmentStore::deleteFor,
+            archivingEnabled = hotGate(appScope, settingsRepository.archivingEnabled, true),
         )
 
     @Provides

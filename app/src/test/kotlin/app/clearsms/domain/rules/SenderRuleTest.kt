@@ -15,7 +15,7 @@ import java.io.File
 /**
  * The one-step sender rule (issue #38): "messages from THIS sender are always
  * <category>", built by the app from a tapped sender - no pattern to type and
- * nothing the wizard's validation can reject. It is an ordinary sender-bound
+ * nothing that can be rejected. It is an ordinary sender-bound
  * user rule, so it must behave like one everywhere: match every route variant
  * of the sender, take the immediate re-sort path, survive export/import.
  */
@@ -55,7 +55,7 @@ class SenderRuleTest {
         val specials = "AB.C+D*(E)[F]|G?H^\$"
         val pattern = SenderRule.pattern("AX-$specials")
 
-        assertThat(pattern).isEqualTo("(?i)" + RuleComposer.escapeLiteral(specials))
+        assertThat(pattern).isEqualTo("(?i)" + RulePatterns.escapeLiteral(specials))
         val regex = Regex(pattern) // must compile
         assertThat(regex.containsMatchIn("AX-$specials")).isTrue()
         assertThat(regex.containsMatchIn(specials.lowercase())).isTrue()
@@ -73,13 +73,6 @@ class SenderRuleTest {
             assertThat(engine.evaluate(listOf(rule), variant, "hi")).isNotNull()
         }
         assertThat(engine.evaluate(listOf(rule), "+919876543211", "hi")).isNull()
-    }
-
-    @Test
-    fun `the wizard's sender pattern and the one-tap rule agree, so both scope the same way`() {
-        for (sender in listOf("VM-HDFCBK-S", "AX-AB.CD", "+919876543210", "JD-AMAZON")) {
-            assertThat(RuleSuggester.senderPattern(sender)).isEqualTo(SenderRule.pattern(sender))
-        }
     }
 
     @Test

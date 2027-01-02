@@ -70,7 +70,7 @@ import app.clearsms.ui.inbox.BinScreen
 import app.clearsms.ui.inbox.InboxScreen
 import app.clearsms.ui.inbox.StarredScreen
 import app.clearsms.ui.onboarding.OnboardingScreen
-import app.clearsms.ui.rules.RuleWizardScreen
+import app.clearsms.ui.rules.RuleEditorScreen
 import app.clearsms.ui.rules.RulesScreen
 import app.clearsms.ui.search.SearchScreen
 import app.clearsms.ui.settings.ExternalLinks
@@ -483,7 +483,7 @@ private fun MainScaffold(
                     onCompose = { navController.navigate(Routes.compose()) },
                     onSearch = { navController.navigate(Routes.SEARCH) },
                     onSettings = { navController.navigate(Routes.SETTINGS) },
-                    onCreateRule = { sender, body -> navController.navigate(Routes.ruleWizard(sender, body)) },
+                    onCreateRule = { sender, body -> navController.navigate(Routes.ruleEditor(sender, body)) },
                     onOpenArchived = { navController.navigate(Routes.ARCHIVED) },
                     onOpenStarred = { navController.navigate(Routes.STARRED) },
                     onWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
@@ -553,7 +553,8 @@ private fun MainScaffold(
             ) {
                 ConversationScreen(
                     onBack = { navController.popBackStack() },
-                    onCreateRule = { sender, body -> navController.navigate(Routes.ruleWizard(sender, body)) },
+                    onCreateRule = { sender, body -> navController.navigate(Routes.ruleEditor(sender, body)) },
+                    onCreateDueRule = { sender, body -> navController.navigate(Routes.ruleEditor(sender, body, due = true)) },
                     // Forward: the compose screen with the text prefilled,
                     // recipient empty (and focused - see ComposeMessageScreen).
                     onForward = { text -> navController.navigate(Routes.compose(body = text)) },
@@ -682,14 +683,15 @@ private fun MainScaffold(
                 SectionTheme(AppSection.SETTINGS) {
                     RulesScreen(
                         onBack = { navController.popBackStack() },
-                        onCreateRule = { navController.navigate(Routes.ruleWizard()) },
-                        onEditRule = { ruleId -> navController.navigate(Routes.ruleWizardEdit(ruleId)) },
-                        onDuplicateRule = { ruleId -> navController.navigate(Routes.ruleWizardDuplicate(ruleId)) },
+                        onCreateRule = { navController.navigate(Routes.ruleEditor()) },
+                        onEditRule = { ruleId -> navController.navigate(Routes.ruleEdit(ruleId)) },
+                        onDuplicateRule = { ruleId -> navController.navigate(Routes.ruleDuplicate(ruleId)) },
+                        onOpenSetting = { item -> navController.navigate(Routes.settingsPath(item).last()) },
                     )
                 }
             }
             composable(
-                route = Routes.RULE_WIZARD,
+                route = Routes.RULE_EDITOR,
                 arguments =
                     listOf(
                         navArgument("sender") { defaultValue = "" },
@@ -699,19 +701,14 @@ private fun MainScaffold(
                             type = NavType.BoolType
                             defaultValue = false
                         },
+                        navArgument("due") {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        },
                     ),
             ) {
                 SectionTheme(AppSection.SETTINGS) {
-                    RuleWizardScreen(
-                        onBack = { navController.popBackStack() },
-                        // A rule that needs the full re-sort sends the user straight
-                        // to the setting that runs it, highlighted on arrival - the
-                        // same gesture search uses to point at a message.
-                        onOpenSortSetting = {
-                            navController.popBackStack()
-                            Routes.settingsPath(SettingsItem.SORT_AGAIN).forEach(navController::navigate)
-                        },
-                    )
+                    RuleEditorScreen(onBack = { navController.popBackStack() })
                 }
             }
         }

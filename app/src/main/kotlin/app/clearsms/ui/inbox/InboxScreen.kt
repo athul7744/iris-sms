@@ -288,7 +288,7 @@ fun InboxScreen(
     }
 
     // "Always sort as…" is the one-step sender rule (issue #38): pick a
-    // category, done. The full wizard stays one tap away inside the dialog.
+    // category, done. The full rule page stays one tap away inside the dialog.
     // Reached from the selection overflow; the SAME SenderRuleDialog the
     // conversation screen opens, so there is one rule-creation path.
     var senderRuleTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
