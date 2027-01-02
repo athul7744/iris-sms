@@ -24,6 +24,11 @@ Iris SMS is an open-source SMS app that sorts your inbox for you, on your phone.
 <li>Recycle bin with 30-day retention, undo for delete and archive, blocked senders and keywords.</li>
 </ul>
 
+<b>Your own rules</b><ul>
+<li>Pick a sender, words or a whole group, and Iris adds the date to Due, sorts, stars, archives, silences or deletes messages like it.</li>
+<li>Ready-made rules delete old offers and spam, if you turn them on.</li>
+</ul>
+
 <b>OTP handling</b><ul>
 <li>Big OTP notifications with Copy and Delete, optional auto-copy and configurable auto-delete.</li>
 </ul>

@@ -7,6 +7,7 @@ object ReleaseNotes {
     /** Every release by its version code, newest first. A new one goes on top. */
     val VERSIONS: List<Pair<Int, String>> =
         listOf(
+            5 to "1.4.0",
             4 to "1.3.0",
             3 to "1.2.0",
             2 to "1.1.0",

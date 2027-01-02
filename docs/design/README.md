@@ -20,4 +20,5 @@ The drawings show some details the app does not have yet:
 - Search: the yearly total for a shop.
 
 The app has these, and the page does not draw them yet: Starred, Add to Due, the
-menu on a held message, Copy part, and the walkthrough on first start.
+menu on a held message, Copy part, the walkthrough on first start, the page that
+makes a rule, and the Automatic part of Rules.
