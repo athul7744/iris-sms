@@ -482,10 +482,13 @@ class RuleActionsTest {
                 "Spent Rs.450 On HDFC Bank Card 1177 At SAMPLE CAFE On 2027-01-04:09:12:33.",
                 "Rs.500.00 debited from HDFC Bank A/c XX1177 on 04-01-27 to VPA a@upi.",
                 "INR 9,000.00 deposited in HDFC Bank A/c XX1177 on 04-JAN-27 for NEFT Cr.",
+                "You have logged in to HDFC Bank NetBanking at 09:12 am on 04-Jan-2027. Not you? Call us.",
                 "HDFC Bank: Rs 70.00 credited to a/c XX1177 on 04-01-27 by a/c linked to VPA b@upi.",
             )) {
                 assertThat(dueOf(receive(paid, "VM-HDFCBK-S").id)).isNull()
             }
+            val today = receive("Your HDFC Bank locker rent is due on 04-01-2027.", "VM-HDFCBK-S")
+            assertThat(dueOf(today.id)?.dueDate).isEqualTo(millis(LocalDate.of(2027, 1, 4)))
             val coming = receive("Rs.5,000 will be debited from HDFC Bank A/c XX1177 on 07/01/2027 for your SIP.", "VM-HDFCBK-S")
             assertThat(dueOf(coming.id)?.dueDate).isEqualTo(millis(LocalDate.of(2027, 1, 7)))
         }

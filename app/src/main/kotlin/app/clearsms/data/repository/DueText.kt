@@ -81,7 +81,7 @@ object DueText {
             .firstOrNull { (range, date) ->
                 // Without a year, a day just gone reads as next year's.
                 val rolledOver = text.substring(range).count(Char::isDigit) <= 2 && date.minusYears(1) >= sent.minusDays(JUST_GONE)
-                date >= sent && !rolledOver && !isPast(text, range.first) && (date > sent || !isReceipt(text, range.first))
+                date >= sent && !rolledOver && !isPast(text, range.first) && (date > sent || isAhead(text, range.first))
             }?.let { (range, date) -> return range.first to date }
         val word = DAY.findAll(text).firstOrNull { !isPast(text, it.range.first) } ?: return null
         val date =
@@ -102,13 +102,16 @@ object DueText {
         return MOVED_FROM.containsMatchIn(lead) || (DONE.containsMatchIn(lead) && !TO_BE_DONE.containsMatchIn(lead))
     }
 
-    /** "Paid Rs 120 at Cafe 24 on 4 January", sent that day, tells what happened and asks for nothing. */
-    private fun isReceipt(
+    /**
+     * Whether the very day the message was sent, written as a date, is still to be met: "due on 4 January".
+     * Most such dates only stamp what happened: "you logged in at 9:12 am on 4 January".
+     */
+    private fun isAhead(
         text: String,
         dayAt: Int,
     ): Boolean {
         val before = text.take(dayAt).split(SENTENCE_END).last()
-        return RECEIPT.containsMatchIn(before) && !TO_BE_DONE.containsMatchIn(before)
+        return AHEAD.containsMatchIn(before) && (!RECEIPT.containsMatchIn(before) || TO_BE_DONE.containsMatchIn(before))
     }
 
     /** A time right after the day, for messages that put nothing between them: "Friday 8pm". */
@@ -231,6 +234,11 @@ object DueText {
     private val TO_BE_DONE =
         Regex("(?i)\\b(?:be|to|please|kindly|next|your)\\s+(?:made|paid|delivered|debited|credited|issued|sent|visit|received)\\b")
     private val MOVED_FROM = Regex("(?i)\\b(?:moved|shifted|changed|rescheduled|postponed|preponed|advanced)\\s+from\\s*$")
+    private val AHEAD =
+        Regex(
+            "(?i)\\b(?:due|by|before|till|until|expir\\w+|last\\s+date|scheduled|appointment|interview|meeting|reminder|will|" +
+                "is\\s+on|arriving|valid|starts?|ends?)\\b",
+        )
     private val RECEIPT =
         Regex(
             "(?i)\\b(?:paid|received|debited|credited|delivered|purchased|ordered|spent|sent|used|transferred|deposited|withdrawn|done|txn|transaction)\\b",
