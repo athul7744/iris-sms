@@ -1,5 +1,7 @@
 package app.clearsms.data.rules
 
+import app.clearsms.domain.parser.GuardId
+import app.clearsms.domain.parser.GuardLibrary
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -98,12 +100,11 @@ fun RuleDefinition.addsToDue(
 ): Boolean {
     if (action.then?.addToDue != true) return false
     if (match.bodyPattern != null || match.bodyMustContain.isNotEmpty() || match.groups.isNotEmpty()) return true
-    return !PROMOTIONAL_HEADER.containsMatchIn(sender.trim()) && !OFFER.containsMatchIn(body)
+    return !PROMOTIONAL_HEADER.containsMatchIn(sender.trim()) && !GuardLibrary.matches(GuardId.ADVERT, body)
 }
 
 /** The ending a sender must register to send offers in India. */
 private val PROMOTIONAL_HEADER = Regex("(?i)-P$")
-private val OFFER = Regex("(?i)\\d\\s?%\\s?off\\b|\\boffer\\s+(?:is\\s+)?(?:valid|ends)\\b|\\b(?:cashback|hurry|buy now)\\b")
 
 /**
  * What a user's rule does besides sorting. Several rules can match one

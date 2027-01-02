@@ -33,6 +33,9 @@ enum class GuardId(
     /** Investment / upsell pitch language - never a reminder. */
     MARKETING_PITCH("marketing_pitch"),
 
+    /** An advert's wording - keeps a message under offers; see `MessageCategorizer.isNotice`. */
+    ADVERT("advert"),
+
     /** Voucher / coupon / gift-card grants - never a reminder. */
     VOUCHER("voucher"),
 

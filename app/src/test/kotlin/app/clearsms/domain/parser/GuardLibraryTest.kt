@@ -397,6 +397,10 @@ class GuardLibraryTest {
                 listOf("We have received your payment")
             }
 
+            GuardId.ADVERT -> {
+                listOf("Mega clearance sale is live")
+            }
+
             GuardId.MARKETING_PITCH -> {
                 listOf("reap benefits of rising markets")
             }

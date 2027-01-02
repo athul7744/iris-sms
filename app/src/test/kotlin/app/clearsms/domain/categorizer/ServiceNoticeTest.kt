@@ -33,4 +33,30 @@ class ServiceNoticeTest {
         assertThat(category("VM-SAMPLE-S", "Your favourites are back. Shop the new range today")).isEqualTo(Category.PROMOTIONAL)
         assertThat(category("VM-SAMPLE-P", "Your Sample order has been packed.")).isEqualTo(Category.PROMOTIONAL)
     }
+
+    @Test
+    fun `a notice is an update and an advert an offer, from the same sender`() {
+        val lines =
+            javaClass
+                .getResource("/rules/adverts_and_notices.txt")!!
+                .readText()
+                .lines()
+                .filter { it.isNotBlank() && it[0] != '#' }
+        val wrong =
+            lines.filter { line ->
+                val offer = category("VM-SAMPLE-S", line.substring(2)) == Category.PROMOTIONAL
+                offer != line.startsWith("A|")
+            }
+        assertThat(wrong).isEmpty()
+        assertThat(lines.size).isAtLeast(170)
+    }
+
+    @Test
+    fun `a header for offers and a bare short code stay under offers`() {
+        val notice = "School will remain closed on 26 January."
+        assertThat(category("VM-SAMPLE-S", notice)).isEqualTo(Category.IMPORTANT)
+        assertThat(category("VM-SAMPLE", notice)).isEqualTo(Category.IMPORTANT)
+        assertThat(category("VM-SAMPLE-P", notice)).isEqualTo(Category.PROMOTIONAL)
+        assertThat(category("56161", notice)).isEqualTo(Category.PROMOTIONAL)
+    }
 }

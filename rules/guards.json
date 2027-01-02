@@ -245,6 +245,32 @@
         "(?i)\\bstatement\\s+for\\b[^\\n]{0,40}?\\bis\\s+(?:now\\s+)?ready\\b",
         "(?i)\\bno\\s+payment\\s+due\\b"
       ]
+    },
+    {
+      "id": "advert",
+      "description": "Wording of an advert: sales, prices, loans, admissions, calls to buy. A sender the directory files under offers keeps a message there only when it reads like one.",
+      "patterns": [
+        "(?i)\\b\\d{1,2}(?:-\\d{1,2})?\\s*(?:%|percent|per\\s+cent)\\s*(?:off|discount|cashback|extra)\\b",
+        "(?i)\\b(?:flat|up\\s?to|extra)\\s+(?:(?:rs\\.?|inr|\\u20b9)\\s*)?[\\d,.]+\\s*%?\\s*(?:lakhs?\\s*)?(?:off|cashback|discount)\\b",
+        "(?i)\\b(?:save|win|get)\\s+(?:flat\\s+|up\\s?to\\s+|extra\\s+)?(?:rs\\.?|inr|\\u20b9)\\s*[\\d,]+(?!\\s*(?:refund|back))",
+        "(?i)\\b(?:sale\\s+(?:is|ends?|starts?|now|live)|(?:mega|clearance|big|festive|season|weekend|flash|grand|the)\\s+sale)\\b",
+        "(?i)\\b(?:special|exclusive|limited|festive|exciting|best|great|amazing|hot|unbeatable|bumper)\\s+(?:\\w+\\s+)?(?:offers?|deals?|prices?|packages?|discounts?)\\b",
+        "(?i)\\b(?:offers?\\s+(?:is\\s+|are\\s+)?(?:valid|ends?|expires?|till|on|inside|live)|cashback|discounts?|coupons?|promo\\s?code|use\\s+code|dhamaka)\\b",
+        "(?i)\\b(?:shop|order|buy|apply|book|call|enrol+|register|join|invest|switch|subscribe|activate|upgrade|explore|hurry|grab|claim|explore|play|visit)\\s+(?:us\\s+)?(?:now|today|yours|free)\\b|\\bhurry\\b",
+        "(?i)\\b(?:click|tap)\\s+(?:here\\s+)?to\\s+(?:claim|avail|apply|buy|shop|know\\s+more)\\b|\\bknow\\s+more\\b|\\bdon'?t\\s+miss\\b|\\bbefore\\s+(?:it'?s|they'?re)\\s+gone\\b",
+        "(?i)\\b(?:shop|explore|discover)\\s+(?:the|our|from)\\b|\\bbook\\s+a\\s+(?:site\\s+visit|test\\s+(?:drive|ride)|free)\\b|\\bvisit\\s+(?:our|us\\s+(?:this|at\\s+our))\\s*(?:new\\s+)?(?:store|showroom|sunday|saturday|weekend|outlet)?\\b",
+        "(?i)\\blimited\\s+(?:seats|period|time|stock|slots)\\b|\\bwhile\\s+stocks?\\s+last\\b|\\bfirst\\s+\\d+\\s+customers\\b",
+        "(?i)\\bpre-?\\s?approved\\b|\\binstant\\s+(?:loan|approval|credit|cash)\\b|\\b(?:personal|gold|home|business|car)\\s+loans?\\s+(?:up\\s?to|at|from|starting|available)\\b|\\blifetime\\s+free\\b|\\b(?:zero|no|nil)\\s+(?:down\\s?-?payment|making\\s+charges?|joining\\s+fee|processing\\s+fee|donation)\\b",
+        "(?i)\\b(?:starting|starts|priced|available)\\s+(?:at|from)\\s+(?:just\\s+|only\\s+)?(?:rs\\.?|inr|\\u20b9)\\s*\\d|\\bstarting\\s+\\d|\\bat\\s+(?:just|only)\\s+(?:(?:rs\\.?|inr|\\u20b9)\\s*)?[\\d.]+|\\b(?:from|only|just)\\s+(?:rs\\.?|inr|\\u20b9)\\s*[\\d,]+|\\blow(?:est)?\\s+(?:prices?|fees?|interest)\\b|\\bas\\s+low\\s+as\\b",
+        "(?i)\\bfree\\s+(?:gifts?|demo|trial|delivery|shipping|check-?\\s?ups?|health|consultation|data|class|installation|for\\s+\\d)|\\b(?:months?|days?|year)\\s+free\\b|\\bbuy\\s+\\d\\s+get\\b|\\bget\\s+(?:a\\s+|an\\s+)?(?:extra|free|flat|up\\s?to)\\b",
+        "(?i)\\bsubscribe\\s+(?:to|for)\\b|\\brefer\\s+(?:a\\s+friend|&|and|your)\\b|\\bearn\\s+(?:up\\s?to|daily|(?:rs\\.?|inr|\\u20b9)\\s*|extra|rewards|big)|\\bwin\\s+(?:an?|big|cash|exciting|prizes)\\b|\\bjackpot\\b|\\brummy\\b|\\blucky\\s+draw\\b",
+        "(?i)\\bnew\\s+(?:arrivals?|collections?|range|launch|menu|showroom)\\b|\\b(?:collection|range)\\s+(?:is\\s+here|just\\s+dropped|now)\\b|\\bgrand\\s+opening\\b|\\bnow\\s+open\\b|\\bdownload\\s+(?:our|the)\\s+(?:\\w+\\s+)?app\\s+(?:and|to)\\s+(?:get|win|save|earn|avail)\\b",
+        "(?i)\\badmissions?\\s+(?:are\\s+)?open\\b|\\b(?:batch(?:es)?\\s+start|scholarship\\s+test)|\\blearn\\s+\\w+(?:\\s+\\w+)?\\s+in\\s+\\d+|\\bclasses\\b[^.]{0,20}\\.\\s*free\\b",
+        "(?i)\\b\\d(?:\\s?[&,/]\\s?\\d){0,4}\\s?bhk\\b[^\\n]{0,60}(?:lacs?|lakhs?|crs?\\b|starting|price)|\\bplots?\\s+(?:at|from|starting|for\\s+sale)\\b|\\bgated\\s+community\\b",
+        "(?i)\\bdonate\\s+(?:(?:rs\\.?|inr|\\u20b9)\\s*|now|today|to)|\\btax\\s+benefits?\\b|\\bvote\\s+for\\s+(?!me\\b)\\w|\\bwhats\\s?app\\s+us\\b",
+        "(?i)\\byour\\s+dream\\s+(?:home|car|job|house)\\b|\\bmake\\s+your\\s+(?:home|life)\\b|\\bexchange\\s+your\\s+old\\b|\\bpackages?\\s+(?:from|starting|at)\\b|\\bwaiting\\s+for\\s+you\\b",
+        "(?i)\\brecharge\\b[^\\n]{0,40}\\bget\\b|\\b(?:gb|data)(?:/day)?\\s+(?:extra|free)\\b"
+      ]
     }
   ]
 }

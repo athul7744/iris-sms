@@ -426,7 +426,7 @@ class RuleActionsTest {
             directory = promotional
             changes.save(rule(sender = "(?i)GRNSCH", then = RuleThen(addToDue = true)))
             val notice = receive("PTM for Class 4B is on 12 January at 6:30 PM in the school hall.")
-            assertThat(notice.category).isEqualTo(Category.PROMOTIONAL)
+            assertThat(notice.category).isEqualTo(Category.IMPORTANT)
             assertThat(dueOf(notice.id)).isNotNull()
             // A renewal may well name a discount; it is still about the user's own membership.
             assertThat(dueOf(receive("Your membership expires on 18 Jan. Renew now and save 20%.").id)).isNotNull()
@@ -441,10 +441,14 @@ class RuleActionsTest {
             changes.save(ready.copy(action = ready.action.copy(then = ready.action.then?.copy(deleteFrom = at))))
             val school = receive("School will remain closed on 26 January.", "VM-GRNSCH-S", at + 1)
             val offer = receive("Flat 50% OFF on annual plans.", "VM-GYMFIT-P", at + 2)
-            assertThat(listOf(school.category, offer.category)).containsExactly(Category.PROMOTIONAL, Category.PROMOTIONAL)
+            // Under offers for the discount it names, and still not from a sender registered for them.
+            val mixed = receive("Your gym membership expires on 18 Jan. Renew now and save 20%.", "VM-GRNSCH-S", at + 3)
+            assertThat(listOf(school, offer, mixed).map { it.category })
+                .containsExactly(Category.IMPORTANT, Category.PROMOTIONAL, Category.PROMOTIONAL)
+                .inOrder()
 
             assertThat(messages.deleteByRules(at + TimeUnit.DAYS.toMillis(31))).isEqualTo(1)
-            assertThat(db.messageDao().getById(school.id)?.deletedAt).isNull()
+            assertThat(db.messageDao().getById(mixed.id)?.deletedAt).isNull()
         }
 
     @Test

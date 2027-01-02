@@ -1,0 +1,171 @@
+# Invented messages: A for an advert, N for a notice, from a sender the directory files under offers.
+A|Flat 50% OFF on annual plans! Offer valid till 31 Jan. T&C apply
+A|Mega clearance sale is live. Shop now at the nearest store
+A|Get a personal loan up to Rs 5 lakh in 10 minutes. Apply now: bit.ly/xx
+A|Pre-approved credit card with lifetime free membership. Click to claim
+A|Admissions open for 2027-28! Limited seats. Enroll today and get a free tablet
+A|2 & 3 BHK homes starting 65 Lacs near metro. Book a site visit today
+A|Win an iPhone! Play now and earn daily rewards
+A|Buy 1 Get 1 free on all pizzas this weekend. Order now
+A|New arrivals in ethnic wear. Visit us this Sunday for exclusive deals
+A|Free health checkup camp! Special packages from Rs 999. Call now
+A|Invest in gold at zero making charges this Akshaya Tritiya
+A|Recharge with Rs 299 and get extra 10GB data. Hurry
+A|Your friend invited you to join the rummy table. Get Rs 2000 bonus
+A|Upgrade to postpaid at just Rs 399 with unlimited calls. Dial 199
+A|Lowest prices of the season! Up to 80% off on shoes and bags
+A|Get term insurance of 1 crore at Rs 490/month. Know more
+A|Join our spoken English classes. Free demo this Saturday. Register now
+A|Download our app and get Rs 100 off on first order
+A|Exchange your old phone and save up to Rs 8000
+A|Use code SAVE20 to get 20 percent discount at checkout
+A|Grand opening of our new showroom on 12 January. Free gift on every purchase
+A|Celebrate Pongal with flat Rs 500 cashback on groceries
+A|Refer a friend and earn Rs 250 each time
+A|Study MBBS abroad at low fees. No donation. Call 9000000000
+A|Weekend getaway packages from Rs 4,999 per person. Book now
+A|Diwali Dhamaka! Flat Rs 2000 off on ACs and fridges
+A|Gold loan at just 0.75% interest. Walk in with your jewellery, walk out with cash
+A|Crack NEET 2028 with India's top faculty. Scholarship test on 18 Jan. Register free
+A|Make your home smart. CCTV installation starting at Rs 7,999 only
+A|Plots at Rs 1,499 per sq ft in a gated community. Bank loans available
+A|Bored? Try our new menu with 12 kinds of dosa, now open till midnight
+A|Missed the sale? We have extended it for 2 more days
+A|Your dream car awaits. Zero down payment on all models this month
+A|Earn up to Rs 40,000 a month from home. WhatsApp us
+A|Glow up this wedding season with bridal packages from Rs 9,999
+A|Get free delivery on all orders above Rs 199 today
+A|Vote for Lotus Panel in the association election on 17 January
+A|Donate Rs 800 to feed a child for a year. Tax benefits available
+A|Instant approval credit line of Rs 2 lakh is waiting for you. Activate
+A|Subscribe to our premium plan and watch ad free for Rs 149
+A|Winter collection just dropped. Be the first to grab yours
+A|Learn Python in 30 days. Batch starts Monday. Fees only Rs 4999
+A|Switch to our broadband and get 2 months free
+N|Dear Parent, PTM for Class 4B is scheduled on 12 January at 6:30 PM in the school hall. Regards, Green School
+N|Dear Parent, Term 3 fee of Rs.12,500 for Roll 4421 is due on 15/01/2027. Pay at portal. Green School
+N|School will remain closed on 26th January on account of Republic Day. - Green School
+N|Annual Sports Day this Saturday at 9 am. Parents are invited.
+N|School reopens tomorrow after winter break. Regular timings apply.
+N|Maintenance of Rs 3,500 for Jan-2027 is pending for flat B-402. Kindly pay by 10 Jan to avoid late fee.
+N|Water supply will be shut on 07-01-2027 from 10:00 AM to 2:00 PM for tank cleaning. Lake View Society
+N|AGM notice: The annual general meeting will be held on Sunday, 17 Jan 2027, 11 AM at clubhouse.
+N|Your appointment with Dr. Rao is confirmed for 08-Jan-2027 04:15 PM at City Clinic. Token 12. Call 080-41234567
+N|Reminder: your child's next vaccination is due on 20/01/27. Visit City Clinic.
+N|Your lab report for test dated 02-01-2027 is ready. Download from the portal.
+N|The book 'Wings of Fire' is due back on 14-Jan-2027. Renew online to avoid fine. City Library
+N|Your yoga class is booked for Wed, 6 Jan at 7:00 AM. Cancel 2 hrs prior.
+N|Booking confirmed! Court 2, 08 Jan 2027, 7-8 PM. Amount Rs 800 to be paid at venue. ID TB99120
+N|Your appointment at PSK Koramangala is on 19/01/2027 at 10:45 hrs. ARN 27-1000123456. Carry originals.
+N|Your driving test slot is booked on 21-01-2027 at RTO KA05. Application No 2712345678.
+N|Your electricity bill for Dec 2026 is Rs.1842. Due date 16-Jan-2027. Consumer no 1002003004.
+N|Your LPG refill will be delivered on 06/01/2027. Share DAC only after delivery. Booking no 771234.
+N|Your car KA01AB1234 service is scheduled for Mon 11-Jan at 9:30AM. Pick up from home.
+N|Dear customer, PUC of your vehicle KA01AB1234 expires on 03/02/2027. Renew before expiry.
+N|Premium of Rs 8,420 for policy 99887766 is due on 28/01/2027. Ignore if paid.
+N|Case CC/1234/2024 is listed on 12-02-2027 before Court Hall 5. eCourts
+N|Admit card released. Exam Date: 15 Feb 2027, Reporting Time: 09:00 AM, Centre: Delhi 12.
+N|Interview scheduled on 13th Jan 2027 at 3pm via video call. Link sent by email.
+N|Rs 500 debited from A/c XX1234 on 03-01-27. Not you? Call 18001234567
+N|Your parcel AWB 120120271234 was delivered on 03 Jan 2027 at 11:20 AM. Rate us 4/5.
+N|Thank you for visiting us on 2 January. Tell us how it went: 1/5 to 5/5.
+N|Booking HB55 made on 03 Jan 2027 is confirmed. Check-in: 22 Jan 2027, 2 PM. Check-out: 24 Jan 2027.
+N|Your tickets purchased on 04-01-2027 for Sitar Night on 23-01-2027 7:30 PM are confirmed.
+N|Dear taxpayer, for AY 2026-27 please respond to the notice by 31.01.2027. Ignore if done.
+N|Your SIP of Rs 5000 in Bluechip Fund will be debited on 07/01/2027. Keep balance.
+N|Your appointment is on January 14, 2027. Please arrive early.
+N|Reminder: Jan 14th at 3 PM dental cleaning.
+N|Certificate renewal date: 2027-01-25.
+N|Version 2.1.2027 of the app is here. Update now.
+N|Invalid date 31/02/2027 was entered in your form.
+N|You scored 12/20 in the quiz. Rank 3/50.
+N|Your table for 4 will be ready in 15 minutes.
+N|Your request no 12-01-2026-889 is registered. We will revert in 7 working days.
+N|Garbage will not be collected next Monday due to a holiday.
+N|Power cut in your area kal. Tuesday 9am se 1pm tak.
+N|कृपया 12/01/2027 तक फीस जमा करें। धन्यवाद
+N|आपकी अपॉइंटमेंट 15 जनवरी को है।
+N|Bhai 10 Jan tak Rs 500 bhej dena society fund ke liye
+N|Book fair from 20 Jan to 25 Jan at the school ground.
+N|Blood donation camp 11-13 January at community hall.
+N|KYC update is mandatory by 31 March. Visit your branch.
+N|Your domain renews on 2 January 2028.
+N|Register before 29 Jan: https://ex.am/2027/01/05/reg?d=06-01-2027
+N|🎉 Class on 12 Jan, 6:30 PM 🎉
+N|CLASS ON 12 JAN AT 6:30PM!!!
+N|Class on 12Jan
+N|Class on 12 Jan'27
+N|Class on 12th of January
+N|Hello Parents, Unit Test 2 (Maths) will be conducted on 16.01.2027 from 4-5.30 PM. Bright Tutorials
+N|Fees of Rs 2000 for Jan month not yet received. Last date 10/01/2027.
+N|Fees of Rs 2000 received on 04/01/2027. Receipt no 8871. Thank you.
+N|Makar Sankranti special pooja on 14th January, 5.30am onwards. All are welcome.
+N|Hi Ravi, your root canal sitting 2 is on Fri 29 Jan, 12 pm. Please carry your X-ray.
+N|Property tax of Rs. 4,210 for PID 12-34-567 payable by 31st January 2027 without penalty.
+N|Bruno's rabies shot is due on 25-01-27. Call to book a slot.
+N|Your broadband plan expires on 09-Jan-27. Recharge with Rs 999 to continue.
+N|Your cylinder was delivered on 04-01-2027. Rate the delivery boy out of 5.
+N|No water supply in Ward 12 on Friday, 8 January between 6 am and 6 pm.
+N|Loan dt 04/01/2027: 'Sapiens' to be returned by 18/01/2027.
+N|Your locker rent is due for payment on 20 Jan 2027.
+N|Dear Customer, your FD matures on 15-01-2027. Visit branch for renewal.
+N|Flag hoisting at 8:30 AM on 26 January near the main gate. All residents invited.
+N|Lift maintenance on Wednesday 11am to 3pm. Inconvenience regretted.
+N|Parking stickers will be issued till 31 Jan at the office.
+N|Police verification for file BN1234567890127 is scheduled on 27-JAN-2027.
+N|Semester registration opens 1st February 2027. Late fee after that.
+N|Viva voce for batch 2023-27 on 12/01/2027 @ 10:00 am in Lab 3.
+N|Your joining date is 18th Jan'27. Carry 2 photos.
+N|Your blouse will be ready on 11 Jan. Balance Rs 1500.
+N|Refund of Rs 799 credited on 03-Jan-2027 for order 20270112.
+N|How was your visit on 3 Jan? Reply 1-5.
+N|Paid Rs 120 at Cafe 24 on 04 Jan 2027, 09:12 AM. Ref 120127.
+N|Your warranty is active. Valid till 04 Jan 2028.
+N|Annual day rehearsal: 20th to 22nd for seniors. Final show 22 January.
+N|Members' Night | Sat 30 Jan | 7 PM | Lawn 2
+N|Polling day 05-02-2027, 7 AM to 6 PM. Your booth: Govt School, Ward 9.
+N|Meter reading 4512 on 12-34-56. Units 212. Helpline 1912.
+N|आपका बिजली बिल 19 जनवरी तक जमा करें
+N|Parents, kindly note orientation moved from 16 Jan to 23 Jan, 10:30 AM.
+N|Rs 650 picnic money to reach class teacher latest by 08.01.2027
+N|Blood test report collection: 13/1/27 after noon
+N|RSVP by 10/01/2027, 6pm for the alumni meet
+N|Dear Member, since 01/01/2027 the pool is closed for repair.
+N|Your order will be ready for pickup by 12th Jan 2027.
+N|Gate closes tonight at 8 pm sharp
+N|Call 1800-12-01-2027 for help.
+N|Aadhaar update camp 30/01/2027 (Sat), Ward office
+N|Txn of INR 2,000 done on 04-Jan-27 at ABC Mart. Avl bal 10,000
+N|Interview slot: 11-01-2027 | 11:00 | Room 3
+N|Holiday list: 14 April Ambedkar Jayanti
+N|Carpenter coming sat 3pm
+N|EMI of Rs.3000 for loan 44XX is due on 20-Jan-2027. Maintain balance.
+N|मकर संक्रांति 14 जनवरी को स्कूल बंद रहेगा
+N|Your OTP is valid for 10 min
+N|Vehicle towing notice: clear basement by Thursday 9:00am
+N|Library closes for stock check 31 Jan
+N|Submit Form 15G before 28-02-2027 to avoid TDS
+N|Children under 5: Polio Sunday is on 16th Jan 2027
+N|Dear Parent, bus no 12 will be late by 20 minutes today due to traffic
+N|Your child was marked absent on 04/01/2027. Please send a leave note
+N|Result of Unit Test 2 has been published. Login to the parent portal to view
+N|Your visitor Ramesh is at Gate 2. Approve or deny in the app
+N|Dear resident, garbage collection timings are revised to 7 am from Monday
+N|Your sample has been collected. Reports will be ready by evening
+N|Token 24 is being served. Please be seated near Room 3
+N|Service request 88123 has been closed. Reply N if the issue is not solved
+N|Your vehicle KA01AB1234 is ready for pickup. Bill amount Rs 3,240
+N|Dear customer, we are upgrading our systems. Services will not be available from 1 am to 4 am on Sunday
+N|Your password was changed on 4 Jan. If this was not you, call us
+N|Your consumer number is linked to this mobile for bill alerts
+N|Dear student, hall tickets can be collected from the office from 11 Jan
+N|Your membership card number is GF2231. Show it at the front desk
+N|Heavy rain expected in Bengaluru Urban in the next 3 hours. Stay indoors. SDMA
+N|The doctor is on leave tomorrow. Your appointment is moved to Wednesday
+N|We received your application for the post of clerk. You will hear from us in 7 days
+N|Your feedback matters. Please rate your stay with us
+N|Dear member, the swimming pool is shut for cleaning till Friday
+N|Your locker access on 4 Jan at 11:20 AM was recorded
+N|Dear voter, your name is at serial no 221 in part 14. Polling booth: Govt School
+N|Kindly submit your Form 60 at the branch to keep your account active
+N|Your claim 556677 is under review. We will update you within 3 working days

@@ -104,7 +104,14 @@ class MessageCategorizer(
 
         senderIdLookup.lookup(sender)?.let { info ->
             return CategorizationResult(
-                category = if (isServiceNotice(sender, evalBody)) Category.IMPORTANT else info.category,
+                category =
+                    if (isServiceNotice(sender, evalBody) ||
+                        isNotice(info.category, sender, evalBody)
+                    ) {
+                        Category.IMPORTANT
+                    } else {
+                        info.category
+                    },
                 subCategory = contentSubCategory(sender, evalBody, anchor),
             )
         }
@@ -284,6 +291,23 @@ class MessageCategorizer(
             !GuardLibrary.matches(GuardId.SALES_OFFER, body) &&
             !GuardLibrary.matches(GuardId.MARKETING_PITCH, body)
 
+    /**
+     * A message of a sender the directory files under offers that reads like no
+     * advert: a school's holiday, a clinic's report. The directory says so of
+     * nearly everyone in it, so the word of the sender's own header and of the
+     * message counts for more. `-P` is the header for offers, and a bare short
+     * code sends little else.
+     */
+    private fun isNotice(
+        filed: Category,
+        sender: String,
+        body: String,
+    ): Boolean =
+        filed == Category.PROMOTIONAL &&
+            !OFFER_HEADER.containsMatchIn(sender.trim()) &&
+            ADVERT_GUARDS.none { GuardLibrary.matches(it, body) } &&
+            !scamDetector.isScam(body)
+
     /** Content-based regex fallback for senders no rule or directory entry knows. */
     private fun contentFallback(
         sender: String,
@@ -409,6 +433,8 @@ class MessageCategorizer(
 
     companion object {
         private val SERVICE_HEADER = Regex("(?i)-[STG]$")
+        private val OFFER_HEADER = Regex("(?i)-P$|^(?:[A-Z]{2}-)?\\d+$")
+        private val ADVERT_GUARDS = listOf(GuardId.ADVERT, GuardId.SALES_OFFER, GuardId.MARKETING_PITCH)
         private val SERVICE_NEWS =
             Regex(
                 "(?i)\\byour\\b[^.!\\n]{0,40}\\b(?:order|package|parcel|shipment|delivery|trip|ride|" +
