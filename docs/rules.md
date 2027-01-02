@@ -65,6 +65,7 @@ Each file is a document with a `version` and a list of `rules`:
 | `match.body_pattern` | no | Regex matched against the message body; capture groups feed `extract` |
 | `match.body_must_contain` | no | All strings must be present, in any case |
 | `match.body_must_not_contain` | no | None of these strings may be present, in any case |
+| `match.word_starts` | no | `true` in rules made in the app: the words count only where a word starts, so `fee` finds `fees` and not `coffee` |
 | `match.guards_none` | no | Named guards that must NOT match the body - the rule does not apply if any listed guard fires. Ids come from `rules/guards.json` or `rules/rule_guards.json` (e.g. `otp_mention`, `settled_payment`); a rule naming an unknown id is skipped with a logged warning |
 | `match.regions` | no | Upper-case ISO 3166-1 alpha-2 codes of the countries the rule is written for (e.g. `["PK"]`). Left out, the rule runs for everyone. Set, it is skipped when the sender shows another country - see *Regional rules* below. |
 | `match.groups` | no | In a user's rule: the groups the message was sorted into, as in `action.category`. A rule with groups acts through `action.then` and cannot sort |
@@ -102,7 +103,7 @@ the bundled rules.
 
 | Field | Meaning |
 |---|---|
-| `add_to_due` | Puts the day the message names into Due, with its time and amount. A message that names no day adds nothing |
+| `add_to_due` | Puts the day the message names into Due, with its time and amount. A message that names no day adds nothing, and a rule that names only a sender leaves that sender's offers and spam out |
 | `due_title` | The title in Due; left out, it comes from the message |
 | `notify` | `always` or `never`. Codes and scam warnings always notify |
 | `star`, `mark_read`, `archive` | For messages that arrive after the rule. Codes and scam warnings are never marked read or archived |

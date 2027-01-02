@@ -760,7 +760,7 @@
     <string name="rule_reads_values">Diese Regel liest auch Werte aus der Nachricht. Sie bleiben unverändert.</string>
     <string name="rule_need_when">Wähle zuerst einen Absender oder ein Wort, sonst würde die Regel für jede Nachricht gelten.</string>
     <string name="rule_need_then">Wähle unter „Dann“, was passieren soll.</string>
-    <string name="rule_bad_pattern">Das Muster unter „Weitere Optionen“ ist ungültig.</string>
+    <string name="rule_bad_pattern">Das Muster unter „Weitere Optionen“ ist ungültig oder würde Iris ausbremsen.</string>
     <string name="rule_catch_all">Das Textmuster beginnt oder endet mit einem Platzhalter wie .*. Lösche diesen Teil: Es passt ohnehin überall in der Nachricht.</string>
     <string name="rule_tag_silent">Stumm</string>
     <string name="rule_tag_notify">Immer melden</string>

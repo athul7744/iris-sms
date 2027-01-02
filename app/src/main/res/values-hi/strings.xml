@@ -760,7 +760,7 @@
     <string name="rule_reads_values">यह नियम संदेश से मान भी पढ़ता है। वे वैसे ही रहेंगे।</string>
     <string name="rule_need_when">पहले भेजने वाला या कोई शब्द चुनें, वरना नियम हर संदेश पर लगेगा।</string>
     <string name="rule_need_then">“तब” में चुनें कि क्या होना चाहिए।</string>
-    <string name="rule_bad_pattern">“और विकल्प” का पैटर्न मान्य नहीं है।</string>
+    <string name="rule_bad_pattern">“और विकल्प” का पैटर्न मान्य नहीं है, या Iris को धीमा कर देगा।</string>
     <string name="rule_catch_all">संदेश का पैटर्न .* जैसे हिस्से से शुरू या खत्म होता है। वह हिस्सा हटाएं: पैटर्न पहले से संदेश में कहीं भी मिल जाता है।</string>
     <string name="rule_tag_silent">सूचना नहीं</string>
     <string name="rule_tag_notify">हमेशा सूचना</string>

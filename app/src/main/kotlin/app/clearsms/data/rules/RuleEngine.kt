@@ -145,7 +145,9 @@ class RuleEngine(
         var all: RuleThen? = null
         val start = nanoTime()
         for (rule in rules) {
-            val own = rule.action.then?.takeUnless { it.isEmpty } ?: continue
+            val then = rule.action.then ?: continue
+            val own =
+                (if (rule.addsToDue(sender, body, category)) then else then.copy(addToDue = false)).takeUnless { it.isEmpty } ?: continue
             if (matches(rule, sender, body, category)) all = all?.plus(own) ?: own
             if (nanoTime() - start > evaluationBudgetNanos) break
         }
@@ -192,12 +194,22 @@ class RuleEngine(
             bodyMatch = bodyRegex.find(body) ?: return null
         }
 
-        if (match.bodyMustContain.any { !body.contains(it, ignoreCase = true) }) return null
-        if (match.bodyMustNotContain.any { body.contains(it, ignoreCase = true) }) return null
+        if (match.bodyMustContain.any { !body.says(it, match.wordStarts) }) return null
+        if (match.bodyMustNotContain.any { body.says(it, match.wordStarts) }) return null
         // Declarative reference into the named-guard library: the rule does
         // not apply when any listed guard matches the body.
         if (match.guardsNone.any { guardMatches(it, body) }) return null
         return Matched(bodyMatch)
+    }
+
+    private fun String.says(
+        words: String,
+        fromStart: Boolean,
+    ): Boolean {
+        if (!fromStart) return contains(words, ignoreCase = true)
+        var at = indexOf(words, ignoreCase = true)
+        while (at > 0 && this[at - 1].isLetterOrDigit() && words.first().isLetterOrDigit()) at = indexOf(words, at + 1, ignoreCase = true)
+        return at >= 0
     }
 
     private fun evaluateRule(

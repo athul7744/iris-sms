@@ -188,6 +188,8 @@ class RuleEditorViewModelTest {
             assertThat(vm.uiState.value.problem).isEqualTo(RuleProblem.BAD_PATTERN)
             vm.setBodyPattern(".*class")
             assertThat(vm.uiState.value.problem).isEqualTo(RuleProblem.CATCH_ALL)
+            vm.setBodyPattern("(a+)+b")
+            assertThat(vm.uiState.value.problem).isEqualTo(RuleProblem.BAD_PATTERN)
         }
 
     @Test

@@ -23,6 +23,7 @@ import app.clearsms.data.rules.BundledRuleLoader
 import app.clearsms.data.rules.RuleDefinition
 import app.clearsms.data.rules.RuleSources
 import app.clearsms.data.rules.RuleThen
+import app.clearsms.data.rules.addsToDue
 import app.clearsms.data.rules.toDefinition
 import app.clearsms.diagnostics.Diag
 import app.clearsms.diagnostics.DiagField
@@ -1283,9 +1284,7 @@ class MessageRepositoryImpl(
             newest =
                 newest.map { message ->
                     val due =
-                        if (rule.action.then?.addToDue ==
-                            true
-                        ) {
+                        if (rule.addsToDue(message.sender, message.body, message.category)) {
                             dueByRule(message.sender, message.body, message.timestamp, rule.action.then)
                         } else {
                             null
@@ -1933,7 +1932,7 @@ class MessageRepositoryImpl(
             bankName = SenderNameResolver.brandNameFor(sender, body),
             label =
                 then?.dueTitle?.takeIf { it.isNotBlank() }
-                    ?: if (type == ReminderType.TRAVEL) null else draft.title ?: DueText.opening(body),
+                    ?: if (type == ReminderType.TRAVEL) null else DueText.titleFor(draft, body),
             dueMinutes = draft.time?.let { it.hour * 60 + it.minute }.takeIf { type != ReminderType.TRAVEL },
         )
     }

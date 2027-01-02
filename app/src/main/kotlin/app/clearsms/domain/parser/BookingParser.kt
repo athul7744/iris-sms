@@ -37,8 +37,14 @@ class BookingParser {
     internal fun firstDate(
         text: String,
         anchor: LocalDate,
-    ): Pair<IntRange, LocalDate>? =
-        ANY_DATE.findAll(text).firstNotNullOfOrNull { match ->
+    ): Pair<IntRange, LocalDate>? = datesIn(text, anchor).firstOrNull()
+
+    /** Every date written in [text], in order, and where each stands. */
+    internal fun datesIn(
+        text: String,
+        anchor: LocalDate,
+    ): Sequence<Pair<IntRange, LocalDate>> =
+        ANY_DATE.findAll(text).mapNotNull { match ->
             dates.parseDate(plainDate(match.groupValues[1]), anchor)?.let { match.range to it }
         }
 

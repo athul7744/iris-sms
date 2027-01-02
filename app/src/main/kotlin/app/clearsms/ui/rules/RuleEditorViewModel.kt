@@ -17,6 +17,7 @@ import app.clearsms.di.ApplicationScope
 import app.clearsms.di.IoDispatcher
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.MerchantCategory
+import app.clearsms.domain.parser.GuardLibrary
 import app.clearsms.domain.rules.ReadyRules
 import app.clearsms.domain.rules.RulePatterns
 import app.clearsms.domain.rules.SenderRule
@@ -262,7 +263,11 @@ class RuleEditorViewModel
                 if (runCatching { Regex(pattern) }.isFailure) return RuleProblem.BAD_PATTERN
             }
             // One that is stored already works, and must not keep the rest from being changed.
-            if (s.bodyPattern != stored?.match?.bodyPattern && RulePatterns.hasCatchAllWrapper(s.bodyPattern)) return RuleProblem.CATCH_ALL
+            if (s.bodyPattern.isNotBlank() && s.bodyPattern != stored?.match?.bodyPattern) {
+                if (RulePatterns.hasCatchAllWrapper(s.bodyPattern)) return RuleProblem.CATCH_ALL
+                // Such a pattern can take minutes on one message.
+                if (GuardLibrary.validate(s.bodyPattern) != null) return RuleProblem.BAD_PATTERN
+            }
             val match = matchOf(s)
             val patterns = listOfNotNull(match.senderPattern, match.bodyPattern)
             val anyMessage = (patterns + match.bodyMustContain + match.groups).isEmpty()
@@ -286,6 +291,8 @@ class RuleEditorViewModel
                 bodyMustContain = s.words,
                 bodyMustNotContain = wordsIn(s.notWords),
                 groups = s.groups,
+                // An old rule goes on finding its words as it did.
+                wordStarts = before?.wordStarts ?: s.words.plus(wordsIn(s.notWords)).isNotEmpty(),
             )
         }
 

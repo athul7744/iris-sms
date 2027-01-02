@@ -824,7 +824,7 @@
     <string name="rule_reads_values">This rule also reads values from the message. They stay as they are.</string>
     <string name="rule_need_when">Choose a sender or a word first, or the rule would act on every message.</string>
     <string name="rule_need_then">Choose what should happen under Then.</string>
-    <string name="rule_bad_pattern">The pattern under More options is not valid.</string>
+    <string name="rule_bad_pattern">The pattern under More options is not valid, or would slow Iris down.</string>
     <string name="rule_catch_all">The message pattern starts or ends with a catch-all such as .*. Delete that part: it matches anywhere in the message already.</string>
     <string name="rule_tag_silent">Silent</string>
     <string name="rule_tag_notify">Always notify</string>

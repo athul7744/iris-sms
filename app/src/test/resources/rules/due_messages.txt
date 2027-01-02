@@ -1,0 +1,121 @@
+# Invented messages, sent Monday 4 January 2027 at 10:00, and what a rule must put into Due.
+# sender | day, - for none | time | rupees | message. A trip or an appointment keeps its time elsewhere.
+VM-GRNSCH-S|2027-01-12|18:30|-|Dear Parent, PTM for Class 4B is scheduled on 12 January at 6:30 PM in the school hall. Regards, Green School
+VM-GRNSCH-S|2027-01-15|-|12500|Dear Parent, Term 3 fee of Rs.12,500 for Roll 4421 is due on 15/01/2027. Pay at portal. Green School
+VM-GRNSCH-S|2027-01-26|-|-|School will remain closed on 26th January on account of Republic Day. - Green School
+VM-GRNSCH-S|2027-01-09|09:00|-|Annual Sports Day this Saturday at 9 am. Parents are invited.
+VM-GRNSCH-S|2027-01-05|-|-|School reopens tomorrow after winter break. Regular timings apply.
+VM-LAKEVW-S|2027-01-10|-|3500|Maintenance of Rs 3,500 for Jan-2027 is pending for flat B-402. Kindly pay by 10 Jan to avoid late fee.
+VM-LAKEVW-S|2027-01-07|10:00|-|Water supply will be shut on 07-01-2027 from 10:00 AM to 2:00 PM for tank cleaning. Lake View Society
+VM-LAKEVW-S|2027-01-17|11:00|-|AGM notice: The annual general meeting will be held on Sunday, 17 Jan 2027, 11 AM at clubhouse.
+VM-APCLNC-S|2027-01-08|16:15|-|Your appointment with Dr. Rao is confirmed for 08-Jan-2027 04:15 PM at City Clinic. Token 12. Call 080-41234567
+VM-APCLNC-S|2027-01-20|-|-|Reminder: your child's next vaccination is due on 20/01/27. Visit City Clinic.
+VM-APCLNC-S|-|-|-|Your lab report for test dated 02-01-2027 is ready. Download from the portal.
+VM-LIBRRY-S|2027-01-14|-|-|The book 'Wings of Fire' is due back on 14-Jan-2027. Renew online to avoid fine. City Library
+VM-GYMFIT-S|2027-01-18|-|-|Hi, your gym membership expires on 18 Jan. Renew now and save 20%.
+VM-GYMFIT-S|2027-01-06|07:00|-|Your yoga class is booked for Wed, 6 Jan at 7:00 AM. Cancel 2 hrs prior.
+VM-TURFBK-S|2027-01-08|19:00|800|Booking confirmed! Court 2, 08 Jan 2027, 7-8 PM. Amount Rs 800 to be paid at venue. ID TB99120
+VM-PASPRT-G|2027-01-19|10:45|-|Your appointment at PSK Koramangala is on 19/01/2027 at 10:45 hrs. ARN 27-1000123456. Carry originals.
+VM-PARVHN-G|2027-01-21|-|-|Your driving test slot is booked on 21-01-2027 at RTO KA05. Application No 2712345678.
+VM-ELECTR-S|2027-01-16|-|1842|Your electricity bill for Dec 2026 is Rs.1842. Due date 16-Jan-2027. Consumer no 1002003004.
+VM-GASAGY-S|2027-01-06|-|-|Your LPG refill will be delivered on 06/01/2027. Share DAC only after delivery. Booking no 771234.
+VM-CARSVC-S|2027-01-11|09:30|-|Your car KA01AB1234 service is scheduled for Mon 11-Jan at 9:30AM. Pick up from home.
+VM-CARSVC-S|2027-02-03|-|-|Dear customer, PUC of your vehicle KA01AB1234 expires on 03/02/2027. Renew before expiry.
+VM-INSURE-S|2027-01-28|-|8420|Premium of Rs 8,420 for policy 99887766 is due on 28/01/2027. Ignore if paid.
+VM-COURTX-G|2027-02-12|-|-|Case CC/1234/2024 is listed on 12-02-2027 before Court Hall 5. eCourts
+VM-EXAMBD-G|2027-02-15|09:00|-|Admit card released. Exam Date: 15 Feb 2027, Reporting Time: 09:00 AM, Centre: Delhi 12.
+VM-HRTEAM-S|2027-01-13|15:00|-|Interview scheduled on 13th Jan 2027 at 3pm via video call. Link sent by email.
+VM-SALONX-P|2027-01-09|17:00|-|See you Saturday at 5 pm for your haircut! Reply C to cancel.
++12025550140|2027-01-08|20:00|-|Dinner at ours on Friday 8pm? Bring the kids
++12025550140|2027-01-05|17:30|-|Plumber will come tomorrow at 5.30 pm, please be home
++12025550140|2027-01-04|18:00|-|Meeting moved to today 6pm
++12025550140|2027-01-12|-|-|Cook is on leave till 12th Jan
++12025550140|-|-|-|ok call me later
++12025550140|-|-|-|Sent 1200 for groceries, 24/7 store near 5/2 main road
+VM-CREDIT-S|-|-|-|Rs 500 debited from A/c XX1234 on 03-01-27. Not you? Call 18001234567
+VM-PARCEL-S|-|-|-|Your parcel AWB 120120271234 was delivered on 03 Jan 2027 at 11:20 AM. Rate us 4/5.
+VM-PARCEL-S|-|-|-|Thank you for visiting us on 2 January. Tell us how it went: 1/5 to 5/5.
+VM-SHOPPY-P|-|-|-|Flat 50% off on orders above Rs 999. Use code JAN12. T&C apply.
+VM-HOTELS-S|2027-01-22|14:00|-|Booking HB55 made on 03 Jan 2027 is confirmed. Check-in: 22 Jan 2027, 2 PM. Check-out: 24 Jan 2027.
+VM-EVENTS-S|2027-01-23|19:30|-|Your tickets purchased on 04-01-2027 for Sitar Night on 23-01-2027 7:30 PM are confirmed.
+VM-TAXGOV-G|2027-01-31|-|-|Dear taxpayer, for AY 2026-27 please respond to the notice by 31.01.2027. Ignore if done.
+VM-MUTFND-S|2027-01-07|-|5000|Your SIP of Rs 5000 in Bluechip Fund will be debited on 07/01/2027. Keep balance.
+VM-DATEUS-S|2027-01-14|-|-|Your appointment is on January 14, 2027. Please arrive early.
+VM-DATEUS-S|2027-01-14|15:00|-|Reminder: Jan 14th at 3 PM dental cleaning.
+VM-ISODAT-S|2027-01-25|-|-|Certificate renewal date: 2027-01-25.
+VM-NODATE-S|-|-|-|Version 2.1.2027 of the app is here. Update now.
+VM-NODATE-S|-|-|-|Invalid date 31/02/2027 was entered in your form.
+VM-NODATE-S|-|-|-|You scored 12/20 in the quiz. Rank 3/50.
+VM-NODATE-S|-|-|-|Your table for 4 will be ready in 15 minutes.
+VM-NODATE-S|-|-|-|Your request no 12-01-2026-889 is registered. We will revert in 7 working days.
+VM-NEXTMN-S|2027-01-11|-|-|Garbage will not be collected next Monday due to a holiday.
+VM-NEXTMN-S|2027-01-05|09:00|-|Power cut in your area kal. Tuesday 9am se 1pm tak.
+VM-HINDIX-S|2027-01-12|-|-|कृपया 12/01/2027 तक फीस जमा करें। धन्यवाद
+VM-HINDIX-S|2027-01-15|-|-|आपकी अपॉइंटमेंट 15 जनवरी को है।
+VM-HINGLX-S|2027-01-10|-|500|Bhai 10 Jan tak Rs 500 bhej dena society fund ke liye
+VM-RANGEX-S|2027-01-20|-|-|Book fair from 20 Jan to 25 Jan at the school ground.
+VM-RANGEX-S|2027-01-11|-|-|Blood donation camp 11-13 January at community hall.
+VM-YEARLY-S|2027-03-31|-|-|KYC update is mandatory by 31 March. Visit your branch.
+VM-YEARLY-S|2028-01-02|-|-|Your domain renews on 2 January 2028.
+VM-LINKSX-S|2027-01-29|-|-|Register before 29 Jan: https://ex.am/2027/01/05/reg?d=06-01-2027
+VM-WEIRDX-S|2027-01-12|18:30|-|🎉 Class on 12 Jan, 6:30 PM 🎉
+VM-WEIRDX-S|2027-01-12|18:30|-|CLASS ON 12 JAN AT 6:30PM!!!
+VM-WEIRDX-S|2027-01-12|-|-|Class on 12Jan
+VM-WEIRDX-S|2027-01-12|-|-|Class on 12 Jan'27
+VM-WEIRDX-S|2027-01-12|-|-|Class on 12th of January
+VM-TUTION-S|2027-01-16|16:00|-|Hello Parents, Unit Test 2 (Maths) will be conducted on 16.01.2027 from 4-5.30 PM. Bright Tutorials
+VM-TUTION-S|2027-01-10|-|2000|Fees of Rs 2000 for Jan month not yet received. Last date 10/01/2027.
+VM-TUTION-S|-|-|-|Fees of Rs 2000 received on 04/01/2027. Receipt no 8871. Thank you.
+VM-TEMPLE-S|2027-01-14|05:30|-|Makar Sankranti special pooja on 14th January, 5.30am onwards. All are welcome.
+VM-DENTAL-S|2027-01-29|12:00|-|Hi Ravi, your root canal sitting 2 is on Fri 29 Jan, 12 pm. Please carry your X-ray.
+VM-CORPOR-G|2027-01-31|-|4210|Property tax of Rs. 4,210 for PID 12-34-567 payable by 31st January 2027 without penalty.
+VM-VETCLN-S|2027-01-25|-|-|Bruno's rabies shot is due on 25-01-27. Call to book a slot.
+VM-BROADB-S|2027-01-09|-|999|Your broadband plan expires on 09-Jan-27. Recharge with Rs 999 to continue.
+VM-CYLNDR-S|-|-|-|Your cylinder was delivered on 04-01-2027. Rate the delivery boy out of 5.
+VM-WATERB-G|2027-01-08|06:00|-|No water supply in Ward 12 on Friday, 8 January between 6 am and 6 pm.
+VM-LIBRRY-S|2027-01-18|-|-|Loan dt 04/01/2027: 'Sapiens' to be returned by 18/01/2027.
+VM-BANKXX-S|2027-01-20|-|-|Your locker rent is due for payment on 20 Jan 2027.
+VM-BANKXX-S|2027-01-15|-|-|Dear Customer, your FD matures on 15-01-2027. Visit branch for renewal.
+VM-SOCITY-S|2027-01-26|08:30|-|Flag hoisting at 8:30 AM on 26 January near the main gate. All residents invited.
+VM-SOCITY-S|2027-01-06|11:00|-|Lift maintenance on Wednesday 11am to 3pm. Inconvenience regretted.
+VM-SOCITY-S|2027-01-31|-|-|Parking stickers will be issued till 31 Jan at the office.
++12025550140|2027-01-09|13:00|-|Lunch on Saturday 1pm?
++12025550140|2027-01-05|-|-|I will send the papers tomorrow
++12025550140|2027-01-15|-|-|Mummy's flight is on the 15th Jan, please pick her up
++12025550140|-|-|-|Reached home. Thanks for yesterday!
++12025550140|-|-|-|He called last Friday about the 2 BHK
++12025550140|2027-01-07|18:45|-|Parent meet thursday 6.45pm dont forget
+VM-PASSPT-G|2027-01-27|-|-|Police verification for file BN1234567890127 is scheduled on 27-JAN-2027.
+VM-COLLEG-S|2027-02-01|-|-|Semester registration opens 1st February 2027. Late fee after that.
+VM-COLLEG-S|2027-01-12|10:00|-|Viva voce for batch 2023-27 on 12/01/2027 @ 10:00 am in Lab 3.
+VM-JOBXXX-S|2027-01-18|-|-|Your joining date is 18th Jan'27. Carry 2 photos.
+VM-TAILOR-S|2027-01-11|-|1500|Your blouse will be ready on 11 Jan. Balance Rs 1500.
+VM-REFUND-S|-|-|-|Refund of Rs 799 credited on 03-Jan-2027 for order 20270112.
+VM-SURVEY-S|-|-|-|How was your visit on 3 Jan? Reply 1-5.
+VM-RECEIP-S|-|-|-|Paid Rs 120 at Cafe 24 on 04 Jan 2027, 09:12 AM. Ref 120127.
+VM-WARRNT-S|2028-01-04|-|-|Your warranty is active. Valid till 04 Jan 2028.
+VM-SCHOOL-S|2027-01-22|-|-|Annual day rehearsal: 20th to 22nd for seniors. Final show 22 January.
+VM-CLUBXX-S|2027-01-30|19:00|-|Members' Night | Sat 30 Jan | 7 PM | Lawn 2
+VM-ELECTN-G|2027-02-05|07:00|-|Polling day 05-02-2027, 7 AM to 6 PM. Your booth: Govt School, Ward 9.
+VM-NUMBER-S|-|-|-|Meter reading 4512 on 12-34-56. Units 212. Helpline 1912.
+VM-MIXEDX-S|2027-01-19|-|-|आपका बिजली बिल 19 जनवरी तक जमा करें
+VM-BLINDA-S|2027-01-23|10:30|-|Parents, kindly note orientation moved from 16 Jan to 23 Jan, 10:30 AM.
+VM-BLINDA-S|2027-01-08|-|650|Rs 650 picnic money to reach class teacher latest by 08.01.2027
+VM-BLINDA-S|2027-01-13|-|-|Blood test report collection: 13/1/27 after noon
+VM-BLINDA-S|2027-01-10|18:00|-|RSVP by 10/01/2027, 6pm for the alumni meet
+VM-BLINDA-S|-|-|-|Dear Member, since 01/01/2027 the pool is closed for repair.
+VM-BLINDA-S|2027-01-12|-|-|Your order will be ready for pickup by 12th Jan 2027.
+VM-BLINDA-S|2027-01-04|20:00|-|Gate closes tonight at 8 pm sharp
+VM-BLINDA-S|-|-|-|Call 1800-12-01-2027 for help.
+VM-BLINDA-S|2027-01-30|-|-|Aadhaar update camp 30/01/2027 (Sat), Ward office
+VM-BLINDA-S|-|-|-|Txn of INR 2,000 done on 04-Jan-27 at ABC Mart. Avl bal 10,000
+VM-BLINDA-S|2027-01-11|11:00|-|Interview slot: 11-01-2027 | 11:00 | Room 3
+VM-BLINDA-S|2027-04-14|-|-|Holiday list: 14 April Ambedkar Jayanti
+VM-BLINDA-S|2027-01-09|15:00|-|Carpenter coming sat 3pm
+VM-BLINDA-S|2027-01-20|-|3000|EMI of Rs.3000 for loan 44XX is due on 20-Jan-2027. Maintain balance.
+VM-BLINDA-S|2027-01-14|-|-|मकर संक्रांति 14 जनवरी को स्कूल बंद रहेगा
+VM-BLINDA-S|-|-|-|Your OTP is valid for 10 min
+VM-BLINDA-S|2027-01-07|09:00|-|Vehicle towing notice: clear basement by Thursday 9:00am
+VM-BLINDA-S|2027-01-31|-|-|Library closes for stock check 31 Jan
+VM-BLINDA-S|2027-02-28|-|-|Submit Form 15G before 28-02-2027 to avoid TDS
+VM-BLINDA-S|2027-01-16|-|-|Children under 5: Polio Sunday is on 16th Jan 2027

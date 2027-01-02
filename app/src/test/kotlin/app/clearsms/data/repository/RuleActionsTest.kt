@@ -35,6 +35,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
@@ -355,5 +356,62 @@ class RuleActionsTest {
             assertThat(rule.enabled).isTrue()
             assertThat(rule.actionJson).doesNotContain("\"delete_from\":$at")
             assertThat(db.messageDao().getById(between.id)).isNotNull()
+        }
+
+    @Test
+    fun `everyday messages go into Due on the right day, time and amount, and the rest stay out`() =
+        runBlocking<Unit> {
+            // A word in the rule, so the sender of an offer is no reason to leave it out.
+            changes.save(
+                rule().copy(match = RuleMatch(bodyPattern = "\\S"), action = RuleAction(RuleAction.KEEP, then = RuleThen(addToDue = true))),
+            )
+            val lines =
+                javaClass
+                    .getResource("/rules/due_messages.txt")!!
+                    .readText()
+                    .lines()
+                    .filter { it.isNotBlank() && it[0] != '#' }
+            val wrong =
+                lines.mapNotNull { line ->
+                    val (sender, day, time, amount, body) = line.split("|", limit = 5)
+                    val due = dueOf(receive(body, sender).id)
+                    val gotDay =
+                        due?.dueDate?.let {
+                            Instant
+                                .ofEpochMilli(it)
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDate()
+                                .toString()
+                        } ?: "-"
+                    val gotTime = due?.dueMinutes?.let { "%02d:%02d".format(it / 60, it % 60) } ?: "-"
+                    val gotAmount = due?.totalDue?.toInt()?.toString() ?: "-"
+                    val timeWrong = gotTime != time && due?.type != ReminderType.TRAVEL
+                    "$gotDay $gotTime $gotAmount, not $day $time $amount: $body".takeIf {
+                        gotDay != day || timeWrong || gotAmount != amount
+                    }
+                }
+            assertThat(wrong).isEmpty()
+            assertThat(lines.size).isAtLeast(119)
+        }
+
+    @Test
+    fun `a rule from the page finds words where they start, an old one anywhere`() =
+        runBlocking<Unit> {
+            val old = rule(listOf("fee"), RuleThen(star = true))
+            changes.save(old.copy(match = old.match.copy(wordStarts = true)))
+            assertThat(receive("Term fees are open").starred).isTrue()
+            assertThat(receive("Coffee with the principal").starred).isFalse()
+            assertThat(receive("Coffee, and the fee list").starred).isTrue()
+            changes.save(old)
+            assertThat(receive("Coffee with the teachers").starred).isTrue()
+        }
+
+    @Test
+    fun `a rule for a sender takes its notices into Due and not its offers`() =
+        runBlocking<Unit> {
+            changes.save(rule(sender = "(?i)GYMFIT", then = RuleThen(addToDue = true)))
+            assertThat(dueOf(receive("Your membership expires on 18 Jan", "VM-GYMFIT-S").id)).isNotNull()
+            assertThat(dueOf(receive("Annual plans open till 31 Jan", "VM-GYMFIT-P").id)).isNull()
+            assertThat(dueOf(receive("Flat 50% OFF. Offer valid till 31 Jan", "VM-GYMFIT-S").id)).isNull()
         }
 }

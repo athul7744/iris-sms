@@ -769,7 +769,7 @@
     <string name="rule_reads_values">Esta regla también lee valores del mensaje. Se quedan como están.</string>
     <string name="rule_need_when">Elige antes un remitente o una palabra, o la regla actuaría sobre todos los mensajes.</string>
     <string name="rule_need_then">Elige qué debe pasar en Entonces.</string>
-    <string name="rule_bad_pattern">El patrón de Más opciones no es válido.</string>
+    <string name="rule_bad_pattern">El patrón de Más opciones no es válido o haría lento a Iris.</string>
     <string name="rule_catch_all">El patrón del mensaje empieza o termina con un comodín como .*. Borra esa parte: ya coincide en cualquier lugar del mensaje.</string>
     <string name="rule_tag_silent">Sin aviso</string>
     <string name="rule_tag_notify">Avisar siempre</string>

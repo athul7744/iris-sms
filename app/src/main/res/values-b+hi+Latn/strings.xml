@@ -770,7 +770,7 @@
     <string name="rule_reads_values">Yeh rule message se values bhi padhta hai. Woh waise hi rahenge.</string>
     <string name="rule_need_when">Pehle sender ya koi shabd chunein, warna rule har message par lagega.</string>
     <string name="rule_need_then">“Tab” me chunein ki kya hona chahiye.</string>
-    <string name="rule_bad_pattern">“Aur options” ka pattern valid nahi hai.</string>
+    <string name="rule_bad_pattern">“Aur options” ka pattern valid nahi hai, ya Iris ko slow kar dega.</string>
     <string name="rule_catch_all">Message pattern .* jaise hisse se shuru ya khatam hota hai. Woh hissa hataayein: pattern pehle se message me kahin bhi mil jaata hai.</string>
     <string name="rule_tag_silent">Silent</string>
     <string name="rule_tag_notify">Hamesha notify</string>
