@@ -267,11 +267,12 @@
         "(?i)\\bnew\\s+(?:arrivals?|collections?|range|launch|menu|showroom)\\b|\\b(?:collection|range)\\s+(?:is\\s+here|just\\s+dropped|now)\\b|\\bgrand\\s+opening\\b|\\bnow\\s+open\\b|\\bdownload\\s+(?:our|the)\\s+(?:\\w+\\s+)?app\\s+(?:and|to)\\s+(?:get|win|save|earn|avail)\\b",
         "(?i)\\badmissions?\\s+(?:are\\s+)?open\\b|\\b(?:batch(?:es)?\\s+start|scholarship\\s+test)|\\blearn\\s+\\w+(?:\\s+\\w+)?\\s+in\\s+\\d+|\\bclasses\\b[^.]{0,20}\\.\\s*free\\b",
         "(?i)\\b\\d(?:\\s?[&,/]\\s?\\d){0,4}\\s?bhk\\b[^\\n]{0,60}(?:lacs?|lakhs?|crs?\\b|starting|price)|\\bplots?\\s+(?:at|from|starting|for\\s+sale)\\b|\\bgated\\s+community\\b",
-        "(?i)\\bdonate\\s+(?:(?:rs\\.?|inr|\\u20b9)\\s*|now|today|to)|\\btax\\s+benefits?\\b|\\bvote\\s+for\\s+(?!me\\b)\\w|\\bwhats\\s?app\\s+us\\b",
+        "(?i)\\bdonate\\s+(?:(?:rs\\.?|inr|\\u20b9)\\s*|now|today|to)|\\btax\\s+benefits?\\b|\\bvote\\s+for\\s+(?!me\\b)\\w|(?<!\\bto\\s)\\bwhats\\s?app\\s+us\\b",
         "(?i)\\byour\\s+dream\\s+(?:home|car|job|house)\\b|\\bmake\\s+your\\s+(?:home|life)\\b|\\bexchange\\s+your\\s+old\\b|\\bpackages?\\s+(?:from|starting|at)\\b|\\bwaiting\\s+for\\s+you\\b",
         "(?i)\\brecharge\\b[^\\n]{0,40}\\bget\\b|\\b(?:gb|data)(?:/day)?\\s+(?:extra|free)\\b",
         "(?i)\\bget\\s+(?:an?|your|instant|quick)\\s+(?:\\w+\\s+)?loan\\b|\\bloan\\s+offers?\\b|\\bneed\\s+(?:a\\s+loan|money|cash)\\b",
-        "(?i)\\b(?:download|install|recharge)\\s+(?:it\\s+)?(?:now|today)\\b|\\bbuy\\s+(?:a\\s+)?new\\b|\\bupgrade\\s+your\\b"
+        "(?i)\\b(?:download|install|recharge)\\s+(?:it\\s+)?(?:now|today)\\b|\\bbuy\\s+(?:a\\s+)?new\\b|\\bupgrade\\s+your\\b",
+        "(?i)\\bwe\\s+(?:miss|want)\\s+you\\b|\\brecharging\\s+(?:now|today)\\b|\\bchoose\\s+from\\s+(?:our\\s+)?plans\\b"
       ]
     }
   ]

@@ -176,3 +176,12 @@ A|Upgrade your viewing with 4K channels on your set top box
 N|Dear customer, your service request no 4411 has been assigned to our engineer for a visit on 6 Jan
 N|Your motor policy for registration number KA01AB1234 is due for renewal on 12-01-2027. Click here to download your copy of the policy
 N|Your plan has expired. Outgoing calls are stopped
+A|We miss you at Sample Telecom! Your plan has expired, but you can easily return by recharging today. Choose from plans like Rs.107 and Rs.197
+N|Your application with File No. AB1234567890123 has been granted on Post Police Verification basis. -PassportSP
+N|CDSL: Debit in a/c *12345678 for 10-SAMPLE LIMITED-EQ on 09NOV
+N|Your ward Sample Kumar has punched IN at 2027-01-04 08:41:12 to the campus gate. Sample College
+N|Here's your Shopping Voucher Gift Code from Sample e-Vouchers. Voucher Code: ABCD-EFGHJK-LMN Value: INR 1000 Expiry Date: 31 Dec 2027
+N|Your wallet has been charged a fee of Rs.50 as it has been inactive for more than a year. Remaining balance: Rs.5.2
+N|Delivery attempt for SP_INLAND_DOC No: PP123456789IN is Successful on 02-01-2027 11:12:13 - IndiaPost
+N|Dear Customer, premium due from 01/2027 to 03/2027 under policy no. 123456789 is adjusted on 04/01/2027
+N|Thanks for contacting Sample Support. Your reference number is 1234567890. Click https://ex.am/s to WhatsApp us for status check/queries.

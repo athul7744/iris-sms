@@ -66,7 +66,10 @@
       "priority": 150,
       "match": {
         "sender_pattern": "(?i)(?:JIONET|JIOPAY|JIO)",
-        "body_pattern": "(?i)(?:special\\s+offer|exciting\\s+offer|best\\s+plans?|unlimited\\s+(?:calls|data)|limited\\s+period|cashback\\s+offer|dhamaka|recharge\\s+now\\s+(?:&|and)\\s+get)"
+        "body_pattern": "(?i)(?:special\\s+offer|exciting\\s+offer|best\\s+plans?|unlimited\\s+(?:calls|data)|limited\\s+period|cashback\\s+offer|dhamaka|recharge\\s+now\\s+(?:&|and)\\s+get)",
+        "body_must_not_contain": [
+          "due for payment"
+        ]
       },
       "action": {
         "category": "promotional",

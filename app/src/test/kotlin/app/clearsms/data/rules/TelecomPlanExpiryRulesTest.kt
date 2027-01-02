@@ -145,6 +145,15 @@ class TelecomPlanExpiryRulesTest {
     }
 
     @Test
+    fun `a jio bill due today is no offer, though it names unlimited calls`() {
+        val body =
+            "ALERT! \nYour JioHome bill dated 02-Jan-27 of Rs. 471.50 for JioFixedVoice Number +914412345678 is due for payment TODAY! " +
+                "Please pay TODAY to enjoy uninterrupted services and unlimited calls."
+        assertThat(evaluate("JIOPAY", body)?.matchedRuleId).isNotEqualTo("jio-promo-01")
+        assertThat(categorize("JIOPAY", body).category).isEqualTo(Category.IMPORTANT)
+    }
+
+    @Test
     fun `jio recharge success confirmation is unregressed`() {
         // Shape the recharge rule owns: amount adjacent to "successful".
         val direct = "Recharge of Rs.299.00 is successful. Validity 28 days."
