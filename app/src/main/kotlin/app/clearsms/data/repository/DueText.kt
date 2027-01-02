@@ -7,6 +7,7 @@ import app.clearsms.domain.parser.DueDetails
 import app.clearsms.domain.parser.DueKind
 import app.clearsms.domain.parser.DueReader
 import app.clearsms.domain.parser.ReminderTypeClassifier
+import app.clearsms.domain.parser.TransactionParser
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -38,6 +39,8 @@ object DueText {
         timestampMs: Long,
         from: LocalDate,
     ): DueDraft {
+        // What was paid that day is done with; a payment still to come names a later one.
+        val paid = transactions.parse(sender, body.take(MAX_BODY)) != null
         val text = plain(BookingText.withoutLinks(body.take(MAX_BODY)))
         val sent = Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()).toLocalDate()
         val booking = bookingKind(sender, body)
@@ -52,7 +55,7 @@ object DueText {
                 ?.toDoubleOrNull()
                 ?.takeIf { it > 0.0 }
         val kind = booking ?: DueReader.kindOf(ReminderType.OTHER, null, null, sender, text).takeIf { it != DueKind.OTHER_DATE }
-        val day = dayIn(text, sent)
+        val day = dayIn(text, sent)?.takeIf { (_, date) -> !paid || date > sent }
         return DueDraft(
             title = day?.first?.let { titleBefore(text, it) }?.takeIf { kind == null },
             kind = kind,
@@ -197,6 +200,7 @@ object DueText {
     private val TITLE_LENGTH = 4..50
     private val parser = BookingParser()
     private val classifier = ReminderTypeClassifier()
+    private val transactions = TransactionParser()
     private val DAY =
         Regex(
             "(?i)\\b(?:tomorrow|today|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day|" +
@@ -228,7 +232,9 @@ object DueText {
         Regex("(?i)\\b(?:be|to|please|kindly|next|your)\\s+(?:made|paid|delivered|debited|credited|issued|sent|visit|received)\\b")
     private val MOVED_FROM = Regex("(?i)\\b(?:moved|shifted|changed|rescheduled|postponed|preponed|advanced)\\s+from\\s*$")
     private val RECEIPT =
-        Regex("(?i)\\b(?:paid|received|debited|credited|delivered|purchased|ordered|spent|withdrawn|done|txn|transaction)\\b")
+        Regex(
+            "(?i)\\b(?:paid|received|debited|credited|delivered|purchased|ordered|spent|sent|used|transferred|deposited|withdrawn|done|txn|transaction)\\b",
+        )
     private val TIME_AFTER_DAY = Regex("(?i)^[^.\\n]{0,36}?(?<![\\d:.])(\\d{1,2})(?:[:.](\\d{2}))?\\s?([ap])\\.?m\\b")
     private const val MONTHS = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
     private val DOTTED = Regex("(?<![\\d.])(\\d{2})\\.(\\d{2})\\.(20\\d{2})(?![\\d.]*\\d)")

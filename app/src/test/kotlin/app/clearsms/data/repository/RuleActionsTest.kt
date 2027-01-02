@@ -472,4 +472,21 @@ class RuleActionsTest {
                 )
             assertThat(titles.keys.associateWith { dueOf(receive(it).id)?.label }).isEqualTo(titles)
         }
+
+    @Test
+    fun `a rule for a bank takes bills into Due and not what is paid already`() =
+        runBlocking<Unit> {
+            changes.save(rule(sender = "(?i)HDFCBK", then = RuleThen(addToDue = true)))
+            for (paid in listOf(
+                "Sent Rs.285.00 From HDFC Bank A/C *1177 To SWIGGY On 04/01/27 Ref 120120271234. Not You? Call 18002586161",
+                "Spent Rs.450 On HDFC Bank Card 1177 At SAMPLE CAFE On 2027-01-04:09:12:33.",
+                "Rs.500.00 debited from HDFC Bank A/c XX1177 on 04-01-27 to VPA a@upi.",
+                "INR 9,000.00 deposited in HDFC Bank A/c XX1177 on 04-JAN-27 for NEFT Cr.",
+                "HDFC Bank: Rs 70.00 credited to a/c XX1177 on 04-01-27 by a/c linked to VPA b@upi.",
+            )) {
+                assertThat(dueOf(receive(paid, "VM-HDFCBK-S").id)).isNull()
+            }
+            val coming = receive("Rs.5,000 will be debited from HDFC Bank A/c XX1177 on 07/01/2027 for your SIP.", "VM-HDFCBK-S")
+            assertThat(dueOf(coming.id)?.dueDate).isEqualTo(millis(LocalDate.of(2027, 1, 7)))
+        }
 }
