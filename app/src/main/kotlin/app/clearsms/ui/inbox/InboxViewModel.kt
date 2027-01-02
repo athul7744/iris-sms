@@ -223,6 +223,9 @@ data class InboxUiState(
      */
     val loaded: Boolean = false,
 ) {
+    /** Unread conversations in the list on screen: the chosen tab's, or all of them. */
+    val shownUnread: Int get() = filter.pill?.let { unreadCounts[it] ?: 0 } ?: totalUnread
+
     /** Whether [item]'s sender is muted (same normalization as the gate). */
     fun isMuted(item: InboxItem): Boolean = MutedSenderGate.matches(mutedSenders, item.message.sender)
 }

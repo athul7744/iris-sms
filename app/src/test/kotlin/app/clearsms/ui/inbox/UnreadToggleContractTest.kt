@@ -60,9 +60,18 @@ class UnreadToggleContractTest {
     @Test
     fun `unread count surfaces on the toggle label`() {
         val inbox = source("ui/inbox/InboxScreen.kt")
-        assertThat(inbox).contains("stringResource(R.string.inbox_unread_toggle_count, totalUnread)")
+        assertThat(inbox).contains("stringResource(R.string.inbox_unread_toggle_count, unread)")
         val strings = DefaultStrings.ui
         assertThat(strings).contains("<string name=\"inbox_unread_toggle_count\">Unread · %1\$d</string>")
+    }
+
+    @Test
+    fun `the count is the chosen tab's, and everything's with none chosen`() {
+        val state = InboxUiState(unreadCounts = mapOf(InboxPill.PROMOTIONAL to 4, InboxPill.PERSONAL to 1), totalUnread = 5)
+        assertThat(state.shownUnread).isEqualTo(5)
+        assertThat(state.copy(filter = InboxFilterState(InboxPill.PROMOTIONAL)).shownUnread).isEqualTo(4)
+        assertThat(state.copy(filter = InboxFilterState(InboxPill.PERSONAL)).shownUnread).isEqualTo(1)
+        assertThat(state.copy(filter = InboxFilterState(InboxPill.SPAM)).shownUnread).isEqualTo(0)
     }
 
     @Test

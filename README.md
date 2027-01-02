@@ -87,7 +87,7 @@ your phone and open it. It needs Android 6 or later.
   in each message's own currency, with an optional cash wallet and account groups.
 - **Due** - a timeline of bills, card due dates, trains, flights, buses, deliveries and
   appointments, each with its own card. A card bill closes by itself when the payment
-  message arrives.
+  message arrives, and a parcel when it is delivered.
 - **Reminders** - an hour before a trip or an appointment when the message gives the time,
   or at 9 in the morning the day before. Add any message to Due yourself, or correct what
   Iris read from it.

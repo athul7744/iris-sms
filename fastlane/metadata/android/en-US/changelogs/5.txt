@@ -4,6 +4,8 @@
 - Turn on Delete old offers or Delete old spam under Settings, Rules. Both start off, and starred messages stay
 - Everything Iris does by itself, such as deleting old codes, is listed on the Rules page too
 - Notices from schools, clinics, housing societies and insurers now go to Updates instead of Offers, so they notify you. Iris sorts your old messages again once after this update
+- A parcel leaves Due when a message says it was delivered
+- The Unread number at the top of the inbox now counts the tab you are on
 - Payments you already made stay out of Due when a rule adds dates
 - Money's category names, such as Food and Shopping, show in German, Spanish, Hindi and Hinglish
 - Rules you made before keep working as they did

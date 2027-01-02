@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Telephony
 import app.clearsms.data.db.MessageDao
 import app.clearsms.data.repository.CardDueSettler
+import app.clearsms.data.repository.DeliveryDueSettler
 import app.clearsms.data.repository.MessageRepository
 import app.clearsms.di.ApplicationScope
 import app.clearsms.diagnostics.Diag
@@ -53,6 +54,9 @@ class SmsReceiver : BroadcastReceiver() {
 
     @Inject
     lateinit var cardDueSettler: CardDueSettler
+
+    @Inject
+    lateinit var deliveryDueSettler: DeliveryDueSettler
 
     @Inject
     @ApplicationScope
@@ -163,6 +167,7 @@ class SmsReceiver : BroadcastReceiver() {
         if (ingest.duplicate) return
         incomingMessageRouter.route(entity)
         cardDueSettler.onMessage(entity.body)
+        deliveryDueSettler.onMessage(entity.body)
     }
 
     /**

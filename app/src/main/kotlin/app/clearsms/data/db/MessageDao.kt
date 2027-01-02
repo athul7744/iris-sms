@@ -276,6 +276,13 @@ interface MessageDao {
     @Query("SELECT COUNT(*) FROM messages WHERE threadId IN (:threadIds) AND isRead = 0 AND deletedAt IS NULL")
     suspend fun unreadCountInThreads(threadIds: List<Long>): Int
 
+    /** What may say a parcel has arrived, oldest first. */
+    @Query(
+        "SELECT * FROM messages WHERE timestamp >= :sinceMs AND isOutgoing = 0 AND deletedAt IS NULL AND body LIKE '%deliver%' " +
+            "ORDER BY timestamp",
+    )
+    suspend fun aboutDeliverySince(sinceMs: Long): List<MessageEntity>
+
     /**
      * Unread CONVERSATIONS per category - see [CategoryUnreadCount]. The
      * representative is [LatestPerThreadSql]'s canonical (received-key)

@@ -249,7 +249,8 @@ internal object ParcelText {
             DeliveryStep.DELIVERED to
                 Regex(
                     "(?i)\\b(?:has|have)\\s+been\\s+(?:successfully\\s+)?delivered\\b|\\b(?:was|is|successfully)\\s+delivered\\b|" +
-                        "\\bhave\\s+delivered\\b|^\\s*delivered\\b",
+                        "\\bhave\\s+delivered\\b|^\\s*delivered\\b|\\bdelivered\\s+(?:on|at|to)\\b|" +
+                        "\\bdelivery\\b[^.\\n]{0,70}?\\b(?:is|was|has\\s+been)\\s+(?:successful|completed?)\\b",
                 ),
             DeliveryStep.OUT_FOR_DELIVERY to Regex("(?i)\\bout\\s+for\\s+delivery\\b"),
             DeliveryStep.SHIPPED to

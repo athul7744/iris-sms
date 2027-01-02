@@ -631,7 +631,7 @@ fun InboxScreen(
                                 if (state.showUnreadToggle) {
                                     UnreadSwitch(
                                         unreadOnly = state.filter.unreadOnly,
-                                        totalUnread = state.totalUnread,
+                                        unread = state.shownUnread,
                                         onToggleUnread = viewModel::toggleUnread,
                                     )
                                 }
@@ -1100,12 +1100,12 @@ private fun SortingProgressBanner(
  * The "Unread" view-mode switch at the top of the list. A labeled
  * [Switch] (not a pill) so it reads as a mode toggle that composes with the
  * pills, rather than one more mutually-exclusive category; the label carries
- * the total unread count. Labeled, so it needs no long-press tooltip.
+ * the unread count of the chosen tab. Labeled, so it needs no long-press tooltip.
  */
 @Composable
 private fun UnreadSwitch(
     unreadOnly: Boolean,
-    totalUnread: Int,
+    unread: Int,
     onToggleUnread: () -> Unit,
 ) {
     Row(
@@ -1122,8 +1122,8 @@ private fun UnreadSwitch(
     ) {
         Text(
             text =
-                if (totalUnread > 0) {
-                    stringResource(R.string.inbox_unread_toggle_count, totalUnread)
+                if (unread > 0) {
+                    stringResource(R.string.inbox_unread_toggle_count, unread)
                 } else {
                     stringResource(R.string.filter_unread)
                 },
