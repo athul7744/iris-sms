@@ -11,6 +11,7 @@ import app.clearsms.notification.ReminderNotifier
 import app.clearsms.ui.alerts.dueDay
 import app.clearsms.ui.finance.MessageLookup
 import app.clearsms.work.dueInfo
+import app.clearsms.work.goesByItsTitle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -57,14 +58,16 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                 // or deleted since then stays silent.
                 val reminder = reminderDao.getById(reminderId)?.takeIf { it.dismissedAt == null } ?: return@launch
                 val today = reminder.dueDay() == LocalDate.now()
-                if (reminder.addedByUser || reminder.type == ReminderType.TRAVEL || reminder.type == ReminderType.DELIVERY) {
+                val info = reminder.dueInfo(messageLookup)
+                val named = reminder.goesByItsTitle(info.kind)
+                if (named || reminder.type == ReminderType.TRAVEL || reminder.type == ReminderType.DELIVERY) {
                     reminderNotifier.notifyDated(
                         reminderId = reminderId,
-                        info = reminder.dueInfo(messageLookup),
+                        info = info,
                         timeFormat = settings.timeFormat.first(),
                         today = today,
-                        title = reminder.label.takeIf { reminder.addedByUser },
-                        amount = reminder.totalDue.takeIf { reminder.addedByUser },
+                        title = reminder.label.takeIf { named },
+                        amount = reminder.totalDue.takeIf { named },
                     )
                 } else {
                     reminderNotifier.notifyBillDue(reminderId, reminder.bankName, reminder.accountLast4, reminder.totalDue, today)

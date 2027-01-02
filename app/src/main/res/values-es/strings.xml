@@ -975,4 +975,12 @@
         <item quantity="many">Se borran en %1$d días</item>
         <item quantity="other">Se borran en %1$d días</item>
     </plurals>
+    <string name="category_food">Comida</string>
+    <string name="category_transport">Transporte</string>
+    <string name="category_shopping">Compras</string>
+    <string name="category_utility_bills">Facturas</string>
+    <string name="category_education">Educación</string>
+    <string name="category_hospital">Hospital</string>
+    <string name="category_entertainment">Ocio</string>
+    <string name="category_other">Otros</string>
 </resources>

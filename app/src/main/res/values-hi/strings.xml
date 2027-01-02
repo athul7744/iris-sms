@@ -956,4 +956,12 @@
         <item quantity="one">%1$d दिन में हट जाएंगे</item>
         <item quantity="other">%1$d दिन में हट जाएंगे</item>
     </plurals>
+    <string name="category_food">खाना</string>
+    <string name="category_transport">परिवहन</string>
+    <string name="category_shopping">खरीदारी</string>
+    <string name="category_utility_bills">बिल</string>
+    <string name="category_education">शिक्षा</string>
+    <string name="category_hospital">अस्पताल</string>
+    <string name="category_entertainment">मनोरंजन</string>
+    <string name="category_other">अन्य</string>
 </resources>

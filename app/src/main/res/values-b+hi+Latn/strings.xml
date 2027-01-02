@@ -966,4 +966,12 @@
         <item quantity="one">%1$d din me hat jayenge</item>
         <item quantity="other">%1$d din me hat jayenge</item>
     </plurals>
+    <string name="category_food">Khana</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_utility_bills">Bills</string>
+    <string name="category_education">Padhai</string>
+    <string name="category_hospital">Hospital</string>
+    <string name="category_entertainment">Manoranjan</string>
+    <string name="category_other">Other</string>
 </resources>

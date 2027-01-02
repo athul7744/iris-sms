@@ -958,4 +958,12 @@
         <item quantity="one">In %1$d Tag gelöscht</item>
         <item quantity="other">In %1$d Tagen gelöscht</item>
     </plurals>
+    <string name="category_food">Essen</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_shopping">Einkaufen</string>
+    <string name="category_utility_bills">Rechnungen</string>
+    <string name="category_education">Bildung</string>
+    <string name="category_hospital">Krankenhaus</string>
+    <string name="category_entertainment">Unterhaltung</string>
+    <string name="category_other">Sonstige</string>
 </resources>

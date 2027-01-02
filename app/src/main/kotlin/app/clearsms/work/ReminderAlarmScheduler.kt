@@ -8,7 +8,9 @@ import android.os.Build
 import app.clearsms.data.db.ReminderDao
 import app.clearsms.data.db.ReminderEntity
 import app.clearsms.data.prefs.SettingsRepository
+import app.clearsms.domain.model.ReminderType
 import app.clearsms.domain.parser.DueInfo
+import app.clearsms.domain.parser.DueKind
 import app.clearsms.domain.parser.DueReader
 import app.clearsms.receiver.ReminderAlarmReceiver
 import app.clearsms.ui.finance.MessageLookup
@@ -166,3 +168,14 @@ internal suspend fun ReminderEntity.dueInfo(messages: MessageLookup): DueInfo {
     // Their title stands for the name, and their time for the message's, even when they left it out.
     return info.copy(details = info.details.copy(name = null, time = time))
 }
+
+/**
+ * Whether its alert opens with its own title: one the user wrote, a date that is no bill
+ * ("Water supply will be shut"), or a bill that names nobody to pay but says what it is for.
+ */
+internal fun ReminderEntity.goesByItsTitle(kind: DueKind): Boolean =
+    addedByUser ||
+        (
+            type != ReminderType.TRAVEL && type != ReminderType.DELIVERY &&
+                (kind == DueKind.OTHER_DATE || (bankName == null && !label.isNullOrBlank()))
+        )
