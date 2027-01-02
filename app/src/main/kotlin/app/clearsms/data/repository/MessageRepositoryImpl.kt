@@ -1284,7 +1284,7 @@ class MessageRepositoryImpl(
             newest =
                 newest.map { message ->
                     val due =
-                        if (rule.addsToDue(message.sender, message.body, message.category)) {
+                        if (rule.addsToDue(message.sender, message.body)) {
                             dueByRule(message.sender, message.body, message.timestamp, rule.action.then)
                         } else {
                             null

@@ -16,18 +16,24 @@ object ReadyRules {
 
     private const val DAYS = 30
 
-    val ALL: List<RuleDefinition> = listOf(deleteOld(OLD_OFFERS, Category.PROMOTIONAL), deleteOld(OLD_SPAM, Category.SPAM))
+    val ALL: List<RuleDefinition> =
+        listOf(
+            // Only from senders registered for offers: others land in that group too, a school or a clinic among them.
+            deleteOld(OLD_OFFERS, Category.PROMOTIONAL, sender = "(?i)-P$"),
+            deleteOld(OLD_SPAM, Category.SPAM),
+        )
 
     fun byId(id: String): RuleDefinition? = ALL.firstOrNull { it.id == id }
 
     private fun deleteOld(
         id: String,
         group: Category,
+        sender: String? = null,
     ) = RuleDefinition(
         id = id,
         name = UNNAMED,
         priority = SenderRule.USER_BAND_PRIORITY,
-        match = RuleMatch(groups = listOf(group.name.lowercase())),
+        match = RuleMatch(senderPattern = sender, groups = listOf(group.name.lowercase())),
         action = RuleAction(category = RuleAction.KEEP, then = RuleThen(deleteAfterDays = DAYS)),
     )
 

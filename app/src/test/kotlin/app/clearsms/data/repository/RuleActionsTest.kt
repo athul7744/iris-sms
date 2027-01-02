@@ -24,6 +24,7 @@ import app.clearsms.domain.categorizer.SenderIdLookup
 import app.clearsms.domain.model.Category
 import app.clearsms.domain.model.MerchantCategory
 import app.clearsms.domain.model.ReminderType
+import app.clearsms.domain.model.SenderInfo
 import app.clearsms.domain.rules.ReadyRules
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,10 @@ class RuleActionsTest {
     private lateinit var messages: MessageRepositoryImpl
     private lateinit var changes: RuleChanges
     private var archiving = true
+
+    /** What the sender directory says about everyone; on a phone nearly every sender is in it, as promotional. */
+    private var directory: SenderInfo? = null
+    private val promotional = SenderInfo("Green School", Category.PROMOTIONAL, null)
     private var refreshed = 0
     private val at =
         LocalDate
@@ -71,7 +76,7 @@ class RuleActionsTest {
         messages =
             MessageRepositoryImpl(
                 database = db,
-                categorizer = MessageCategorizer(RuleEngine(), SenderIdLookup { null }, ContactLookup { false }),
+                categorizer = MessageCategorizer(RuleEngine(), SenderIdLookup { directory }, ContactLookup { false }),
                 bundledRuleLoader = loader,
                 json = json,
                 archivingEnabled = { archiving },
@@ -323,7 +328,7 @@ class RuleActionsTest {
             val ready = ReadyRules.byId(ReadyRules.OLD_OFFERS)!!
             changes.save(ready.copy(action = ready.action.copy(then = ready.action.then?.copy(deleteFrom = at))))
             changes.save(rule(listOf("yoga"), category = "promotional"))
-            val offer = receive("yoga sale this week", time = at + 1)
+            val offer = receive("yoga sale this week", "VM-GRNSCH-P", at + 1)
             val person = receive("see you at the library", time = at + 2)
             assertThat(offer.category).isEqualTo(Category.PROMOTIONAL)
 
@@ -414,4 +419,37 @@ class RuleActionsTest {
             assertThat(dueOf(receive("Annual plans open till 31 Jan", "VM-GYMFIT-P").id)).isNull()
             assertThat(dueOf(receive("Flat 50% OFF. Offer valid till 31 Jan", "VM-GYMFIT-S").id)).isNull()
         }
+
+    @Test
+    fun `a school the directory files under offers still gets into Due`() =
+        runBlocking<Unit> {
+            directory = promotional
+            changes.save(rule(sender = "(?i)GRNSCH", then = RuleThen(addToDue = true)))
+            val notice = receive("PTM for Class 4B is on 12 January at 6:30 PM in the school hall.")
+            assertThat(notice.category).isEqualTo(Category.PROMOTIONAL)
+            assertThat(dueOf(notice.id)).isNotNull()
+            // A renewal may well name a discount; it is still about the user's own membership.
+            assertThat(dueOf(receive("Your membership expires on 18 Jan. Renew now and save 20%.").id)).isNotNull()
+            assertThat(dueOf(receive("Flat 20% OFF on admission. Offer valid till 31 Jan.").id)).isNull()
+        }
+
+    @Test
+    fun `deleting old offers spares a school the directory files under offers`() =
+        runBlocking<Unit> {
+            directory = promotional
+            val ready = ReadyRules.byId(ReadyRules.OLD_OFFERS)!!
+            changes.save(ready.copy(action = ready.action.copy(then = ready.action.then?.copy(deleteFrom = at))))
+            val school = receive("School will remain closed on 26 January.", "VM-GRNSCH-S", at + 1)
+            val offer = receive("Flat 50% OFF on annual plans.", "VM-GYMFIT-P", at + 2)
+            assertThat(listOf(school.category, offer.category)).containsExactly(Category.PROMOTIONAL, Category.PROMOTIONAL)
+
+            assertThat(messages.deleteByRules(at + TimeUnit.DAYS.toMillis(31))).isEqualTo(1)
+            assertThat(db.messageDao().getById(school.id)?.deletedAt).isNull()
+        }
+
+    @Test
+    fun `everyday messages go into Due the same when every sender is called promotional`() {
+        directory = promotional
+        `everyday messages go into Due on the right day, time and amount, and the rest stay out`()
+    }
 }

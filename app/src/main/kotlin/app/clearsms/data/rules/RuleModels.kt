@@ -1,6 +1,5 @@
 package app.clearsms.data.rules
 
-import app.clearsms.domain.model.Category
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -90,20 +89,21 @@ data class RuleAction(
 
 /**
  * Whether the rule puts a message it is about into Due. One that names only a sender means that
- * sender's notices, not its offers, which name days too: "valid till 31 January".
+ * sender's notices, not its offers, which name days too: "valid till 31 January". The group does
+ * not tell them apart: the sender directory files most schools and clinics under offers.
  */
 fun RuleDefinition.addsToDue(
     sender: String,
     body: String,
-    category: Category,
 ): Boolean {
     if (action.then?.addToDue != true) return false
     if (match.bodyPattern != null || match.bodyMustContain.isNotEmpty() || match.groups.isNotEmpty()) return true
-    val offer = category == Category.PROMOTIONAL || category == Category.SPAM || sender.endsWith("-P", ignoreCase = true)
-    return !offer && !OFFER.containsMatchIn(body)
+    return !PROMOTIONAL_HEADER.containsMatchIn(sender.trim()) && !OFFER.containsMatchIn(body)
 }
 
-private val OFFER = Regex("(?i)\\d\\s?%\\s?off\\b|\\boffer\\s+(?:is\\s+)?(?:valid|ends)\\b")
+/** The ending a sender must register to send offers in India. */
+private val PROMOTIONAL_HEADER = Regex("(?i)-P$")
+private val OFFER = Regex("(?i)\\d\\s?%\\s?off\\b|\\boffer\\s+(?:is\\s+)?(?:valid|ends)\\b|\\b(?:cashback|hurry|buy now)\\b")
 
 /**
  * What a user's rule does besides sorting. Several rules can match one

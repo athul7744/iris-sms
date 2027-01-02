@@ -147,7 +147,7 @@ class RuleEngine(
         for (rule in rules) {
             val then = rule.action.then ?: continue
             val own =
-                (if (rule.addsToDue(sender, body, category)) then else then.copy(addToDue = false)).takeUnless { it.isEmpty } ?: continue
+                (if (rule.addsToDue(sender, body)) then else then.copy(addToDue = false)).takeUnless { it.isEmpty } ?: continue
             if (matches(rule, sender, body, category)) all = all?.plus(own) ?: own
             if (nanoTime() - start > evaluationBudgetNanos) break
         }
