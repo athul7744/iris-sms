@@ -170,3 +170,9 @@ N|Dear voter, your name is at serial no 221 in part 14. Polling booth: Govt Scho
 N|Kindly submit your Form 60 at the branch to keep your account active
 N|Your claim 556677 is under review. We will update you within 3 working days
 A|Get a loan of Rs 5,00,000 today! T&C apply
+A|One app to recharge, pay bills and buy new SIMs with ease. Download now https://ex.am/app
+A|Free HD calls with friends on the Sample app. Install today https://ex.am/i
+A|Upgrade your viewing with 4K channels on your set top box
+N|Dear customer, your service request no 4411 has been assigned to our engineer for a visit on 6 Jan
+N|Your motor policy for registration number KA01AB1234 is due for renewal on 12-01-2027. Click here to download your copy of the policy
+N|Your plan has expired. Outgoing calls are stopped

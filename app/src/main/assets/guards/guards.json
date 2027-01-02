@@ -270,7 +270,8 @@
         "(?i)\\bdonate\\s+(?:(?:rs\\.?|inr|\\u20b9)\\s*|now|today|to)|\\btax\\s+benefits?\\b|\\bvote\\s+for\\s+(?!me\\b)\\w|\\bwhats\\s?app\\s+us\\b",
         "(?i)\\byour\\s+dream\\s+(?:home|car|job|house)\\b|\\bmake\\s+your\\s+(?:home|life)\\b|\\bexchange\\s+your\\s+old\\b|\\bpackages?\\s+(?:from|starting|at)\\b|\\bwaiting\\s+for\\s+you\\b",
         "(?i)\\brecharge\\b[^\\n]{0,40}\\bget\\b|\\b(?:gb|data)(?:/day)?\\s+(?:extra|free)\\b",
-        "(?i)\\bget\\s+(?:an?|your|instant|quick)\\s+(?:\\w+\\s+)?loan\\b|\\bloan\\s+offers?\\b|\\bneed\\s+(?:a\\s+loan|money|cash)\\b"
+        "(?i)\\bget\\s+(?:an?|your|instant|quick)\\s+(?:\\w+\\s+)?loan\\b|\\bloan\\s+offers?\\b|\\bneed\\s+(?:a\\s+loan|money|cash)\\b",
+        "(?i)\\b(?:download|install|recharge)\\s+(?:it\\s+)?(?:now|today)\\b|\\bbuy\\s+(?:a\\s+)?new\\b|\\bupgrade\\s+your\\b"
       ]
     }
   ]
